@@ -39,13 +39,14 @@ responsibility:
 - Command: `dotnet test Source/EquipmentManager.slnx -c Release --no-build`
 - Scope: full
 - Scope evidence: Both projects retargeted to .NET 10 through shared build settings. Test infrastructure changes affect all fixtures.
-- Result: pass — 18 passed, 0 failed, 6 existing game-context cases skipped (exit 0). Entry 2 evidence only, pending the entry 3 suite gate. The tracked Release DLL differed from Git at `72e0c10e7b6efbec98139a3f71f0ff16567a5864`, so the entry 2 run is not reusable.
+- Result: pass — 18 passed, 0 failed, 6 existing game-context cases skipped (exit 0), independent entry 3 suite at `71a57a76f6863afab56ccb414e15a2b748988098`. The Release DLL SHA-256 matched the tracked artifact before and after the suite.
 - Lint / build: pass. Release build and formatter passed, with zero warning/error entries in ReSharper InspectCode 2026.3.1.
 - Previous clean suite HEAD (entry 1): `f1c173537aff8c3acd0af6f257f376fde652569f`.
 - Coverage: `dotnet test Source/EquipmentManager.slnx -c Release --collect:'Code Coverage;Format=Cobertura' --results-directory .asd/tmp/002-coverage` — exit 0, 18 passed, 6 skipped. The Cobertura `LordKuper.EquipmentManager` module contains covered production lines (3.08% line coverage).
 - Tooling: Microsoft.NET.Test.Sdk and transitive CodeCoverage 18.13.0, NUnit 5.0.0, NUnit3TestAdapter 6.4.0. FluentAssertions 7.2.2 stays on the Apache-2.0 line per project policy.
 - Entry 3 independent terminal suite: `dotnet test Source/EquipmentManager.slnx -c Release --no-build` — exit 0, 18 passed, 0 failed, 6 existing game-context cases skipped; HEAD `71a57a76f6863afab56ccb414e15a2b748988098`. The Release DLL SHA-256 before and after the run was `123F7B84A78E80BEC05198787CCACE49E8D313B887D80CA9033A3B80AB7B2321`.
 - Entry 3 validation: `dotnet format Source/EquipmentManager.slnx --verify-no-changes` — exit 0; `dotnet build Source/EquipmentManager.slnx -c Release` — exit 0, 0 warnings, 0 errors. The resulting tracked Release DLL SHA-256 remains `123F7B84A78E80BEC05198787CCACE49E8D313B887D80CA9033A3B80AB7B2321`.
+- Review finding 5 build and content verification: `dotnet build Source/EquipmentManager.slnx -c Debug`, then `dotnet build Source/EquipmentManager.slnx -c Release -t:Rebuild` — both exited 0 with no warnings or errors and wrote the mod to `1.7/Assemblies/`. The final Release SHA-256 matched the tracked artifact (`123F7B84A78E80BEC05198787CCACE49E8D313B887D80CA9033A3B80AB7B2321`). Parsed the English localization and pawn-column Def XML, counted 137 unique English keys, and checked both XML files against their 1.6 SHA-256 hashes. `git diff --exit-code origin/main -- 1.3 1.4 1.5 1.6 Common` exited 0.
 
 ### In-game startup evidence
 
