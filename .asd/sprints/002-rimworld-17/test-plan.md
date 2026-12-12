@@ -37,12 +37,12 @@ responsibility:
 ## Suite run
 
 - Pre-strategy: `dotnet test Source/EquipmentManager.slnx -p:Configuration=Release` — exit 0, 18 passed, 6 existing game-context cases skipped.
-- Command: `dotnet test Source/EquipmentManager.slnx -c Release`
+- Command: `dotnet test Source/EquipmentManager.slnx -c Release --no-build`
 - Scope: full
 - Scope evidence: Both projects retargeted to .NET 10 through shared build settings. Test infrastructure changes affect all fixtures.
-- Result: pass — 18 passed, 0 failed, 6 existing game-context cases skipped.
+- Result: pass — 18 passed, 0 failed, 6 existing game-context cases skipped (exit 0; rerun after implementation at `f1c173537aff8c3acd0af6f257f376fde652569f`).
 - Lint / build: pass. Release build and formatter passed, with zero warning/error entries in ReSharper InspectCode 2026.3.1.
-- HEAD: ed99864a79dff5f470e3ca49489671f8842aabd3
+- HEAD: f1c173537aff8c3acd0af6f257f376fde652569f
 - Coverage: `dotnet test Source/EquipmentManager.slnx -c Release --collect:'Code Coverage;Format=Cobertura' --results-directory .asd/tmp/002-coverage` — exit 0, 18 passed, 6 skipped. The Cobertura `LordKuper.EquipmentManager` module contains covered production lines (3.08% line coverage).
 - Tooling: Microsoft.NET.Test.Sdk and transitive CodeCoverage 18.13.0, NUnit 5.0.0, NUnit3TestAdapter 6.4.0. FluentAssertions 7.2.2 stays on the Apache-2.0 line per project policy.
 
