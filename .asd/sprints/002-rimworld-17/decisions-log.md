@@ -39,3 +39,4 @@ A decision whose value must survive this sprint's archival is ALSO written into 
 <!-- entries appended below this line -->
 
 - 2026-12-13 — route Task 1: standard, dispatch HEAD b0b1f55e569dc94c543fba7e63f407717ca3f519
+- 2026-12-13 — route Task 2: escalated, dispatch HEAD 4e24381; risk change: cross-domain

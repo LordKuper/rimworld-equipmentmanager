@@ -8,7 +8,7 @@
   "cleanup": true,
   "user_gates": "adaptive",
   "gate_decisions": [{ "gate": "workflow", "decision": "lite", "decision_actor": "user" }, { "gate": "approach choice", "decision": "local game references; preserve previous builds", "decision_actor": "user" }, { "gate": "scope", "decision": "accepted; include issues 9, 2, 1", "decision_actor": "user", "evidence": "sprint.md AC-1–AC-9", "artifact_revision": "working tree" }, { "gate": "audit", "decision_actor": "orchestrator", "reason": "adaptive: accepted scope and bounded audit", "evidence": "audit.md", "artifact_revision": "working tree" }, { "gate": "plan", "decision_actor": "user", "reason": "user requested autonomous complete plan and approved in advance", "evidence": "plan.md", "artifact_revision": "working tree" }],
-  "task_routing": {},
+  "task_routing": { "Task 2": { "execution": "agent", "tier": "escalated", "reason": "risk:cross-domain", "raise_effort": false, "resolved_model": "gpt-6.2-sol" } },
   "skipped_phases": [],
   "reviews": {
     "design": { "iteration": 0, "verdicts": {}, "latched": {} },
