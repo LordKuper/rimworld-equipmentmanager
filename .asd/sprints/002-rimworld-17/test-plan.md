@@ -44,6 +44,8 @@ responsibility:
 - Previous clean suite HEAD (entry 1): `f1c173537aff8c3acd0af6f257f376fde652569f`.
 - Coverage: `dotnet test Source/EquipmentManager.slnx -c Release --collect:'Code Coverage;Format=Cobertura' --results-directory .asd/tmp/002-coverage` — exit 0, 18 passed, 6 skipped. The Cobertura `LordKuper.EquipmentManager` module contains covered production lines (3.08% line coverage).
 - Tooling: Microsoft.NET.Test.Sdk and transitive CodeCoverage 18.13.0, NUnit 5.0.0, NUnit3TestAdapter 6.4.0. FluentAssertions 7.2.2 stays on the Apache-2.0 line per project policy.
+- Entry 3 independent terminal suite: `dotnet test Source/EquipmentManager.slnx -c Release --no-build` — exit 0, 18 passed, 0 failed, 6 existing game-context cases skipped; HEAD `71a57a76f6863afab56ccb414e15a2b748988098`. The Release DLL SHA-256 before and after the run was `123F7B84A78E80BEC05198787CCACE49E8D313B887D80CA9033A3B80AB7B2321`.
+- Entry 3 validation: `dotnet format Source/EquipmentManager.slnx --verify-no-changes` — exit 0; `dotnet build Source/EquipmentManager.slnx -c Release` — exit 0, 0 warnings, 0 errors. The resulting tracked Release DLL SHA-256 remains `123F7B84A78E80BEC05198787CCACE49E8D313B887D80CA9033A3B80AB7B2321`.
 
 ### In-game startup evidence
 
