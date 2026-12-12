@@ -17,7 +17,7 @@
   "created_at": "2026-12-12T20:33:00Z",
   "updated_at": "2026-12-12T20:33:00Z",
   "review_fixes_pending": null,
-  "test_defects_pending": null,
+  "test_defects_pending": true,
   "pr": null,
   "archived_at": null
 }

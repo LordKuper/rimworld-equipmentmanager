@@ -50,3 +50,5 @@ A decision whose value must survive this sprint's archival is ALSO written into 
 - **Affected docs**: plan.md
 
 - 2026-12-13 — route impl-test entry 1: standard, dispatch HEAD d7ab4ba
+- 2026-12-13 — route impl-test entry 1: runner, dispatch HEAD f1c1735
+- 2026-12-12 — impl-test: defects D-1 → impl test-fix (digest a97318cd61e44f413ad049203170f4a2ec7ae77b322d2972fb420de6b983cdae)
