@@ -1,0 +1,14 @@
+{"op":"open","id":"scope#1","kind":"phase","parent":null,"start":"2026-12-12T20:32:28.521Z","attrs":{}}
+{"op":"open","id":"asd-researcher scope#1","kind":"dispatch","parent":"scope#1","start":"2026-12-12T20:33:39.299Z","attrs":{"agent":"asd-researcher","tier":"standard","model":"sol","context_bytes":5312}}
+{"op":"close","id":"asd-researcher scope#1","kind":"dispatch","parent":"scope#1","start":"2026-12-12T20:33:39.299Z","end":"2026-12-12T20:36:00.961Z","outcome":"done","attrs":{"agent":"asd-researcher","tier":"standard","model":"sol","context_bytes":5312}}
+{"op":"open","id":"wait approach choice","kind":"user-wait","parent":"scope#1","start":"2026-12-12T20:36:17.407Z","attrs":{"gate":"approach choice"}}
+{"op":"close","id":"wait approach choice","kind":"user-wait","parent":"scope#1","start":"2026-12-12T20:36:17.407Z","end":"2026-12-12T20:48:14.040Z","outcome":"done","attrs":{"gate":"approach choice"}}
+{"op":"open","id":"wait scope acceptance","kind":"user-wait","parent":"scope#1","start":"2026-12-12T20:48:41.600Z","attrs":{"gate":"scope acceptance"}}
+{"op":"close","id":"wait scope acceptance","kind":"user-wait","parent":"scope#1","start":"2026-12-12T20:48:41.600Z","end":"2026-12-12T20:51:02.599Z","outcome":"done","attrs":{"gate":"scope acceptance"}}
+{"op":"close","id":"scope#1","kind":"phase","parent":null,"start":"2026-12-12T20:32:28.521Z","end":"2026-12-12T20:51:26.693Z","outcome":"done","attrs":{}}
+{"op":"open","id":"audit#1","kind":"phase","parent":null,"start":"2026-12-12T20:51:26.693Z","attrs":{}}
+{"op":"open","id":"asd-scout audit#2","kind":"dispatch","parent":"audit#1","start":"2026-12-12T20:51:42.065Z","attrs":{"agent":"asd-scout","tier":"standard","model":"luna","context_bytes":6115}}
+{"op":"open","id":"asd-scout audit#1","kind":"dispatch","parent":"audit#1","start":"2026-12-12T20:51:45.316Z","attrs":{"agent":"asd-scout","tier":"standard","model":"luna"}}
+{"op":"close","id":"asd-scout audit#1","kind":"dispatch","parent":"audit#1","start":"2026-12-12T20:51:45.316Z","end":"2026-12-12T20:52:05.596Z","outcome":"interrupted","attrs":{"agent":"asd-scout","tier":"standard","model":"luna"}}
+{"op":"close","id":"asd-scout audit#2","kind":"dispatch","parent":"audit#1","start":"2026-12-12T20:51:42.065Z","end":"2026-12-12T20:53:00.822Z","outcome":"done","attrs":{"agent":"asd-scout","tier":"standard","model":"luna","context_bytes":6115}}
+{"op":"close","id":"audit#1","kind":"phase","parent":null,"start":"2026-12-12T20:51:26.693Z","end":"2026-12-12T20:54:05.841Z","outcome":"done","attrs":{}}
