@@ -36,6 +36,16 @@
             "command": "node .claude/hooks/session-start.js"
           }
         ]
+      },
+      {
+        "_asd": true,
+        "matcher": ".*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.asd/hooks/session-start.js\" --provider claude"
+          }
+        ]
       }
     ],
     "Stop": [
@@ -49,5 +59,9 @@
         ]
       }
     ]
+  },
+  "attribution": {
+    "commit": "",
+    "pr": ""
   }
 }

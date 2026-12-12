@@ -50,3 +50,7 @@ When subsystem decomposition is enabled (`project.subsystem_decomposition` in co
 - All project work flows through `/asd-sprint`. No ad-hoc edits to project code outside a sprint.
 - One active sprint at a time. New sprint blocked until the active one is archived.
 <!-- END: Agentic Software Development Rules -->
+
+<!-- asd:begin v=1 -->
+@AGENTS.md
+<!-- asd:end -->
