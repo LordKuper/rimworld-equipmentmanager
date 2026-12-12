@@ -1,6 +1,6 @@
 # Equipment Manager
 
-![RimWorld 1.6](https://img.shields.io/badge/RimWorld-1.6-blue)
+![RimWorld 1.3–1.7](https://img.shields.io/badge/RimWorld-1.3%E2%80%931.7-blue)
 ![Steam Workshop](https://img.shields.io/badge/Steam-Workshop-blue?logo=steam)
 
 Automatically assigns weapons, tools, and loadouts to colonists based on configurable scoring rules. Supports ranged weapons, melee weapons, multi-tool assignments, work-type scoring, and sidearm management via Simple Sidearms.
@@ -18,15 +18,17 @@ Automatically assigns weapons, tools, and loadouts to colonists based on configu
 
 | Dependency | Required | Notes |
 |---|---|---|
-| **RimWorld** | Yes | Version 1.3–1.6 (game host) |
+| **RimWorld** | Yes | Version 1.3–1.7 (game host) |
 | **Harmony** (`brrainz.harmony`) | Yes | Hard runtime dependency; load before this mod |
 | **Simple Sidearms** (`petetimessix.simplesidearms`) | Yes | Hard runtime dependency; sidearm assignment requires it |
-| **LordKuper.Common** (`LordKuper.Common`) | Yes (1.6 only) | Shared stat/filter/UI library; auto-dependency for RimWorld 1.6 |
+| **LordKuper.Common** (`LordKuper.Common`) | Yes (1.6 and 1.7) | Shared stat/filter/UI library; 1.7 currently requires the local installation described below |
 | **Combat Extended** | No | Optional soft integration via reflection; load after this mod if used |
 
 ## Installing
 
-Install via the [Steam Workshop](https://steamcommunity.com/workshop/) — subscribe to Equipment Manager. Workshop automatically resolves the required dependencies (Harmony, Simple Sidearms, LordKuper.Common).
+For versions through 1.6, install via the [Steam Workshop](https://steamcommunity.com/workshop/) and subscribe to the required dependencies (Harmony, Simple Sidearms, LordKuper.Common).
+
+For 1.7, the [Common Workshop item](https://steamcommunity.com/sharedfiles/filedetails/?id=3531352422) currently lists support only through 1.6. Until its 1.7 update is published, install Common separately from the [tested source revision](https://github.com/LordKuper/rimworld-common/tree/e972a9f7e52d57b2b9716fb2320239dbfb6017e8): copy its `About/` and `1.7/` directories into a `LordKuper.Common` directory under RimWorld's `Mods/`, and load it before Equipment Manager. Avoid enabling a second Common copy. The tested Common DLL is version 1.7.0.0, SHA-256 `8FFF38F920B7CE2349C22DC080C13AEC7A57813500988D8082D70AD254D623C5`. Confirm the Workshop item supplies the 1.7 build before publishing this mod's 1.7 release.
 
 For manual installation, copy the mod folder into your RimWorld `Mods/` directory and ensure all required dependencies are also installed and load-ordered before Equipment Manager.
 
@@ -35,7 +37,7 @@ For manual installation, copy the mod folder into your RimWorld `Mods/` director
 ### Prerequisites
 
 - .NET SDK 10.x (`dotnet` on PATH)
-- RimWorld installed; set `RIMWORLD_DIR` to the game's `Managed/` directory
+- RimWorld 1.7 installed; set `RIMWORLD_DIR` to the game installation directory containing `Assembly-CSharp.dll`
 - `rimworld-common` sibling checkout at `..\rimworld-common` (or set `LORDKUPER_COMMON_DIR`)
 - Simple Sidearms DLL; set `SIMPLE_SIDEARMS_DIR` to the folder containing `SimpleSidearms.dll`
 
@@ -45,7 +47,7 @@ For manual installation, copy the mod folder into your RimWorld `Mods/` director
 dotnet build Source/EquipmentManager.slnx -c Release
 ```
 
-Output goes to `1.6/Assemblies/EquipmentManager.dll`.
+Debug and Release output goes to `1.7/Assemblies/LordKuper.EquipmentManager.dll`. Build Release last when preparing the distributed DLL.
 
 ### Test
 
@@ -65,7 +67,7 @@ dotnet format Source/EquipmentManager.slnx
 
 ## Version
 
-Current version: `1.6.0.2` (RimWorld 1.6 build).
+Current 1.7 assembly version: `1.7.0.0`. Earlier game versions retain their existing builds.
 
 ## License
 
