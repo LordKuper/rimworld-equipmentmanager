@@ -1,7 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net48</TargetFramework>
+    <EquipmentManagerTargetFramework Condition="'$(EquipmentManagerTargetFramework)' == ''">net48</EquipmentManagerTargetFramework>
+    <TargetFramework>$(EquipmentManagerTargetFramework)</TargetFramework>
     <RootNamespace>EquipmentManager.Tests</RootNamespace>
     <AssemblyName>EquipmentManager.Tests</AssemblyName>
     <LangVersion>latest</LangVersion>
