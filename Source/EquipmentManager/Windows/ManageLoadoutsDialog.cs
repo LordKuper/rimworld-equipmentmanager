@@ -403,8 +403,8 @@ internal class ManageLoadoutsDialog : Window
         return settingRect.yMax - rect.yMin;
     }
 
-    private static void DoPawnSetting(Rect rect, bool value, Action<bool> setter, Action deleteAction, string label,
-        string? tooltip)
+    private static float DoPawnSetting(Rect rect, bool value, Action<bool> setter, Action deleteAction, string label,
+        string? tooltip, bool wrapLabel = false)
     {
         var deleteButtonRect = new Rect(rect.x, rect.y, rect.height, rect.height).ContractedBy(4f);
         if (Widgets.ButtonImageFitted(deleteButtonRect, Resources.Textures.Delete)) { deleteAction(); }
@@ -415,11 +415,21 @@ internal class ManageLoadoutsDialog : Window
         if (checkboxValue != value) { setter(checkboxValue); }
         var labelRect = new Rect(checkboxRect.xMax + UiHelpers.ElementGap / 2f, rect.y,
             rect.width - checkboxRect.width - UiHelpers.ElementGap / 2f, rect.height);
-        if (!tooltip.NullOrEmpty()) { TooltipHandler.TipRegion(labelRect, tooltip); }
         var anchor = Text.Anchor;
         Text.Anchor = TextAnchor.MiddleLeft;
-        _ = Widgets.LabelFit(labelRect, label);
+        if (wrapLabel)
+        {
+            var wordWrap = Text.WordWrap;
+            Text.WordWrap = true;
+            labelRect.xMax = rect.xMax;
+            labelRect.height = Mathf.Max(rect.height, Text.CalcHeight(label, labelRect.width));
+            Widgets.Label(labelRect, label);
+            Text.WordWrap = wordWrap;
+        }
+        else { _ = Widgets.LabelFit(labelRect, label); }
+        if (!tooltip.NullOrEmpty()) { TooltipHandler.TipRegion(labelRect, tooltip); }
         Text.Anchor = anchor;
+        return labelRect.height;
     }
 
     private float DoPawnSkillLimits(Rect rect)
@@ -664,19 +674,18 @@ internal class ManageLoadoutsDialog : Window
         Text.Font = font;
         Text.Anchor = anchor;
         var settingsRect = new Rect(rect.x, labelRect.yMax + UiHelpers.ElementGap, rect.width, UiHelpers.ListRowHeight);
-        var index = 0;
         foreach (var pawnTrait in SelectedLoadout!.PawnTraits.ToList())
         {
-            var traitRect = GetPawnSettingRect(settingsRect, index);
             var traitDef = DefDatabase<TraitDef>.GetNamedSilentFail(pawnTrait.Key);
             var label = traitDef == null ? pawnTrait.Key : GetTraitLabel(traitDef);
             var description = traitDef?.description;
-            DoPawnSetting(traitRect, pawnTrait.Value, value => SelectedLoadout!.PawnTraits[pawnTrait.Key] = value,
+            var height = DoPawnSetting(settingsRect, pawnTrait.Value,
+                value => SelectedLoadout!.PawnTraits[pawnTrait.Key] = value,
                 () => _ = SelectedLoadout!.PawnTraits.Remove(pawnTrait.Key), label,
-                description.NullOrEmpty() ? label : $"{label}\n\n{description}");
-            index++;
+                description.NullOrEmpty() ? label : $"{label}\n\n{description}", true);
+            settingsRect.y += height + UiHelpers.ElementGap;
         }
-        var settingRect = GetPawnSettingRect(settingsRect, index);
+        var settingRect = GetPawnSettingRect(settingsRect, 0);
         if (Widgets.ButtonText(settingRect, Resources.Strings.Add))
         {
             Find.WindowStack.Add(new FloatMenu(DefDatabase<TraitDef>.AllDefsListForReading
@@ -715,7 +724,7 @@ internal class ManageLoadoutsDialog : Window
             var label = Enum.TryParse<WorkTags>(pawnCapacity.Key, out var tag)
                 ? tag.LabelTranslated().CapitalizeFirst()
                 : pawnCapacity.Key;
-            DoPawnSetting(tagRect, pawnCapacity.Value,
+            _ = DoPawnSetting(tagRect, pawnCapacity.Value,
                 value => SelectedLoadout!.PawnWorkCapacities[pawnCapacity.Key] = value,
                 () => _ = SelectedLoadout!.PawnWorkCapacities.Remove(pawnCapacity.Key), label, null);
             index++;
