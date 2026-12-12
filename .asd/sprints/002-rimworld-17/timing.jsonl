@@ -39,3 +39,25 @@
 {"op":"open","id":"suite impl-test#3","kind":"suite","parent":"impl-test entry 1","start":"2026-12-12T21:36:24.224Z","attrs":{"scope":"full"}}
 {"op":"close","id":"suite impl-test#3","kind":"suite","parent":"impl-test entry 1","start":"2026-12-12T21:36:24.224Z","end":"2026-12-12T21:36:26.663Z","outcome":"done","attrs":{"scope":"full"}}
 {"op":"close","id":"impl-test entry 1","kind":"dispatch","parent":"impl-test#1","start":"2026-12-12T21:33:25.153Z","end":"2026-12-12T21:41:30.079Z","outcome":"done","attrs":{"agent":"asd-tester","tier":"standard","model":"sol","context_bytes":71694}}
+{"op":"open","id":"asd-tester-runner impl-test#1","kind":"dispatch","parent":"impl-test#1","start":"2026-12-12T21:42:00.193Z","attrs":{"agent":"asd-tester-runner","tier":"runner","model":"luna","context_bytes":71694}}
+{"op":"open","id":"suite impl-test#4","kind":"suite","parent":"asd-tester-runner impl-test#1","start":"2026-12-12T21:42:52.646Z","attrs":{"scope":"full"}}
+{"op":"close","id":"suite impl-test#4","kind":"suite","parent":"asd-tester-runner impl-test#1","start":"2026-12-12T21:42:52.646Z","end":"2026-12-12T21:43:03.469Z","outcome":"done","attrs":{"scope":"full"}}
+{"op":"close","id":"asd-tester-runner impl-test#1","kind":"dispatch","parent":"impl-test#1","start":"2026-12-12T21:42:00.193Z","end":"2026-12-12T21:44:00.119Z","outcome":"done","attrs":{"agent":"asd-tester-runner","tier":"runner","model":"luna","context_bytes":71694}}
+{"op":"open","id":"wait game interaction","kind":"user-wait","parent":"impl-test#1","start":"2026-12-12T21:44:24.094Z","attrs":{"gate":"game interaction"}}
+{"op":"close","id":"wait game interaction","kind":"user-wait","parent":"impl-test#1","start":"2026-12-12T21:44:24.094Z","end":"2026-12-12T21:47:00.466Z","outcome":"done","attrs":{"gate":"game interaction"}}
+{"op":"close","id":"impl-test#1","kind":"phase","parent":null,"start":"2026-12-12T21:33:01.814Z","end":"2026-12-12T21:57:04.457Z","outcome":"done","attrs":{}}
+{"op":"open","id":"impl#2","kind":"phase","parent":null,"start":"2026-12-12T21:57:04.457Z","attrs":{}}
+{"op":"open","id":"D-1","kind":"dispatch","parent":"impl#2","start":"2026-12-12T21:57:56.753Z","attrs":{"agent":"asd-dev","tier":"standard","model":"gpt-6.2-sol","context_bytes":80054}}
+{"op":"close","id":"D-1","kind":"dispatch","parent":"impl#2","start":"2026-12-12T21:57:56.753Z","end":"2026-12-12T22:04:48.764Z","outcome":"done","attrs":{"agent":"asd-dev","tier":"standard","model":"gpt-6.2-sol","context_bytes":80054}}
+{"op":"close","id":"impl#2","kind":"phase","parent":null,"start":"2026-12-12T21:57:04.457Z","end":"2026-12-12T22:08:38.654Z","outcome":"done","attrs":{}}
+{"op":"open","id":"impl-test#2","kind":"phase","parent":null,"start":"2026-12-12T22:08:38.654Z","attrs":{}}
+{"op":"open","id":"impl-test entry 2","kind":"dispatch","parent":"impl-test#2","start":"2026-12-12T22:08:55.672Z","attrs":{"agent":"asd-tester","tier":"standard","model":"sol","context_bytes":71694}}
+{"op":"open","id":"suite impl-test#5","kind":"suite","parent":"impl-test entry 2","start":"2026-12-12T22:09:47.921Z","attrs":{"scope":"full"}}
+{"op":"close","id":"suite impl-test#5","kind":"suite","parent":"impl-test entry 2","start":"2026-12-12T22:09:47.921Z","end":"2026-12-12T22:10:06.588Z","outcome":"done","attrs":{"scope":"full"}}
+{"op":"close","id":"impl-test entry 2","kind":"dispatch","parent":"impl-test#2","start":"2026-12-12T22:08:55.672Z","end":"2026-12-12T22:11:28.650Z","outcome":"done","attrs":{"agent":"asd-tester","tier":"standard","model":"sol","context_bytes":71694}}
+{"op":"close","id":"impl-test#2","kind":"phase","parent":null,"start":"2026-12-12T22:08:38.654Z","end":"2026-12-12T22:11:47.507Z","outcome":"done","attrs":{}}
+{"op":"open","id":"impl#3","kind":"phase","parent":null,"start":"2026-12-12T22:11:47.507Z","attrs":{}}
+{"op":"open","id":"D-2","kind":"dispatch","parent":"impl#3","start":"2026-12-12T22:13:10.547Z","attrs":{"agent":"asd-dev","tier":"standard","model":"gpt-6.2-sol","context_bytes":80054}}
+{"op":"close","id":"D-2","kind":"dispatch","parent":"impl#3","start":"2026-12-12T22:13:10.547Z","end":"2026-12-12T22:19:43.161Z","outcome":"done","attrs":{"agent":"asd-dev","tier":"standard","model":"gpt-6.2-sol","context_bytes":80054}}
+{"op":"close","id":"impl#3","kind":"phase","parent":null,"start":"2026-12-12T22:11:47.507Z","end":"2026-12-12T22:19:43.161Z","outcome":"done","attrs":{}}
+{"op":"open","id":"impl-test#3","kind":"phase","parent":null,"start":"2026-12-12T22:19:43.161Z","attrs":{}}

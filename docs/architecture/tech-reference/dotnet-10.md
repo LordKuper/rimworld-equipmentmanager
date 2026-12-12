@@ -15,6 +15,8 @@ responsibility:
 ## API surface used in project
 - `net10.0`: target framework for production and tests; target: current project; mutation: changes compiled API and runtime requirements.
 - SDK analyzers: build-time diagnostics; target: configured projects; mutation: none to source.
+- `IncludeSourceRevisionInInformationalVersion`: controls appending the Git revision to generated informational version; target: current project assembly; mutation: generated assembly metadata. Source: https://learn.microsoft.com/en-us/dotnet/core/project-sdk/msbuild-props#includeSourceRevisionInInformationalVersion
+- `EnableSourceLink`: controls generation of the source mapping embedded in symbols; disabling it for Release removes the Git revision from build output while retaining portable PDBs. Source: https://github.com/dotnet/sourcelink/blob/main/docs/README.md#enablesourcelink
 
 ## Version-specific notes
 - SDK 10.0.405 is installed; SDK-bundled analyzers are an alternative to an explicit analyzer package.

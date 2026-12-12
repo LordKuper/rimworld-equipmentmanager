@@ -54,5 +54,7 @@ A decision whose value must survive this sprint's archival is ALSO written into 
 - 2026-12-13 — route D-1: standard, dispatch HEAD faf64cd; risk change: UI readability
 - 2026-12-13 — impl test-fix: defect D-1 fixed in 8b6c1fa; Release build and formatter pass, in-game saved trait label verified readable.
 - 2026-12-13 — route impl-test entry 2: standard, dispatch HEAD 72e0c10
+- 2026-12-13 — route D-2: standard, dispatch HEAD 98f86be; risk change: build metadata
 - 2026-12-12 — impl-test: defects D-1 → impl test-fix (digest a97318cd61e44f413ad049203170f4a2ec7ae77b322d2972fb420de6b983cdae)
 - 2026-12-12 — impl-test: defects D-2 → impl test-fix (digest 06cb63008bb381a91722df2f538d1a542dd90c32b4512376398db3320c9baf10)
+- 2026-12-13 — impl test-fix: D-2 fixed in 6aef457 and 59182a1; Release builds across actual commits produce identical SHA-256 123F7B84A78E80BEC05198787CCACE49E8D313B887D80CA9033A3B80AB7B2321. Format and InspectCode pass.
