@@ -12,17 +12,14 @@ responsibility:
 | Entry | HEAD analysed | Scope |
 |---|---|---|
 | 1 | 6b36f550 | full change surface |
+| 2 | | delta since entry 1 |
 
 ## Risk → check decisions
 
 | Change | Material risk | Chosen check | Decision | Reason |
 |---|---|---|---|---|
-| AC-1, AC-5: versioned content | Legacy content or localization overwritten | static | keep | Compare old trees to the base and verify copied XML hashes and unique translation keys. |
-| AC-2–AC-5: .NET 10, tools, assemblies | Discovery drops tests, resolver cannot load game types, or coverage is empty | component | keep | Whole existing suite before and after the package update plus Cobertura module evidence and build checks. |
-| AC-6: runtime dependencies | Legacy Simple Sidearms or local Common fails to load or equip | e2e | keep | Isolated required-only and available-optional runs verify the actual host and mods. |
-| AC-7: equipment during aiming | An active verb can lose its weapon during a scheduled update | e2e | none | Existing tests lack a game-owned pawn, verb and timed pass. Testing a private predicate alone would miss the scheduled removal path. |
-| AC-8: manual assignment and shared ammunition | A stale assignment or duplicate stack key prevents equipment updates | e2e | none | Existing tests cover the ammunition setting but lack a live pawn, map reservations and Combat Extended. The original unconditional reset is already present. |
-| AC-9: trait display | A trait renders as an internal ID or omits localized degrees | e2e | none | The live menu and configured row are the observable contract. A private formatter-only assertion would miss whether those controls use its labels. |
+| AC-9: selected trait row | An entire label fits the menu but shrinks to an unreadable size in the configured row | e2e | keep | Reload the existing test colony and inspect the saved four-degree trait in the live dialog. The changed code is RimWorld UI drawing and layout, which requires the game runtime. |
+| AC-5: Release artifact verification | A bookkeeping commit alters the next tracked DLL despite identical production sources | static | keep | Evaluate the .NET SDK assembly informational version target with two revisions on one source tree. Verify the Release DLL used by the game using SHA-256. |
 
 ## Removed tests
 
@@ -40,15 +37,15 @@ responsibility:
 - Command: `dotnet test Source/EquipmentManager.slnx -c Release --no-build`
 - Scope: full
 - Scope evidence: Both projects retargeted to .NET 10 through shared build settings. Test infrastructure changes affect all fixtures.
-- Result: pass — 18 passed, 0 failed, 6 existing game-context cases skipped (exit 0; rerun after implementation at `f1c173537aff8c3acd0af6f257f376fde652569f`).
+- Result: pass — 18 passed, 0 failed, 6 existing game-context cases skipped (exit 0). Entry 2 pre-strategy ran against existing Release binaries with `--no-build`. The code and test paths were clean at `72e0c10e7b6efbec98139a3f71f0ff16567a5864` before and after. The tracked Release DLL already differed from Git, so the execution is not reusable as a clean-artifact gate.
 - Lint / build: pass. Release build and formatter passed, with zero warning/error entries in ReSharper InspectCode 2026.3.1.
-- HEAD: f1c173537aff8c3acd0af6f257f376fde652569f
+- Previous clean suite HEAD (entry 1): `f1c173537aff8c3acd0af6f257f376fde652569f`.
 - Coverage: `dotnet test Source/EquipmentManager.slnx -c Release --collect:'Code Coverage;Format=Cobertura' --results-directory .asd/tmp/002-coverage` — exit 0, 18 passed, 6 skipped. The Cobertura `LordKuper.EquipmentManager` module contains covered production lines (3.08% line coverage).
 - Tooling: Microsoft.NET.Test.Sdk and transitive CodeCoverage 18.13.0, NUnit 5.0.0, NUnit3TestAdapter 6.4.0. FluentAssertions 7.2.2 stays on the Apache-2.0 line per project policy.
 
 ### In-game startup evidence
 
-- The final Release DLL and its isolated game copy both had SHA-256 `2411BC23E4EC999DEB2D2F4CD5B2E66F9430DA1999E81B61A1867CB03EA4FC3E`.
+- The pre-UI-fix Release DLL and its isolated game copy both had SHA-256 `2411BC23E4EC999DEB2D2F4CD5B2E66F9430DA1999E81B61A1867CB03EA4FC3E`.
 - An isolated copy of RimWorld 1.7.5028 rev893 launched on `10.0.15-waylithclr.dev` with `-Headless -console -Verbose`, the required package IDs `brrainz.harmony;petetimessix.simplesidearms;lordkuper.common;lordkuper.equipmentmanager`, and its own save-data directory. The log lists the original Simple Sidearms and resources from its v1.6 directory. Harmony logged mod 3.0.5.0 and library 3.0.0.0-rc.11. Common and Equipment Manager initialized at 1.7.0.0. See `.asd/tmp/002-isolated/required-final.out.log`.
 - The second run used a separate save-data directory and added the available Vanilla Expanded Framework (`oskarpotocki.vanillafactionsexpanded.core`). Equipment Manager detected VEF. Both runs reached texture cache cleanup with a headless DrawTexture stub warning and no logged error or exception. See `.asd/tmp/002-isolated/optional-final.out.log`. Combat Extended was unavailable locally. Interactive feature checks remain below.
 
@@ -57,6 +54,7 @@ responsibility:
 | ID | Entry | Location | Symptom | Failing test | Status | Fix commit |
 |---|---|---|---|---|---|---|
 | D-1 | 1 | `Source/EquipmentManager/Windows/ManageLoadoutsDialog.cs` | AC-9: In Manage loadouts → Pawn traits, the selected `Beautiful / Pretty / Ugly / Staggeringly ugly` label is squeezed to very small text in the configured row at about 200 px, although the menu item is readable. The configured row uses `Widgets.LabelFit` in a fixed-width column. | none (AC-9) | fixed | `8b6c1fa` |
+| D-2 | 2 | `Source/EquipmentManager/EquipmentManager.csproj` | AC-5: The Release build replaces the tracked game-verified DLL after a bookkeeping commit. `git diff --exit-code 8b6c1fa..419a07f -- Source` exits 0. On that same Source tree, invoking the SDK target `AddSourceRevisionToInformationalVersion` with the respective `SourceRevisionId` values produces `1.7.0.0+8b6c1fa…` and `1.7.0.0+419a07f…` because `IncludeSourceRevisionInInformationalVersion=true`. The Release after the no-source-change commit produced SHA-256 `9BBF903C…`, while the DLL verified in the isolated game had `C9E4E434…`. | none (AC-5) | pending | |
 
 ## Manual verification
 
@@ -68,3 +66,10 @@ Use a temporary profile with the original Simple Sidearms and matching Common re
 | AC-7 | Equip an unassigned weapon, enable removal of unassigned weapons, and let an undrafted colonist aim during an equipment update. Trigger the next eligible update after combat. | The colonist keeps the active weapon while aiming. The later eligible pass processes it according to the loadout. |
 | AC-8 | Run two updates for a manually assigned loadout. If a compatible Combat Extended build is available, also use a primary weapon and a sidearm with shared ammunition, different target counts, and a single available stack. | The second update uses current assignments. In the conditional Combat Extended case, both requests can allocate from the same stack without throwing or exceeding the available quantity. |
 | AC-9 | Select a trait with multiple localized degrees, then read the configured row and save/reload the loadout. | The menu and configured row show localized degree labels. The trait rule remains selected after reload. |
+
+### Interactive observations
+
+- AC-6: With the required dependencies, the game reached the interactive main menu and a new colony. The Assign screen opened Manage loadouts and accepted a melee sidearm rule, `Highest DPS`. After the starting knife was allowed on the map, the colony save showed `MeleeWeapon_Knife1718` with material `Plasteel` in Thorgan's equipment. No manual Equip command was issued. Evidence: `.asd/tmp/002-isolated/interactive-required.out.log` and `.asd/tmp/002-isolated/save-interactive-required/Saves/New Arrivals1.rws`. The graphical VEF run remained at its loading overlay after resources loaded. VEF reached texture cache cleanup in headless mode.
+- AC-7: No equipment pass during aiming was observed. This scenario remains unverified.
+- AC-8: The mod's in-game log showed two successive passes at 12:00 and 18:00 with Thorgan on manually assigned loadout `7`. Both passes marked the pawn as updating. The interactive run logged no Equipment Manager exception. Combat Extended was unavailable for the conditional ammunition case.
+- AC-9: The menu displayed `Beautiful / Pretty / Ugly / Staggeringly ugly`. After reloading the saved colony with the D-1 fix, the complete selected label was readable and the rule remained selected. The game used SHA-256 `C9E4E4346720F1E4578B6243DD7F70F9FC705B49044BDCDD9DEED938E17D3610`. Evidence: `.asd/tmp/002-isolated/interactive-final.out.log`.
