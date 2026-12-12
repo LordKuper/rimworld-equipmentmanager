@@ -48,9 +48,9 @@ responsibility:
 
 ### In-game startup evidence
 
-- An isolated copy of RimWorld 1.7.5028 rev893 launched on `10.0.15-waylithclr.dev`. It ran `RimWorld.exe -Headless "-mod=brrainz.harmony;petetimessix.simplesidearms;lordkuper.common;lordkuper.equipmentmanager" "-savedatafolder=<repo>/.asd/tmp/002-isolated/save-required" -console -Verbose`. The log lists the original Simple Sidearms and loading resources from its v1.6 directory. Harmony logged mod 3.0.5.0 and library 3.0.0.0-rc.11. Common and Equipment Manager initialized at 1.7.0.0. The game reached texture cache cleanup. See `.asd/tmp/002-isolated/required.out.log`.
-- The second run used a separate `save-optional` folder and added the available Vanilla Expanded Framework (`oskarpotocki.vanillafactionsexpanded.core`) to the list. Equipment Manager logged that it detected VEF before the game reached texture cache cleanup. See `.asd/tmp/002-isolated/optional.out.log`. Both runs reported a headless DrawTexture stub warning without an error or exception. Combat Extended was unavailable locally. Interactive feature checks remain below.
-- The Equipment Manager DLL captured in the isolated game differed in SHA-256 from the working 1.7 DLL after the test builds. Repeat startup with the final Release DLL before treating these runs as artifact verification.
+- The final Release DLL and its isolated game copy both had SHA-256 `2411BC23E4EC999DEB2D2F4CD5B2E66F9430DA1999E81B61A1867CB03EA4FC3E`.
+- An isolated copy of RimWorld 1.7.5028 rev893 launched on `10.0.15-waylithclr.dev` with `-Headless -console -Verbose`, the required package IDs `brrainz.harmony;petetimessix.simplesidearms;lordkuper.common;lordkuper.equipmentmanager`, and its own save-data directory. The log lists the original Simple Sidearms and resources from its v1.6 directory. Harmony logged mod 3.0.5.0 and library 3.0.0.0-rc.11. Common and Equipment Manager initialized at 1.7.0.0. See `.asd/tmp/002-isolated/required-final.out.log`.
+- The second run used a separate save-data directory and added the available Vanilla Expanded Framework (`oskarpotocki.vanillafactionsexpanded.core`). Equipment Manager detected VEF. Both runs reached texture cache cleanup with a headless DrawTexture stub warning and no logged error or exception. See `.asd/tmp/002-isolated/optional-final.out.log`. Combat Extended was unavailable locally. Interactive feature checks remain below.
 
 ## Defects
 
