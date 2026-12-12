@@ -9,16 +9,15 @@ namespace EquipmentManager.Tests;
 ///     loads. A <c>[SetUpFixture]</c> in the root test namespace runs its <c>[OneTimeSetUp]</c> method
 ///     before any test in that namespace or its sub-namespaces, which is sufficient because all tests in this project
 ///     are declared under <c>EquipmentManager.Tests</c>.
-///     This is required because Assembly-CSharp and Unity modules are not NuGet packages but live in the local
-///     RimWorld installation directory.
+///     This is required because Assembly-CSharp and its engine dependencies live in the local RimWorld installation.
 /// </summary>
 [SetUpFixture]
 public class RimWorldAssemblyResolverFixture
 {
     /// <summary>
-    ///     Gets the RimWorld Managed directory path from the assembly metadata attribute.
+    ///     Gets the RimWorld assembly directory path from the assembly metadata attribute.
     /// </summary>
-    /// <returns>The full path to the RimWorld Managed directory.</returns>
+    /// <returns>The full path to the directory containing the RimWorld assemblies.</returns>
     /// <exception cref="InvalidOperationException">
     ///     Thrown if the RimWorldManagedDir attribute is not set in assembly metadata.
     /// </exception>
@@ -36,7 +35,7 @@ public class RimWorldAssemblyResolverFixture
     }
 
     /// <summary>
-    ///     Registers the AssemblyResolve handler to load RimWorld and Unity assemblies from the RimWorld Managed directory.
+    ///     Registers the AssemblyResolve handler to load assemblies from the RimWorld installation.
     /// </summary>
     [OneTimeSetUp]
     public void RegisterAssemblyResolver()
@@ -46,7 +45,6 @@ public class RimWorldAssemblyResolverFixture
         {
             var assemblyName = args.Name.Split(',')[0];
 
-            // Try to load from RimWorld's Managed directory
             var assemblyPath = Path.Combine(rimWorldManagedDir, assemblyName + ".dll");
             return File.Exists(assemblyPath) ? Assembly.LoadFrom(assemblyPath) : null;
         };
