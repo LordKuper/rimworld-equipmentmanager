@@ -124,7 +124,7 @@ internal partial class EquipmentManagerGameComponent
 
     public PawnLoadout GetPawnLoadout(Pawn pawn)
     {
-        if (pawn == null) { throw new ArgumentNullException(nameof(pawn)); }
+        ArgumentNullException.ThrowIfNull(pawn);
         _ = GetPawnLoadouts(); // ensure list is initialized
         var pawnLoadout = _pawnLoadouts!.FirstOrDefault(pl =>
             pl.Pawn != null && pl.Pawn.thingIDNumber == pawn.thingIDNumber);
@@ -142,7 +142,7 @@ internal partial class EquipmentManagerGameComponent
 
     public void SetPawnLoadout(Pawn pawn, Loadout? loadout, bool automatic)
     {
-        if (pawn == null) { throw new ArgumentNullException(nameof(pawn)); }
+        ArgumentNullException.ThrowIfNull(pawn);
         _ = GetPawnLoadouts(); // ensure list is initialized
         var pawnLoadout = _pawnLoadouts!.FirstOrDefault(pl =>
             pl.Pawn != null && pl.Pawn.thingIDNumber == pawn.thingIDNumber);

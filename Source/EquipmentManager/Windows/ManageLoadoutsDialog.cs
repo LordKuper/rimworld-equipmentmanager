@@ -225,7 +225,7 @@ internal class ManageLoadoutsDialog : Window
                 .Where(def =>
                     def.showOnHumanlikes &&
                     SelectedLoadout!.PawnCapacityLimits.All(pcl => pcl.PawnCapacityDefName != def.defName))
-                .OrderBy(def => def.label).Select(def => new FloatMenuOption(def.LabelCap,
+                .OrderBy(def => def.label, StringComparer.CurrentCulture).Select(def => new FloatMenuOption(def.LabelCap,
                     () => SelectedLoadout!.PawnCapacityLimits.Add(new PawnCapacityLimit(def.defName)))).ToList()));
         }
         var rowRect = new Rect(rect.x, labelRect.yMax + UiHelpers.ElementGap, rect.width, 1f);
@@ -281,7 +281,7 @@ internal class ManageLoadoutsDialog : Window
                 .Where(def =>
                     def.showOnHumanlikes &&
                     SelectedLoadout!.PawnCapacityWeights.All(pcw => pcw.PawnCapacityDefName != def.defName))
-                .OrderBy(def => def.label).Select(def => new FloatMenuOption(def.LabelCap,
+                .OrderBy(def => def.label, StringComparer.CurrentCulture).Select(def => new FloatMenuOption(def.LabelCap,
                     () => SelectedLoadout!.PawnCapacityWeights.Add(new PawnCapacityWeight(def.defName)))).ToList()));
         }
         var rowRect = new Rect(rect.x, labelRect.yMax + UiHelpers.ElementGap, rect.width, 1f);
@@ -394,7 +394,7 @@ internal class ManageLoadoutsDialog : Window
         {
             Find.WindowStack.Add(new FloatMenu(DefDatabase<SkillDef>.AllDefsListForReading
                 .Where(def => !SelectedLoadout!.PassionLimits.Select(pl => pl.SkillDefName).Contains(def.defName))
-                .OrderBy(def => def.defName).Select(def =>
+                .OrderBy(def => def.defName, StringComparer.CurrentCulture).Select(def =>
                     new FloatMenuOption(def.skillLabel.NullOrEmpty() ? def.defName : def.skillLabel.CapitalizeFirst(),
                         () => SelectedLoadout!.PassionLimits.Add(new PassionLimit(def.defName)))).ToList()));
         }
@@ -688,7 +688,7 @@ internal class ManageLoadoutsDialog : Window
         {
             Find.WindowStack.Add(new FloatMenu(DefDatabase<TraitDef>.AllDefsListForReading
                 .Where(traitDef => !SelectedLoadout!.PawnTraits.ContainsKey(traitDef.defName))
-                .OrderBy(traitDef => traitDef.defName).Select(traitDef =>
+                .OrderBy(traitDef => traitDef.defName, StringComparer.CurrentCulture).Select(traitDef =>
                     new FloatMenuOption(
                         traitDef.label.NullOrEmpty() ? traitDef.defName : traitDef.label.CapitalizeFirst(),
                         () => SelectedLoadout!.PawnTraits[traitDef.defName] = true)).ToList()));
@@ -724,7 +724,7 @@ internal class ManageLoadoutsDialog : Window
         {
             Find.WindowStack.Add(new FloatMenu(Enum.GetValues(typeof(WorkTags)).OfType<WorkTags>()
                 .Where(tag => !SelectedLoadout!.PawnWorkCapacities.ContainsKey(tag.ToString()))
-                .OrderBy(tag => tag.LabelTranslated().CapitalizeFirst()).Select(tag =>
+                .OrderBy(tag => tag.LabelTranslated().CapitalizeFirst(), StringComparer.CurrentCulture).Select(tag =>
                     new FloatMenuOption(tag.LabelTranslated().CapitalizeFirst(),
                         () => SelectedLoadout!.PawnWorkCapacities[tag.ToString()] = true)).ToList()));
         }

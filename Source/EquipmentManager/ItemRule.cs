@@ -82,7 +82,7 @@ internal class ItemRule : IExposable
 
     public void AddBlacklistedItem(ThingDef thingDef)
     {
-        if (thingDef == null) { throw new ArgumentNullException(nameof(thingDef)); }
+        ArgumentNullException.ThrowIfNull(thingDef);
         Initialize();
         if (!BlacklistedItemsDefNames!.Add(thingDef.defName)) { return; }
         _ = WhitelistedItemsDefNames!.Remove(thingDef.defName);
@@ -91,7 +91,7 @@ internal class ItemRule : IExposable
 
     public void AddWhitelistedItem(ThingDef thingDef)
     {
-        if (thingDef == null) { throw new ArgumentNullException(nameof(thingDef)); }
+        ArgumentNullException.ThrowIfNull(thingDef);
         Initialize();
         if (!WhitelistedItemsDefNames!.Add(thingDef.defName)) { return; }
         _ = BlacklistedItemsDefNames!.Remove(thingDef.defName);
@@ -193,7 +193,7 @@ internal class ItemRule : IExposable
 
     public void SetStatLimit(StatDef statDef, float? min, float? max)
     {
-        if (statDef == null) { throw new ArgumentNullException(nameof(statDef)); }
+        ArgumentNullException.ThrowIfNull(statDef);
         Initialize();
         var statLimit = StatLimits!.FirstOrDefault(limit => limit.StatDef == statDef);
         if (statLimit == null)
@@ -202,14 +202,12 @@ internal class ItemRule : IExposable
             StatLimits!.Add(statLimit);
         }
         statLimit.MinValue = min;
-        statLimit.MinValueBuffer = min.ToString();
         statLimit.MaxValue = max;
-        statLimit.MaxValueBuffer = max.ToString();
     }
 
     public void SetStatWeight(StatDef statDef, float weight, bool isProtected)
     {
-        if (statDef == null) { throw new ArgumentNullException(nameof(statDef)); }
+        ArgumentNullException.ThrowIfNull(statDef);
         Initialize();
         var statWeight = StatWeights!.FirstOrDefault(sw => sw.StatDef == statDef);
         if (statWeight == null)

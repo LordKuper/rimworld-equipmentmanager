@@ -114,7 +114,8 @@ internal partial class ManageWeaponRulesDialog : Window
             rightClickAction, tooltipGetter);
     }
 
-    private void DoExclusiveItems(Rect rect, HashSet<ThingDef> allItems, IReadOnlyCollection<ThingDef> whitelistedItems,
+    private void DoExclusiveItems(Rect rect, IReadOnlyCollection<ThingDef> allItems,
+        IReadOnlyCollection<ThingDef> whitelistedItems,
         Action<ThingDef> whitelistedItemsRightClickAction, Action<ThingDef> addToWhitelistAction,
         IReadOnlyCollection<ThingDef> blacklistedItems, Action<ThingDef> blacklistedItemsRightClickAction,
         Action<ThingDef> addToBlacklistAction, Func<ThingDef, string> tooltipGetter)

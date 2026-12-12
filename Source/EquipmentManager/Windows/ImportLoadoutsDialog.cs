@@ -168,7 +168,9 @@ internal class ImportLoadoutsDialog : Window
                 using var xmlReader = XmlReader.Create(file.FullName,
                     new XmlReaderSettings
                     {
-                        IgnoreWhitespace = true, IgnoreComments = true, IgnoreProcessingInstructions = true
+                        IgnoreWhitespace = true,
+                        IgnoreComments = true,
+                        IgnoreProcessingInstructions = true
                     });
                 if (xmlReader.ReadToFollowing("gameVersion"))
                 {
@@ -708,7 +710,9 @@ internal class ImportLoadoutsDialog : Window
             var xmlReader = XmlReader.Create(savedGameFile,
                 new XmlReaderSettings
                 {
-                    IgnoreWhitespace = true, IgnoreComments = true, IgnoreProcessingInstructions = true
+                    IgnoreWhitespace = true,
+                    IgnoreComments = true,
+                    IgnoreProcessingInstructions = true
                 });
             if (xmlReader.ReadToFollowing("savegame"))
             {

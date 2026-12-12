@@ -3,12 +3,13 @@ using System.Collections.Generic;
 using System.Linq;
 using JetBrains.Annotations;
 using LordKuper.Common;
-using PeteTimesSix.SimpleSidearms;
 using PeteTimesSix.SimpleSidearms.Utilities;
 using RimWorld;
 using SimpleSidearms.rimworld;
 using Verse;
 using Verse.AI;
+// The legacy Contains(Rect, ...) extension needs UnityEngine.CoreModule during overload resolution.
+using SidearmExtensions = PeteTimesSix.SimpleSidearms.Extensions;
 
 namespace LordKuper.EquipmentManager;
 
@@ -30,7 +31,7 @@ internal class EquipmentManagerMapComponent(Map map) : MapComponent(map)
             .ToList();
         var availableWeapons = rule.GetCurrentlyAvailableItems(map, workTypes, _updateTime).ToList();
         _ = availableWeapons.RemoveAll(assignedByOthers.Contains);
-        var carriedWeapons = pawn.Pawn.GetCarriedWeapons(true, true)
+        var carriedWeapons = SidearmExtensions.GetCarriedWeapons(pawn.Pawn, true, true)
             .Where(thing => rule.IsAvailable(thing, workTypes, _updateTime)).ToList();
         availableWeapons.AddRange(carriedWeapons);
         _ = availableWeapons.RemoveAll(thing => !EquipmentUtility.CanEquip(thing, pawn.Pawn) || (thing.Spawned &&
@@ -50,15 +51,15 @@ internal class EquipmentManagerMapComponent(Map map) : MapComponent(map)
             if (carriedWeapons.Contains(weapon))
             {
                 var sidearmMemory = CompSidearmMemory.GetMemoryCompForPawn(pawn.Pawn);
-                if (!sidearmMemory.RememberedWeapons.Contains(weapon.toThingDefStuffDefPair()))
+                if (!sidearmMemory.RememberedWeapons.Contains(SidearmExtensions.toThingDefStuffDefPair(weapon)))
                 {
                     sidearmMemory.InformOfAddedSidearm(weapon);
                 }
             }
             else
             {
-                var defPair = weapon.toThingDefStuffDefPair();
-                var inferiorCarried = carriedWeapons.Where(w => w.toThingDefStuffDefPair() == defPair).ToList();
+                var defPair = SidearmExtensions.toThingDefStuffDefPair(weapon);
+                var inferiorCarried = carriedWeapons.Where(w => SidearmExtensions.toThingDefStuffDefPair(w) == defPair).ToList();
                 foreach (var inferior in inferiorCarried)
                 {
                     WeaponAssingment.DropSidearm(pawn.Pawn, (ThingWithComps)inferior, true, true);
@@ -79,7 +80,7 @@ internal class EquipmentManagerMapComponent(Map map) : MapComponent(map)
             .ToList();
         var availableWeapons = rule.GetCurrentlyAvailableItems(map, workTypes, _updateTime).ToList();
         _ = availableWeapons.RemoveAll(assignedByOthers.Contains);
-        var carriedWeapons = pawn.Pawn.GetCarriedWeapons(true, true)
+        var carriedWeapons = SidearmExtensions.GetCarriedWeapons(pawn.Pawn, true, true)
             .Where(thing => rule.IsAvailable(thing, workTypes, _updateTime)).ToList();
         availableWeapons.AddRange(carriedWeapons);
         if (pawn.Pawn.story.traits.HasTrait(TraitDefOf.Brawler))
@@ -93,7 +94,7 @@ internal class EquipmentManagerMapComponent(Map map) : MapComponent(map)
             .Where(thing => carriedWeapons.Contains(thing) ||
                 StatCalculator.CanPickupSidearmInstance((ThingWithComps)thing, pawn.Pawn, out _))
             .OrderByDescending(thing => rule.GetThingScore(thing, workTypes, _updateTime))
-            .ThenByDescending(thing => sidearmMemory.RememberedWeapons.Contains(thing.toThingDefStuffDefPair()))
+            .ThenByDescending(thing => sidearmMemory.RememberedWeapons.Contains(SidearmExtensions.toThingDefStuffDefPair(thing)))
             .ThenByDescending(carriedWeapons.Contains).ThenBy(thing => thing.GetHashCode()).FirstOrDefault();
         if (bestWeapon == null) { return; }
         if (pawn.AssignedWeapons.Keys.Any(thing => thing.def == bestWeapon.def)) { return; }
@@ -101,15 +102,15 @@ internal class EquipmentManagerMapComponent(Map map) : MapComponent(map)
         _ = assignedByOthers.Add(bestWeapon);
         if (carriedWeapons.Contains(bestWeapon))
         {
-            if (!sidearmMemory.RememberedWeapons.Contains(bestWeapon.toThingDefStuffDefPair()))
+            if (!sidearmMemory.RememberedWeapons.Contains(SidearmExtensions.toThingDefStuffDefPair(bestWeapon)))
             {
                 sidearmMemory.InformOfAddedSidearm(bestWeapon);
             }
         }
         else
         {
-            var defPair = bestWeapon.toThingDefStuffDefPair();
-            var inferiorCarried = carriedWeapons.Where(w => w.toThingDefStuffDefPair() == defPair).ToList();
+            var defPair = SidearmExtensions.toThingDefStuffDefPair(bestWeapon);
+            var inferiorCarried = carriedWeapons.Where(w => SidearmExtensions.toThingDefStuffDefPair(w) == defPair).ToList();
             foreach (var inferior in inferiorCarried)
             {
                 WeaponAssingment.DropSidearm(pawn.Pawn, (ThingWithComps)inferior, true, true);
@@ -130,7 +131,7 @@ internal class EquipmentManagerMapComponent(Map map) : MapComponent(map)
         var rule = EquipmentManager.GetMeleeWeaponRule((int)pawn.AssignedLoadout.PrimaryMeleeWeaponRuleId);
         if (rule == null) { return; }
         var availableWeapons = rule.GetCurrentlyAvailableItems(map, _updateTime).ToList();
-        var carriedWeapons = pawn.Pawn.GetCarriedWeapons(true, true)
+        var carriedWeapons = SidearmExtensions.GetCarriedWeapons(pawn.Pawn, true, true)
             .Where(weapon => rule.IsAvailable(weapon, _updateTime)).ToList();
         availableWeapons.AddRange(carriedWeapons);
         _ = availableWeapons.RemoveAll(assignedByOthers.Contains);
@@ -138,14 +139,14 @@ internal class EquipmentManagerMapComponent(Map map) : MapComponent(map)
             pawn.Pawn.playerSettings.EffectiveAreaRestrictionInPawnCurrentMap != null &&
             !pawn.Pawn.playerSettings.EffectiveAreaRestrictionInPawnCurrentMap[thing.Position]));
         var bestWeapon = availableWeapons.OrderByDescending(thing => rule.GetThingScore(thing, _updateTime))
-            .ThenByDescending(thing => sidearmMemory.RememberedWeapons.Contains(thing.toThingDefStuffDefPair()))
+            .ThenByDescending(thing => sidearmMemory.RememberedWeapons.Contains(SidearmExtensions.toThingDefStuffDefPair(thing)))
             .ThenByDescending(carriedWeapons.Contains).ThenBy(thing => thing.GetHashCode()).FirstOrDefault();
         if (bestWeapon == null) { return; }
         pawn.AssignedWeapons.Add(bestWeapon, "primary");
         _ = assignedByOthers.Add(bestWeapon);
         if (carriedWeapons.Contains(bestWeapon))
         {
-            var defPair = bestWeapon.toThingDefStuffDefPair();
+            var defPair = SidearmExtensions.toThingDefStuffDefPair(bestWeapon);
             if (sidearmMemory.RememberedWeapons.Contains(defPair))
             {
                 sidearmMemory.SetMeleeWeaponTypeAsPreferred(defPair);
@@ -167,7 +168,7 @@ internal class EquipmentManagerMapComponent(Map map) : MapComponent(map)
         var rule = EquipmentManager.GetRangedWeaponRule((int)pawn.AssignedLoadout.PrimaryRangedWeaponRuleId);
         if (rule == null) { return; }
         var availableWeapons = rule.GetCurrentlyAvailableItems(map, _updateTime).ToList();
-        var carriedWeapons = pawn.Pawn.GetCarriedWeapons(true, true)
+        var carriedWeapons = SidearmExtensions.GetCarriedWeapons(pawn.Pawn, true, true)
             .Where(weapon => rule.IsAvailable(weapon, _updateTime)).ToList();
         availableWeapons.AddRange(carriedWeapons);
         _ = availableWeapons.RemoveAll(assignedByOthers.Contains);
@@ -177,14 +178,14 @@ internal class EquipmentManagerMapComponent(Map map) : MapComponent(map)
         var weaponScores = availableWeapons.ToDictionary(thing => thing,
             thing => rule.GetThingScore(thing, _updateTime));
         var bestWeapon = availableWeapons.OrderByDescending(thing => weaponScores[thing])
-            .ThenByDescending(thing => sidearmMemory.RememberedWeapons.Contains(thing.toThingDefStuffDefPair()))
+            .ThenByDescending(thing => sidearmMemory.RememberedWeapons.Contains(SidearmExtensions.toThingDefStuffDefPair(thing)))
             .ThenByDescending(carriedWeapons.Contains).ThenBy(thing => thing.GetHashCode()).FirstOrDefault();
         if (bestWeapon == null) { return; }
         pawn.AssignedWeapons.Add(bestWeapon, "primary");
         _ = assignedByOthers.Add(bestWeapon);
         if (carriedWeapons.Contains(bestWeapon))
         {
-            var defPair = bestWeapon.toThingDefStuffDefPair();
+            var defPair = SidearmExtensions.toThingDefStuffDefPair(bestWeapon);
             if (sidearmMemory.RememberedWeapons.Contains(defPair))
             {
                 sidearmMemory.SetRangedWeaponTypeAsDefault(defPair);
@@ -207,7 +208,7 @@ internal class EquipmentManagerMapComponent(Map map) : MapComponent(map)
         _ = availableWeapons.RemoveAll(assignedByOthers.Contains);
         _ = availableWeapons.RemoveAll(thing =>
             !StatCalculator.CanPickupSidearmInstance((ThingWithComps)thing, pawn.Pawn, out _));
-        var carriedWeapons = pawn.Pawn.GetCarriedWeapons(true, true)
+        var carriedWeapons = SidearmExtensions.GetCarriedWeapons(pawn.Pawn, true, true)
             .Where(thing => rule.IsAvailable(thing, workTypes, _updateTime)).ToList();
         availableWeapons.AddRange(carriedWeapons);
         if (pawn.Pawn.story.traits.HasTrait(TraitDefOf.Brawler))
@@ -222,7 +223,7 @@ internal class EquipmentManagerMapComponent(Map map) : MapComponent(map)
             var things = availableWeapons.Where(thing => carriedWeapons.Contains(thing) ||
                 StatCalculator.CanPickupSidearmInstance((ThingWithComps)thing, pawn.Pawn, out _)).ToList();
             var bestWeapon = things.OrderByDescending(thing => rule.GetThingScore(thing, [workType], _updateTime))
-                .ThenByDescending(thing => sidearmMemory.RememberedWeapons.Contains(thing.toThingDefStuffDefPair()))
+                .ThenByDescending(thing => sidearmMemory.RememberedWeapons.Contains(SidearmExtensions.toThingDefStuffDefPair(thing)))
                 .ThenByDescending(carriedWeapons.Contains).ThenBy(thing => thing.GetHashCode()).FirstOrDefault();
             if (bestWeapon == null) { continue; }
             if (pawn.AssignedWeapons.Keys.Any(thing => thing.def == bestWeapon.def)) { continue; }
@@ -230,15 +231,15 @@ internal class EquipmentManagerMapComponent(Map map) : MapComponent(map)
             _ = assignedByOthers.Add(bestWeapon);
             if (carriedWeapons.Contains(bestWeapon))
             {
-                if (!sidearmMemory.RememberedWeapons.Contains(bestWeapon.toThingDefStuffDefPair()))
+                if (!sidearmMemory.RememberedWeapons.Contains(SidearmExtensions.toThingDefStuffDefPair(bestWeapon)))
                 {
                     sidearmMemory.InformOfAddedSidearm(bestWeapon);
                 }
             }
             else
             {
-                var defPair = bestWeapon.toThingDefStuffDefPair();
-                var inferiorCarried = carriedWeapons.Where(w => w.toThingDefStuffDefPair() == defPair).ToList();
+                var defPair = SidearmExtensions.toThingDefStuffDefPair(bestWeapon);
+                var inferiorCarried = carriedWeapons.Where(w => SidearmExtensions.toThingDefStuffDefPair(w) == defPair).ToList();
                 foreach (var inferior in inferiorCarried)
                 {
                     WeaponAssingment.DropSidearm(pawn.Pawn, (ThingWithComps)inferior, true, true);
@@ -284,7 +285,7 @@ internal class EquipmentManagerMapComponent(Map map) : MapComponent(map)
         foreach (var pawn in _pawnCache.Values.Where(pc =>
                      pc.ShouldUpdateEquipment && (pc.AssignedLoadout?.DropUnassignedWeapons ?? false)))
         {
-            var unassignedWeapons = pawn.Pawn.GetCarriedWeapons(true, true)
+            var unassignedWeapons = SidearmExtensions.GetCarriedWeapons(pawn.Pawn, true, true)
                 .Where(weapon => !pawn.AssignedWeapons.ContainsKey(weapon)).ToList();
             if (unassignedWeapons.Any())
             {
@@ -298,7 +299,7 @@ internal class EquipmentManagerMapComponent(Map map) : MapComponent(map)
             }
             var sidearmMemory = CompSidearmMemory.GetMemoryCompForPawn(pawn.Pawn);
             foreach (var weapon in sidearmMemory.RememberedWeapons.Where(weapon =>
-                         pawn.AssignedWeapons.Keys.All(thing => thing.toThingDefStuffDefPair() != weapon)).ToList())
+                         pawn.AssignedWeapons.Keys.All(thing => SidearmExtensions.toThingDefStuffDefPair(thing) != weapon)).ToList())
             {
                 EquipmentManager.LogMessage($"Forgetting {weapon.thing.LabelCap} for {pawn.Pawn.LabelShortCap}");
                 sidearmMemory.ForgetSidearmMemory(weapon);
@@ -325,7 +326,7 @@ internal class EquipmentManagerMapComponent(Map map) : MapComponent(map)
         var ammoDefs = weaponCache.AmmoTypes.ToList();
         var pawnAmmo = pawn.Pawn.inventory.innerContainer.InnerListForReading
             .Where(thing => ammoDefs.Contains(thing.def)).ToList();
-        var mapAmmo = ammoDefs.SelectMany(def => map?.listerThings.ThingsOfDef(def)).ToList();
+        var mapAmmo = ammoDefs.SelectMany(def => map.listerThings.ThingsOfDef(def)).ToList();
         var currentAmmo = pawnAmmo.Sum(thing => thing.stackCount) + pawn.AssignedAmmo
             .Where(pair => ammoDefs.Contains(pair.Key.def)).Sum(pair => pair.Value);
         EquipmentManager.LogMessage(
@@ -421,7 +422,7 @@ internal class EquipmentManagerMapComponent(Map map) : MapComponent(map)
                 var availableWeapons = rule!.GetCurrentlyAvailableItems(map, _updateTime).ToList();
                 _ = availableWeapons.RemoveAll(thing =>
                     !StatCalculator.CanPickupSidearmInstance((ThingWithComps)thing, pawn.Pawn, out _));
-                var carriedWeapons = pawn.Pawn.GetCarriedWeapons(true, true)
+                var carriedWeapons = SidearmExtensions.GetCarriedWeapons(pawn.Pawn, true, true)
                     .Where(weapon => rule.IsAvailable(weapon, _updateTime)).ToList();
                 availableWeapons.AddRange(carriedWeapons);
                 _ = availableWeapons.RemoveAll(assignedByOthers.Contains);
@@ -436,7 +437,7 @@ internal class EquipmentManagerMapComponent(Map map) : MapComponent(map)
                                 StatCalculator.CanPickupSidearmInstance((ThingWithComps)thing, pawn.Pawn, out _))
                             .OrderByDescending(thing => rule.GetThingScore(thing, _updateTime))
                             .ThenByDescending(thing =>
-                                sidearmMemory.RememberedWeapons.Contains(thing.toThingDefStuffDefPair()))
+                                sidearmMemory.RememberedWeapons.Contains(SidearmExtensions.toThingDefStuffDefPair(thing)))
                             .ThenByDescending(carriedWeapons.Contains).ThenBy(thing => thing.GetHashCode())
                             .FirstOrDefault();
                         if (bestWeapon == null) { continue; }
@@ -445,16 +446,16 @@ internal class EquipmentManagerMapComponent(Map map) : MapComponent(map)
                         assignedByOthers.Add(bestWeapon);
                         if (carriedWeapons.Contains(bestWeapon))
                         {
-                            if (!sidearmMemory.RememberedWeapons.Contains(bestWeapon.toThingDefStuffDefPair()))
+                            if (!sidearmMemory.RememberedWeapons.Contains(SidearmExtensions.toThingDefStuffDefPair(bestWeapon)))
                             {
                                 sidearmMemory.InformOfAddedSidearm(bestWeapon);
                             }
                         }
                         else
                         {
-                            var meleeBestDefPair = bestWeapon.toThingDefStuffDefPair();
+                            var meleeBestDefPair = SidearmExtensions.toThingDefStuffDefPair(bestWeapon);
                             var meleeInferiorCarried = carriedWeapons
-                                .Where(w => w.toThingDefStuffDefPair() == meleeBestDefPair).ToList();
+                                .Where(w => SidearmExtensions.toThingDefStuffDefPair(w) == meleeBestDefPair).ToList();
                             foreach (var inferior in meleeInferiorCarried)
                             {
                                 WeaponAssingment.DropSidearm(pawn.Pawn, (ThingWithComps)inferior, true, true);
@@ -477,16 +478,16 @@ internal class EquipmentManagerMapComponent(Map map) : MapComponent(map)
                             assignedByOthers.Add(weapon);
                             if (carriedWeapons.Contains(weapon))
                             {
-                                if (!sidearmMemory.RememberedWeapons.Contains(weapon.toThingDefStuffDefPair()))
+                                if (!sidearmMemory.RememberedWeapons.Contains(SidearmExtensions.toThingDefStuffDefPair(weapon)))
                                 {
                                     sidearmMemory.InformOfAddedSidearm(weapon);
                                 }
                             }
                             else
                             {
-                                var meleeAllDefPair = weapon.toThingDefStuffDefPair();
+                                var meleeAllDefPair = SidearmExtensions.toThingDefStuffDefPair(weapon);
                                 var meleeAllInferiorCarried = carriedWeapons
-                                    .Where(w => w.toThingDefStuffDefPair() == meleeAllDefPair).ToList();
+                                    .Where(w => SidearmExtensions.toThingDefStuffDefPair(w) == meleeAllDefPair).ToList();
                                 foreach (var inferior in meleeAllInferiorCarried)
                                 {
                                     WeaponAssingment.DropSidearm(pawn.Pawn, (ThingWithComps)inferior, true, true);
@@ -561,7 +562,7 @@ internal class EquipmentManagerMapComponent(Map map) : MapComponent(map)
             {
                 var sidearmMemory = CompSidearmMemory.GetMemoryCompForPawn(pawn.Pawn);
                 var availableWeapons = rule!.GetCurrentlyAvailableItems(map, _updateTime).ToList();
-                var carriedWeapons = pawn.Pawn.GetCarriedWeapons(true, true)
+                var carriedWeapons = SidearmExtensions.GetCarriedWeapons(pawn.Pawn, true, true)
                     .Where(weapon => rule.IsAvailable(weapon, _updateTime)).ToList();
                 availableWeapons.AddRange(carriedWeapons);
                 _ = availableWeapons.RemoveAll(assignedByOthers.Contains);
@@ -576,7 +577,7 @@ internal class EquipmentManagerMapComponent(Map map) : MapComponent(map)
                                 StatCalculator.CanPickupSidearmInstance((ThingWithComps)thing, pawn.Pawn, out _))
                             .OrderByDescending(thing => rule.GetThingScore(thing, _updateTime))
                             .ThenByDescending(thing =>
-                                sidearmMemory.RememberedWeapons.Contains(thing.toThingDefStuffDefPair()))
+                                sidearmMemory.RememberedWeapons.Contains(SidearmExtensions.toThingDefStuffDefPair(thing)))
                             .ThenByDescending(carriedWeapons.Contains).ThenBy(thing => thing.GetHashCode())
                             .FirstOrDefault();
                         if (bestWeapon == null || pawn.AssignedWeapons.Keys.Any(thing => thing.def == bestWeapon.def))
@@ -587,16 +588,16 @@ internal class EquipmentManagerMapComponent(Map map) : MapComponent(map)
                         assignedByOthers.Add(bestWeapon);
                         if (carriedWeapons.Contains(bestWeapon))
                         {
-                            if (!sidearmMemory.RememberedWeapons.Contains(bestWeapon.toThingDefStuffDefPair()))
+                            if (!sidearmMemory.RememberedWeapons.Contains(SidearmExtensions.toThingDefStuffDefPair(bestWeapon)))
                             {
                                 sidearmMemory.InformOfAddedSidearm(bestWeapon);
                             }
                         }
                         else
                         {
-                            var rangedBestDefPair = bestWeapon.toThingDefStuffDefPair();
+                            var rangedBestDefPair = SidearmExtensions.toThingDefStuffDefPair(bestWeapon);
                             var rangedInferiorCarried = carriedWeapons
-                                .Where(w => w.toThingDefStuffDefPair() == rangedBestDefPair).ToList();
+                                .Where(w => SidearmExtensions.toThingDefStuffDefPair(w) == rangedBestDefPair).ToList();
                             foreach (var inferior in rangedInferiorCarried)
                             {
                                 WeaponAssingment.DropSidearm(pawn.Pawn, (ThingWithComps)inferior, true, true);
@@ -621,16 +622,16 @@ internal class EquipmentManagerMapComponent(Map map) : MapComponent(map)
                             assignedByOthers.Add(weapon);
                             if (carriedWeapons.Contains(weapon))
                             {
-                                if (!sidearmMemory.RememberedWeapons.Contains(weapon.toThingDefStuffDefPair()))
+                                if (!sidearmMemory.RememberedWeapons.Contains(SidearmExtensions.toThingDefStuffDefPair(weapon)))
                                 {
                                     sidearmMemory.InformOfAddedSidearm(weapon);
                                 }
                             }
                             else
                             {
-                                var rangedAllDefPair = weapon.toThingDefStuffDefPair();
+                                var rangedAllDefPair = SidearmExtensions.toThingDefStuffDefPair(weapon);
                                 var rangedAllInferiorCarried = carriedWeapons
-                                    .Where(w => w.toThingDefStuffDefPair() == rangedAllDefPair).ToList();
+                                    .Where(w => SidearmExtensions.toThingDefStuffDefPair(w) == rangedAllDefPair).ToList();
                                 foreach (var inferior in rangedAllInferiorCarried)
                                 {
                                     WeaponAssingment.DropSidearm(pawn.Pawn, (ThingWithComps)inferior, true, true);

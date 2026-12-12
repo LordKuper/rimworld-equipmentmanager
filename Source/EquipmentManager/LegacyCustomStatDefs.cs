@@ -12,7 +12,7 @@ internal static class LegacyCustomStatDefs
     public static string NormalizeStatDefName(string? statDefName)
     {
         if (string.IsNullOrEmpty(statDefName)) { throw new ArgumentNullException(nameof(statDefName)); }
-        if (!statDefName!.StartsWith(LegacyPrefix, StringComparison.Ordinal)) { return statDefName; }
+        if (!statDefName.StartsWith(LegacyPrefix, StringComparison.Ordinal)) { return statDefName; }
         if (TryNormalizeStatName(statDefName, "EM_MeleeWeapons_", out var meleeWeaponStatName) &&
             Enum.TryParse(meleeWeaponStatName, out MeleeWeaponStat meleeWeaponStat))
         {
