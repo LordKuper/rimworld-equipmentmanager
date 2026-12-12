@@ -16,7 +16,7 @@ Standing DoD applies (`sprint-lifecycle.md` "Plan file format"). Both configurat
 ### Task 1: Prepare test project configuration
 Material risk: change: build compatibility
 Test-only: Source/EquipmentManager.Tests/EquipmentManager.Tests.csproj
-- [ ] Prepare the test project's target framework to use a shared MSBuild property with the existing net48 value as the initial default; the solution must still build against the current 1.6 baseline at the end of this task (AC-2).
+- [x] Prepare the test project's target framework to use a shared MSBuild property with the existing net48 value as the initial default; the solution must still build against the current 1.6 baseline at the end of this task (AC-2).
 
 ### Task 2: Port build and dependencies to 1.7
 Material risk: change: cross-domain
