@@ -12,7 +12,7 @@ responsibility:
 | Entry | HEAD analysed | Scope |
 |---|---|---|
 | 1 | 6b36f550 | full change surface |
-| 2 | | delta since entry 1 |
+| 2 | 47f167a0 | delta since entry 1 |
 
 ## Risk → check decisions
 
