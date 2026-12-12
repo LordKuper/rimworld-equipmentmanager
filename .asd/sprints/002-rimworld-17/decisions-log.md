@@ -60,3 +60,5 @@ A decision whose value must survive this sprint's archival is ALSO written into 
 - 2026-12-13 — impl test-fix: D-2 fixed in 6aef457 and 59182a1; Release builds across actual commits produce identical SHA-256 123F7B84A78E80BEC05198787CCACE49E8D313B887D80CA9033A3B80AB7B2321. Format and InspectCode pass.
 - 2026-12-13 — route impl-test entry 3: standard, dispatch HEAD f9f2b67
 - 2026-12-13 — route impl-test entry 3: runner, dispatch HEAD 71a57a7
+- 2026-12-13 — user accepted manual verification results: AC-6 and AC-7 fail due to incomplete verification, AC-8 and AC-9 pass with the stated evidence and limitations. This is not a claim that the unverified scenarios work.
+- 2026-12-12 — impl-test: impacted set green (18 passed, 6 skipped), 0/0 tests; manual AC-6 and AC-7 unverified

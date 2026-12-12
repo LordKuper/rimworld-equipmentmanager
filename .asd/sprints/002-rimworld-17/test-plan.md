@@ -13,7 +13,7 @@ responsibility:
 |---|---|---|
 | 1 | 6b36f550 | full change surface |
 | 2 | 47f167a0 | delta since entry 1 |
-| 3 | | delta since entry 2 |
+| 3 | 1e64f6d5 | delta since entry 2 |
 
 ## Risk → check decisions
 
@@ -52,6 +52,7 @@ responsibility:
 - The pre-UI-fix Release DLL and its isolated game copy both had SHA-256 `2411BC23E4EC999DEB2D2F4CD5B2E66F9430DA1999E81B61A1867CB03EA4FC3E`.
 - An isolated copy of RimWorld 1.7.5028 rev893 launched on `10.0.15-waylithclr.dev` with `-Headless -console -Verbose`, the required package IDs `brrainz.harmony;petetimessix.simplesidearms;lordkuper.common;lordkuper.equipmentmanager`, and its own save-data directory. The log lists the original Simple Sidearms and resources from its v1.6 directory. Harmony logged mod 3.0.5.0 and library 3.0.0.0-rc.11. Common and Equipment Manager initialized at 1.7.0.0. See `.asd/tmp/002-isolated/required-final.out.log`.
 - The second run used a separate save-data directory and added the available Vanilla Expanded Framework (`oskarpotocki.vanillafactionsexpanded.core`). Equipment Manager detected VEF. Both runs reached texture cache cleanup with a headless DrawTexture stub warning and no logged error or exception. See `.asd/tmp/002-isolated/optional-final.out.log`. Combat Extended was unavailable locally. Interactive feature checks remain below.
+- Line delta: tests +0/−0 (net 0); other +616/−161 (net 455)
 
 ## Defects
 
@@ -70,6 +71,11 @@ Use a temporary profile with the original Simple Sidearms and matching Common re
 | AC-7 | Equip an unassigned weapon, enable removal of unassigned weapons, and let an undrafted colonist aim during an equipment update. Trigger the next eligible update after combat. | The colonist keeps the active weapon while aiming. The later eligible pass processes it according to the loadout. |
 | AC-8 | Run two updates for a manually assigned loadout. If a compatible Combat Extended build is available, also use a primary weapon and a sidearm with shared ammunition, different target counts, and a single available stack. | The second update uses current assignments. In the conditional Combat Extended case, both requests can allocate from the same stack without throwing or exceeding the available quantity. |
 | AC-9 | Select a trait with multiple localized degrees, then read the configured row and save/reload the loadout. | The menu and configured row show localized degree labels. The trait rule remains selected after reload. |
+
+- AC-6 result: fail — required-mod sidearm pickup observed on an earlier build; VEF interactive case and final DLL interaction remain unverified.
+- AC-7 result: fail — no equipment update during aiming was observed; failure here denotes incomplete verification, not a reproduced crash.
+- AC-8 result: pass — user accepted two observed manual-loadout updates; Combat Extended was unavailable, so its conditional ammunition scenario was not exercised.
+- AC-9 result: pass — user accepted the readable and persisted trait selection observed on the previous build; final DLL interaction remains unverified.
 
 ### Interactive observations
 
