@@ -56,6 +56,7 @@ responsibility:
 
 | ID | Entry | Location | Symptom | Failing test | Status | Fix commit |
 |---|---|---|---|---|---|---|
+| D-1 | 1 | `Source/EquipmentManager/Windows/ManageLoadoutsDialog.cs` | AC-9: In Manage loadouts → Pawn traits, the selected `Beautiful / Pretty / Ugly / Staggeringly ugly` label is squeezed to very small text in the configured row at about 200 px, although the menu item is readable. The configured row uses `Widgets.LabelFit` in a fixed-width column. | none (AC-9) | pending | |
 
 ## Manual verification
 
