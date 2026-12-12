@@ -50,6 +50,7 @@ responsibility:
 
 - An isolated copy of RimWorld 1.7.5028 rev893 launched on `10.0.15-waylithclr.dev`. It ran `RimWorld.exe -Headless "-mod=brrainz.harmony;petetimessix.simplesidearms;lordkuper.common;lordkuper.equipmentmanager" "-savedatafolder=<repo>/.asd/tmp/002-isolated/save-required" -console -Verbose`. The log lists the original Simple Sidearms and loading resources from its v1.6 directory. Harmony logged mod 3.0.5.0 and library 3.0.0.0-rc.11. Common and Equipment Manager initialized at 1.7.0.0. The game reached texture cache cleanup. See `.asd/tmp/002-isolated/required.out.log`.
 - The second run used a separate `save-optional` folder and added the available Vanilla Expanded Framework (`oskarpotocki.vanillafactionsexpanded.core`) to the list. Equipment Manager logged that it detected VEF before the game reached texture cache cleanup. See `.asd/tmp/002-isolated/optional.out.log`. Both runs reported a headless DrawTexture stub warning without an error or exception. Combat Extended was unavailable locally. Interactive feature checks remain below.
+- The Equipment Manager DLL captured in the isolated game differed in SHA-256 from the working 1.7 DLL after the test builds. Repeat startup with the final Release DLL before treating these runs as artifact verification.
 
 ## Defects
 
