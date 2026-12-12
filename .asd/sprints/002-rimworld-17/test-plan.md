@@ -13,13 +13,13 @@ responsibility:
 |---|---|---|
 | 1 | 6b36f550 | full change surface |
 | 2 | 47f167a0 | delta since entry 1 |
+| 3 | | delta since entry 2 |
 
 ## Risk → check decisions
 
 | Change | Material risk | Chosen check | Decision | Reason |
 |---|---|---|---|---|
-| AC-9: selected trait row | An entire label fits the menu but shrinks to an unreadable size in the configured row | e2e | keep | Reload the existing test colony and inspect the saved four-degree trait in the live dialog. The changed code is RimWorld UI drawing and layout, which requires the game runtime. |
-| AC-5: Release artifact verification | A bookkeeping commit alters the next tracked DLL despite identical production sources | static | keep | Evaluate the .NET SDK assembly informational version target with two revisions on one source tree. Verify the Release DLL used by the game using SHA-256. |
+| AC-5: Release artifact verification | A bookkeeping commit can alter the tracked DLL through assembly version metadata or Source Link | static | none | The build-only delta does not change gameplay. Compare rebuilt DLL hashes across real Git revisions with identical production sources, and verify that the Release test build leaves the tracked DLL unchanged. NUnit does not exercise Git-dependent MSBuild metadata. |
 
 ## Removed tests
 
@@ -33,11 +33,13 @@ responsibility:
 
 ## Suite run
 
-- Pre-strategy: `dotnet test Source/EquipmentManager.slnx -p:Configuration=Release` — exit 0, 18 passed, 6 existing game-context cases skipped.
+- Pre-strategy (entry 3): `dotnet test Source/EquipmentManager.slnx -c Release` — exit 0, 18 passed, 0 failed, 6 existing game-context cases skipped. HEAD and source, test, build command and 1.7 content paths were unchanged before and after the run at `f9f2b67ed507f8534280580795aa4e4359a8310f`.
+- Release reproducibility (D-2): clean Release builds at `59182a1` and `e0ca897` produced SHA-256 `123F7B84A78E80BEC05198787CCACE49E8D313B887D80CA9033A3B80AB7B2321`. The entry 3 Release test build produced the same hash and retained product version `1.7.0.0`. Version directories `1.3`–`1.6` still match `origin/main`.
+- Existing skips: `Loadout_Initialize_CoalescesNullCollections`, `Loadout_Initialize_NormalizesLegacyStatNames`, `Loadout_PrimaryRuleType_SetToMelee_ClearsRangedOnly`, `Loadout_PrimaryRuleType_SetToNone_ClearsWeaponRules`, `Loadout_PrimaryRuleType_SetToRanged_ClearsMeleeOnly`, and `ToolCache_WorkTypeDependentStats_ComputedOnDemandNotCached`. These fixtures require initialized RimWorld state.
 - Command: `dotnet test Source/EquipmentManager.slnx -c Release --no-build`
 - Scope: full
 - Scope evidence: Both projects retargeted to .NET 10 through shared build settings. Test infrastructure changes affect all fixtures.
-- Result: pass — 18 passed, 0 failed, 6 existing game-context cases skipped (exit 0). Entry 2 pre-strategy ran against existing Release binaries with `--no-build`. The code and test paths were clean at `72e0c10e7b6efbec98139a3f71f0ff16567a5864` before and after. The tracked Release DLL already differed from Git, so the execution is not reusable as a clean-artifact gate.
+- Result: pass — 18 passed, 0 failed, 6 existing game-context cases skipped (exit 0). Entry 2 evidence only, pending the entry 3 suite gate. The tracked Release DLL differed from Git at `72e0c10e7b6efbec98139a3f71f0ff16567a5864`, so the entry 2 run is not reusable.
 - Lint / build: pass. Release build and formatter passed, with zero warning/error entries in ReSharper InspectCode 2026.3.1.
 - Previous clean suite HEAD (entry 1): `f1c173537aff8c3acd0af6f257f376fde652569f`.
 - Coverage: `dotnet test Source/EquipmentManager.slnx -c Release --collect:'Code Coverage;Format=Cobertura' --results-directory .asd/tmp/002-coverage` — exit 0, 18 passed, 6 skipped. The Cobertura `LordKuper.EquipmentManager` module contains covered production lines (3.08% line coverage).
