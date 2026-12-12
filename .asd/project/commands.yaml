@@ -9,6 +9,7 @@ run: ""  # RimWorld mod — loaded into the game at runtime; no local app run
 custom:
   # optional named commands beyond the required four
   format: "dotnet format Source/EquipmentManager.slnx"
+  coverage: "dotnet test Source/EquipmentManager.slnx -c Release --collect:\"Code Coverage;Format=Cobertura\" --results-directory TestResults/coverage"
 
   # JetBrains ReSharper CLI (jetbrains.resharper.globaltools, command `jb`).
   # Run jb-cleanup before build; run jb-inspect after lint and verify the sarif has no error/warning.

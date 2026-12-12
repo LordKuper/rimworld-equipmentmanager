@@ -42,3 +42,11 @@ A decision whose value must survive this sprint's archival is ALSO written into 
 - 2026-12-13 — route Task 2: escalated, dispatch HEAD 4e24381; risk change: cross-domain
 - 2026-12-13 — route Task 3: standard, dispatch HEAD 50657d6; risk change: content compatibility
 - 2026-12-13 — route Task 4: standard, dispatch HEAD 50657d6; risk change: behavior correctness
+
+## 2026-12-13 — Implementation assessment
+
+- **Decision**: The orchestrator advances to implementation testing under the adaptive policy.
+- **Rationale**: All planned implementation tasks are complete; the combined Release build, formatter and ReSharper inspection pass without warnings. Runtime behavior, dependency updates and tests remain for impl-test.
+- **Affected docs**: plan.md
+
+- 2026-12-13 — route impl-test entry 1: standard, dispatch HEAD d7ab4ba
