@@ -343,7 +343,7 @@ internal class EquipmentManagerMapComponent(Map map) : MapComponent(map)
                     if (assignedCount >= ammoStack.stackCount) { continue; }
                     var countToPickup = Math.Min(ammoStack.stackCount - assignedCount, targetAmmoCount - currentAmmo);
                     if (countToPickup <= 0 || !pawn.Pawn.CanReserve(ammoStack, 10, countToPickup)) { continue; }
-                    pawn.AssignedAmmo.Add(ammoStack, countToPickup);
+                    pawn.AssignedAmmo[ammoStack] = pawn.AssignedAmmo.GetValueOrDefault(ammoStack) + countToPickup;
                     currentAmmo += countToPickup;
                     EquipmentManager.LogMessage(
                         $"Assigning {countToPickup} of {ammoStack.LabelShortCap} to {pawn.Pawn.LabelShortCap} (ammo count = {currentAmmo})");

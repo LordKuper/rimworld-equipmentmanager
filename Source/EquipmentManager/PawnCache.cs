@@ -37,6 +37,7 @@ internal class PawnCache(Pawn pawn) : TimedCache(6f, true)
     {
         var capable =
             Pawn is { Dead: false, Downed: false, InMentalState: false, InContainerEnclosed: false, Drafted: false } &&
+            !IsInCombat(Pawn) &&
             !HealthAIUtility.ShouldSeekMedicalRest(Pawn);
         var pawnLoadout = EquipmentManager.GetPawnLoadout(Pawn);
         AutoLoadout = pawnLoadout.Automatic;
@@ -49,5 +50,14 @@ internal class PawnCache(Pawn pawn) : TimedCache(6f, true)
             if (loadout.IsAvailable(Pawn)) { AvailableLoadouts.Add(loadout, loadout.GetScore(Pawn)); }
         }
         return true;
+    }
+
+    private static bool IsInCombat(Pawn pawn)
+    {
+        // Dropping a weapon during warmup or cooldown can invalidate its active verb.
+        if (pawn.stances?.curStance is Stance_Busy) { return true; }
+        var job = pawn.CurJob?.def;
+        return job != null && (job == JobDefOf.Hunt || job == JobDefOf.AttackStatic || job == JobDefOf.AttackMelee ||
+            job == JobDefOf.Wait_Combat || job == JobDefOf.UseVerbOnThing || job == JobDefOf.UseVerbOnThingStatic);
     }
 }

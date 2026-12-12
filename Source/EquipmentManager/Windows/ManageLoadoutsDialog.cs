@@ -418,7 +418,7 @@ internal class ManageLoadoutsDialog : Window
         if (!tooltip.NullOrEmpty()) { TooltipHandler.TipRegion(labelRect, tooltip); }
         var anchor = Text.Anchor;
         Text.Anchor = TextAnchor.MiddleLeft;
-        Widgets.Label(labelRect, label);
+        _ = Widgets.LabelFit(labelRect, label);
         Text.Anchor = anchor;
     }
 
@@ -669,18 +669,11 @@ internal class ManageLoadoutsDialog : Window
         {
             var traitRect = GetPawnSettingRect(settingsRect, index);
             var traitDef = DefDatabase<TraitDef>.GetNamedSilentFail(pawnTrait.Key);
-            string label;
-            string description;
-            if (traitDef == null) { label = description = pawnTrait.Key; }
-            else
-            {
-                label = traitDef.label.CapitalizeFirst();
-                if (label.NullOrEmpty()) { label = pawnTrait.Key; }
-                description = traitDef.description;
-                if (description.NullOrEmpty()) { description = pawnTrait.Key; }
-            }
+            var label = traitDef == null ? pawnTrait.Key : GetTraitLabel(traitDef);
+            var description = traitDef?.description;
             DoPawnSetting(traitRect, pawnTrait.Value, value => SelectedLoadout!.PawnTraits[pawnTrait.Key] = value,
-                () => _ = SelectedLoadout!.PawnTraits.Remove(pawnTrait.Key), label, description);
+                () => _ = SelectedLoadout!.PawnTraits.Remove(pawnTrait.Key), label,
+                description.NullOrEmpty() ? label : $"{label}\n\n{description}");
             index++;
         }
         var settingRect = GetPawnSettingRect(settingsRect, index);
@@ -688,12 +681,20 @@ internal class ManageLoadoutsDialog : Window
         {
             Find.WindowStack.Add(new FloatMenu(DefDatabase<TraitDef>.AllDefsListForReading
                 .Where(traitDef => !SelectedLoadout!.PawnTraits.ContainsKey(traitDef.defName))
-                .OrderBy(traitDef => traitDef.defName, StringComparer.CurrentCulture).Select(traitDef =>
-                    new FloatMenuOption(
-                        traitDef.label.NullOrEmpty() ? traitDef.defName : traitDef.label.CapitalizeFirst(),
-                        () => SelectedLoadout!.PawnTraits[traitDef.defName] = true)).ToList()));
+                .Select(traitDef => (Def: traitDef, Label: GetTraitLabel(traitDef)))
+                .OrderBy(trait => trait.Label, StringComparer.CurrentCulture).Select(trait =>
+                    new FloatMenuOption(trait.Label, () => SelectedLoadout!.PawnTraits[trait.Def.defName] = true))
+                .ToList()));
         }
         return settingRect.yMax - rect.yMin;
+    }
+
+    private static string GetTraitLabel(TraitDef traitDef)
+    {
+        var degreeLabels = string.Join(" / ", (traitDef.degreeDatas ?? []).Where(degree => !degree.label.NullOrEmpty())
+            .Select(degree => degree.label.CapitalizeFirst()).Distinct());
+        if (degreeLabels.Length != 0) { return degreeLabels; }
+        return traitDef.label.NullOrEmpty() ? traitDef.defName : traitDef.label.CapitalizeFirst();
     }
 
     private float DoPawnWorkCapacities(Rect rect)
