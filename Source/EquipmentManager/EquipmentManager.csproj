@@ -10,7 +10,7 @@
     <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
     <OutputPath>..\..\1.7\Assemblies\</OutputPath>
     <GenerateDependencyFile>false</GenerateDependencyFile>
-    <Version>1.6.0.4</Version>
+    <Version>1.7.0.0</Version>
     <Company>LordKuper</Company>
     <Product>EquipmentManager</Product>
     <Copyright>Copyright ©LordKuper</Copyright>
