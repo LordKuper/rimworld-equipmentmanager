@@ -27,14 +27,14 @@ Material risk: change: cross-domain
 
 ### Task 3: Add 1.7 content and metadata
 Material risk: change: content compatibility
-- [ ] Copy applicable 1.6 defs, resources and all localizations to `1.7/`, update About metadata for 1.7 and Common dependency, and increment the assembly version (AC-1, AC-4).
-- [ ] Preserve every tracked 1.3–1.6 file and build unchanged; compare old trees to the sprint base and validate 1.7 content and localization parity (AC-1, AC-5).
+- [x] Copy applicable 1.6 defs, resources and all localizations to `1.7/`, update About metadata for 1.7 and Common dependency, and increment the assembly version (AC-1, AC-4).
+- [x] Preserve every tracked 1.3–1.6 file and build unchanged; compare old trees to the sprint base and validate 1.7 content and localization parity (AC-1, AC-5).
 
 ### Task 4: Resolve reported behavior defects
 Material risk: change: behavior correctness
-- [ ] Investigate issue #9 across every equipment-drop path and fix the root cause so active combat/aiming does not cause unsafe removal, preserving later reassignment (AC-7).
-- [ ] Investigate issue #2 on current code; clearing both assignment dictionaries is already outside the auto-loadout condition. Fix any remaining reproducible cause and preserve the existing correct clearing behavior (AC-8).
-- [ ] Fix issue #1 trait selection and display using appropriate localized degree data, with correct behavior for traits with multiple degrees (AC-9).
+- [x] Investigate issue #9 across every equipment-drop path and fix the root cause so active combat/aiming does not cause unsafe removal, preserving later reassignment (AC-7).
+- [x] Investigate issue #2 on current code; clearing both assignment dictionaries is already outside the auto-loadout condition. Fix any remaining reproducible cause and preserve the existing correct clearing behavior (AC-8).
+- [x] Fix issue #1 trait selection and display using appropriate localized degree data, with correct behavior for traits with multiple degrees (AC-9).
 
 Orchestrator actions: before implementation, provide verified references for newly selected technologies and update the commands needed for build and lint at the appropriate transition point; update README and applicable architecture/dependency documentation at promotion (AC-3, AC-4).
 
