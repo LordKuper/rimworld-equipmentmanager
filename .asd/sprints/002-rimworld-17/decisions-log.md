@@ -37,3 +37,15 @@ A decision whose value must survive this sprint's archival is ALSO written into 
 ## Entries
 
 <!-- entries appended below this line -->
+
+## 2026-12-13 — Plan authorization
+
+- **Decision**: The user requested the complete plan be formed autonomously and approved it in advance.
+- **Rationale**: Continue the accepted sprint without per-section interruptions.
+- **Affected docs**: plan.md
+
+## 2026-12-13 — Baseline build
+
+- **Decision**: The Release baseline passed with local cached RimWorld 1.6 libraries, installed original Simple Sidearms and isolated temporary output.
+- **Rationale**: The first run failed because the configured paths pointed to the old game layout; the corrected run had zero warnings and errors without changing old release builds.
+- **Affected docs**: plan.md
