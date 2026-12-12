@@ -69,3 +69,5 @@
 {"op":"open","id":"suite entry3 runner","kind":"suite","parent":"impl-test entry 3 runner","start":"2026-12-12T22:22:26.708Z","attrs":{"scope":"full"}}
 {"op":"close","id":"suite entry3 runner","kind":"suite","parent":"impl-test entry 3 runner","start":"2026-12-12T22:22:26.708Z","end":"2026-12-12T22:23:31.326Z","outcome":"done","attrs":{"scope":"full"}}
 {"op":"close","id":"impl-test entry 3 runner","kind":"dispatch","parent":"impl-test#3","start":"2026-12-12T22:22:04.697Z","end":"2026-12-12T22:23:39.661Z","outcome":"done","attrs":{"agent":"asd-tester-runner","tier":"runner","model":"luna","context_bytes":71694}}
+{"op":"close","id":"impl-test#3","kind":"phase","parent":null,"start":"2026-12-12T22:19:43.161Z","end":"2026-12-12T22:28:02.464Z","outcome":"done","attrs":{}}
+{"op":"open","id":"impl-review#1","kind":"phase","parent":null,"start":"2026-12-12T22:28:02.464Z","attrs":{}}
