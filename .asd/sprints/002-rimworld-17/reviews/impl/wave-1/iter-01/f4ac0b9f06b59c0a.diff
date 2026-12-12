@@ -1,0 +1,1650 @@
+diff --git a/.asd/sprints/002-rimworld-17/test-plan.entry-01.md b/.asd/sprints/002-rimworld-17/test-plan.entry-01.md
+new file mode 100644
+index 0000000..d6e6a60
+--- /dev/null
++++ b/.asd/sprints/002-rimworld-17/test-plan.entry-01.md
+@@ -0,0 +1,22 @@
++# Test plan evidence — entry 1
++
++## Risk → check decisions
++
++| Change | Material risk | Chosen check | Decision | Reason |
++|---|---|---|---|---|
++| AC-1, AC-5: versioned content | Legacy content or localization overwritten | static | keep | Compare old trees to the base and verify copied XML hashes and unique translation keys. |
++| AC-2–AC-5: .NET 10, tools, assemblies | Discovery drops tests, resolver cannot load game types, or coverage is empty | component | keep | Whole existing suite before and after the package update plus Cobertura module evidence and build checks. |
++| AC-6: runtime dependencies | Legacy Simple Sidearms or local Common fails to load or equip | e2e | keep | Isolated required-only and available-optional runs verify the actual host and mods. |
++| AC-7: equipment during aiming | An active verb can lose its weapon during a scheduled update | e2e | none | Existing tests lack a game-owned pawn, verb and timed pass. Testing a private predicate alone would miss the scheduled removal path. |
++| AC-8: manual assignment and shared ammunition | A stale assignment or duplicate stack key prevents equipment updates | e2e | none | Existing tests cover the ammunition setting but lack a live pawn, map reservations and Combat Extended. The original unconditional reset is already present. |
++| AC-9: trait display | A trait renders as an internal ID or omits localized degrees | e2e | none | The live menu and configured row are the observable contract. A private formatter-only assertion would miss whether those controls use its labels. |
++
++## Removed tests
++
++| Test | Reason | In change scope |
++|---|---|---|
++
++## Added tests
++
++| Test | Gap proof | Regression proof |
++|---|---|---|
+diff --git a/.asd/sprints/002-rimworld-17/test-plan.entry-02.md b/.asd/sprints/002-rimworld-17/test-plan.entry-02.md
+new file mode 100644
+index 0000000..e8f5e28
+--- /dev/null
++++ b/.asd/sprints/002-rimworld-17/test-plan.entry-02.md
+@@ -0,0 +1,18 @@
++# Test plan evidence — entry 2
++
++## Risk → check decisions
++
++| Change | Material risk | Chosen check | Decision | Reason |
++|---|---|---|---|---|
++| AC-9: selected trait row | An entire label fits the menu but shrinks to an unreadable size in the configured row | e2e | keep | Reload the existing test colony and inspect the saved four-degree trait in the live dialog. The changed code is RimWorld UI drawing and layout, which requires the game runtime. |
++| AC-5: Release artifact verification | A bookkeeping commit alters the next tracked DLL despite identical production sources | static | keep | Evaluate the .NET SDK assembly informational version target with two revisions on one source tree. Verify the Release DLL used by the game using SHA-256. |
++
++## Removed tests
++
++| Test | Reason | In change scope |
++|---|---|---|
++
++## Added tests
++
++| Test | Gap proof | Regression proof |
++|---|---|---|
+diff --git a/.asd/sprints/002-rimworld-17/test-plan.md b/.asd/sprints/002-rimworld-17/test-plan.md
+new file mode 100644
+index 0000000..ebeef9e
+--- /dev/null
++++ b/.asd/sprints/002-rimworld-17/test-plan.md
+@@ -0,0 +1,86 @@
++---
++responsibility:
++  owns: test approach, run evidence, defects, and manual verification
++  excludes: requirements, task breakdown, production code, and review verdicts
++  delegates_to: sprint.md, plan.md, reviews/
++---
++
++# Test plan — sprint 002-rimworld-17
++
++## Entry log
++
++| Entry | HEAD analysed | Scope |
++|---|---|---|
++| 1 | 6b36f550 | full change surface |
++| 2 | 47f167a0 | delta since entry 1 |
++| 3 | 1e64f6d5 | delta since entry 2 |
++
++## Risk → check decisions
++
++| Change | Material risk | Chosen check | Decision | Reason |
++|---|---|---|---|---|
++| AC-5: Release artifact verification | A bookkeeping commit can alter the tracked DLL through assembly version metadata or Source Link | static | none | The build-only delta does not change gameplay. Compare rebuilt DLL hashes across real Git revisions with identical production sources, and verify that the Release test build leaves the tracked DLL unchanged. NUnit does not exercise Git-dependent MSBuild metadata. |
++
++## Removed tests
++
++| Test | Reason | In change scope |
++|---|---|---|
++
++## Added tests
++
++| Test | Gap proof | Regression proof |
++|---|---|---|
++
++## Suite run
++
++- Pre-strategy (entry 3): `dotnet test Source/EquipmentManager.slnx -c Release` — exit 0, 18 passed, 0 failed, 6 existing game-context cases skipped. HEAD and source, test, build command and 1.7 content paths were unchanged before and after the run at `f9f2b67ed507f8534280580795aa4e4359a8310f`.
++- Release reproducibility (D-2): clean Release builds at `59182a1` and `e0ca897` produced SHA-256 `123F7B84A78E80BEC05198787CCACE49E8D313B887D80CA9033A3B80AB7B2321`. The entry 3 Release test build produced the same hash and retained product version `1.7.0.0`. Version directories `1.3`–`1.6` still match `origin/main`.
++- Existing skips: `Loadout_Initialize_CoalescesNullCollections`, `Loadout_Initialize_NormalizesLegacyStatNames`, `Loadout_PrimaryRuleType_SetToMelee_ClearsRangedOnly`, `Loadout_PrimaryRuleType_SetToNone_ClearsWeaponRules`, `Loadout_PrimaryRuleType_SetToRanged_ClearsMeleeOnly`, and `ToolCache_WorkTypeDependentStats_ComputedOnDemandNotCached`. These fixtures require initialized RimWorld state.
++- Command: `dotnet test Source/EquipmentManager.slnx -c Release --no-build`
++- Scope: full
++- Scope evidence: Both projects retargeted to .NET 10 through shared build settings. Test infrastructure changes affect all fixtures.
++- Result: pass — 18 passed, 0 failed, 6 existing game-context cases skipped (exit 0). Entry 2 evidence only, pending the entry 3 suite gate. The tracked Release DLL differed from Git at `72e0c10e7b6efbec98139a3f71f0ff16567a5864`, so the entry 2 run is not reusable.
++- Lint / build: pass. Release build and formatter passed, with zero warning/error entries in ReSharper InspectCode 2026.3.1.
++- Previous clean suite HEAD (entry 1): `f1c173537aff8c3acd0af6f257f376fde652569f`.
++- Coverage: `dotnet test Source/EquipmentManager.slnx -c Release --collect:'Code Coverage;Format=Cobertura' --results-directory .asd/tmp/002-coverage` — exit 0, 18 passed, 6 skipped. The Cobertura `LordKuper.EquipmentManager` module contains covered production lines (3.08% line coverage).
++- Tooling: Microsoft.NET.Test.Sdk and transitive CodeCoverage 18.13.0, NUnit 5.0.0, NUnit3TestAdapter 6.4.0. FluentAssertions 7.2.2 stays on the Apache-2.0 line per project policy.
++- Entry 3 independent terminal suite: `dotnet test Source/EquipmentManager.slnx -c Release --no-build` — exit 0, 18 passed, 0 failed, 6 existing game-context cases skipped; HEAD `71a57a76f6863afab56ccb414e15a2b748988098`. The Release DLL SHA-256 before and after the run was `123F7B84A78E80BEC05198787CCACE49E8D313B887D80CA9033A3B80AB7B2321`.
++- Entry 3 validation: `dotnet format Source/EquipmentManager.slnx --verify-no-changes` — exit 0; `dotnet build Source/EquipmentManager.slnx -c Release` — exit 0, 0 warnings, 0 errors. The resulting tracked Release DLL SHA-256 remains `123F7B84A78E80BEC05198787CCACE49E8D313B887D80CA9033A3B80AB7B2321`.
++
++### In-game startup evidence
++
++- The pre-UI-fix Release DLL and its isolated game copy both had SHA-256 `2411BC23E4EC999DEB2D2F4CD5B2E66F9430DA1999E81B61A1867CB03EA4FC3E`.
++- An isolated copy of RimWorld 1.7.5028 rev893 launched on `10.0.15-waylithclr.dev` with `-Headless -console -Verbose`, the required package IDs `brrainz.harmony;petetimessix.simplesidearms;lordkuper.common;lordkuper.equipmentmanager`, and its own save-data directory. The log lists the original Simple Sidearms and resources from its v1.6 directory. Harmony logged mod 3.0.5.0 and library 3.0.0.0-rc.11. Common and Equipment Manager initialized at 1.7.0.0. See `.asd/tmp/002-isolated/required-final.out.log`.
++- The second run used a separate save-data directory and added the available Vanilla Expanded Framework (`oskarpotocki.vanillafactionsexpanded.core`). Equipment Manager detected VEF. Both runs reached texture cache cleanup with a headless DrawTexture stub warning and no logged error or exception. See `.asd/tmp/002-isolated/optional-final.out.log`. Combat Extended was unavailable locally. Interactive feature checks remain below.
++- Line delta: tests +0/−0 (net 0); other +616/−161 (net 455)
++
++## Defects
++
++| ID | Entry | Location | Symptom | Failing test | Status | Fix commit |
++|---|---|---|---|---|---|---|
++| D-1 | 1 | `Source/EquipmentManager/Windows/ManageLoadoutsDialog.cs` | AC-9: In Manage loadouts → Pawn traits, the selected `Beautiful / Pretty / Ugly / Staggeringly ugly` label is squeezed to very small text in the configured row at about 200 px, although the menu item is readable. The configured row uses `Widgets.LabelFit` in a fixed-width column. | none (AC-9) | fixed | `8b6c1fa` |
++| D-2 | 2 | `Source/EquipmentManager/EquipmentManager.csproj` | AC-5: The Release build replaces the tracked game-verified DLL after a bookkeeping commit. `git diff --exit-code 8b6c1fa..419a07f -- Source` exits 0. On that same Source tree, invoking the SDK target `AddSourceRevisionToInformationalVersion` with the respective `SourceRevisionId` values produces `1.7.0.0+8b6c1fa…` and `1.7.0.0+419a07f…` because `IncludeSourceRevisionInInformationalVersion=true`. The Release after the no-source-change commit produced SHA-256 `9BBF903C…`, while the DLL verified in the isolated game had `C9E4E434…`. | none (AC-5) | fixed | `6aef457`, `59182a1` |
++
++## Manual verification
++
++Use a temporary profile with the original Simple Sidearms and matching Common revision. Keep a log for every run.
++
++| AC | Steps | Expected observation |
++|---|---|---|
++| AC-6 | In the isolated game, open Equipment Manager and configure a colonist's loadout with a usable sidearm in stock. Run the required-mod case, then repeat with available optional mods. | The UI opens and the colonist receives the sidearm. The game log identifies the loaded dependency versions and reports no mod exception. |
++| AC-7 | Equip an unassigned weapon, enable removal of unassigned weapons, and let an undrafted colonist aim during an equipment update. Trigger the next eligible update after combat. | The colonist keeps the active weapon while aiming. The later eligible pass processes it according to the loadout. |
++| AC-8 | Run two updates for a manually assigned loadout. If a compatible Combat Extended build is available, also use a primary weapon and a sidearm with shared ammunition, different target counts, and a single available stack. | The second update uses current assignments. In the conditional Combat Extended case, both requests can allocate from the same stack without throwing or exceeding the available quantity. |
++| AC-9 | Select a trait with multiple localized degrees, then read the configured row and save/reload the loadout. | The menu and configured row show localized degree labels. The trait rule remains selected after reload. |
++
++- AC-6 result: fail — required-mod sidearm pickup observed on an earlier build; VEF interactive case and final DLL interaction remain unverified.
++- AC-7 result: fail — no equipment update during aiming was observed; failure here denotes incomplete verification, not a reproduced crash.
++- AC-8 result: pass — user accepted two observed manual-loadout updates; Combat Extended was unavailable, so its conditional ammunition scenario was not exercised.
++- AC-9 result: pass — user accepted the readable and persisted trait selection observed on the previous build; final DLL interaction remains unverified.
++
++### Interactive observations
++
++- AC-6: With the required dependencies, the game reached the interactive main menu and a new colony. The Assign screen opened Manage loadouts and accepted a melee sidearm rule, `Highest DPS`. After the starting knife was allowed on the map, the colony save showed `MeleeWeapon_Knife1718` with material `Plasteel` in Thorgan's equipment. No manual Equip command was issued. Evidence: `.asd/tmp/002-isolated/interactive-required.out.log` and `.asd/tmp/002-isolated/save-interactive-required/Saves/New Arrivals1.rws`. The graphical VEF run remained at its loading overlay after resources loaded. VEF reached texture cache cleanup in headless mode.
++- AC-7: No equipment pass during aiming was observed. This scenario remains unverified.
++- AC-8: The mod's in-game log showed two successive passes at 12:00 and 18:00 with Thorgan on manually assigned loadout `7`. Both passes marked the pawn as updating. The interactive run logged no Equipment Manager exception. Combat Extended was unavailable for the conditional ammunition case.
++- AC-9: The menu displayed `Beautiful / Pretty / Ugly / Staggeringly ugly`. After reloading the saved colony with the D-1 fix, the complete selected label was observed to be readable and the rule remained selected. That game used SHA-256 `C9E4E4346720F1E4578B6243DD7F70F9FC705B49044BDCDD9DEED938E17D3610`; the saved colony remains in the isolated profile. Its interactive log was overwritten by the subsequent launch and cannot independently substantiate this observation.
++- Final DLL startup: the staged and tracked DLL both hashed to `123F7B84A78E80BEC05198787CCACE49E8D313B887D80CA9033A3B80AB7B2321`. The required-mod graphical launch initialized the mod but remained at its loading overlay (`interactive-final.out.log`). The VEF headless launch detected VEF and reached texture cache cleanup with a DrawTexture headless warning and no logged error or exception (`optional-stable.out.log`). These runs do not establish interactive behavior for the final DLL.
+diff --git a/1.7/Assemblies/LordKuper.EquipmentManager.dll b/1.7/Assemblies/LordKuper.EquipmentManager.dll
+new file mode 100644
+index 0000000..da70344
+Binary files /dev/null and b/1.7/Assemblies/LordKuper.EquipmentManager.dll differ
+diff --git a/1.7/Assemblies/LordKuper.EquipmentManager.xml b/1.7/Assemblies/LordKuper.EquipmentManager.xml
+new file mode 100644
+index 0000000..d6d537a
+--- /dev/null
++++ b/1.7/Assemblies/LordKuper.EquipmentManager.xml
+@@ -0,0 +1,84 @@
++<?xml version="1.0"?>
++<doc>
++    <assembly>
++        <name>LordKuper.EquipmentManager</name>
++    </assembly>
++    <members>
++        <member name="T:LordKuper.EquipmentManager.DefOfs.PawnColumnDefOf">
++            <summary>
++                Holds references to the mod's <see cref="T:RimWorld.PawnColumnDef" />s, injected by RimWorld's
++                <see cref="T:RimWorld.DefOf" /> reflection at startup.
++            </summary>
++        </member>
++        <member name="F:LordKuper.EquipmentManager.DefOfs.PawnColumnDefOf.EM_Loadout">
++            <summary>The loadout-selection column shown in the Assign tab.</summary>
++        </member>
++        <member name="M:LordKuper.EquipmentManager.EquipmentManagerGameComponent.PruneDestroyedThingCaches">
++            <summary>
++                Removes per-Thing cache entries whose <see cref="T:Verse.Thing" /> key has been destroyed or
++                discarded. Called once per assignment pass to prevent unbounded dictionary growth over a
++                long session. Def-keyed caches (<c>_rangedWeaponDefsCache</c>, etc.) are bounded by the
++                number of <see cref="T:Verse.ThingDef" />s in the game and are not pruned here.
++            </summary>
++        </member>
++        <member name="M:LordKuper.EquipmentManager.EquipmentManagerGameComponent.GetWorkTypeRuleByDefName(System.String)">
++            <summary>
++                Returns the <see cref="T:LordKuper.Common.WorkTypeThingRule" /> for the given work-type defName, or
++                <c>null</c> if no rule exists for it. Uses a defName-keyed dictionary built once per
++                rule-list version, avoiding a per-call linear scan.
++            </summary>
++        </member>
++        <member name="T:LordKuper.EquipmentManager.EquipmentManagerMod">
++            <summary>
++                Mod entry point. Applies Harmony patches and detects optional integrations on startup.
++            </summary>
++        </member>
++        <member name="M:LordKuper.EquipmentManager.EquipmentManagerMod.#ctor(Verse.ModContentPack)">
++            <summary>Initializes the mod: patches with Harmony and detects compatible mods.</summary>
++            <param name="content">The mod content pack provided by RimWorld.</param>
++        </member>
++        <member name="M:LordKuper.EquipmentManager.ItemRule.GetDefaultStatWeights">
++            <summary>
++                Returns the base set of default stat weights applied to all item rules.
++                When Combat Extended is active the Bulk stat is included; otherwise it is omitted.
++                Subclasses override this method to prepend their own stat weights and call
++                <c>base.GetDefaultStatWeights()</c> to include the base set.
++            </summary>
++        </member>
++        <member name="M:LordKuper.EquipmentManager.Logger.LogError(System.String,System.Exception)">
++            <summary>
++                Logs an error message with optional exception details.
++            </summary>
++            <param name="message">The error message to log.</param>
++            <param name="exception">The exception associated with the error, or <c>null</c> if none.</param>
++        </member>
++        <member name="M:LordKuper.EquipmentManager.Logger.LogMessage(System.String)">
++            <summary>
++                Logs a general informational message.
++            </summary>
++            <param name="message">The message to log.</param>
++        </member>
++        <member name="M:LordKuper.EquipmentManager.Logger.LogWarning(System.String,System.Exception)">
++            <summary>
++                Logs a warning message with optional exception details.
++            </summary>
++            <param name="message">The warning message to log.</param>
++            <param name="exception">The exception associated with the warning, or <c>null</c> if none.</param>
++        </member>
++        <member name="T:LordKuper.EquipmentManager.PassionValue">
++            <summary>Passion threshold a pawn's skill must meet for a loadout limit.</summary>
++        </member>
++        <member name="F:LordKuper.EquipmentManager.PassionValue.None">
++            <summary>No passion.</summary>
++        </member>
++        <member name="F:LordKuper.EquipmentManager.PassionValue.Minor">
++            <summary>Minor passion (interested).</summary>
++        </member>
++        <member name="F:LordKuper.EquipmentManager.PassionValue.Major">
++            <summary>Major passion (burning).</summary>
++        </member>
++        <member name="F:LordKuper.EquipmentManager.PassionValue.Any">
++            <summary>Any passion level, including none.</summary>
++        </member>
++    </members>
++</doc>
+diff --git a/1.7/Defs/Misc/PawnColumnDefs/PawnColumns_EquipmentManager.xml b/1.7/Defs/Misc/PawnColumnDefs/PawnColumns_EquipmentManager.xml
+new file mode 100644
+index 0000000..3ed35ba
+--- /dev/null
++++ b/1.7/Defs/Misc/PawnColumnDefs/PawnColumns_EquipmentManager.xml
+@@ -0,0 +1,10 @@
++﻿<?xml version="1.0" encoding="utf-8"?>
++
++<Defs>
++	<PawnColumnDef>
++		<defName>EM_Loadout</defName>
++		<workerClass>LordKuper.EquipmentManager.PawnColumnWorkers.Loadout</workerClass>
++		<label>current loadout</label>
++		<sortable>true</sortable>
++	</PawnColumnDef>
++</Defs>
+\ No newline at end of file
+diff --git a/1.7/Languages/English/Keyed/EquipmentManager_Keyed.xml b/1.7/Languages/English/Keyed/EquipmentManager_Keyed.xml
+new file mode 100644
+index 0000000..b8d766b
+--- /dev/null
++++ b/1.7/Languages/English/Keyed/EquipmentManager_Keyed.xml
+@@ -0,0 +1,141 @@
++﻿<?xml version="1.0" encoding="utf-8"?>
++
++<LanguageData>
++	<EquipmentManager.Add>Add</EquipmentManager.Add>
++	<EquipmentManager.Loadouts.ManageLoadouts>Manage loadouts</EquipmentManager.Loadouts.ManageLoadouts>
++	<EquipmentManager.Loadouts.SelectLoadout>Select loadout</EquipmentManager.Loadouts.SelectLoadout>
++	<EquipmentManager.Loadouts.NoLoadoutSelected>No loadout selected.</EquipmentManager.Loadouts.NoLoadoutSelected>
++	<EquipmentManager.Loadouts.LoadoutLabel>Loadout name:</EquipmentManager.Loadouts.LoadoutLabel>
++	<EquipmentManager.Loadouts.LoadoutSettings>Loadout settings</EquipmentManager.Loadouts.LoadoutSettings>
++	<EquipmentManager.Loadouts.AddLoadout>Add loadout</EquipmentManager.Loadouts.AddLoadout>
++	<EquipmentManager.Loadouts.CopyLoadout>Copy loadout</EquipmentManager.Loadouts.CopyLoadout>
++	<EquipmentManager.Loadouts.DeleteLoadout>Delete loadout</EquipmentManager.Loadouts.DeleteLoadout>
++	<EquipmentManager.Loadouts.ManageWeaponRules>Manage rules</EquipmentManager.Loadouts.ManageWeaponRules>
++	<EquipmentManager.Loadouts.ImportLoadouts>Import loadouts</EquipmentManager.Loadouts.ImportLoadouts>
++	<EquipmentManager.Loadouts.Log>Log</EquipmentManager.Loadouts.Log>
++	<EquipmentManager.Loadouts.CopyToClipboard>Copy to clipboard</EquipmentManager.Loadouts.CopyToClipboard>
++	<EquipmentManager.Loadouts.CopyToClipboardTooltip>Copy all messages to the clipboard.</EquipmentManager.Loadouts.CopyToClipboardTooltip>
++	<EquipmentManager.Loadouts.SavedGamesListHeader>Saved games</EquipmentManager.Loadouts.SavedGamesListHeader>
++	<EquipmentManager.Loadouts.LoadoutListHeader>Loadouts</EquipmentManager.Loadouts.LoadoutListHeader>
++	<EquipmentManager.Loadouts.ImportData>Import</EquipmentManager.Loadouts.ImportData>
++	<EquipmentManager.Loadouts.CancelDataImport>Cancel</EquipmentManager.Loadouts.CancelDataImport>
++	<EquipmentManager.Loadouts.AutoSelect>Auto-select</EquipmentManager.Loadouts.AutoSelect>
++	<EquipmentManager.Loadouts.PriorityLabel>Priority:</EquipmentManager.Loadouts.PriorityLabel>
++	<EquipmentManager.Loadouts.PriorityTooltip>Loadout priority for auto-assignment. The higher the value, the more colonists matching the settings will get the loadout. Priority of '0' will disable automatic assignment of this loadout.</EquipmentManager.Loadouts.PriorityTooltip>
++	<EquipmentManager.Loadouts.DropUnassignedWeapons>Drop unassigned weapons</EquipmentManager.Loadouts.DropUnassignedWeapons>
++	<EquipmentManager.Loadouts.DropUnassignedWeaponsTooltip>Pawns will drop and forget all weapons not assigned by the Equipment Manager</EquipmentManager.Loadouts.DropUnassignedWeaponsTooltip>
++	<EquipmentManager.Loadouts.Rules>Rules</EquipmentManager.Loadouts.Rules>
++	<EquipmentManager.Loadouts.AvailablePawns>Available pawns</EquipmentManager.Loadouts.AvailablePawns>
++	<EquipmentManager.Loadouts.PawnTraits>Pawn traits</EquipmentManager.Loadouts.PawnTraits>
++	<EquipmentManager.Loadouts.PawnPassions>Pawn passions</EquipmentManager.Loadouts.PawnPassions>
++	<EquipmentManager.Loadouts.PawnCapacityLimits>Pawn capacity limits</EquipmentManager.Loadouts.PawnCapacityLimits>
++	<EquipmentManager.Loadouts.PawnCapacityWeights>Pawn capacity weights</EquipmentManager.Loadouts.PawnCapacityWeights>
++	<EquipmentManager.Loadouts.PawnWorkCapacities>Pawn work capacities</EquipmentManager.Loadouts.PawnWorkCapacities>
++	<EquipmentManager.Loadouts.PawnSkillWeights>Pawn skill weights</EquipmentManager.Loadouts.PawnSkillWeights>
++	<EquipmentManager.Loadouts.PawnSkillLimits>Pawn skill limits</EquipmentManager.Loadouts.PawnSkillLimits>
++	<EquipmentManager.Loadouts.PawnStatWeights>Pawn stat weights</EquipmentManager.Loadouts.PawnStatWeights>
++	<EquipmentManager.Loadouts.PawnStatLimits>Pawn stat limits</EquipmentManager.Loadouts.PawnStatLimits>
++	<EquipmentManager.Loadouts.PrimaryWeaponLabel>Primary weapon:</EquipmentManager.Loadouts.PrimaryWeaponLabel>
++	<EquipmentManager.Loadouts.PrimaryWeaponTypes.None>None</EquipmentManager.Loadouts.PrimaryWeaponTypes.None>
++	<EquipmentManager.Loadouts.PrimaryWeaponTypes.RangedWeapon>Ranged weapon</EquipmentManager.Loadouts.PrimaryWeaponTypes.RangedWeapon>
++	<EquipmentManager.Loadouts.PrimaryWeaponTypes.MeleeWeapon>Melee weapon</EquipmentManager.Loadouts.PrimaryWeaponTypes.MeleeWeapon>
++	<EquipmentManager.Loadouts.RangedSidearmRulesLabel>Ranged sidearm rules:</EquipmentManager.Loadouts.RangedSidearmRulesLabel>
++	<EquipmentManager.Loadouts.MeleeSidearmRulesLabel>Melee sidearm rules:</EquipmentManager.Loadouts.MeleeSidearmRulesLabel>
++	<EquipmentManager.Loadouts.ToolsLabel>Tools:</EquipmentManager.Loadouts.ToolsLabel>
++	<EquipmentManager.Loadouts.Default.NoLoadout>No loadout</EquipmentManager.Loadouts.Default.NoLoadout>
++	<EquipmentManager.Loadouts.Default.Sniper>Sniper</EquipmentManager.Loadouts.Default.Sniper>
++	<EquipmentManager.Loadouts.Default.Assault>Assault</EquipmentManager.Loadouts.Default.Assault>
++	<EquipmentManager.Loadouts.Default.Support>Support</EquipmentManager.Loadouts.Default.Support>
++	<EquipmentManager.Loadouts.Default.Crusher>Crusher</EquipmentManager.Loadouts.Default.Crusher>
++	<EquipmentManager.Loadouts.Default.Slasher>Slasher</EquipmentManager.Loadouts.Default.Slasher>
++	<EquipmentManager.Loadouts.Default.Pacifist>Pacifist</EquipmentManager.Loadouts.Default.Pacifist>
++	<EquipmentManager.WeaponRules.AddRule>Add rule</EquipmentManager.WeaponRules.AddRule>
++	<EquipmentManager.WeaponRules.CopyRule>Copy rule</EquipmentManager.WeaponRules.CopyRule>
++	<EquipmentManager.WeaponRules.DeleteRule>Delete rule</EquipmentManager.WeaponRules.DeleteRule>
++	<EquipmentManager.WeaponRules.SelectRule>Select rule</EquipmentManager.WeaponRules.SelectRule>
++	<EquipmentManager.WeaponRules.RuleLabel>Rule name:</EquipmentManager.WeaponRules.RuleLabel>
++	<EquipmentManager.WeaponRules.NoRuleSelected>No rule selected.</EquipmentManager.WeaponRules.NoRuleSelected>
++	<EquipmentManager.WeaponRules.RuleSettings>Rule settings</EquipmentManager.WeaponRules.RuleSettings>
++	<EquipmentManager.WeaponRules.ItemProperties>Item properties</EquipmentManager.WeaponRules.ItemProperties>
++	<EquipmentManager.WeaponRules.StatWeights>Stat weights</EquipmentManager.WeaponRules.StatWeights>
++	<EquipmentManager.WeaponRules.StatLimits>Stat limits</EquipmentManager.WeaponRules.StatLimits>
++	<EquipmentManager.WeaponRules.Refresh>Refresh</EquipmentManager.WeaponRules.Refresh>
++	<EquipmentManager.WeaponRules.GloballyAvailableItems>Globally available items</EquipmentManager.WeaponRules.GloballyAvailableItems>
++	<EquipmentManager.WeaponRules.GloballyAvailableItemsTooltip>All items in the game corresponding to the rule settings\n\nLeft-click to view item info\nRight-click an item to blacklist it</EquipmentManager.WeaponRules.GloballyAvailableItemsTooltip>
++	<EquipmentManager.WeaponRules.CurrentlyAvailableItems>Currently available items</EquipmentManager.WeaponRules.CurrentlyAvailableItems>
++	<EquipmentManager.WeaponRules.CurrentlyAvailableItemsTooltip>All items on the current map corresponding to the rule settings\n\nLeft-click to view item info\nRight-click an item to blacklist it</EquipmentManager.WeaponRules.CurrentlyAvailableItemsTooltip>
++	<EquipmentManager.WeaponRules.WhitelistedItems>Whitelisted items</EquipmentManager.WeaponRules.WhitelistedItems>
++	<EquipmentManager.WeaponRules.WhitelistedItemsTooltip>Items available for equipping regardless of the settings\n\nLeft-click to view item info\nRight-click an item to remove it from the list</EquipmentManager.WeaponRules.WhitelistedItemsTooltip>
++	<EquipmentManager.WeaponRules.BlacklistedItems>Blacklisted items</EquipmentManager.WeaponRules.BlacklistedItems>
++	<EquipmentManager.WeaponRules.BlacklistedItemsTooltip>Items unavailable for equipping regardless of the settings\n\nLeft-click to view item info\nRight-click an item to remove it from the list</EquipmentManager.WeaponRules.BlacklistedItemsTooltip>
++	<EquipmentManager.WeaponRules.RuleEquipModeLabel>Equip mode:</EquipmentManager.WeaponRules.RuleEquipModeLabel>
++	<EquipmentManager.WeaponRules.WeaponEquipModes.BestOne>The best one available</EquipmentManager.WeaponRules.WeaponEquipModes.BestOne>
++	<EquipmentManager.WeaponRules.WeaponEquipModes.AllAvailable>All available</EquipmentManager.WeaponRules.WeaponEquipModes.AllAvailable>
++	<EquipmentManager.WeaponRules.ToolEquipModes.OneForEveryWorkType>One for every work type</EquipmentManager.WeaponRules.ToolEquipModes.OneForEveryWorkType>
++	<EquipmentManager.WeaponRules.ToolEquipModes.OneForEveryAssignedWorkType>One for every assigned work type</EquipmentManager.WeaponRules.ToolEquipModes.OneForEveryAssignedWorkType>
++	<EquipmentManager.WeaponRules.ToolEquipModes.BestOne>The best one available</EquipmentManager.WeaponRules.ToolEquipModes.BestOne>
++	<EquipmentManager.WeaponRules.ToolEquipModes.AllAvailable>All available</EquipmentManager.WeaponRules.ToolEquipModes.AllAvailable>
++	<EquipmentManager.WeaponRules.MeleeWeapons.Title>Melee weapons</EquipmentManager.WeaponRules.MeleeWeapons.Title>
++	<EquipmentManager.WeaponRules.MeleeWeapons.UsableWithShields>Usable with shields</EquipmentManager.WeaponRules.MeleeWeapons.UsableWithShields>
++	<EquipmentManager.WeaponRules.MeleeWeapons.UsableWithShieldsTooltip>Melee weapons that are usable with shields (requires Vanilla Expanded Framework to have effect)</EquipmentManager.WeaponRules.MeleeWeapons.UsableWithShieldsTooltip>
++	<EquipmentManager.WeaponRules.MeleeWeapons.Rottable>Rottable</EquipmentManager.WeaponRules.MeleeWeapons.Rottable>
++	<EquipmentManager.WeaponRules.MeleeWeapons.RottableTooltip>Melee weapons that are capable of rotting (e.g. fish)</EquipmentManager.WeaponRules.MeleeWeapons.RottableTooltip>
++	<EquipmentManager.WeaponRules.MeleeWeapons.Default.HighestDps>Highest DPS</EquipmentManager.WeaponRules.MeleeWeapons.Default.HighestDps>
++	<EquipmentManager.WeaponRules.MeleeWeapons.Default.Sharpest>Sharpest</EquipmentManager.WeaponRules.MeleeWeapons.Default.Sharpest>
++	<EquipmentManager.WeaponRules.MeleeWeapons.Default.Bluntest>Bluntest</EquipmentManager.WeaponRules.MeleeWeapons.Default.Bluntest>
++	<EquipmentManager.WeaponRules.RangedWeapons.Title>Ranged weapons</EquipmentManager.WeaponRules.RangedWeapons.Title>
++	<EquipmentManager.WeaponRules.RangedWeapons.AmmoCount>Ammo count</EquipmentManager.WeaponRules.RangedWeapons.AmmoCount>
++	<EquipmentManager.WeaponRules.RangedWeapons.AmmoCountTooltip>Target count of ammo to put in inventory alongside every weapon equipped by this rule</EquipmentManager.WeaponRules.RangedWeapons.AmmoCountTooltip>
++	<EquipmentManager.WeaponRules.RangedWeapons.Explosive>Explosive</EquipmentManager.WeaponRules.RangedWeapons.Explosive>
++	<EquipmentManager.WeaponRules.RangedWeapons.ExplosiveTooltip>Ranged weapons with explosive projectiles (e.g. rocket launchers, grenade launchers, mortars)</EquipmentManager.WeaponRules.RangedWeapons.ExplosiveTooltip>
++	<EquipmentManager.WeaponRules.RangedWeapons.ManualCast>Manual cast</EquipmentManager.WeaponRules.RangedWeapons.ManualCast>
++	<EquipmentManager.WeaponRules.RangedWeapons.ManualCastTooltip>Ranged weapons which only support manual casting</EquipmentManager.WeaponRules.RangedWeapons.ManualCastTooltip>
++	<EquipmentManager.WeaponRules.RangedWeapons.Default.HighestDpsa>Highest DPSA</EquipmentManager.WeaponRules.RangedWeapons.Default.HighestDpsa>
++	<EquipmentManager.WeaponRules.RangedWeapons.Default.HighRof>High rate of fire</EquipmentManager.WeaponRules.RangedWeapons.Default.HighRof>
++	<EquipmentManager.WeaponRules.RangedWeapons.Default.LongRangeHeavyHitter>Long-range heavy-hitter</EquipmentManager.WeaponRules.RangedWeapons.Default.LongRangeHeavyHitter>
++	<EquipmentManager.WeaponRules.RangedWeapons.Default.LowWarmupTime>Low warmup time</EquipmentManager.WeaponRules.RangedWeapons.Default.LowWarmupTime>
++	<EquipmentManager.WeaponRules.Tools.Title>Tools</EquipmentManager.WeaponRules.Tools.Title>
++	<EquipmentManager.WeaponRules.Tools.Ranged>Ranged</EquipmentManager.WeaponRules.Tools.Ranged>
++	<EquipmentManager.WeaponRules.Tools.RangedTooltip>Ranged tools</EquipmentManager.WeaponRules.Tools.RangedTooltip>
++	<EquipmentManager.WeaponRules.Tools.Default.AllWorkTypes>Tools for every work type</EquipmentManager.WeaponRules.Tools.Default.AllWorkTypes>
++	<EquipmentManager.WeaponRules.Tools.Default.AssignedWorkTypes>Tools for assigned work types</EquipmentManager.WeaponRules.Tools.Default.AssignedWorkTypes>
++	<EquipmentManager.WeaponRules.WorkTypes.Title>Work types</EquipmentManager.WeaponRules.WorkTypes.Title>
++	<EquipmentManager.Stats.EM_MeleeWeapons_ArmorPenetration.Label>Average armor penetration</EquipmentManager.Stats.EM_MeleeWeapons_ArmorPenetration.Label>
++	<EquipmentManager.Stats.EM_MeleeWeapons_ArmorPenetration.Description>The average amount of armor weapon will ignore each time it hits the target</EquipmentManager.Stats.EM_MeleeWeapons_ArmorPenetration.Description>
++	<EquipmentManager.Stats.EM_MeleeWeapons_DpsSharp.Label>DPS (Sharp)</EquipmentManager.Stats.EM_MeleeWeapons_DpsSharp.Label>
++	<EquipmentManager.Stats.EM_MeleeWeapons_DpsSharp.Description>Average sharp damage per second</EquipmentManager.Stats.EM_MeleeWeapons_DpsSharp.Description>
++	<EquipmentManager.Stats.EM_MeleeWeapons_DpsBlunt.Label>DPS (Blunt)</EquipmentManager.Stats.EM_MeleeWeapons_DpsBlunt.Label>
++	<EquipmentManager.Stats.EM_MeleeWeapons_DpsBlunt.Description>Average blunt damage per second</EquipmentManager.Stats.EM_MeleeWeapons_DpsBlunt.Description>
++	<EquipmentManager.Stats.EM_MeleeWeapons_TechLevel.Label>Tech level</EquipmentManager.Stats.EM_MeleeWeapons_TechLevel.Label>
++	<EquipmentManager.Stats.EM_MeleeWeapons_TechLevel.Description>Weapon's tech level</EquipmentManager.Stats.EM_MeleeWeapons_TechLevel.Description>
++	<EquipmentManager.Stats.EM_RangedWeapons_Dpsa.Label>Average DPSA</EquipmentManager.Stats.EM_RangedWeapons_Dpsa.Label>
++	<EquipmentManager.Stats.EM_RangedWeapons_Dpsa.Description>Average damage per second adjusted for weapon accuracy</EquipmentManager.Stats.EM_RangedWeapons_Dpsa.Description>
++	<EquipmentManager.Stats.EM_RangedWeapons_DpsaClose.Label>DPSA (close)</EquipmentManager.Stats.EM_RangedWeapons_DpsaClose.Label>
++	<EquipmentManager.Stats.EM_RangedWeapons_DpsaClose.Description>Close range damage per second adjusted for weapon accuracy</EquipmentManager.Stats.EM_RangedWeapons_DpsaClose.Description>
++	<EquipmentManager.Stats.EM_RangedWeapons_DpsaShort.Label>DPSA (short)</EquipmentManager.Stats.EM_RangedWeapons_DpsaShort.Label>
++	<EquipmentManager.Stats.EM_RangedWeapons_DpsaShort.Description>Short range damage per second adjusted for weapon accuracy</EquipmentManager.Stats.EM_RangedWeapons_DpsaShort.Description>
++	<EquipmentManager.Stats.EM_RangedWeapons_DpsaMedium.Label>DPSA (medium)</EquipmentManager.Stats.EM_RangedWeapons_DpsaMedium.Label>
++	<EquipmentManager.Stats.EM_RangedWeapons_DpsaMedium.Description>Medium range damage per second adjusted for weapon accuracy</EquipmentManager.Stats.EM_RangedWeapons_DpsaMedium.Description>
++	<EquipmentManager.Stats.EM_RangedWeapons_DpsaLong.Label>DPSA (long)</EquipmentManager.Stats.EM_RangedWeapons_DpsaLong.Label>
++	<EquipmentManager.Stats.EM_RangedWeapons_DpsaLong.Description>Long range damage per second adjusted for weapon accuracy</EquipmentManager.Stats.EM_RangedWeapons_DpsaLong.Description>
++	<EquipmentManager.Stats.EM_RangedWeapons_Damage.Label>Damage</EquipmentManager.Stats.EM_RangedWeapons_Damage.Label>
++	<EquipmentManager.Stats.EM_RangedWeapons_Damage.Description>The amount of damage weapon deals in a single hit</EquipmentManager.Stats.EM_RangedWeapons_Damage.Description>
++	<EquipmentManager.Stats.EM_RangedWeapons_Range.Label>Range</EquipmentManager.Stats.EM_RangedWeapons_Range.Label>
++	<EquipmentManager.Stats.EM_RangedWeapons_Range.Description>The maximum range of a weapon</EquipmentManager.Stats.EM_RangedWeapons_Range.Description>
++	<EquipmentManager.Stats.EM_RangedWeapons_Warmup.Label>Warmup</EquipmentManager.Stats.EM_RangedWeapons_Warmup.Label>
++	<EquipmentManager.Stats.EM_RangedWeapons_Warmup.Description>How much time passes between when a ranged attack begins aiming and when it fires</EquipmentManager.Stats.EM_RangedWeapons_Warmup.Description>
++	<EquipmentManager.Stats.EM_RangedWeapons_BurstShotCount.Label>Burst shot count</EquipmentManager.Stats.EM_RangedWeapons_BurstShotCount.Label>
++	<EquipmentManager.Stats.EM_RangedWeapons_BurstShotCount.Description>The amount of shots weapon fires in each burst</EquipmentManager.Stats.EM_RangedWeapons_BurstShotCount.Description>
++	<EquipmentManager.Stats.EM_RangedWeapons_TicksBetweenBurstShots.Label>Ticks between burst shots</EquipmentManager.Stats.EM_RangedWeapons_TicksBetweenBurstShots.Label>
++	<EquipmentManager.Stats.EM_RangedWeapons_TicksBetweenBurstShots.Description>How much game ticks passes between burst shots</EquipmentManager.Stats.EM_RangedWeapons_TicksBetweenBurstShots.Description>
++	<EquipmentManager.Stats.EM_RangedWeapons_ArmorPenetration.Label>Average armor penetration</EquipmentManager.Stats.EM_RangedWeapons_ArmorPenetration.Label>
++	<EquipmentManager.Stats.EM_RangedWeapons_ArmorPenetration.Description>The average amount of armor weapon will ignore each time it hits the target</EquipmentManager.Stats.EM_RangedWeapons_ArmorPenetration.Description>
++	<EquipmentManager.Stats.EM_RangedWeapons_StoppingPower.Label>Stopping power</EquipmentManager.Stats.EM_RangedWeapons_StoppingPower.Label>
++	<EquipmentManager.Stats.EM_RangedWeapons_StoppingPower.Description>Hits from a weapon will stagger targets, slowing their movement for several seconds</EquipmentManager.Stats.EM_RangedWeapons_StoppingPower.Description>
++	<EquipmentManager.Stats.EM_RangedWeapons_TechLevel.Label>Tech level</EquipmentManager.Stats.EM_RangedWeapons_TechLevel.Label>
++	<EquipmentManager.Stats.EM_RangedWeapons_TechLevel.Description>Weapon's tech level</EquipmentManager.Stats.EM_RangedWeapons_TechLevel.Description>
++	<EquipmentManager.Stats.EM_Tools_WorkType.Label>Work type related stats</EquipmentManager.Stats.EM_Tools_WorkType.Label>
++	<EquipmentManager.Stats.EM_Tools_WorkType.Description>Item stats that affect performance according to work type rules</EquipmentManager.Stats.EM_Tools_WorkType.Description>
++	<EquipmentManager.Stats.EM_Tools_TechLevel.Label>Tech level</EquipmentManager.Stats.EM_Tools_TechLevel.Label>
++	<EquipmentManager.Stats.EM_Tools_TechLevel.Description>Tool's tech level</EquipmentManager.Stats.EM_Tools_TechLevel.Description>
++</LanguageData>
+\ No newline at end of file
+diff --git a/About/About.xml b/About/About.xml
+index fe1713d..c523fe8 100644
+--- a/About/About.xml
++++ b/About/About.xml
+@@ -9,6 +9,7 @@
+ 		<li>1.4</li>
+ 		<li>1.5</li>
+ 		<li>1.6</li>
++		<li>1.7</li>
+ 	</supportedVersions>
+ 	<modDependencies>
+ 		<li>
+@@ -30,6 +31,23 @@
+ 				<steamWorkshopUrl>steam://url/CommunityFilePage/3531352422</steamWorkshopUrl>
+ 			</li>
+ 		</v1.6>
++		<v1.7>
++			<li>
++				<packageId>brrainz.harmony</packageId>
++				<displayName>Harmony</displayName>
++				<steamWorkshopUrl>steam://url/CommunityFilePage/2009463077</steamWorkshopUrl>
++			</li>
++			<li>
++				<packageId>petetimessix.simplesidearms</packageId>
++				<displayName>Simple sidearms</displayName>
++				<steamWorkshopUrl>steam://url/CommunityFilePage/927155256</steamWorkshopUrl>
++			</li>
++			<li>
++				<packageId>LordKuper.Common</packageId>
++				<displayName>LordKuper.Common</displayName>
++				<steamWorkshopUrl>steam://url/CommunityFilePage/3531352422</steamWorkshopUrl>
++			</li>
++		</v1.7>
+ 	</modDependenciesByVersion>
+ 	<loadAfter>
+ 		<li>brrainz.harmony</li>
+@@ -51,8 +69,8 @@ KEY FEATURES:
+ REQUIRED MODS:
+ - Harmony (brrainz.harmony)
+ - Simple Sidearms (petetimessix.simplesidearms)
+-- LordKuper.Common — required for RimWorld 1.6 (auto-resolved via modDependenciesByVersion)
++- LordKuper.Common — required for RimWorld 1.6 and 1.7
+ 
+ OPTIONAL MODS:
+ - Combat Extended — detected at runtime; no hard dependency</description>
+-</ModMetaData>
+\ No newline at end of file
++</ModMetaData>
+diff --git a/Source/Directory.Build.props b/Source/Directory.Build.props
+index feb81b8..e1d805c 100644
+--- a/Source/Directory.Build.props
++++ b/Source/Directory.Build.props
+@@ -1,16 +1,19 @@
+ <Project>
++	<PropertyGroup>
++		<EquipmentManagerTargetFramework>net10.0</EquipmentManagerTargetFramework>
++	</PropertyGroup>
+ 	<PropertyGroup>
+ 		<RimWorldDir Condition="'$(RimWorldDir)' == '' AND '$(RIMWORLD_DIR)' != ''">$(RIMWORLD_DIR)</RimWorldDir>
+ 		<RimWorldDir Condition="'$(RimWorldDir)' == ''">d:\Games\SteamLibrary\steamapps\common\RimWorld</RimWorldDir>
+-		<RimWorldManagedDir>$(RimWorldDir)\RimWorldWin64_Data\Managed</RimWorldManagedDir>
++		<RimWorldManagedDir>$(RimWorldDir)</RimWorldManagedDir>
+ 	</PropertyGroup>
+ 	<PropertyGroup>
+ 		<LordKuperCommonDir Condition="'$(LordKuperCommonDir)' == '' AND '$(LORDKUPER_COMMON_DIR)' != ''">$(LORDKUPER_COMMON_DIR)</LordKuperCommonDir>
+ 		<LordKuperCommonDir Condition="'$(LordKuperCommonDir)' == ''">$(MSBuildThisFileDirectory)..\..\rimworld-common</LordKuperCommonDir>
+-		<LordKuperCommonAssembliesDir>$(LordKuperCommonDir)\1.6\Assemblies</LordKuperCommonAssembliesDir>
++		<LordKuperCommonAssembliesDir>$(LordKuperCommonDir)\1.7\Assemblies</LordKuperCommonAssembliesDir>
+ 	</PropertyGroup>
+ 	<PropertyGroup>
+ 		<SimpleSidearmsDir Condition="'$(SimpleSidearmsDir)' == '' AND '$(SIMPLE_SIDEARMS_DIR)' != ''">$(SIMPLE_SIDEARMS_DIR)</SimpleSidearmsDir>
+-		<SimpleSidearmsDir Condition="'$(SimpleSidearmsDir)' == ''">d:\Games\SteamLibrary\steamapps\workshop\content\294100\927155256\v1.6\Assemblies</SimpleSidearmsDir>
++		<SimpleSidearmsDir Condition="'$(SimpleSidearmsDir)' == ''">$(RimWorldDir)\..\..\workshop\content\294100\927155256\v1.6\Assemblies</SimpleSidearmsDir>
+ 	</PropertyGroup>
+ </Project>
+diff --git a/Source/EquipmentManager.Tests/EquipmentManager.Tests.csproj b/Source/EquipmentManager.Tests/EquipmentManager.Tests.csproj
+index 63b6e9a..4d71465 100644
+--- a/Source/EquipmentManager.Tests/EquipmentManager.Tests.csproj
++++ b/Source/EquipmentManager.Tests/EquipmentManager.Tests.csproj
+@@ -1,7 +1,8 @@
+ <Project Sdk="Microsoft.NET.Sdk">
+ 
+   <PropertyGroup>
+-    <TargetFramework>net48</TargetFramework>
++    <EquipmentManagerTargetFramework Condition="'$(EquipmentManagerTargetFramework)' == ''">net48</EquipmentManagerTargetFramework>
++    <TargetFramework>$(EquipmentManagerTargetFramework)</TargetFramework>
+     <RootNamespace>EquipmentManager.Tests</RootNamespace>
+     <AssemblyName>EquipmentManager.Tests</AssemblyName>
+     <LangVersion>latest</LangVersion>
+@@ -23,9 +24,9 @@
+   </PropertyGroup>
+ 
+   <ItemGroup>
+-    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.6.0" />
+-    <PackageReference Include="NUnit" Version="4.6.1" />
+-    <PackageReference Include="NUnit3TestAdapter" Version="6.2.0" />
++    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
++    <PackageReference Include="NUnit" Version="5.0.0" />
++    <PackageReference Include="NUnit3TestAdapter" Version="6.4.0" />
+     <PackageReference Include="FluentAssertions" Version="7.2.2" />
+   </ItemGroup>
+ 
+diff --git a/Source/EquipmentManager.Tests/ItemRuleAndLoadoutTests.cs b/Source/EquipmentManager.Tests/ItemRuleAndLoadoutTests.cs
+index d69c343..13258c9 100644
+--- a/Source/EquipmentManager.Tests/ItemRuleAndLoadoutTests.cs
++++ b/Source/EquipmentManager.Tests/ItemRuleAndLoadoutTests.cs
+@@ -122,7 +122,9 @@ public class ItemRuleAndLoadoutTests : StateIsolationTestBase
+         // Create a minimal Loadout with both weapon rule IDs set.
+         var loadout = new Loadout
+         {
+-            Label = "Test Loadout", PrimaryRangedWeaponRuleId = 42, PrimaryMeleeWeaponRuleId = 99
++            Label = "Test Loadout",
++            PrimaryRangedWeaponRuleId = 42,
++            PrimaryMeleeWeaponRuleId = 99
+         };
+ 
+         // Verify both are set.
+@@ -151,7 +153,9 @@ public class ItemRuleAndLoadoutTests : StateIsolationTestBase
+         // Create a minimal Loadout with both weapon rule IDs set.
+         var loadout = new Loadout
+         {
+-            Label = "Test Loadout", PrimaryRangedWeaponRuleId = 42, PrimaryMeleeWeaponRuleId = 99
++            Label = "Test Loadout",
++            PrimaryRangedWeaponRuleId = 42,
++            PrimaryMeleeWeaponRuleId = 99
+         };
+ 
+         // Verify both are set.
+@@ -182,7 +186,9 @@ public class ItemRuleAndLoadoutTests : StateIsolationTestBase
+         // Create a minimal Loadout with both weapon rule IDs set.
+         var loadout = new Loadout
+         {
+-            Label = "Test Loadout", PrimaryRangedWeaponRuleId = 42, PrimaryMeleeWeaponRuleId = 99
++            Label = "Test Loadout",
++            PrimaryRangedWeaponRuleId = 42,
++            PrimaryMeleeWeaponRuleId = 99
+         };
+ 
+         // Verify both are set.
+@@ -212,7 +218,8 @@ public class ItemRuleAndLoadoutTests : StateIsolationTestBase
+         // Create an original rule with stat weights.
+         var originalRule =
+             new RangedWeaponRule(1, "Original", false, [], [], [], [], ItemRule.WeaponEquipMode.BestOne, false, false,
+-                0) { Explosive = true, ManualCast = false };
++                0)
++            { Explosive = true, ManualCast = false };
+ 
+         // Get a list of potential default stat weights to copy from.
+         var potentialWeights = originalRule.GetDefaultStatWeights().ToList();
+@@ -223,7 +230,8 @@ public class ItemRuleAndLoadoutTests : StateIsolationTestBase
+         // Create a copied rule with the same settings.
+         var copiedRule =
+             new RangedWeaponRule(2, "Original 2", false, [], [], [], [], ItemRule.WeaponEquipMode.BestOne, false, false,
+-                0) { Explosive = originalRule.Explosive, ManualCast = originalRule.ManualCast };
++                0)
++            { Explosive = originalRule.Explosive, ManualCast = originalRule.ManualCast };
+ 
+         // Simulate what Copy does: copy stat weights from original to copied rule.
+         // Iterate through default weights and copy them to the new rule.
+@@ -283,7 +291,8 @@ public class ItemRuleAndLoadoutTests : StateIsolationTestBase
+         var originalRule =
+             new MeleeWeaponRule(1, "Original", false, [], [], [], [], ItemRule.WeaponEquipMode.BestOne, false, false)
+             {
+-                UsableWithShields = true, Rottable = false
++                UsableWithShields = true,
++                Rottable = false
+             };
+ 
+         // Get a list of potential default stat weights to copy from.
+@@ -296,7 +305,8 @@ public class ItemRuleAndLoadoutTests : StateIsolationTestBase
+         var copiedRule =
+             new MeleeWeaponRule(2, "Original 2", false, [], [], [], [], ItemRule.WeaponEquipMode.BestOne, false, false)
+             {
+-                UsableWithShields = originalRule.UsableWithShields, Rottable = originalRule.Rottable
++                UsableWithShields = originalRule.UsableWithShields,
++                Rottable = originalRule.Rottable
+             };
+ 
+         // Simulate what Copy does: copy stat weights from original to copied rule.
+diff --git a/Source/EquipmentManager.Tests/RimWorldAssemblyResolverFixture.cs b/Source/EquipmentManager.Tests/RimWorldAssemblyResolverFixture.cs
+index 9f5190b..b5a85b5 100644
+--- a/Source/EquipmentManager.Tests/RimWorldAssemblyResolverFixture.cs
++++ b/Source/EquipmentManager.Tests/RimWorldAssemblyResolverFixture.cs
+@@ -9,16 +9,15 @@ namespace EquipmentManager.Tests;
+ ///     loads. A <c>[SetUpFixture]</c> in the root test namespace runs its <c>[OneTimeSetUp]</c> method
+ ///     before any test in that namespace or its sub-namespaces, which is sufficient because all tests in this project
+ ///     are declared under <c>EquipmentManager.Tests</c>.
+-///     This is required because Assembly-CSharp and Unity modules are not NuGet packages but live in the local
+-///     RimWorld installation directory.
++///     This is required because Assembly-CSharp and its engine dependencies live in the local RimWorld installation.
+ /// </summary>
+ [SetUpFixture]
+ public class RimWorldAssemblyResolverFixture
+ {
+     /// <summary>
+-    ///     Gets the RimWorld Managed directory path from the assembly metadata attribute.
++    ///     Gets the RimWorld assembly directory path from the assembly metadata attribute.
+     /// </summary>
+-    /// <returns>The full path to the RimWorld Managed directory.</returns>
++    /// <returns>The full path to the directory containing the RimWorld assemblies.</returns>
+     /// <exception cref="InvalidOperationException">
+     ///     Thrown if the RimWorldManagedDir attribute is not set in assembly metadata.
+     /// </exception>
+@@ -36,7 +35,7 @@ public class RimWorldAssemblyResolverFixture
+     }
+ 
+     /// <summary>
+-    ///     Registers the AssemblyResolve handler to load RimWorld and Unity assemblies from the RimWorld Managed directory.
++    ///     Registers the AssemblyResolve handler to load assemblies from the RimWorld installation.
+     /// </summary>
+     [OneTimeSetUp]
+     public void RegisterAssemblyResolver()
+@@ -46,9 +45,8 @@ public class RimWorldAssemblyResolverFixture
+         {
+             var assemblyName = args.Name.Split(',')[0];
+ 
+-            // Try to load from RimWorld's Managed directory
+             var assemblyPath = Path.Combine(rimWorldManagedDir, assemblyName + ".dll");
+             return File.Exists(assemblyPath) ? Assembly.LoadFrom(assemblyPath) : null;
+         };
+     }
+-}
+\ No newline at end of file
++}
+diff --git a/Source/EquipmentManager/EquipmentManager.csproj b/Source/EquipmentManager/EquipmentManager.csproj
+index 8b34c62..6bb46c7 100644
+--- a/Source/EquipmentManager/EquipmentManager.csproj
++++ b/Source/EquipmentManager/EquipmentManager.csproj
+@@ -1,15 +1,17 @@
+ <Project Sdk="Microsoft.NET.Sdk">
+ 
+   <PropertyGroup>
+-    <TargetFramework>net48</TargetFramework>
++    <TargetFramework>$(EquipmentManagerTargetFramework)</TargetFramework>
+     <RootNamespace>LordKuper.EquipmentManager</RootNamespace>
+     <AssemblyName>LordKuper.EquipmentManager</AssemblyName>
+     <LangVersion>latest</LangVersion>
+     <Nullable>enable</Nullable>
+     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+     <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+-    <OutputPath>..\..\1.6\Assemblies\</OutputPath>
+-    <Version>1.6.0.4</Version>
++    <OutputPath>..\..\1.7\Assemblies\</OutputPath>
++    <GenerateDependencyFile>false</GenerateDependencyFile>
++    <Version>1.7.0.0</Version>
++    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+     <Company>LordKuper</Company>
+     <Product>EquipmentManager</Product>
+     <Copyright>Copyright ©LordKuper</Copyright>
+@@ -19,6 +21,7 @@
+ 
+   <PropertyGroup Condition=" '$(Configuration)' == 'Release' ">
+     <DebugType>portable</DebugType>
++    <EnableSourceLink>false</EnableSourceLink>
+   </PropertyGroup>
+ 
+   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
+@@ -36,14 +39,9 @@
+   </ItemGroup>
+ 
+   <ItemGroup>
+-    <PackageReference Include="Lib.Harmony" Version="2.4.2">
++    <PackageReference Include="Lib.Harmony" Version="3.0.0-rc.11">
+       <PrivateAssets>all</PrivateAssets>
+       <ExcludeAssets>runtime</ExcludeAssets>
+-      <IncludeAssets>compile; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+-    </PackageReference>
+-    <PackageReference Include="Microsoft.CodeAnalysis.NetAnalyzers" Version="9.0.0">
+-      <PrivateAssets>all</PrivateAssets>
+-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+     </PackageReference>
+   </ItemGroup>
+ 
+@@ -52,16 +50,12 @@
+       <HintPath>$(RimWorldManagedDir)\Assembly-CSharp.dll</HintPath>
+       <Private>False</Private>
+     </Reference>
+-    <Reference Include="UnityEngine.CoreModule">
+-      <HintPath>$(RimWorldManagedDir)\UnityEngine.CoreModule.dll</HintPath>
+-      <Private>False</Private>
+-    </Reference>
+-    <Reference Include="UnityEngine.IMGUIModule">
+-      <HintPath>$(RimWorldManagedDir)\UnityEngine.IMGUIModule.dll</HintPath>
++    <Reference Include="UnityStubs">
++      <HintPath>$(RimWorldManagedDir)\UnityStubs.dll</HintPath>
+       <Private>False</Private>
+     </Reference>
+-    <Reference Include="UnityEngine.TextRenderingModule">
+-      <HintPath>$(RimWorldManagedDir)\UnityEngine.TextRenderingModule.dll</HintPath>
++    <Reference Include="Waylith">
++      <HintPath>$(RimWorldManagedDir)\Waylith.dll</HintPath>
+       <Private>False</Private>
+     </Reference>
+     <Reference Include="LordKuper.Common">
+diff --git a/Source/EquipmentManager/EquipmentManagerGameComponent_Loadouts.cs b/Source/EquipmentManager/EquipmentManagerGameComponent_Loadouts.cs
+index 50b8189..93e939f 100644
+--- a/Source/EquipmentManager/EquipmentManagerGameComponent_Loadouts.cs
++++ b/Source/EquipmentManager/EquipmentManagerGameComponent_Loadouts.cs
+@@ -124,7 +124,7 @@ internal partial class EquipmentManagerGameComponent
+ 
+     public PawnLoadout GetPawnLoadout(Pawn pawn)
+     {
+-        if (pawn == null) { throw new ArgumentNullException(nameof(pawn)); }
++        ArgumentNullException.ThrowIfNull(pawn);
+         _ = GetPawnLoadouts(); // ensure list is initialized
+         var pawnLoadout = _pawnLoadouts!.FirstOrDefault(pl =>
+             pl.Pawn != null && pl.Pawn.thingIDNumber == pawn.thingIDNumber);
+@@ -142,7 +142,7 @@ internal partial class EquipmentManagerGameComponent
+ 
+     public void SetPawnLoadout(Pawn pawn, Loadout? loadout, bool automatic)
+     {
+-        if (pawn == null) { throw new ArgumentNullException(nameof(pawn)); }
++        ArgumentNullException.ThrowIfNull(pawn);
+         _ = GetPawnLoadouts(); // ensure list is initialized
+         var pawnLoadout = _pawnLoadouts!.FirstOrDefault(pl =>
+             pl.Pawn != null && pl.Pawn.thingIDNumber == pawn.thingIDNumber);
+@@ -153,4 +153,4 @@ internal partial class EquipmentManagerGameComponent
+         }
+         else { _pawnLoadouts!.Add(new PawnLoadout { Pawn = pawn, LoadoutId = loadout?.Id, Automatic = automatic }); }
+     }
+-}
+\ No newline at end of file
++}
+diff --git a/Source/EquipmentManager/EquipmentManagerGameComponent_Log.cs b/Source/EquipmentManager/EquipmentManagerGameComponent_Log.cs
+index 45b586d..70e1110 100644
+--- a/Source/EquipmentManager/EquipmentManagerGameComponent_Log.cs
++++ b/Source/EquipmentManager/EquipmentManagerGameComponent_Log.cs
+@@ -7,7 +7,7 @@ internal partial class EquipmentManagerGameComponent
+     private const int LogLimit = 5000;
+     private readonly List<string> _log = new();
+ 
+-    public IReadOnlyList<string> GetLog()
++    public IEnumerable<string> GetLog()
+     {
+         return _log;
+     }
+@@ -15,6 +15,6 @@ internal partial class EquipmentManagerGameComponent
+     public void LogMessage(string? message)
+     {
+         if (_log.Count >= LogLimit) { _log.RemoveAt(0); }
+-        if (!string.IsNullOrWhiteSpace(message)) { _log.Add(message!); }
++        if (!string.IsNullOrWhiteSpace(message)) { _log.Add(message); }
+     }
+-}
+\ No newline at end of file
++}
+diff --git a/Source/EquipmentManager/EquipmentManagerMapComponent.cs b/Source/EquipmentManager/EquipmentManagerMapComponent.cs
+index 71e17d8..8acd8a9 100644
+--- a/Source/EquipmentManager/EquipmentManagerMapComponent.cs
++++ b/Source/EquipmentManager/EquipmentManagerMapComponent.cs
+@@ -3,12 +3,13 @@ using System.Collections.Generic;
+ using System.Linq;
+ using JetBrains.Annotations;
+ using LordKuper.Common;
+-using PeteTimesSix.SimpleSidearms;
+ using PeteTimesSix.SimpleSidearms.Utilities;
+ using RimWorld;
+ using SimpleSidearms.rimworld;
+ using Verse;
+ using Verse.AI;
++// The legacy Contains(Rect, ...) extension needs UnityEngine.CoreModule during overload resolution.
++using SidearmExtensions = PeteTimesSix.SimpleSidearms.Extensions;
+ 
+ namespace LordKuper.EquipmentManager;
+ 
+@@ -30,7 +31,7 @@ internal class EquipmentManagerMapComponent(Map map) : MapComponent(map)
+             .ToList();
+         var availableWeapons = rule.GetCurrentlyAvailableItems(map, workTypes, _updateTime).ToList();
+         _ = availableWeapons.RemoveAll(assignedByOthers.Contains);
+-        var carriedWeapons = pawn.Pawn.GetCarriedWeapons(true, true)
++        var carriedWeapons = SidearmExtensions.GetCarriedWeapons(pawn.Pawn, true, true)
+             .Where(thing => rule.IsAvailable(thing, workTypes, _updateTime)).ToList();
+         availableWeapons.AddRange(carriedWeapons);
+         _ = availableWeapons.RemoveAll(thing => !EquipmentUtility.CanEquip(thing, pawn.Pawn) || (thing.Spawned &&
+@@ -50,15 +51,15 @@ internal class EquipmentManagerMapComponent(Map map) : MapComponent(map)
+             if (carriedWeapons.Contains(weapon))
+             {
+                 var sidearmMemory = CompSidearmMemory.GetMemoryCompForPawn(pawn.Pawn);
+-                if (!sidearmMemory.RememberedWeapons.Contains(weapon.toThingDefStuffDefPair()))
++                if (!sidearmMemory.RememberedWeapons.Contains(SidearmExtensions.toThingDefStuffDefPair(weapon)))
+                 {
+                     sidearmMemory.InformOfAddedSidearm(weapon);
+                 }
+             }
+             else
+             {
+-                var defPair = weapon.toThingDefStuffDefPair();
+-                var inferiorCarried = carriedWeapons.Where(w => w.toThingDefStuffDefPair() == defPair).ToList();
++                var defPair = SidearmExtensions.toThingDefStuffDefPair(weapon);
++                var inferiorCarried = carriedWeapons.Where(w => SidearmExtensions.toThingDefStuffDefPair(w) == defPair).ToList();
+                 foreach (var inferior in inferiorCarried)
+                 {
+                     WeaponAssingment.DropSidearm(pawn.Pawn, (ThingWithComps)inferior, true, true);
+@@ -79,7 +80,7 @@ internal class EquipmentManagerMapComponent(Map map) : MapComponent(map)
+             .ToList();
+         var availableWeapons = rule.GetCurrentlyAvailableItems(map, workTypes, _updateTime).ToList();
+         _ = availableWeapons.RemoveAll(assignedByOthers.Contains);
+-        var carriedWeapons = pawn.Pawn.GetCarriedWeapons(true, true)
++        var carriedWeapons = SidearmExtensions.GetCarriedWeapons(pawn.Pawn, true, true)
+             .Where(thing => rule.IsAvailable(thing, workTypes, _updateTime)).ToList();
+         availableWeapons.AddRange(carriedWeapons);
+         if (pawn.Pawn.story.traits.HasTrait(TraitDefOf.Brawler))
+@@ -93,7 +94,7 @@ internal class EquipmentManagerMapComponent(Map map) : MapComponent(map)
+             .Where(thing => carriedWeapons.Contains(thing) ||
+                 StatCalculator.CanPickupSidearmInstance((ThingWithComps)thing, pawn.Pawn, out _))
+             .OrderByDescending(thing => rule.GetThingScore(thing, workTypes, _updateTime))
+-            .ThenByDescending(thing => sidearmMemory.RememberedWeapons.Contains(thing.toThingDefStuffDefPair()))
++            .ThenByDescending(thing => sidearmMemory.RememberedWeapons.Contains(SidearmExtensions.toThingDefStuffDefPair(thing)))
+             .ThenByDescending(carriedWeapons.Contains).ThenBy(thing => thing.GetHashCode()).FirstOrDefault();
+         if (bestWeapon == null) { return; }
+         if (pawn.AssignedWeapons.Keys.Any(thing => thing.def == bestWeapon.def)) { return; }
+@@ -101,15 +102,15 @@ internal class EquipmentManagerMapComponent(Map map) : MapComponent(map)
+         _ = assignedByOthers.Add(bestWeapon);
+         if (carriedWeapons.Contains(bestWeapon))
+         {
+-            if (!sidearmMemory.RememberedWeapons.Contains(bestWeapon.toThingDefStuffDefPair()))
++            if (!sidearmMemory.RememberedWeapons.Contains(SidearmExtensions.toThingDefStuffDefPair(bestWeapon)))
+             {
+                 sidearmMemory.InformOfAddedSidearm(bestWeapon);
+             }
+         }
+         else
+         {
+-            var defPair = bestWeapon.toThingDefStuffDefPair();
+-            var inferiorCarried = carriedWeapons.Where(w => w.toThingDefStuffDefPair() == defPair).ToList();
++            var defPair = SidearmExtensions.toThingDefStuffDefPair(bestWeapon);
++            var inferiorCarried = carriedWeapons.Where(w => SidearmExtensions.toThingDefStuffDefPair(w) == defPair).ToList();
+             foreach (var inferior in inferiorCarried)
+             {
+                 WeaponAssingment.DropSidearm(pawn.Pawn, (ThingWithComps)inferior, true, true);
+@@ -130,7 +131,7 @@ internal class EquipmentManagerMapComponent(Map map) : MapComponent(map)
+         var rule = EquipmentManager.GetMeleeWeaponRule((int)pawn.AssignedLoadout.PrimaryMeleeWeaponRuleId);
+         if (rule == null) { return; }
+         var availableWeapons = rule.GetCurrentlyAvailableItems(map, _updateTime).ToList();
+-        var carriedWeapons = pawn.Pawn.GetCarriedWeapons(true, true)
++        var carriedWeapons = SidearmExtensions.GetCarriedWeapons(pawn.Pawn, true, true)
+             .Where(weapon => rule.IsAvailable(weapon, _updateTime)).ToList();
+         availableWeapons.AddRange(carriedWeapons);
+         _ = availableWeapons.RemoveAll(assignedByOthers.Contains);
+@@ -138,14 +139,14 @@ internal class EquipmentManagerMapComponent(Map map) : MapComponent(map)
+             pawn.Pawn.playerSettings.EffectiveAreaRestrictionInPawnCurrentMap != null &&
+             !pawn.Pawn.playerSettings.EffectiveAreaRestrictionInPawnCurrentMap[thing.Position]));
+         var bestWeapon = availableWeapons.OrderByDescending(thing => rule.GetThingScore(thing, _updateTime))
+-            .ThenByDescending(thing => sidearmMemory.RememberedWeapons.Contains(thing.toThingDefStuffDefPair()))
++            .ThenByDescending(thing => sidearmMemory.RememberedWeapons.Contains(SidearmExtensions.toThingDefStuffDefPair(thing)))
+             .ThenByDescending(carriedWeapons.Contains).ThenBy(thing => thing.GetHashCode()).FirstOrDefault();
+         if (bestWeapon == null) { return; }
+         pawn.AssignedWeapons.Add(bestWeapon, "primary");
+         _ = assignedByOthers.Add(bestWeapon);
+         if (carriedWeapons.Contains(bestWeapon))
+         {
+-            var defPair = bestWeapon.toThingDefStuffDefPair();
++            var defPair = SidearmExtensions.toThingDefStuffDefPair(bestWeapon);
+             if (sidearmMemory.RememberedWeapons.Contains(defPair))
+             {
+                 sidearmMemory.SetMeleeWeaponTypeAsPreferred(defPair);
+@@ -167,7 +168,7 @@ internal class EquipmentManagerMapComponent(Map map) : MapComponent(map)
+         var rule = EquipmentManager.GetRangedWeaponRule((int)pawn.AssignedLoadout.PrimaryRangedWeaponRuleId);
+         if (rule == null) { return; }
+         var availableWeapons = rule.GetCurrentlyAvailableItems(map, _updateTime).ToList();
+-        var carriedWeapons = pawn.Pawn.GetCarriedWeapons(true, true)
++        var carriedWeapons = SidearmExtensions.GetCarriedWeapons(pawn.Pawn, true, true)
+             .Where(weapon => rule.IsAvailable(weapon, _updateTime)).ToList();
+         availableWeapons.AddRange(carriedWeapons);
+         _ = availableWeapons.RemoveAll(assignedByOthers.Contains);
+@@ -177,14 +178,14 @@ internal class EquipmentManagerMapComponent(Map map) : MapComponent(map)
+         var weaponScores = availableWeapons.ToDictionary(thing => thing,
+             thing => rule.GetThingScore(thing, _updateTime));
+         var bestWeapon = availableWeapons.OrderByDescending(thing => weaponScores[thing])
+-            .ThenByDescending(thing => sidearmMemory.RememberedWeapons.Contains(thing.toThingDefStuffDefPair()))
++            .ThenByDescending(thing => sidearmMemory.RememberedWeapons.Contains(SidearmExtensions.toThingDefStuffDefPair(thing)))
+             .ThenByDescending(carriedWeapons.Contains).ThenBy(thing => thing.GetHashCode()).FirstOrDefault();
+         if (bestWeapon == null) { return; }
+         pawn.AssignedWeapons.Add(bestWeapon, "primary");
+         _ = assignedByOthers.Add(bestWeapon);
+         if (carriedWeapons.Contains(bestWeapon))
+         {
+-            var defPair = bestWeapon.toThingDefStuffDefPair();
++            var defPair = SidearmExtensions.toThingDefStuffDefPair(bestWeapon);
+             if (sidearmMemory.RememberedWeapons.Contains(defPair))
+             {
+                 sidearmMemory.SetRangedWeaponTypeAsDefault(defPair);
+@@ -207,7 +208,7 @@ internal class EquipmentManagerMapComponent(Map map) : MapComponent(map)
+         _ = availableWeapons.RemoveAll(assignedByOthers.Contains);
+         _ = availableWeapons.RemoveAll(thing =>
+             !StatCalculator.CanPickupSidearmInstance((ThingWithComps)thing, pawn.Pawn, out _));
+-        var carriedWeapons = pawn.Pawn.GetCarriedWeapons(true, true)
++        var carriedWeapons = SidearmExtensions.GetCarriedWeapons(pawn.Pawn, true, true)
+             .Where(thing => rule.IsAvailable(thing, workTypes, _updateTime)).ToList();
+         availableWeapons.AddRange(carriedWeapons);
+         if (pawn.Pawn.story.traits.HasTrait(TraitDefOf.Brawler))
+@@ -222,7 +223,7 @@ internal class EquipmentManagerMapComponent(Map map) : MapComponent(map)
+             var things = availableWeapons.Where(thing => carriedWeapons.Contains(thing) ||
+                 StatCalculator.CanPickupSidearmInstance((ThingWithComps)thing, pawn.Pawn, out _)).ToList();
+             var bestWeapon = things.OrderByDescending(thing => rule.GetThingScore(thing, [workType], _updateTime))
+-                .ThenByDescending(thing => sidearmMemory.RememberedWeapons.Contains(thing.toThingDefStuffDefPair()))
++                .ThenByDescending(thing => sidearmMemory.RememberedWeapons.Contains(SidearmExtensions.toThingDefStuffDefPair(thing)))
+                 .ThenByDescending(carriedWeapons.Contains).ThenBy(thing => thing.GetHashCode()).FirstOrDefault();
+             if (bestWeapon == null) { continue; }
+             if (pawn.AssignedWeapons.Keys.Any(thing => thing.def == bestWeapon.def)) { continue; }
+@@ -230,15 +231,15 @@ internal class EquipmentManagerMapComponent(Map map) : MapComponent(map)
+             _ = assignedByOthers.Add(bestWeapon);
+             if (carriedWeapons.Contains(bestWeapon))
+             {
+-                if (!sidearmMemory.RememberedWeapons.Contains(bestWeapon.toThingDefStuffDefPair()))
++                if (!sidearmMemory.RememberedWeapons.Contains(SidearmExtensions.toThingDefStuffDefPair(bestWeapon)))
+                 {
+                     sidearmMemory.InformOfAddedSidearm(bestWeapon);
+                 }
+             }
+             else
+             {
+-                var defPair = bestWeapon.toThingDefStuffDefPair();
+-                var inferiorCarried = carriedWeapons.Where(w => w.toThingDefStuffDefPair() == defPair).ToList();
++                var defPair = SidearmExtensions.toThingDefStuffDefPair(bestWeapon);
++                var inferiorCarried = carriedWeapons.Where(w => SidearmExtensions.toThingDefStuffDefPair(w) == defPair).ToList();
+                 foreach (var inferior in inferiorCarried)
+                 {
+                     WeaponAssingment.DropSidearm(pawn.Pawn, (ThingWithComps)inferior, true, true);
+@@ -284,7 +285,7 @@ internal class EquipmentManagerMapComponent(Map map) : MapComponent(map)
+         foreach (var pawn in _pawnCache.Values.Where(pc =>
+                      pc.ShouldUpdateEquipment && (pc.AssignedLoadout?.DropUnassignedWeapons ?? false)))
+         {
+-            var unassignedWeapons = pawn.Pawn.GetCarriedWeapons(true, true)
++            var unassignedWeapons = SidearmExtensions.GetCarriedWeapons(pawn.Pawn, true, true)
+                 .Where(weapon => !pawn.AssignedWeapons.ContainsKey(weapon)).ToList();
+             if (unassignedWeapons.Any())
+             {
+@@ -298,7 +299,7 @@ internal class EquipmentManagerMapComponent(Map map) : MapComponent(map)
+             }
+             var sidearmMemory = CompSidearmMemory.GetMemoryCompForPawn(pawn.Pawn);
+             foreach (var weapon in sidearmMemory.RememberedWeapons.Where(weapon =>
+-                         pawn.AssignedWeapons.Keys.All(thing => thing.toThingDefStuffDefPair() != weapon)).ToList())
++                         pawn.AssignedWeapons.Keys.All(thing => SidearmExtensions.toThingDefStuffDefPair(thing) != weapon)).ToList())
+             {
+                 EquipmentManager.LogMessage($"Forgetting {weapon.thing.LabelCap} for {pawn.Pawn.LabelShortCap}");
+                 sidearmMemory.ForgetSidearmMemory(weapon);
+@@ -325,7 +326,7 @@ internal class EquipmentManagerMapComponent(Map map) : MapComponent(map)
+         var ammoDefs = weaponCache.AmmoTypes.ToList();
+         var pawnAmmo = pawn.Pawn.inventory.innerContainer.InnerListForReading
+             .Where(thing => ammoDefs.Contains(thing.def)).ToList();
+-        var mapAmmo = ammoDefs.SelectMany(def => map?.listerThings.ThingsOfDef(def)).ToList();
++        var mapAmmo = ammoDefs.SelectMany(def => map.listerThings.ThingsOfDef(def)).ToList();
+         var currentAmmo = pawnAmmo.Sum(thing => thing.stackCount) + pawn.AssignedAmmo
+             .Where(pair => ammoDefs.Contains(pair.Key.def)).Sum(pair => pair.Value);
+         EquipmentManager.LogMessage(
+@@ -342,7 +343,7 @@ internal class EquipmentManagerMapComponent(Map map) : MapComponent(map)
+                     if (assignedCount >= ammoStack.stackCount) { continue; }
+                     var countToPickup = Math.Min(ammoStack.stackCount - assignedCount, targetAmmoCount - currentAmmo);
+                     if (countToPickup <= 0 || !pawn.Pawn.CanReserve(ammoStack, 10, countToPickup)) { continue; }
+-                    pawn.AssignedAmmo.Add(ammoStack, countToPickup);
++                    pawn.AssignedAmmo[ammoStack] = pawn.AssignedAmmo.GetValueOrDefault(ammoStack) + countToPickup;
+                     currentAmmo += countToPickup;
+                     EquipmentManager.LogMessage(
+                         $"Assigning {countToPickup} of {ammoStack.LabelShortCap} to {pawn.Pawn.LabelShortCap} (ammo count = {currentAmmo})");
+@@ -421,7 +422,7 @@ internal class EquipmentManagerMapComponent(Map map) : MapComponent(map)
+                 var availableWeapons = rule!.GetCurrentlyAvailableItems(map, _updateTime).ToList();
+                 _ = availableWeapons.RemoveAll(thing =>
+                     !StatCalculator.CanPickupSidearmInstance((ThingWithComps)thing, pawn.Pawn, out _));
+-                var carriedWeapons = pawn.Pawn.GetCarriedWeapons(true, true)
++                var carriedWeapons = SidearmExtensions.GetCarriedWeapons(pawn.Pawn, true, true)
+                     .Where(weapon => rule.IsAvailable(weapon, _updateTime)).ToList();
+                 availableWeapons.AddRange(carriedWeapons);
+                 _ = availableWeapons.RemoveAll(assignedByOthers.Contains);
+@@ -436,7 +437,7 @@ internal class EquipmentManagerMapComponent(Map map) : MapComponent(map)
+                                 StatCalculator.CanPickupSidearmInstance((ThingWithComps)thing, pawn.Pawn, out _))
+                             .OrderByDescending(thing => rule.GetThingScore(thing, _updateTime))
+                             .ThenByDescending(thing =>
+-                                sidearmMemory.RememberedWeapons.Contains(thing.toThingDefStuffDefPair()))
++                                sidearmMemory.RememberedWeapons.Contains(SidearmExtensions.toThingDefStuffDefPair(thing)))
+                             .ThenByDescending(carriedWeapons.Contains).ThenBy(thing => thing.GetHashCode())
+                             .FirstOrDefault();
+                         if (bestWeapon == null) { continue; }
+@@ -445,16 +446,16 @@ internal class EquipmentManagerMapComponent(Map map) : MapComponent(map)
+                         assignedByOthers.Add(bestWeapon);
+                         if (carriedWeapons.Contains(bestWeapon))
+                         {
+-                            if (!sidearmMemory.RememberedWeapons.Contains(bestWeapon.toThingDefStuffDefPair()))
++                            if (!sidearmMemory.RememberedWeapons.Contains(SidearmExtensions.toThingDefStuffDefPair(bestWeapon)))
+                             {
+                                 sidearmMemory.InformOfAddedSidearm(bestWeapon);
+                             }
+                         }
+                         else
+                         {
+-                            var meleeBestDefPair = bestWeapon.toThingDefStuffDefPair();
++                            var meleeBestDefPair = SidearmExtensions.toThingDefStuffDefPair(bestWeapon);
+                             var meleeInferiorCarried = carriedWeapons
+-                                .Where(w => w.toThingDefStuffDefPair() == meleeBestDefPair).ToList();
++                                .Where(w => SidearmExtensions.toThingDefStuffDefPair(w) == meleeBestDefPair).ToList();
+                             foreach (var inferior in meleeInferiorCarried)
+                             {
+                                 WeaponAssingment.DropSidearm(pawn.Pawn, (ThingWithComps)inferior, true, true);
+@@ -477,16 +478,16 @@ internal class EquipmentManagerMapComponent(Map map) : MapComponent(map)
+                             assignedByOthers.Add(weapon);
+                             if (carriedWeapons.Contains(weapon))
+                             {
+-                                if (!sidearmMemory.RememberedWeapons.Contains(weapon.toThingDefStuffDefPair()))
++                                if (!sidearmMemory.RememberedWeapons.Contains(SidearmExtensions.toThingDefStuffDefPair(weapon)))
+                                 {
+                                     sidearmMemory.InformOfAddedSidearm(weapon);
+                                 }
+                             }
+                             else
+                             {
+-                                var meleeAllDefPair = weapon.toThingDefStuffDefPair();
++                                var meleeAllDefPair = SidearmExtensions.toThingDefStuffDefPair(weapon);
+                                 var meleeAllInferiorCarried = carriedWeapons
+-                                    .Where(w => w.toThingDefStuffDefPair() == meleeAllDefPair).ToList();
++                                    .Where(w => SidearmExtensions.toThingDefStuffDefPair(w) == meleeAllDefPair).ToList();
+                                 foreach (var inferior in meleeAllInferiorCarried)
+                                 {
+                                     WeaponAssingment.DropSidearm(pawn.Pawn, (ThingWithComps)inferior, true, true);
+@@ -561,7 +562,7 @@ internal class EquipmentManagerMapComponent(Map map) : MapComponent(map)
+             {
+                 var sidearmMemory = CompSidearmMemory.GetMemoryCompForPawn(pawn.Pawn);
+                 var availableWeapons = rule!.GetCurrentlyAvailableItems(map, _updateTime).ToList();
+-                var carriedWeapons = pawn.Pawn.GetCarriedWeapons(true, true)
++                var carriedWeapons = SidearmExtensions.GetCarriedWeapons(pawn.Pawn, true, true)
+                     .Where(weapon => rule.IsAvailable(weapon, _updateTime)).ToList();
+                 availableWeapons.AddRange(carriedWeapons);
+                 _ = availableWeapons.RemoveAll(assignedByOthers.Contains);
+@@ -576,7 +577,7 @@ internal class EquipmentManagerMapComponent(Map map) : MapComponent(map)
+                                 StatCalculator.CanPickupSidearmInstance((ThingWithComps)thing, pawn.Pawn, out _))
+                             .OrderByDescending(thing => rule.GetThingScore(thing, _updateTime))
+                             .ThenByDescending(thing =>
+-                                sidearmMemory.RememberedWeapons.Contains(thing.toThingDefStuffDefPair()))
++                                sidearmMemory.RememberedWeapons.Contains(SidearmExtensions.toThingDefStuffDefPair(thing)))
+                             .ThenByDescending(carriedWeapons.Contains).ThenBy(thing => thing.GetHashCode())
+                             .FirstOrDefault();
+                         if (bestWeapon == null || pawn.AssignedWeapons.Keys.Any(thing => thing.def == bestWeapon.def))
+@@ -587,16 +588,16 @@ internal class EquipmentManagerMapComponent(Map map) : MapComponent(map)
+                         assignedByOthers.Add(bestWeapon);
+                         if (carriedWeapons.Contains(bestWeapon))
+                         {
+-                            if (!sidearmMemory.RememberedWeapons.Contains(bestWeapon.toThingDefStuffDefPair()))
++                            if (!sidearmMemory.RememberedWeapons.Contains(SidearmExtensions.toThingDefStuffDefPair(bestWeapon)))
+                             {
+                                 sidearmMemory.InformOfAddedSidearm(bestWeapon);
+                             }
+                         }
+                         else
+                         {
+-                            var rangedBestDefPair = bestWeapon.toThingDefStuffDefPair();
++                            var rangedBestDefPair = SidearmExtensions.toThingDefStuffDefPair(bestWeapon);
+                             var rangedInferiorCarried = carriedWeapons
+-                                .Where(w => w.toThingDefStuffDefPair() == rangedBestDefPair).ToList();
++                                .Where(w => SidearmExtensions.toThingDefStuffDefPair(w) == rangedBestDefPair).ToList();
+                             foreach (var inferior in rangedInferiorCarried)
+                             {
+                                 WeaponAssingment.DropSidearm(pawn.Pawn, (ThingWithComps)inferior, true, true);
+@@ -621,16 +622,16 @@ internal class EquipmentManagerMapComponent(Map map) : MapComponent(map)
+                             assignedByOthers.Add(weapon);
+                             if (carriedWeapons.Contains(weapon))
+                             {
+-                                if (!sidearmMemory.RememberedWeapons.Contains(weapon.toThingDefStuffDefPair()))
++                                if (!sidearmMemory.RememberedWeapons.Contains(SidearmExtensions.toThingDefStuffDefPair(weapon)))
+                                 {
+                                     sidearmMemory.InformOfAddedSidearm(weapon);
+                                 }
+                             }
+                             else
+                             {
+-                                var rangedAllDefPair = weapon.toThingDefStuffDefPair();
++                                var rangedAllDefPair = SidearmExtensions.toThingDefStuffDefPair(weapon);
+                                 var rangedAllInferiorCarried = carriedWeapons
+-                                    .Where(w => w.toThingDefStuffDefPair() == rangedAllDefPair).ToList();
++                                    .Where(w => SidearmExtensions.toThingDefStuffDefPair(w) == rangedAllDefPair).ToList();
+                                 foreach (var inferior in rangedAllInferiorCarried)
+                                 {
+                                     WeaponAssingment.DropSidearm(pawn.Pawn, (ThingWithComps)inferior, true, true);
+@@ -682,4 +683,4 @@ internal class EquipmentManagerMapComponent(Map map) : MapComponent(map)
+             }
+         }
+     }
+-}
+\ No newline at end of file
++}
+diff --git a/Source/EquipmentManager/ItemRule.cs b/Source/EquipmentManager/ItemRule.cs
+index 1276ec6..627e2cc 100644
+--- a/Source/EquipmentManager/ItemRule.cs
++++ b/Source/EquipmentManager/ItemRule.cs
+@@ -82,7 +82,7 @@ internal class ItemRule : IExposable
+ 
+     public void AddBlacklistedItem(ThingDef thingDef)
+     {
+-        if (thingDef == null) { throw new ArgumentNullException(nameof(thingDef)); }
++        ArgumentNullException.ThrowIfNull(thingDef);
+         Initialize();
+         if (!BlacklistedItemsDefNames!.Add(thingDef.defName)) { return; }
+         _ = WhitelistedItemsDefNames!.Remove(thingDef.defName);
+@@ -91,7 +91,7 @@ internal class ItemRule : IExposable
+ 
+     public void AddWhitelistedItem(ThingDef thingDef)
+     {
+-        if (thingDef == null) { throw new ArgumentNullException(nameof(thingDef)); }
++        ArgumentNullException.ThrowIfNull(thingDef);
+         Initialize();
+         if (!WhitelistedItemsDefNames!.Add(thingDef.defName)) { return; }
+         _ = BlacklistedItemsDefNames!.Remove(thingDef.defName);
+@@ -193,7 +193,7 @@ internal class ItemRule : IExposable
+ 
+     public void SetStatLimit(StatDef statDef, float? min, float? max)
+     {
+-        if (statDef == null) { throw new ArgumentNullException(nameof(statDef)); }
++        ArgumentNullException.ThrowIfNull(statDef);
+         Initialize();
+         var statLimit = StatLimits!.FirstOrDefault(limit => limit.StatDef == statDef);
+         if (statLimit == null)
+@@ -202,14 +202,12 @@ internal class ItemRule : IExposable
+             StatLimits!.Add(statLimit);
+         }
+         statLimit.MinValue = min;
+-        statLimit.MinValueBuffer = min.ToString();
+         statLimit.MaxValue = max;
+-        statLimit.MaxValueBuffer = max.ToString();
+     }
+ 
+     public void SetStatWeight(StatDef statDef, float weight, bool isProtected)
+     {
+-        if (statDef == null) { throw new ArgumentNullException(nameof(statDef)); }
++        ArgumentNullException.ThrowIfNull(statDef);
+         Initialize();
+         var statWeight = StatWeights!.FirstOrDefault(sw => sw.StatDef == statDef);
+         if (statWeight == null)
+@@ -243,4 +241,4 @@ internal class ItemRule : IExposable
+         BestOne,
+         AllAvailable
+     }
+-}
+\ No newline at end of file
++}
+diff --git a/Source/EquipmentManager/LegacyCustomStatDefs.cs b/Source/EquipmentManager/LegacyCustomStatDefs.cs
+index 01ed580..01d969d 100644
+--- a/Source/EquipmentManager/LegacyCustomStatDefs.cs
++++ b/Source/EquipmentManager/LegacyCustomStatDefs.cs
+@@ -12,7 +12,7 @@ internal static class LegacyCustomStatDefs
+     public static string NormalizeStatDefName(string? statDefName)
+     {
+         if (string.IsNullOrEmpty(statDefName)) { throw new ArgumentNullException(nameof(statDefName)); }
+-        if (!statDefName!.StartsWith(LegacyPrefix, StringComparison.Ordinal)) { return statDefName; }
++        if (!statDefName.StartsWith(LegacyPrefix, StringComparison.Ordinal)) { return statDefName; }
+         if (TryNormalizeStatName(statDefName, "EM_MeleeWeapons_", out var meleeWeaponStatName) &&
+             Enum.TryParse(meleeWeaponStatName, out MeleeWeaponStat meleeWeaponStat))
+         {
+@@ -54,4 +54,4 @@ internal static class LegacyCustomStatDefs
+         statName = statDefName.Substring(prefix.Length);
+         return true;
+     }
+-}
+\ No newline at end of file
++}
+diff --git a/Source/EquipmentManager/MeleeWeaponRule.cs b/Source/EquipmentManager/MeleeWeaponRule.cs
+index a10cf20..a2e3639 100644
+--- a/Source/EquipmentManager/MeleeWeaponRule.cs
++++ b/Source/EquipmentManager/MeleeWeaponRule.cs
+@@ -163,7 +163,7 @@ internal class MeleeWeaponRule : ItemRule
+ 
+     private float GetThingDefScore(ThingDef def, RimWorldTime time)
+     {
+-        if (def == null) { throw new ArgumentNullException(nameof(def)); }
++        ArgumentNullException.ThrowIfNull(def);
+         Initialize();
+         var cache = EquipmentManager.GetMeleeWeaponDefCache(def, time);
+         // StatDef is non-null here: filtered by Where(statWeight => statWeight.StatDef != null).
+@@ -174,7 +174,7 @@ internal class MeleeWeaponRule : ItemRule
+ 
+     public float GetThingScore(Thing thing, RimWorldTime time)
+     {
+-        if (thing == null) { throw new ArgumentNullException(nameof(thing)); }
++        ArgumentNullException.ThrowIfNull(thing);
+         Initialize();
+         var cache = EquipmentManager.GetMeleeWeaponCache(thing, time);
+         // StatDef is non-null here: filtered by Where(sw => sw.StatDef != null).
+@@ -201,7 +201,7 @@ internal class MeleeWeaponRule : ItemRule
+ 
+     private bool SatisfiesLimits(Thing thing, RimWorldTime time)
+     {
+-        if (thing == null) { throw new ArgumentNullException(nameof(thing)); }
++        ArgumentNullException.ThrowIfNull(thing);
+         // StatDef is non-null here: filtered by Where(limit => limit.StatDef != null).
+         // StatLimits is guaranteed non-null: SatisfiesLimits is only called from IsAvailable(),
+         // which calls Initialize() first.
+@@ -231,4 +231,4 @@ internal class MeleeWeaponRule : ItemRule
+         _ = GloballyAvailableItems!.RemoveWhere(def => GetBlacklistedItems().Contains(def));
+         foreach (var def in GetWhitelistedItems()) { _ = GloballyAvailableItems!.Add(def); }
+     }
+-}
+\ No newline at end of file
++}
+diff --git a/Source/EquipmentManager/PawnCache.cs b/Source/EquipmentManager/PawnCache.cs
+index 508701d..775e1fa 100644
+--- a/Source/EquipmentManager/PawnCache.cs
++++ b/Source/EquipmentManager/PawnCache.cs
+@@ -37,6 +37,7 @@ internal class PawnCache(Pawn pawn) : TimedCache(6f, true)
+     {
+         var capable =
+             Pawn is { Dead: false, Downed: false, InMentalState: false, InContainerEnclosed: false, Drafted: false } &&
++            !IsInCombat(Pawn) &&
+             !HealthAIUtility.ShouldSeekMedicalRest(Pawn);
+         var pawnLoadout = EquipmentManager.GetPawnLoadout(Pawn);
+         AutoLoadout = pawnLoadout.Automatic;
+@@ -50,4 +51,13 @@ internal class PawnCache(Pawn pawn) : TimedCache(6f, true)
+         }
+         return true;
+     }
+-}
+\ No newline at end of file
++
++    private static bool IsInCombat(Pawn pawn)
++    {
++        // Dropping a weapon during warmup or cooldown can invalidate its active verb.
++        if (pawn.stances?.curStance is Stance_Busy) { return true; }
++        var job = pawn.CurJob?.def;
++        return job != null && (job == JobDefOf.Hunt || job == JobDefOf.AttackStatic || job == JobDefOf.AttackMelee ||
++            job == JobDefOf.Wait_Combat || job == JobDefOf.UseVerbOnThing || job == JobDefOf.UseVerbOnThingStatic);
++    }
++}
+diff --git a/Source/EquipmentManager/RangedWeaponCache.cs b/Source/EquipmentManager/RangedWeaponCache.cs
+index 0192c54..a4fea78 100644
+--- a/Source/EquipmentManager/RangedWeaponCache.cs
++++ b/Source/EquipmentManager/RangedWeaponCache.cs
+@@ -188,7 +188,7 @@ internal class RangedWeaponCache(Thing thing) : ThingCache(thing, 24f)
+ 
+     private void ReadProjectileProperties(ProjectileProperties projectileProperties)
+     {
+-        if (projectileProperties == null) { throw new ArgumentNullException(nameof(projectileProperties)); }
++        ArgumentNullException.ThrowIfNull(projectileProperties);
+         if (projectileProperties.damageDef == null)
+         {
+             Logger.LogWarning($"Projectile for {Thing.LabelCapNoCount} has no damageDef, damage set to 0");
+@@ -339,4 +339,4 @@ internal class RangedWeaponCache(Thing thing) : ThingCache(thing, 24f)
+ 
+     // Delegate may return null at runtime when CE's reflection doesn't find the props.
+     private delegate CompProperties? AmmoUserPropsDelegate();
+-}
+\ No newline at end of file
++}
+diff --git a/Source/EquipmentManager/RangedWeaponRule.cs b/Source/EquipmentManager/RangedWeaponRule.cs
+index 77fbde7..02d4da5 100644
+--- a/Source/EquipmentManager/RangedWeaponRule.cs
++++ b/Source/EquipmentManager/RangedWeaponRule.cs
+@@ -200,7 +200,7 @@ internal class RangedWeaponRule : ItemRule
+ 
+     private float GetThingDefScore(ThingDef def, RimWorldTime time)
+     {
+-        if (def == null) { throw new ArgumentNullException(nameof(def)); }
++        ArgumentNullException.ThrowIfNull(def);
+         Initialize();
+         var cache = EquipmentManager.GetRangedWeaponDefCache(def, time);
+         // StatDef is non-null here: filtered by Where(statWeight => statWeight.StatDef != null).
+@@ -211,7 +211,7 @@ internal class RangedWeaponRule : ItemRule
+ 
+     public float GetThingScore(Thing thing, RimWorldTime time)
+     {
+-        if (thing == null) { throw new ArgumentNullException(nameof(thing)); }
++        ArgumentNullException.ThrowIfNull(thing);
+         Initialize();
+         var cache = EquipmentManager.GetRangedWeaponCache(thing, time);
+         // StatDef is non-null here: filtered by Where(sw => sw.StatDef != null).
+@@ -238,7 +238,7 @@ internal class RangedWeaponRule : ItemRule
+ 
+     private bool SatisfiesLimits(Thing thing, RimWorldTime time)
+     {
+-        if (thing == null) { throw new ArgumentNullException(nameof(thing)); }
++        ArgumentNullException.ThrowIfNull(thing);
+         // StatDef is non-null here: filtered by Where(limit => limit.StatDef != null).
+         // StatLimits is guaranteed non-null: SatisfiesLimits is only called from IsAvailable(),
+         // which calls Initialize() first.
+@@ -268,4 +268,4 @@ internal class RangedWeaponRule : ItemRule
+         _ = GloballyAvailableItems!.RemoveWhere(def => GetBlacklistedItems().Contains(def));
+         foreach (var def in GetWhitelistedItems()) { _ = GloballyAvailableItems!.Add(def); }
+     }
+-}
+\ No newline at end of file
++}
+diff --git a/Source/EquipmentManager/ToolCache.cs b/Source/EquipmentManager/ToolCache.cs
+index 7e654b2..1d80832 100644
+--- a/Source/EquipmentManager/ToolCache.cs
++++ b/Source/EquipmentManager/ToolCache.cs
+@@ -63,7 +63,7 @@ internal class ToolCache(Thing thing) : ThingCache(thing, 24f)
+ 
+     private float GetWorkTypeScore(string workTypeDefName)
+     {
+-        return _workTypeScores.TryGetValue(workTypeDefName, out var score) ? score : 0f;
++        return _workTypeScores.GetValueOrDefault(workTypeDefName);
+     }
+ 
+     private float GetWorkTypesScore(IEnumerable<string> workTypeDefNames)
+@@ -98,4 +98,4 @@ internal class ToolCache(Thing thing) : ThingCache(thing, 24f)
+         }
+         return true;
+     }
+-}
+\ No newline at end of file
++}
+diff --git a/Source/EquipmentManager/ToolRule.cs b/Source/EquipmentManager/ToolRule.cs
+index 9395c5d..606ab8b 100644
+--- a/Source/EquipmentManager/ToolRule.cs
++++ b/Source/EquipmentManager/ToolRule.cs
+@@ -110,7 +110,7 @@ internal class ToolRule : ItemRule
+         }.Union(base.GetDefaultStatWeights());
+     }
+ 
+-    private IEnumerable<ThingDef> GetGloballyAvailableItems(IReadOnlyCollection<WorkTypeDef> workTypeDefs)
++    private IEnumerable<ThingDef> GetGloballyAvailableItems(IEnumerable<WorkTypeDef> workTypeDefs)
+     {
+         Initialize();
+         var autoSwitchMap = WorkTypeStatMap.AutoSwitchStatsMap;
+@@ -139,7 +139,7 @@ internal class ToolRule : ItemRule
+ 
+     private float GetThingDefScore(ThingDef def, IReadOnlyCollection<WorkTypeDef> workTypeDefs, RimWorldTime time)
+     {
+-        if (def == null) { throw new ArgumentNullException(nameof(def)); }
++        ArgumentNullException.ThrowIfNull(def);
+         Initialize();
+         var cache = EquipmentManager.GetToolDefCache(def, time);
+         // StatDef is non-null here: filtered by Where(statWeight => statWeight.StatDef != null).
+@@ -150,7 +150,7 @@ internal class ToolRule : ItemRule
+ 
+     public float GetThingScore(Thing thing, IReadOnlyCollection<WorkTypeDef> workTypeDefs, RimWorldTime time)
+     {
+-        if (thing == null) { throw new ArgumentNullException(nameof(thing)); }
++        ArgumentNullException.ThrowIfNull(thing);
+         Initialize();
+         var cache = EquipmentManager.GetToolCache(thing, time);
+         // StatDef is non-null here: filtered by Where(sw => sw.StatDef != null).
+@@ -178,7 +178,7 @@ internal class ToolRule : ItemRule
+ 
+     private bool SatisfiesLimits(Thing thing, IReadOnlyCollection<WorkTypeDef> workTypeDefs, RimWorldTime time)
+     {
+-        if (thing == null) { throw new ArgumentNullException(nameof(thing)); }
++        ArgumentNullException.ThrowIfNull(thing);
+         // StatDef is non-null here: filtered by Where(limit => limit.StatDef != null).
+         // StatLimits is guaranteed non-null: SatisfiesLimits is only called from IsAvailable(),
+         // which calls Initialize() first.
+@@ -200,4 +200,4 @@ internal class ToolRule : ItemRule
+         _ = GloballyAvailableItems!.RemoveWhere(def => GetBlacklistedItems().Contains(def));
+         foreach (var def in GetWhitelistedItems()) { _ = GloballyAvailableItems!.Add(def); }
+     }
+-}
+\ No newline at end of file
++}
+diff --git a/Source/EquipmentManager/Windows/ImportLoadoutsDialog.cs b/Source/EquipmentManager/Windows/ImportLoadoutsDialog.cs
+index 6d1d937..430c7db 100644
+--- a/Source/EquipmentManager/Windows/ImportLoadoutsDialog.cs
++++ b/Source/EquipmentManager/Windows/ImportLoadoutsDialog.cs
+@@ -168,7 +168,9 @@ internal class ImportLoadoutsDialog : Window
+                 using var xmlReader = XmlReader.Create(file.FullName,
+                     new XmlReaderSettings
+                     {
+-                        IgnoreWhitespace = true, IgnoreComments = true, IgnoreProcessingInstructions = true
++                        IgnoreWhitespace = true,
++                        IgnoreComments = true,
++                        IgnoreProcessingInstructions = true
+                     });
+                 if (xmlReader.ReadToFollowing("gameVersion"))
+                 {
+@@ -708,7 +710,9 @@ internal class ImportLoadoutsDialog : Window
+             var xmlReader = XmlReader.Create(savedGameFile,
+                 new XmlReaderSettings
+                 {
+-                    IgnoreWhitespace = true, IgnoreComments = true, IgnoreProcessingInstructions = true
++                    IgnoreWhitespace = true,
++                    IgnoreComments = true,
++                    IgnoreProcessingInstructions = true
+                 });
+             if (xmlReader.ReadToFollowing("savegame"))
+             {
+diff --git a/Source/EquipmentManager/Windows/ManageLoadoutsDialog.cs b/Source/EquipmentManager/Windows/ManageLoadoutsDialog.cs
+index 62c9c94..5e581c3 100644
+--- a/Source/EquipmentManager/Windows/ManageLoadoutsDialog.cs
++++ b/Source/EquipmentManager/Windows/ManageLoadoutsDialog.cs
+@@ -225,7 +225,7 @@ internal class ManageLoadoutsDialog : Window
+                 .Where(def =>
+                     def.showOnHumanlikes &&
+                     SelectedLoadout!.PawnCapacityLimits.All(pcl => pcl.PawnCapacityDefName != def.defName))
+-                .OrderBy(def => def.label).Select(def => new FloatMenuOption(def.LabelCap,
++                .OrderBy(def => def.label, StringComparer.CurrentCulture).Select(def => new FloatMenuOption(def.LabelCap,
+                     () => SelectedLoadout!.PawnCapacityLimits.Add(new PawnCapacityLimit(def.defName)))).ToList()));
+         }
+         var rowRect = new Rect(rect.x, labelRect.yMax + UiHelpers.ElementGap, rect.width, 1f);
+@@ -281,7 +281,7 @@ internal class ManageLoadoutsDialog : Window
+                 .Where(def =>
+                     def.showOnHumanlikes &&
+                     SelectedLoadout!.PawnCapacityWeights.All(pcw => pcw.PawnCapacityDefName != def.defName))
+-                .OrderBy(def => def.label).Select(def => new FloatMenuOption(def.LabelCap,
++                .OrderBy(def => def.label, StringComparer.CurrentCulture).Select(def => new FloatMenuOption(def.LabelCap,
+                     () => SelectedLoadout!.PawnCapacityWeights.Add(new PawnCapacityWeight(def.defName)))).ToList()));
+         }
+         var rowRect = new Rect(rect.x, labelRect.yMax + UiHelpers.ElementGap, rect.width, 1f);
+@@ -394,7 +394,7 @@ internal class ManageLoadoutsDialog : Window
+         {
+             Find.WindowStack.Add(new FloatMenu(DefDatabase<SkillDef>.AllDefsListForReading
+                 .Where(def => !SelectedLoadout!.PassionLimits.Select(pl => pl.SkillDefName).Contains(def.defName))
+-                .OrderBy(def => def.defName).Select(def =>
++                .OrderBy(def => def.defName, StringComparer.CurrentCulture).Select(def =>
+                     new FloatMenuOption(def.skillLabel.NullOrEmpty() ? def.defName : def.skillLabel.CapitalizeFirst(),
+                         () => SelectedLoadout!.PassionLimits.Add(new PassionLimit(def.defName)))).ToList()));
+         }
+@@ -403,8 +403,8 @@ internal class ManageLoadoutsDialog : Window
+         return settingRect.yMax - rect.yMin;
+     }
+ 
+-    private static void DoPawnSetting(Rect rect, bool value, Action<bool> setter, Action deleteAction, string label,
+-        string? tooltip)
++    private static float DoPawnSetting(Rect rect, bool value, Action<bool> setter, Action deleteAction, string label,
++        string? tooltip, bool wrapLabel = false)
+     {
+         var deleteButtonRect = new Rect(rect.x, rect.y, rect.height, rect.height).ContractedBy(4f);
+         if (Widgets.ButtonImageFitted(deleteButtonRect, Resources.Textures.Delete)) { deleteAction(); }
+@@ -415,11 +415,21 @@ internal class ManageLoadoutsDialog : Window
+         if (checkboxValue != value) { setter(checkboxValue); }
+         var labelRect = new Rect(checkboxRect.xMax + UiHelpers.ElementGap / 2f, rect.y,
+             rect.width - checkboxRect.width - UiHelpers.ElementGap / 2f, rect.height);
+-        if (!tooltip.NullOrEmpty()) { TooltipHandler.TipRegion(labelRect, tooltip); }
+         var anchor = Text.Anchor;
+         Text.Anchor = TextAnchor.MiddleLeft;
+-        Widgets.Label(labelRect, label);
++        if (wrapLabel)
++        {
++            var wordWrap = Text.WordWrap;
++            Text.WordWrap = true;
++            labelRect.xMax = rect.xMax;
++            labelRect.height = Mathf.Max(rect.height, Text.CalcHeight(label, labelRect.width));
++            Widgets.Label(labelRect, label);
++            Text.WordWrap = wordWrap;
++        }
++        else { _ = Widgets.LabelFit(labelRect, label); }
++        if (!tooltip.NullOrEmpty()) { TooltipHandler.TipRegion(labelRect, tooltip); }
+         Text.Anchor = anchor;
++        return labelRect.height;
+     }
+ 
+     private float DoPawnSkillLimits(Rect rect)
+@@ -664,38 +674,38 @@ internal class ManageLoadoutsDialog : Window
+         Text.Font = font;
+         Text.Anchor = anchor;
+         var settingsRect = new Rect(rect.x, labelRect.yMax + UiHelpers.ElementGap, rect.width, UiHelpers.ListRowHeight);
+-        var index = 0;
+         foreach (var pawnTrait in SelectedLoadout!.PawnTraits.ToList())
+         {
+-            var traitRect = GetPawnSettingRect(settingsRect, index);
+             var traitDef = DefDatabase<TraitDef>.GetNamedSilentFail(pawnTrait.Key);
+-            string label;
+-            string description;
+-            if (traitDef == null) { label = description = pawnTrait.Key; }
+-            else
+-            {
+-                label = traitDef.label.CapitalizeFirst();
+-                if (label.NullOrEmpty()) { label = pawnTrait.Key; }
+-                description = traitDef.description;
+-                if (description.NullOrEmpty()) { description = pawnTrait.Key; }
+-            }
+-            DoPawnSetting(traitRect, pawnTrait.Value, value => SelectedLoadout!.PawnTraits[pawnTrait.Key] = value,
+-                () => _ = SelectedLoadout!.PawnTraits.Remove(pawnTrait.Key), label, description);
+-            index++;
+-        }
+-        var settingRect = GetPawnSettingRect(settingsRect, index);
++            var label = traitDef == null ? pawnTrait.Key : GetTraitLabel(traitDef);
++            var description = traitDef?.description;
++            var height = DoPawnSetting(settingsRect, pawnTrait.Value,
++                value => SelectedLoadout!.PawnTraits[pawnTrait.Key] = value,
++                () => _ = SelectedLoadout!.PawnTraits.Remove(pawnTrait.Key), label,
++                description.NullOrEmpty() ? label : $"{label}\n\n{description}", true);
++            settingsRect.y += height + UiHelpers.ElementGap;
++        }
++        var settingRect = GetPawnSettingRect(settingsRect, 0);
+         if (Widgets.ButtonText(settingRect, Resources.Strings.Add))
+         {
+             Find.WindowStack.Add(new FloatMenu(DefDatabase<TraitDef>.AllDefsListForReading
+                 .Where(traitDef => !SelectedLoadout!.PawnTraits.ContainsKey(traitDef.defName))
+-                .OrderBy(traitDef => traitDef.defName).Select(traitDef =>
+-                    new FloatMenuOption(
+-                        traitDef.label.NullOrEmpty() ? traitDef.defName : traitDef.label.CapitalizeFirst(),
+-                        () => SelectedLoadout!.PawnTraits[traitDef.defName] = true)).ToList()));
++                .Select(traitDef => (Def: traitDef, Label: GetTraitLabel(traitDef)))
++                .OrderBy(trait => trait.Label, StringComparer.CurrentCulture).Select(trait =>
++                    new FloatMenuOption(trait.Label, () => SelectedLoadout!.PawnTraits[trait.Def.defName] = true))
++                .ToList()));
+         }
+         return settingRect.yMax - rect.yMin;
+     }
+ 
++    private static string GetTraitLabel(TraitDef traitDef)
++    {
++        var degreeLabels = string.Join(" / ", (traitDef.degreeDatas ?? []).Where(degree => !degree.label.NullOrEmpty())
++            .Select(degree => degree.label.CapitalizeFirst()).Distinct());
++        if (degreeLabels.Length != 0) { return degreeLabels; }
++        return traitDef.label.NullOrEmpty() ? traitDef.defName : traitDef.label.CapitalizeFirst();
++    }
++
+     private float DoPawnWorkCapacities(Rect rect)
+     {
+         var font = Text.Font;
+@@ -714,7 +724,7 @@ internal class ManageLoadoutsDialog : Window
+             var label = Enum.TryParse<WorkTags>(pawnCapacity.Key, out var tag)
+                 ? tag.LabelTranslated().CapitalizeFirst()
+                 : pawnCapacity.Key;
+-            DoPawnSetting(tagRect, pawnCapacity.Value,
++            _ = DoPawnSetting(tagRect, pawnCapacity.Value,
+                 value => SelectedLoadout!.PawnWorkCapacities[pawnCapacity.Key] = value,
+                 () => _ = SelectedLoadout!.PawnWorkCapacities.Remove(pawnCapacity.Key), label, null);
+             index++;
+@@ -724,7 +734,7 @@ internal class ManageLoadoutsDialog : Window
+         {
+             Find.WindowStack.Add(new FloatMenu(Enum.GetValues(typeof(WorkTags)).OfType<WorkTags>()
+                 .Where(tag => !SelectedLoadout!.PawnWorkCapacities.ContainsKey(tag.ToString()))
+-                .OrderBy(tag => tag.LabelTranslated().CapitalizeFirst()).Select(tag =>
++                .OrderBy(tag => tag.LabelTranslated().CapitalizeFirst(), StringComparer.CurrentCulture).Select(tag =>
+                     new FloatMenuOption(tag.LabelTranslated().CapitalizeFirst(),
+                         () => SelectedLoadout!.PawnWorkCapacities[tag.ToString()] = true)).ToList()));
+         }
+@@ -952,4 +962,4 @@ internal class ManageLoadoutsDialog : Window
+         _scrollPosition.Set(0f, 0f);
+         _availablePawnsScrollPosition.Set(0f, 0f);
+     }
+-}
+\ No newline at end of file
++}
+diff --git a/Source/EquipmentManager/Windows/ManageWeaponRulesDialog.cs b/Source/EquipmentManager/Windows/ManageWeaponRulesDialog.cs
+index d9db1c5..3232453 100644
+--- a/Source/EquipmentManager/Windows/ManageWeaponRulesDialog.cs
++++ b/Source/EquipmentManager/Windows/ManageWeaponRulesDialog.cs
+@@ -114,7 +114,8 @@ internal partial class ManageWeaponRulesDialog : Window
+             rightClickAction, tooltipGetter);
+     }
+ 
+-    private void DoExclusiveItems(Rect rect, HashSet<ThingDef> allItems, IReadOnlyCollection<ThingDef> whitelistedItems,
++    private void DoExclusiveItems(Rect rect, IReadOnlyCollection<ThingDef> allItems,
++        IReadOnlyCollection<ThingDef> whitelistedItems,
+         Action<ThingDef> whitelistedItemsRightClickAction, Action<ThingDef> addToWhitelistAction,
+         IReadOnlyCollection<ThingDef> blacklistedItems, Action<ThingDef> blacklistedItemsRightClickAction,
+         Action<ThingDef> addToBlacklistAction, Func<ThingDef, string> tooltipGetter)
+@@ -476,4 +477,4 @@ internal partial class ManageWeaponRulesDialog : Window
+         Tools,
+         WorkTypes
+     }
+-}
+\ No newline at end of file
++}
+diff --git a/Source/EquipmentManager/Windows/ManageWeaponRulesDialog_MeleeWeapons.cs b/Source/EquipmentManager/Windows/ManageWeaponRulesDialog_MeleeWeapons.cs
+index 623abff..17ad4e6 100644
+--- a/Source/EquipmentManager/Windows/ManageWeaponRulesDialog_MeleeWeapons.cs
++++ b/Source/EquipmentManager/Windows/ManageWeaponRulesDialog_MeleeWeapons.cs
+@@ -1,4 +1,5 @@
+ using System.Collections.Generic;
++using System.Globalization;
+ using System.Linq;
+ using System.Text;
+ using LordKuper.Common;
+@@ -186,7 +187,7 @@ internal partial class ManageWeaponRulesDialog
+         _ = stringBuilder.AppendLine();
+         foreach (var stat in stats)
+         {
+-            _ = stringBuilder.AppendLine($"- {stat.LabelCap} = {cache.GetStatValue(stat):N2}");
++            _ = stringBuilder.AppendLine(CultureInfo.CurrentCulture, $"- {stat.LabelCap} = {cache.GetStatValue(stat):N2}");
+         }
+         return stringBuilder.ToString();
+     }
+@@ -202,7 +203,7 @@ internal partial class ManageWeaponRulesDialog
+         _ = stringBuilder.AppendLine();
+         foreach (var stat in stats)
+         {
+-            _ = stringBuilder.AppendLine($"- {stat.LabelCap} = {cache.GetStatValue(stat):N2}");
++            _ = stringBuilder.AppendLine(CultureInfo.CurrentCulture, $"- {stat.LabelCap} = {cache.GetStatValue(stat):N2}");
+         }
+         return stringBuilder.ToString();
+     }
+@@ -225,4 +226,4 @@ internal partial class ManageWeaponRulesDialog
+         _currentlyAvailableMeleeWeapons.AddRange(
+             SelectedMeleeWeaponRule.GetCurrentlyAvailableItemsSorted(map, RimWorldTime.GetMapTime(map)));
+     }
+-}
+\ No newline at end of file
++}
+diff --git a/Source/EquipmentManager/Windows/ManageWeaponRulesDialog_RangedWeapons.cs b/Source/EquipmentManager/Windows/ManageWeaponRulesDialog_RangedWeapons.cs
+index f930e61..cffd56b 100644
+--- a/Source/EquipmentManager/Windows/ManageWeaponRulesDialog_RangedWeapons.cs
++++ b/Source/EquipmentManager/Windows/ManageWeaponRulesDialog_RangedWeapons.cs
+@@ -1,4 +1,5 @@
+ using System.Collections.Generic;
++using System.Globalization;
+ using System.Linq;
+ using System.Text;
+ using LordKuper.Common;
+@@ -213,7 +214,7 @@ internal partial class ManageWeaponRulesDialog
+         _ = stringBuilder.AppendLine();
+         foreach (var stat in stats)
+         {
+-            _ = stringBuilder.AppendLine($"- {stat.LabelCap} = {cache.GetStatValue(stat):N2}");
++            _ = stringBuilder.AppendLine(CultureInfo.CurrentCulture, $"- {stat.LabelCap} = {cache.GetStatValue(stat):N2}");
+         }
+         return stringBuilder.ToString();
+     }
+@@ -229,7 +230,7 @@ internal partial class ManageWeaponRulesDialog
+         _ = stringBuilder.AppendLine();
+         foreach (var stat in stats)
+         {
+-            _ = stringBuilder.AppendLine($"- {stat.LabelCap} = {cache.GetStatValue(stat):N2}");
++            _ = stringBuilder.AppendLine(CultureInfo.CurrentCulture, $"- {stat.LabelCap} = {cache.GetStatValue(stat):N2}");
+         }
+         return stringBuilder.ToString();
+     }
+@@ -252,4 +253,4 @@ internal partial class ManageWeaponRulesDialog
+         _currentlyAvailableRangedWeapons.AddRange(
+             SelectedRangedWeaponRule.GetCurrentlyAvailableItemsSorted(map, RimWorldTime.GetMapTime(map)));
+     }
+-}
+\ No newline at end of file
++}
+diff --git a/Source/EquipmentManager/Windows/ManageWeaponRulesDialog_Tools.cs b/Source/EquipmentManager/Windows/ManageWeaponRulesDialog_Tools.cs
+index e9ecc5b..a8c0cf9 100644
+--- a/Source/EquipmentManager/Windows/ManageWeaponRulesDialog_Tools.cs
++++ b/Source/EquipmentManager/Windows/ManageWeaponRulesDialog_Tools.cs
+@@ -1,5 +1,6 @@
+ using System;
+ using System.Collections.Generic;
++using System.Globalization;
+ using System.Linq;
+ using System.Text;
+ using LordKuper.Common;
+@@ -199,7 +200,7 @@ internal partial class ManageWeaponRulesDialog
+         _ = stringBuilder.AppendLine();
+         foreach (var stat in stats)
+         {
+-            _ = stringBuilder.AppendLine(
++            _ = stringBuilder.AppendLine(CultureInfo.CurrentCulture,
+                 $"- {stat.LabelCap} = {cache.GetStatValue(stat, WorkTypeDefsUtility.WorkTypeDefsInPriorityOrder.ToList()):N2}");
+         }
+         return stringBuilder.ToString();
+@@ -216,7 +217,7 @@ internal partial class ManageWeaponRulesDialog
+         _ = stringBuilder.AppendLine();
+         foreach (var stat in stats)
+         {
+-            _ = stringBuilder.AppendLine(
++            _ = stringBuilder.AppendLine(CultureInfo.CurrentCulture,
+                 $"- {stat.LabelCap} = {cache.GetStatValue(stat, WorkTypeDefsUtility.WorkTypeDefsInPriorityOrder.ToList()):N2}");
+         }
+         return stringBuilder.ToString();
+@@ -240,4 +241,4 @@ internal partial class ManageWeaponRulesDialog
+         _currentlyAvailableTools.AddRange(SelectedToolRule.GetCurrentlyAvailableItemsSorted(map,
+             WorkTypeDefsUtility.WorkTypeDefsInPriorityOrder.ToList(), RimWorldTime.GetMapTime(map)));
+     }
+-}
+\ No newline at end of file
++}
