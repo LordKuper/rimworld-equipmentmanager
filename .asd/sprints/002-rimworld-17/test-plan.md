@@ -14,12 +14,13 @@ responsibility:
 | 1 | 6b36f550 | full change surface |
 | 2 | 47f167a0 | delta since entry 1 |
 | 3 | 1e64f6d5 | delta since entry 2 |
+| 4 |  | delta since entry 3 |
 
 ## Risk → check decisions
 
 | Change | Material risk | Chosen check | Decision | Reason |
 |---|---|---|---|---|
-| AC-5: Release artifact verification | A bookkeeping commit can alter the tracked DLL through assembly version metadata or Source Link | static | none | The build-only delta does not change gameplay. Compare rebuilt DLL hashes across real Git revisions with identical production sources, and verify that the Release test build leaves the tracked DLL unchanged. NUnit does not exercise Git-dependent MSBuild metadata. |
+| AC-3 and AC-4: README installation and build instructions | Players may fetch an older Common DLL or point the build at the wrong directory | static | none | The delta changes prose and sprint evidence. Compare the documented game references and output path to the project configuration and the tested Common revision to the instrumented run evidence. Searches of the test project and shared build commands found no README consumer or matching AC-3/AC-4 tags. |
 
 ## Removed tests
 
@@ -38,8 +39,9 @@ responsibility:
 - Existing skips: `Loadout_Initialize_CoalescesNullCollections`, `Loadout_Initialize_NormalizesLegacyStatNames`, `Loadout_PrimaryRuleType_SetToMelee_ClearsRangedOnly`, `Loadout_PrimaryRuleType_SetToNone_ClearsWeaponRules`, `Loadout_PrimaryRuleType_SetToRanged_ClearsMeleeOnly`, and `ToolCache_WorkTypeDependentStats_ComputedOnDemandNotCached`. These fixtures require initialized RimWorld state.
 - Command: `dotnet test Source/EquipmentManager.slnx -c Release --no-build`
 - Scope: full
-- Scope evidence: Both projects retargeted to .NET 10 through shared build settings. Test infrastructure changes affect all fixtures.
-- Result: pass — 18 passed, 0 failed, 6 existing game-context cases skipped (exit 0), independent entry 3 suite at `71a57a76f6863afab56ccb414e15a2b748988098`. The Release DLL SHA-256 matched the tracked artifact before and after the suite.
+- Scope evidence: Entry 4's delta contains README prose and sprint evidence only. No test consumes those paths. `Source/`, mod content and output, build commands, and stub paths are clean and unchanged since the full review-fix run.
+- Result: pass — 18 passed, 0 failed, 6 existing game-context cases skipped (exit 0). Entry 4 reuses the full review-fix run at the verified HEAD below.
+- HEAD: 50eaf470889029c8b7225a7cc40eb8ba707648ed
 - Lint / build: pass. Release build and formatter passed, with zero warning/error entries in ReSharper InspectCode 2026.3.1.
 - Previous clean suite HEAD (entry 1): `f1c173537aff8c3acd0af6f257f376fde652569f`.
 - Coverage: `dotnet test Source/EquipmentManager.slnx -c Release --collect:'Code Coverage;Format=Cobertura' --results-directory .asd/tmp/002-coverage` — exit 0, 18 passed, 6 skipped. The Cobertura `LordKuper.EquipmentManager` module contains covered production lines (3.08% line coverage).
