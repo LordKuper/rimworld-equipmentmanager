@@ -70,5 +70,7 @@ A decision whose value must survive this sprint's archival is ALSO written into 
 - 2026-12-13 — impl-test entry 4 reuses full suite at 50eaf470: no source, test, output or command changes; 18 passed and 6 existing skips. Corrected README Combat Extended load order to match About metadata.
 - 2026-12-13 — impl-review wave-1/iter-02: combined APPROVE. Terminal full suite reuses 50eaf470 (18 passed, 6 skipped); no relevant source, tests, outputs or commands changed. Manual limitations remain accepted and unverified.
 - 2026-12-13 — design-promote: flat project documentation selected under disabled subsystem decomposition; promoted product requirements and current stack from accepted implementation, migrated enduring dependency/build decisions, and retained historical architecture records. HTML assets bound and checked.
+- 2026-12-13 — cleanup checkpoint 13c8bc1
+- 2026-12-13 — cleanup: removed none; reverted none; verified n/a: no removals. Scout found no proven leftovers in changed code and direct consumers.
 - 2026-12-12 — impl-test: impacted set green (18 passed, 6 skipped), 0/0 tests; manual AC-6 and AC-7 unverified
 - 2026-12-13 — impl-test: full suite reused at 50eaf470 (18 passed, 6 skipped), 0/0 tests
