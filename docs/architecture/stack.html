@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<!--
+responsibility:
+  owns: current tech stack reference (languages, frameworks, runtime, infra), dependency and build-target decisions
+  excludes: build commands, release operations
+  delegates_to: ../../README.md, ../../.asd/project/commands.yaml, tech-reference/
+provenance: migrated
+source: design/architecture/stack.html; .asd/sprints/002-rimworld-17/plan.md
+-->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="generator" content="ASD workflow"><meta name="doc-type" content="Stack"><meta name="subsystem" content="project"><meta name="status" content="approved"><meta name="updated" content="2026-12-13"><title>Equipment Manager — Technology stack</title>
+<link rel="stylesheet" href="../ux/html-assets/tokens.css" data-asd-asset="tokens"><link rel="stylesheet" href="../ux/html-assets/styles.css" data-asd-asset="styles"></head>
+<body><div class="layout"><div class="content"><header><h1>Equipment Manager — Technology stack</h1></header><main>
+<section id="languages"><h2>Languages</h2><p>C# with the .NET 10 SDK targets <code>net10.0</code> for the current 1.7 production and test projects. Shipped versions 1.3–1.6 retain their original binaries.</p></section>
+<section id="frameworks"><h2>Frameworks and libraries</h2><ul><li>RimWorld 1.7 local game assemblies supply the host API; they are compile-time references and are not shipped.</li><li>Harmony 3.0.0-rc.11 is referenced at build time and supplied by the Harmony mod at runtime.</li><li>LordKuper.Common 1.7 and the original Simple Sidearms 1.6 assembly are external mod dependencies. Combat Extended and Vanilla Expanded Framework are optional integrations.</li><li>Tests use NUnit 5.0.0, NUnit3TestAdapter 6.4.0, Microsoft.NET.Test.Sdk and CodeCoverage 18.13.0, and FluentAssertions 7.2.2.</li></ul></section>
+<section id="runtime-infrastructure"><h2>Runtime and tooling</h2><p>RimWorld 1.7.5028 rev893 uses CoreCLR and Waylith; verification used SDK 10.0.405 and ReSharper command-line tools 2026.3.1. SDK analyzers are used without a separate analyzer package. Both build configurations target <code>1.7/Assemblies</code>.</p></section>
+<section id="constraints"><h2>Constraints</h2><ul><li>Keep the original Simple Sidearms under the agreed 1.7 compatibility assumption; do not silently substitute a fork.</li><li>Use installed game libraries and do not bundle game, Harmony or dependency assemblies.</li><li>Common 1.7 was tested from the pinned local revision documented in the README; confirm its Workshop availability before the 1.7 release.</li><li>FluentAssertions remains on the Apache-2.0 7.x line; later versions have different licensing terms.</li><li>Release builds omit revision metadata and Source Link mapping to keep the tracked artifact reproducible; portable PDB generation remains enabled.</li></ul></section>
+<section id="architecture-principles"><h2>Integration principles</h2><p>Consume Common's public API rather than copying it. Keep optional integration reflective and isolate compatibility adaptations. Historical decisions remain in <code>design/architecture/adr/</code>; current build and install instructions are in the README.</p></section>
+</main><footer>ASD sprint 002-rimworld-17</footer></div></div></body></html>

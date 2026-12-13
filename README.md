@@ -5,6 +5,8 @@
 
 Automatically assigns weapons, tools, and loadouts to colonists based on configurable scoring rules. Supports ranged weapons, melee weapons, multi-tool assignments, work-type scoring, and sidearm management via Simple Sidearms.
 
+Current [requirements](docs/product/requirements.html) and [technology stack](docs/architecture/stack.html) describe the 1.7 implementation.
+
 ## What it does
 
 - **Loadouts** — define named equipment sets (primary weapon, sidearms, tools) and auto-assign them to colonists by trait, skill, passion, work capacity, or stat thresholds.
