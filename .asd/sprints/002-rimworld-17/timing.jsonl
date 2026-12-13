@@ -95,3 +95,4 @@
 {"op":"open","id":"design-promote#1","kind":"phase","parent":null,"start":"2026-12-13T12:47:17.351Z","attrs":{}}
 {"op":"close","id":"design-promote#1","kind":"phase","parent":null,"start":"2026-12-13T12:47:17.351Z","end":"2026-12-13T12:48:53.721Z","outcome":"done","attrs":{}}
 {"op":"open","id":"cleanup#1","kind":"phase","parent":null,"start":"2026-12-13T12:48:53.721Z","attrs":{}}
+{"op":"open","id":"cleanup candidate scan","kind":"dispatch","parent":"cleanup#1","start":"2026-12-13T12:49:01.053Z","attrs":{"agent":"asd-scout","tier":"standard","model":"luna","context_bytes":6115}}
