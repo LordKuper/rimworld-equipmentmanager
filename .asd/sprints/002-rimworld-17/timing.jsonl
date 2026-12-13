@@ -101,3 +101,4 @@
 {"op":"open","id":"retro#1","kind":"phase","parent":null,"start":"2026-12-13T12:50:21.457Z","attrs":{}}
 {"op":"close","id":"retro#1","kind":"phase","parent":null,"start":"2026-12-13T12:50:21.457Z","end":"2026-12-13T12:51:37.487Z","outcome":"done","attrs":{}}
 {"op":"open","id":"pr#1","kind":"phase","parent":null,"start":"2026-12-13T12:51:37.487Z","attrs":{}}
+{"op":"close","id":"pr#1","kind":"phase","parent":null,"start":"2026-12-13T12:51:37.487Z","end":"2026-12-13T12:52:04.998Z","outcome":"done","attrs":{}}
