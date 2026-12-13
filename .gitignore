@@ -351,3 +351,5 @@ MigrationBackup/
 
 # Claude Code
 .claude/agent-memory
+/1.7/Assemblies/LordKuper.EquipmentManager.dll
+/Source/Directory.Build.props
