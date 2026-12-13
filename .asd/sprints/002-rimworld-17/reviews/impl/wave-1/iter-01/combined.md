@@ -27,6 +27,10 @@ The build uses local .NET 10 game references and ships only the mod DLL and its 
 
 CONCERNS: 5
 
+resolved: 2 — user accepted incomplete interactive verification, 2026-12-13
+resolved: 3 — user accepted unverified aiming scenario, 2026-12-13
+resolved: 4 — user accepted unverified changed manual assignment and conditional Combat Extended scenario, 2026-12-13
+
 ## Next action
 
 Address the installation path and close the observable verification gaps. Carry the accepted manual limitations forward wherever the environment still prevents a complete check.
