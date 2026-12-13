@@ -69,3 +69,4 @@ A decision whose value must survive this sprint's archival is ALSO written into 
 - 2026-12-13 — route impl-test entry 4: standard, dispatch HEAD 584a8a3
 - 2026-12-13 — impl-test entry 4 reuses full suite at 50eaf470: no source, test, output or command changes; 18 passed and 6 existing skips. Corrected README Combat Extended load order to match About metadata.
 - 2026-12-12 — impl-test: impacted set green (18 passed, 6 skipped), 0/0 tests; manual AC-6 and AC-7 unverified
+- 2026-12-13 — impl-test: full suite reused at 50eaf470 (18 passed, 6 skipped), 0/0 tests

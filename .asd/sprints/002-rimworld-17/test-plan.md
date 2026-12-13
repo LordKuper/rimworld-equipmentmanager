@@ -14,7 +14,7 @@ responsibility:
 | 1 | 6b36f550 | full change surface |
 | 2 | 47f167a0 | delta since entry 1 |
 | 3 | 1e64f6d5 | delta since entry 2 |
-| 4 |  | delta since entry 3 |
+| 4 | 0abb0121 | delta since entry 3 |
 
 ## Risk → check decisions
 
@@ -59,7 +59,7 @@ responsibility:
 - Review findings 2–4 retry: the final DLL reached texture cache cleanup with a fresh `save-review-required` profile containing a copy of the test colony. The visible game remained on the loading overlay. Windowed mode with that profile and a separate launch with `-quicktest` reached the same point without reaching a menu or loading a colony (`review-required.out.log`, `review-windowed.out.log`, `review-quicktest.out.log`). The isolated control used `RimWorld.exe -mod=ludeon.rimworld -savedatafolder=<isolated>/save-review-baseline -console -Verbose`; the log lists Core and installed Ludeon DLC only. It also showed the loading overlay after texture cache cleanup at 01:36:33 and was stopped about 40 seconds after launch without further loading progress (`review-baseline.out.log`). The final DLL was never exercised in a colony during these retries. Required and VEF interactive pickup, retention during aiming and removal after aiming, and an observable weapon reassignment between manual passes remain unverified. The accepted AC-8 result records that both passes ran.
 - Deterministic AC-7 probe: `new Game()` fails outside RimWorld because the history event definitions have not loaded. A temporary in-process fixture with a partially constructed Game, a TickManager, and an actual `Stance_Warmup` reached `PawnCache.Update`. Switching to `Stance_Mobile` entered `HealthAIUtility.ShouldSeekMedicalRest`, whose `ModsConfig` initialization failed because the game save-data path was unavailable. This fixture could not observe a later eligible update or distinguish the pre-fix aiming regression from an initialization failure. A full scheduled removal also needs a player home map and Simple Sidearms equipment state.
 - Deterministic AC-8 assessment: the manual-pawn assignment dictionaries already clear on the pre-fix revision. Changing a rule between passes would add functional verification but would not produce fail-first evidence for this change. Commit `25579c3` changes repeated allocations from one Combat Extended ammunition stack. Its regression needs a loaded map, two requests for that ammunition, and a reservable stack. Combat Extended was unavailable in the isolated game.
-- Line delta: tests +0/−0 (net 0); other +616/−161 (net 455)
+- Line delta: tests +0/−0 (net 0); other +626/−169 (net 457)
 
 ## Defects
 

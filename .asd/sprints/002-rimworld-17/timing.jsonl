@@ -85,3 +85,5 @@
 {"op":"open","id":"impl-test#4","kind":"phase","parent":null,"start":"2026-12-13T12:42:34.661Z","attrs":{}}
 {"op":"open","id":"impl-test entry 4","kind":"dispatch","parent":"impl-test#4","start":"2026-12-13T12:42:43.008Z","attrs":{"agent":"asd-tester","tier":"standard","model":"sol","context_bytes":71694}}
 {"op":"close","id":"impl-test entry 4","kind":"dispatch","parent":"impl-test#4","start":"2026-12-13T12:42:43.008Z","end":"2026-12-13T12:44:17.290Z","outcome":"done","attrs":{"agent":"asd-tester","tier":"standard","model":"sol","context_bytes":71694}}
+{"op":"close","id":"impl-test#4","kind":"phase","parent":null,"start":"2026-12-13T12:42:34.661Z","end":"2026-12-13T12:44:25.751Z","outcome":"done","attrs":{}}
+{"op":"open","id":"impl-review#2","kind":"phase","parent":null,"start":"2026-12-13T12:44:25.751Z","attrs":{}}
