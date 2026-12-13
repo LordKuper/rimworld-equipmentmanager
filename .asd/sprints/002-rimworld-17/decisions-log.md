@@ -74,5 +74,6 @@ A decision whose value must survive this sprint's archival is ALSO written into 
 - 2026-12-13 — cleanup: removed none; reverted none; verified n/a: no removals. Scout found no proven leftovers in changed code and direct consumers.
 - 2026-12-13 — retro: retrospective.html written; 1 friction entry and 5 systemic proposals; non-empty branch. All proposals act on the consumer project; no upstream issue rows.
 - 2026-12-13 — PR publication: adaptive authority from the user's approved sprint plan and explicit continuation with accepted verification limits; review approved, full suite and build/lint evidence recorded. Workshop release remains conditional on Common 1.7 availability.
+- 2026-12-13 — PR opened: https://github.com/LordKuper/rimworld-equipmentmanager/pull/11
 - 2026-12-12 — impl-test: impacted set green (18 passed, 6 skipped), 0/0 tests; manual AC-6 and AC-7 unverified
 - 2026-12-13 — impl-test: full suite reused at 50eaf470 (18 passed, 6 skipped), 0/0 tests
