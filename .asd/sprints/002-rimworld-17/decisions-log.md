@@ -72,5 +72,6 @@ A decision whose value must survive this sprint's archival is ALSO written into 
 - 2026-12-13 — design-promote: flat project documentation selected under disabled subsystem decomposition; promoted product requirements and current stack from accepted implementation, migrated enduring dependency/build decisions, and retained historical architecture records. HTML assets bound and checked.
 - 2026-12-13 — cleanup checkpoint 13c8bc1
 - 2026-12-13 — cleanup: removed none; reverted none; verified n/a: no removals. Scout found no proven leftovers in changed code and direct consumers.
+- 2026-12-13 — retro: retrospective.html written; 1 friction entry and 5 systemic proposals; non-empty branch. All proposals act on the consumer project; no upstream issue rows.
 - 2026-12-12 — impl-test: impacted set green (18 passed, 6 skipped), 0/0 tests; manual AC-6 and AC-7 unverified
 - 2026-12-13 — impl-test: full suite reused at 50eaf470 (18 passed, 6 skipped), 0/0 tests
