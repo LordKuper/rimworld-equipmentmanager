@@ -188,7 +188,7 @@ internal class RangedWeaponCache(Thing thing) : ThingCache(thing, 24f)
 
     private void ReadProjectileProperties(ProjectileProperties projectileProperties)
     {
-        if (projectileProperties == null) { throw new ArgumentNullException(nameof(projectileProperties)); }
+        ArgumentNullException.ThrowIfNull(projectileProperties);
         if (projectileProperties.damageDef == null)
         {
             Logger.LogWarning($"Projectile for {Thing.LabelCapNoCount} has no damageDef, damage set to 0");

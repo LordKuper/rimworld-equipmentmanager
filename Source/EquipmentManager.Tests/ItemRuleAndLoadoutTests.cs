@@ -122,7 +122,9 @@ public class ItemRuleAndLoadoutTests : StateIsolationTestBase
         // Create a minimal Loadout with both weapon rule IDs set.
         var loadout = new Loadout
         {
-            Label = "Test Loadout", PrimaryRangedWeaponRuleId = 42, PrimaryMeleeWeaponRuleId = 99
+            Label = "Test Loadout",
+            PrimaryRangedWeaponRuleId = 42,
+            PrimaryMeleeWeaponRuleId = 99
         };
 
         // Verify both are set.
@@ -151,7 +153,9 @@ public class ItemRuleAndLoadoutTests : StateIsolationTestBase
         // Create a minimal Loadout with both weapon rule IDs set.
         var loadout = new Loadout
         {
-            Label = "Test Loadout", PrimaryRangedWeaponRuleId = 42, PrimaryMeleeWeaponRuleId = 99
+            Label = "Test Loadout",
+            PrimaryRangedWeaponRuleId = 42,
+            PrimaryMeleeWeaponRuleId = 99
         };
 
         // Verify both are set.
@@ -182,7 +186,9 @@ public class ItemRuleAndLoadoutTests : StateIsolationTestBase
         // Create a minimal Loadout with both weapon rule IDs set.
         var loadout = new Loadout
         {
-            Label = "Test Loadout", PrimaryRangedWeaponRuleId = 42, PrimaryMeleeWeaponRuleId = 99
+            Label = "Test Loadout",
+            PrimaryRangedWeaponRuleId = 42,
+            PrimaryMeleeWeaponRuleId = 99
         };
 
         // Verify both are set.
@@ -212,7 +218,8 @@ public class ItemRuleAndLoadoutTests : StateIsolationTestBase
         // Create an original rule with stat weights.
         var originalRule =
             new RangedWeaponRule(1, "Original", false, [], [], [], [], ItemRule.WeaponEquipMode.BestOne, false, false,
-                0) { Explosive = true, ManualCast = false };
+                0)
+            { Explosive = true, ManualCast = false };
 
         // Get a list of potential default stat weights to copy from.
         var potentialWeights = originalRule.GetDefaultStatWeights().ToList();
@@ -223,7 +230,8 @@ public class ItemRuleAndLoadoutTests : StateIsolationTestBase
         // Create a copied rule with the same settings.
         var copiedRule =
             new RangedWeaponRule(2, "Original 2", false, [], [], [], [], ItemRule.WeaponEquipMode.BestOne, false, false,
-                0) { Explosive = originalRule.Explosive, ManualCast = originalRule.ManualCast };
+                0)
+            { Explosive = originalRule.Explosive, ManualCast = originalRule.ManualCast };
 
         // Simulate what Copy does: copy stat weights from original to copied rule.
         // Iterate through default weights and copy them to the new rule.
@@ -283,7 +291,8 @@ public class ItemRuleAndLoadoutTests : StateIsolationTestBase
         var originalRule =
             new MeleeWeaponRule(1, "Original", false, [], [], [], [], ItemRule.WeaponEquipMode.BestOne, false, false)
             {
-                UsableWithShields = true, Rottable = false
+                UsableWithShields = true,
+                Rottable = false
             };
 
         // Get a list of potential default stat weights to copy from.
@@ -296,7 +305,8 @@ public class ItemRuleAndLoadoutTests : StateIsolationTestBase
         var copiedRule =
             new MeleeWeaponRule(2, "Original 2", false, [], [], [], [], ItemRule.WeaponEquipMode.BestOne, false, false)
             {
-                UsableWithShields = originalRule.UsableWithShields, Rottable = originalRule.Rottable
+                UsableWithShields = originalRule.UsableWithShields,
+                Rottable = originalRule.Rottable
             };
 
         // Simulate what Copy does: copy stat weights from original to copied rule.

@@ -200,7 +200,7 @@ internal class RangedWeaponRule : ItemRule
 
     private float GetThingDefScore(ThingDef def, RimWorldTime time)
     {
-        if (def == null) { throw new ArgumentNullException(nameof(def)); }
+        ArgumentNullException.ThrowIfNull(def);
         Initialize();
         var cache = EquipmentManager.GetRangedWeaponDefCache(def, time);
         // StatDef is non-null here: filtered by Where(statWeight => statWeight.StatDef != null).
@@ -211,7 +211,7 @@ internal class RangedWeaponRule : ItemRule
 
     public float GetThingScore(Thing thing, RimWorldTime time)
     {
-        if (thing == null) { throw new ArgumentNullException(nameof(thing)); }
+        ArgumentNullException.ThrowIfNull(thing);
         Initialize();
         var cache = EquipmentManager.GetRangedWeaponCache(thing, time);
         // StatDef is non-null here: filtered by Where(sw => sw.StatDef != null).
@@ -238,7 +238,7 @@ internal class RangedWeaponRule : ItemRule
 
     private bool SatisfiesLimits(Thing thing, RimWorldTime time)
     {
-        if (thing == null) { throw new ArgumentNullException(nameof(thing)); }
+        ArgumentNullException.ThrowIfNull(thing);
         // StatDef is non-null here: filtered by Where(limit => limit.StatDef != null).
         // StatLimits is guaranteed non-null: SatisfiesLimits is only called from IsAvailable(),
         // which calls Initialize() first.

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Text;
 using LordKuper.Common;
@@ -199,7 +200,7 @@ internal partial class ManageWeaponRulesDialog
         _ = stringBuilder.AppendLine();
         foreach (var stat in stats)
         {
-            _ = stringBuilder.AppendLine(
+            _ = stringBuilder.AppendLine(CultureInfo.CurrentCulture,
                 $"- {stat.LabelCap} = {cache.GetStatValue(stat, WorkTypeDefsUtility.WorkTypeDefsInPriorityOrder.ToList()):N2}");
         }
         return stringBuilder.ToString();
@@ -216,7 +217,7 @@ internal partial class ManageWeaponRulesDialog
         _ = stringBuilder.AppendLine();
         foreach (var stat in stats)
         {
-            _ = stringBuilder.AppendLine(
+            _ = stringBuilder.AppendLine(CultureInfo.CurrentCulture,
                 $"- {stat.LabelCap} = {cache.GetStatValue(stat, WorkTypeDefsUtility.WorkTypeDefsInPriorityOrder.ToList()):N2}");
         }
         return stringBuilder.ToString();

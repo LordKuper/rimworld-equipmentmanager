@@ -63,7 +63,7 @@ internal class ToolCache(Thing thing) : ThingCache(thing, 24f)
 
     private float GetWorkTypeScore(string workTypeDefName)
     {
-        return _workTypeScores.TryGetValue(workTypeDefName, out var score) ? score : 0f;
+        return _workTypeScores.GetValueOrDefault(workTypeDefName);
     }
 
     private float GetWorkTypesScore(IEnumerable<string> workTypeDefNames)

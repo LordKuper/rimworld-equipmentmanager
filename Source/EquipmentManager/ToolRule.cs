@@ -110,7 +110,7 @@ internal class ToolRule : ItemRule
         }.Union(base.GetDefaultStatWeights());
     }
 
-    private IEnumerable<ThingDef> GetGloballyAvailableItems(IReadOnlyCollection<WorkTypeDef> workTypeDefs)
+    private IEnumerable<ThingDef> GetGloballyAvailableItems(IEnumerable<WorkTypeDef> workTypeDefs)
     {
         Initialize();
         var autoSwitchMap = WorkTypeStatMap.AutoSwitchStatsMap;
@@ -139,7 +139,7 @@ internal class ToolRule : ItemRule
 
     private float GetThingDefScore(ThingDef def, IReadOnlyCollection<WorkTypeDef> workTypeDefs, RimWorldTime time)
     {
-        if (def == null) { throw new ArgumentNullException(nameof(def)); }
+        ArgumentNullException.ThrowIfNull(def);
         Initialize();
         var cache = EquipmentManager.GetToolDefCache(def, time);
         // StatDef is non-null here: filtered by Where(statWeight => statWeight.StatDef != null).
@@ -150,7 +150,7 @@ internal class ToolRule : ItemRule
 
     public float GetThingScore(Thing thing, IReadOnlyCollection<WorkTypeDef> workTypeDefs, RimWorldTime time)
     {
-        if (thing == null) { throw new ArgumentNullException(nameof(thing)); }
+        ArgumentNullException.ThrowIfNull(thing);
         Initialize();
         var cache = EquipmentManager.GetToolCache(thing, time);
         // StatDef is non-null here: filtered by Where(sw => sw.StatDef != null).
@@ -178,7 +178,7 @@ internal class ToolRule : ItemRule
 
     private bool SatisfiesLimits(Thing thing, IReadOnlyCollection<WorkTypeDef> workTypeDefs, RimWorldTime time)
     {
-        if (thing == null) { throw new ArgumentNullException(nameof(thing)); }
+        ArgumentNullException.ThrowIfNull(thing);
         // StatDef is non-null here: filtered by Where(limit => limit.StatDef != null).
         // StatLimits is guaranteed non-null: SatisfiesLimits is only called from IsAvailable(),
         // which calls Initialize() first.
