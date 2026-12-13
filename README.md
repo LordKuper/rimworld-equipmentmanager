@@ -22,7 +22,7 @@ Automatically assigns weapons, tools, and loadouts to colonists based on configu
 | **Harmony** (`brrainz.harmony`) | Yes | Hard runtime dependency; load before this mod |
 | **Simple Sidearms** (`petetimessix.simplesidearms`) | Yes | Hard runtime dependency; sidearm assignment requires it |
 | **LordKuper.Common** (`LordKuper.Common`) | Yes (1.6 and 1.7) | Shared stat/filter/UI library; 1.7 currently requires the local installation described below |
-| **Combat Extended** | No | Optional soft integration via reflection; load after this mod if used |
+| **Combat Extended** | No | Optional soft integration via reflection; load before Equipment Manager if used |
 
 ## Installing
 

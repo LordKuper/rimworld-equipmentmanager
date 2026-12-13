@@ -66,4 +66,6 @@ A decision whose value must survive this sprint's archival is ALSO written into 
 - 2026-12-13 — route combined-2 through combined-5: standard, dispatch HEAD 387ad66
 - 2026-12-13 — user accepted remaining verification limitations for combined-2, combined-3 and combined-4 and requested continuation; these scenarios remain unverified. Common 1.7 Workshop availability remains a release prerequisite.
 - 2026-12-13 — impl fix for wave-1/iter-01: finding 1 addressed by README at 387ad66; finding 5 corrected by 50eaf47; findings 2–4 user-resolved with their verification limitations retained.
+- 2026-12-13 — route impl-test entry 4: standard, dispatch HEAD 584a8a3
+- 2026-12-13 — impl-test entry 4 reuses full suite at 50eaf470: no source, test, output or command changes; 18 passed and 6 existing skips. Corrected README Combat Extended load order to match About metadata.
 - 2026-12-12 — impl-test: impacted set green (18 passed, 6 skipped), 0/0 tests; manual AC-6 and AC-7 unverified
