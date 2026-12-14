@@ -81,3 +81,4 @@
 {"op":"open","id":"suite impl-test entry 3 full#1","kind":"suite","parent":"impl-test entry 3 tester#1","start":"2026-12-14T14:30:11.337Z","attrs":{"scope":"full"}}
 {"op":"close","id":"suite impl-test entry 3 full#1","kind":"suite","parent":"impl-test entry 3 tester#1","start":"2026-12-14T14:30:11.337Z","end":"2026-12-14T14:30:28.029Z","outcome":"done","attrs":{"scope":"full"}}
 {"op":"close","id":"impl-test entry 3 tester#1","kind":"dispatch","parent":"impl-test#1","start":"2026-12-14T14:30:01.716Z","end":"2026-12-14T14:31:32.480Z","outcome":"done","attrs":{"agent":"asd-tester","tier":"standard","model":"sol"}}
+{"op":"close","id":"impl-test#1","kind":"phase","parent":null,"start":"2026-12-14T13:13:43.127Z","end":"2026-12-14T14:38:41.726Z","outcome":"done","attrs":{}}

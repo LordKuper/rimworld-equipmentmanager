@@ -28,5 +28,6 @@ responsibility:
 - 2026-12-14 — design-promote: updated flat product requirements and existing RimWorld technical reference; no subsystem boundary or mockups changed.
 - 2026-12-14 — cleanup checkpoint 0181521.
 - 2026-12-14 — cleanup: removed none; reverted none; verified n/a: no removals. Inline scan found no remaining symbols from the retired global setting or protected prototype.
+- 2026-12-14 — retrospective.html written: 2 friction entries analysed, 2 covered actions, 0 systemic proposals; no upstream rows to publish.
 - 2026-12-14 — impl-test: impacted set green (28 passed, 6 skipped), user reported all manual checks pass
 - 2026-12-14 — impl-test entry 3: full suite green (29 passed, 6 existing skips), review-fix verified
