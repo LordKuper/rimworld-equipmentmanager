@@ -18,7 +18,7 @@ Current [requirements](docs/product/requirements.html) and [technology stack](do
 
 ### Colony slaves (RimWorld 1.7 with Ideology)
 
-Each loadout has a pawn-category filter for automatic selection. Choose free colonists, colony slaves under your control, or both. Ordinary loadouts default to free colonists.
+Each loadout has a Pawn Types filter for automatic selection. Enable it and select free colonists and/or colony slaves under your control; disabling it permits both eligible types. Ordinary loadouts default to free colonists.
 
 The standard **Slave** loadout starts with priority 5 and is eligible for colony slaves only. It starts with a rule for tools suited to assigned work, empty primary weapon and sidearm rules, and automatic weapon removal turned off. You can edit, assign, or delete it like any other loadout.
 
@@ -77,7 +77,7 @@ dotnet format Source/EquipmentManager.slnx
 
 ## Version
 
-Current 1.7 assembly version: `1.7.1.0`. Earlier game versions retain their existing builds.
+Current 1.7 assembly version: `1.7.1.1`. Earlier game versions retain their existing builds.
 
 ## License
 

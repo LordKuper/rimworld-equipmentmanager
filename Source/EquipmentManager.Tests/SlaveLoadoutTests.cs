@@ -1,9 +1,9 @@
-using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Xml;
+using LordKuper.Common.Filters;
 using LordKuper.EquipmentManager;
 using LordKuper.EquipmentManager.Windows;
 using RimWorld;
@@ -12,25 +12,58 @@ using Verse;
 namespace EquipmentManager.Tests;
 
 [TestFixture]
-public sealed class SlaveLoadoutTests
+[NonParallelizable]
+public sealed class SlaveLoadoutTests : StateIsolationTestBase
 {
     private const int LegacyCustomLoadoutId = 7;
     private const int AssignedWorkToolRuleId = 0;
     private const int AutomaticPawnId = 11;
     private const int ManualPawnId = 12;
 
-    [TestCase(nameof(Loadout.PawnCategoryFilter.FreeColonists), true, false)]
-    [TestCase(nameof(Loadout.PawnCategoryFilter.ColonySlaves), false, true)]
-    [TestCase(nameof(Loadout.PawnCategoryFilter.Both), true, true)]
-    public void PawnFilterMatchesTheSelectedCategories(string filter, bool matchesColonist, bool matchesSlave)
+    [TestCase(false, false, false, true, true)]
+    [TestCase(true, false, false, false, false)]
+    [TestCase(true, true, false, true, false)]
+    [TestCase(true, false, true, false, true)]
+    [TestCase(true, true, true, true, true)]
+    public void PawnFilterMatchesTheSelectedTypes(bool enabled, bool allowsColonists, bool allowsSlaves,
+        bool matchesColonist, bool matchesSlave)
     {
-        var loadout = new Loadout(LegacyCustomLoadoutId)
-        {
-            PawnCategories = Enum.Parse<Loadout.PawnCategoryFilter>(filter)
-        };
+        var loadout = new Loadout(LegacyCustomLoadoutId);
+        SetPawnTypes(loadout, enabled, allowsColonists, allowsSlaves);
 
         loadout.MatchesPawnCategory(false).Should().Be(matchesColonist);
         loadout.MatchesPawnCategory(true).Should().Be(matchesSlave);
+    }
+
+    [TestCase("", true, false)]
+    [TestCase("<PawnCategories>FreeColonists</PawnCategories>", true, false)]
+    [TestCase("<PawnCategories>ColonySlaves</PawnCategories>", false, true)]
+    [TestCase("<PawnCategories>Both</PawnCategories>", true, true)]
+    public void ReadingALegacySavePreservesItsPawnTypeSelection(string savedCategory, bool matchesColonist,
+        bool matchesSlave)
+    {
+        var loadout = ReadSavedLoadout($"<li><Id>7</Id>{savedCategory}</li>");
+
+        loadout.Id.Should().Be(LegacyCustomLoadoutId);
+        loadout.PawnTypes.FilterPawnTypes.Should().BeTrue();
+        loadout.MatchesPawnCategory(false).Should().Be(matchesColonist);
+        loadout.MatchesPawnCategory(true).Should().Be(matchesSlave);
+    }
+
+    [TestCase(true, false)]
+    [TestCase(false, true)]
+    [TestCase(true, true)]
+    public void SavingPawnTypesPreservesTheToggleAndSelectedTypes(bool enabled, bool allowsSlaves)
+    {
+        var original = new Loadout(LegacyCustomLoadoutId);
+        SetPawnTypes(original, enabled, false, allowsSlaves);
+
+        var reloaded = ReadSavedLoadout(Scribe.saver.DebugOutputFor(original));
+
+        reloaded.PawnTypes.FilterPawnTypes.Should().Be(enabled);
+        reloaded.PawnTypes.AllowedPawnTypes.Should().BeEquivalentTo(original.PawnTypes.AllowedPawnTypes);
+        reloaded.MatchesPawnCategory(false).Should().Be(!enabled);
+        reloaded.MatchesPawnCategory(true).Should().Be(!enabled || allowsSlaves);
     }
 
     [Test]
@@ -47,9 +80,10 @@ public sealed class SlaveLoadoutTests
             .SetValue(manager, new List<ToolRule> { toolRule });
 
         var loadouts = manager.GetLoadouts().ToList();
-        var slave = loadouts.Single(loadout => loadout.PawnCategories == Loadout.PawnCategoryFilter.ColonySlaves);
+        var slave = loadouts.Single(IsSlaveOnly);
 
-        existing.PawnCategories.Should().Be(Loadout.PawnCategoryFilter.FreeColonists);
+        existing.MatchesPawnCategory(false).Should().BeTrue();
+        existing.MatchesPawnCategory(true).Should().BeFalse();
         manager.GetLoadout(LegacyCustomLoadoutId).Should().BeSameAs(existing);
         slave.Id.Should().NotBe(LegacyCustomLoadoutId);
         slave.Priority.Should().Be(5);
@@ -65,37 +99,38 @@ public sealed class SlaveLoadoutTests
     public void CopyPreservesTheSlaveFilterAndDeletionDoesNotRecreateTheDefault()
     {
         var manager = new EquipmentManagerGameComponent(null!);
-        var slave = manager.GetLoadouts()
-            .Single(loadout => loadout.PawnCategories == Loadout.PawnCategoryFilter.ColonySlaves);
+        var slave = manager.GetLoadouts().Single(IsSlaveOnly);
 
         var copy = manager.CopyLoadout(slave);
+        IsSlaveOnly(copy).Should().BeTrue();
+        copy.PawnTypes.AllowedPawnTypes.Clear();
+        IsSlaveOnly(slave).Should().BeTrue();
         manager.DeleteLoadout(slave);
         manager.DeleteLoadout(copy);
 
-        copy.PawnCategories.Should().Be(Loadout.PawnCategoryFilter.ColonySlaves);
         copy.Id.Should().NotBe(slave.Id);
         manager.GetLoadout(slave.Id).Should().BeNull();
-        manager.GetLoadouts().Should()
-            .NotContain(loadout => loadout.PawnCategories == Loadout.PawnCategoryFilter.ColonySlaves);
+        manager.GetLoadouts().Where(IsSlaveOnly).Should().BeEmpty();
     }
 
     [Test]
     public void EditingAStandardLoadoutDoesNotChangeTheDefaultInAnotherGame()
     {
         var firstGame = new EquipmentManagerGameComponent(null!);
-        var original = firstGame.GetLoadouts()
-            .First(loadout => loadout.PawnCategories == Loadout.PawnCategoryFilter.FreeColonists);
+        var original = firstGame.GetLoadouts().First(loadout => loadout.MatchesPawnCategory(false));
 
         try
         {
-            original.PawnCategories = Loadout.PawnCategoryFilter.ColonySlaves;
+            SetPawnTypes(original, true, false, true);
             var secondGame = new EquipmentManagerGameComponent(null!);
 
-            secondGame.GetLoadout(original.Id)!.PawnCategories.Should().Be(Loadout.PawnCategoryFilter.FreeColonists);
+            var fresh = secondGame.GetLoadout(original.Id)!;
+            fresh.MatchesPawnCategory(false).Should().BeTrue();
+            fresh.MatchesPawnCategory(true).Should().BeFalse();
         }
         finally
         {
-            original.PawnCategories = Loadout.PawnCategoryFilter.FreeColonists;
+            SetPawnTypes(original, true, true, false);
         }
     }
 
@@ -134,19 +169,20 @@ public sealed class SlaveLoadoutTests
         manager.GetLoadout(automaticPawn).Should().BeSameAs(loadout);
 
         if (disableByPriority) { loadout.Priority = 0; }
-        else { loadout.PawnCategories = Loadout.PawnCategoryFilter.ColonySlaves; }
+        else { SetPawnTypes(loadout, true, false, true); }
 
         manager.GetLoadout(automaticPawn).Should().BeNull();
         manager.GetLoadout(manualPawn).Should().BeSameAs(loadout);
     }
 
-    [Test]
-    public void HidesAutoForAColonySlaveOutsideHomeMapsButShowsManualSelection()
+    [TestCase(true)]
+    [TestCase(false)]
+    public void HidesAutoForAColonySlaveOutsideHomeMapsButShowsManualSelection(bool filterEnabled)
     {
         var manager = new EquipmentManagerGameComponent(null!);
         var pawn = CreateUnspawnedColonySlave();
-        var loadout = manager.GetLoadouts()
-            .Single(candidate => candidate.PawnCategories == Loadout.PawnCategoryFilter.ColonySlaves);
+        var loadout = manager.GetLoadouts().Single(IsSlaveOnly);
+        loadout.PawnTypes.FilterPawnTypes = filterEnabled;
         pawn.IsSlaveOfColony.Should().BeTrue();
         pawn.Map.Should().BeNull();
         manager.RememberAutomaticLoadout(pawn, loadout);
@@ -170,6 +206,16 @@ public sealed class SlaveLoadoutTests
                     <PawnCategories>Both</PawnCategories>
                     <DropUnassignedWeapons>true</DropUnassignedWeapons>
                 </li>
+                <li>
+                    <Label>Disabled filter</Label>
+                    <FilterPawnTypes>False</FilterPawnTypes>
+                    <AllowedPawnTypes><li>Slave</li><li>Prisoner</li></AllowedPawnTypes>
+                </li>
+                <li>
+                    <Label>Empty filter</Label>
+                    <FilterPawnTypes>True</FilterPawnTypes>
+                    <AllowedPawnTypes />
+                </li>
             </Loadouts>
             """);
         using var reader = XmlReader.Create(source, new XmlReaderSettings { IgnoreWhitespace = true });
@@ -180,10 +226,39 @@ public sealed class SlaveLoadoutTests
 
         var imported = (List<Loadout>)dialogType.GetField("_loadouts", BindingFlags.Instance | BindingFlags.NonPublic)!
             .GetValue(dialog)!;
-        imported.Select(loadout => (loadout.PawnCategories, loadout.DropUnassignedWeapons)).Should().Equal(
-            (Loadout.PawnCategoryFilter.FreeColonists, false),
-            (Loadout.PawnCategoryFilter.ColonySlaves, false),
-            (Loadout.PawnCategoryFilter.Both, true));
+        imported.Select(loadout => (loadout.MatchesPawnCategory(false), loadout.MatchesPawnCategory(true),
+            loadout.DropUnassignedWeapons)).Should().Equal(
+            (true, false, false),
+            (false, true, false),
+            (true, true, true),
+            (true, true, false),
+            (false, false, false));
+        imported[3].PawnTypes.FilterPawnTypes.Should().BeFalse();
+        imported[3].PawnTypes.AllowedPawnTypes.Should().Equal(PawnType.Slave);
+    }
+
+    private static bool IsSlaveOnly(Loadout loadout)
+    {
+        return !loadout.MatchesPawnCategory(false) && loadout.MatchesPawnCategory(true);
+    }
+
+    private static Loadout ReadSavedLoadout(string xml)
+    {
+        var document = new XmlDocument();
+        document.LoadXml(xml);
+        var loadout = new Loadout(0);
+        Scribe.mode = LoadSaveMode.LoadingVars;
+        Scribe.loader.curXmlParent = document.DocumentElement;
+        loadout.ExposeData();
+        return loadout;
+    }
+
+    private static void SetPawnTypes(Loadout loadout, bool enabled, bool allowsColonists, bool allowsSlaves)
+    {
+        loadout.PawnTypes.FilterPawnTypes = enabled;
+        loadout.PawnTypes.AllowedPawnTypes.Clear();
+        if (allowsColonists) { _ = loadout.PawnTypes.AllowedPawnTypes.Add(PawnType.Colonist); }
+        if (allowsSlaves) { _ = loadout.PawnTypes.AllowedPawnTypes.Add(PawnType.Slave); }
     }
 
     private static Pawn CreateUnspawnedColonySlave()

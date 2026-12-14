@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using LordKuper.Common;
+using LordKuper.Common.Filters;
 using LordKuper.Common.Filters.Limits;
 using RimWorld;
 using Verse;
@@ -39,7 +40,7 @@ internal partial class EquipmentManagerGameComponent
         var newLoadout = AddLoadout();
         newLoadout.Label = $"{loadout.Label} 2";
         newLoadout.Priority = loadout.Priority;
-        newLoadout.PawnCategories = loadout.PawnCategories;
+        newLoadout.PawnTypes = loadout.PawnTypes.Copy();
         newLoadout.PrimaryRuleType = loadout.PrimaryRuleType;
         newLoadout.PrimaryMeleeWeaponRuleId = loadout.PrimaryMeleeWeaponRuleId;
         newLoadout.PrimaryRangedWeaponRuleId = loadout.PrimaryRangedWeaponRuleId;
@@ -132,14 +133,15 @@ internal partial class EquipmentManagerGameComponent
     {
         _loadouts ??= Loadout.CreateDefaultLoadouts();
         if (_slaveLoadoutInitialized) { return _loadouts; }
-        _loadouts.Add(new Loadout(NextLoadoutId(_loadouts))
+        var slaveLoadout = new Loadout(NextLoadoutId(_loadouts))
         {
             Label = Resources.Strings.Loadouts.Default.Slave,
-            PawnCategories = Loadout.PawnCategoryFilter.ColonySlaves,
             Priority = 5,
             ToolRuleId = GetAssignedWorkToolRule().Id,
             DropUnassignedWeapons = false
-        });
+        };
+        slaveLoadout.PawnTypes.AllowedPawnTypes = [PawnType.Slave];
+        _loadouts.Add(slaveLoadout);
         _slaveLoadoutInitialized = true;
         return _loadouts;
     }

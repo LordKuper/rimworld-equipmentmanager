@@ -1,16 +1,17 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
+using System.Xml;
 using LordKuper.EquipmentManager;
+using Verse;
 
 namespace EquipmentManager.Tests;
 
 /// <summary>
 ///     Abstract base class for tests that mutate global or static state, providing snapshot/restore isolation
 ///     via [SetUp] and [TearDown] to ensure test independence.
-///     EquipmentManager has no public singleton; the mutable static state is the cached
-///     <see cref="EquipmentManagerGameComponent" /> reference held in the private static <c>_equipmentManager</c>
-///     fields of the cache and rule types.
+///     Isolates EquipmentManager's cached <see cref="EquipmentManagerGameComponent" /> references and
+///     the Scribe context used by tests that load save data.
 /// </summary>
 [NonParallelizable]
 public abstract class StateIsolationTestBase
@@ -30,6 +31,10 @@ public abstract class StateIsolationTestBase
     ];
 
     private readonly Dictionary<Type, object?> _snapshot = new();
+    /// <summary>Keeps Verse type resolution out of the field layout during NUnit discovery.</summary>
+    private int _scribeMode;
+    private XmlNode? _scribeXmlParent;
+    private string? _scribePath;
 
     /// <summary>
     ///     Restores the snapshotted mutable static state after each test.
@@ -39,6 +44,9 @@ public abstract class StateIsolationTestBase
     [TearDown]
     public void RestoreState()
     {
+        Scribe.loader.curXmlParent = _scribeXmlParent;
+        Scribe.loader.curPathRelToParent = _scribePath;
+        Scribe.mode = (LoadSaveMode)_scribeMode;
         foreach (var type in CachingTypes)
         {
             var field = type.GetField(EquipmentManagerFieldName, BindingFlags.Static | BindingFlags.NonPublic);
@@ -61,6 +69,9 @@ public abstract class StateIsolationTestBase
     [SetUp]
     public void SnapshotState()
     {
+        _scribeMode = (int)Scribe.mode;
+        _scribeXmlParent = Scribe.loader.curXmlParent;
+        _scribePath = Scribe.loader.curPathRelToParent;
         _snapshot.Clear();
         foreach (var type in CachingTypes)
         {

@@ -28,6 +28,11 @@ Material risk: change: broad-reasoning
 Material risk: none
 - [x] Update README, About and technical reference for the revised per-loadout feature; keep the version bump to 1.7.1.0 (AC-7).
 
+### Task 3: Correct the pawn type filter interface
+Material risk: change: migration
+- [x] Replace the pawn-category dropdown with the shared Pawn Types filter used by Work Manager. Preserve existing free-colonist/slave selections in existing saves, imports and copies, and retain the established eligible pawn roster and manual assignment behavior.
+- [x] Verify the filter's supported states and save compatibility, and build the updated assembly.
+
 ## Risks
 
 - Game-host behavior, old-save migration and eligibility transitions require actual RimWorld verification beyond isolated unit tests.

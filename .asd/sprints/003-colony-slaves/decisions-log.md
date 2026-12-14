@@ -30,5 +30,11 @@ responsibility:
 - 2026-12-14 — cleanup: removed none; reverted none; verified n/a: no removals. Inline scan found no remaining symbols from the retired global setting or protected prototype.
 - 2026-12-14 — retrospective.html written: 2 friction entries analysed, 2 covered actions, 0 systemic proposals; no upstream rows to publish.
 - 2026-12-14 — PR publication: adaptive authority from accepted scope and continued sprint; review approved, full suite green. Opened PR #14.
+- 2026-12-14 — user identified the pawn-category dropdown as an implementation error and explicitly directed a return to impl of sprint 003, not a new sprint. PR #14 was already merged as 04a68ef23ff8e899e42cd1caf8e27e1176b0bedd; preserve merged history and carry the correction on follow-up branch sprint/003-pawn-types-fix. Task 3 uses the Work Manager Pawn Types filter and preserves existing selections.
+- 2026-12-14 — Task 3 implementation complete: shared Pawn Types widget, migration and tests. Release build, format and inspection passed; full suite 39 passed and 6 existing skips. Game UI observation recorded; user verification pending.
+- 2026-12-14 — Pawn Types manual verification confirmed by user. Combined impl-review wave 1 iter 03 APPROVE, independent CLI review also found no actionable defects; full suite reuse verified at 097681f from cb7f1d1 (39 passed, 6 existing skips).
+- 2026-12-14 — correction promotion and cleanup: product requirements updated; no obsolete dropdown symbols found and no removals needed. Existing retrospective remains the record of the original sprint; this correction follows the user's explicit request to resume it.
+- 2026-12-14 — opened follow-up PR #15 for the user-requested correction to merged PR #14; manual verification confirmed and review approved.
 - 2026-12-14 — impl-test: impacted set green (28 passed, 6 skipped), user reported all manual checks pass
 - 2026-12-14 — impl-test entry 3: full suite green (29 passed, 6 existing skips), review-fix verified
+- 2026-12-14 — impl-test entry 4: full suite green (39 passed, 6 existing skips), Pawn Types manual verification confirmed by user

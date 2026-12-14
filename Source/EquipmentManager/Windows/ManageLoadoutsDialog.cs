@@ -1,7 +1,7 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using LordKuper.Common;
+using LordKuper.Common.Filters;
 using LordKuper.Common.Filters.Limits;
 using LordKuper.Common.Helpers;
 using LordKuper.Common.UI;
@@ -133,12 +133,11 @@ internal class ManageLoadoutsDialog : Window
         var priorityFloat = (float)SelectedLoadout!.Priority;
         Widgets.HorizontalSlider(priorityRect, ref priorityFloat, new FloatRange(0, 10), $"{priorityFloat:N0}", 1f);
         SelectedLoadout!.Priority = (int)priorityFloat;
-        var categoryRect = UiHelpers.DoLabeledRect(
-            new Rect(rect.x, priorityRect.yMax + UiHelpers.ElementGap, rect.width, UiHelpers.ListRowHeight),
-            Resources.Strings.Loadouts.PawnCategoriesLabel, Resources.Strings.Loadouts.PawnCategoriesTooltip);
-        Widgets.Dropdown(categoryRect, SelectedLoadout!, loadout => loadout.PawnCategories, GetPawnCategoryOptions,
-            Resources.Strings.Loadouts.GetPawnCategoryLabel(SelectedLoadout!.PawnCategories));
-        var settingsRect = new Rect(rect.x, categoryRect.yMax + UiHelpers.ElementGap, rect.width,
+        var filterTop = priorityRect.yMax + UiHelpers.ElementGap;
+        var filterRect = new Rect(rect.x, filterTop, rect.width, rect.yMax - filterTop);
+        var filterHeight = PawnFilterWidget.DoPawnFilter(filterRect, SelectedLoadout!.PawnTypes,
+            PawnFilterSections.PawnTypes, null, null, null, null, out _);
+        var settingsRect = new Rect(rect.x, filterTop + filterHeight + UiHelpers.ElementGap, rect.width,
             UiHelpers.ListRowHeight);
         var columnWidth = (settingsRect.width - UiHelpers.ElementGap * (UiHelpers.BoolSettingsColumnCount - 1)) /
             UiHelpers.BoolSettingsColumnCount;
@@ -163,18 +162,6 @@ internal class ManageLoadoutsDialog : Window
         Widgets.Label(dropUnassignedWeaponsLabelRect, Resources.Strings.Loadouts.DropUnassignedWeapons);
         Text.Anchor = anchor;
         return dropUnassignedWeaponsRect.yMax - rect.yMin;
-    }
-
-    private static IEnumerable<Widgets.DropdownMenuElement<Loadout.PawnCategoryFilter>> GetPawnCategoryOptions(
-        Loadout loadout)
-    {
-        return Enum.GetValues<Loadout.PawnCategoryFilter>().Select(category =>
-            new Widgets.DropdownMenuElement<Loadout.PawnCategoryFilter>
-            {
-                option = new FloatMenuOption(Resources.Strings.Loadouts.GetPawnCategoryLabel(category),
-                    () => loadout.PawnCategories = category),
-                payload = category
-            });
     }
 
     private void DoMeleeSidearmRules(Rect rect)
@@ -914,7 +901,8 @@ internal class ManageLoadoutsDialog : Window
                 outerRect.width - GUI.skin.verticalScrollbar.fixedWidth - 4f, _scrollViewHeight);
             var y = 0f;
             Widgets.BeginScrollView(outerRect, ref _scrollPosition, scrollViewRect);
-            y += DoLoadoutSettings(new Rect(scrollViewRect.x, scrollViewRect.y + y, scrollViewRect.width, 1f));
+            y += DoLoadoutSettings(new Rect(scrollViewRect.x, scrollViewRect.y + y, scrollViewRect.width,
+                outerRect.height));
             UiHelpers.DoGapLineHorizontal(new Rect(scrollViewRect.x, scrollViewRect.y + y, scrollViewRect.width,
                 UiHelpers.ElementGap));
             y += UiHelpers.ElementGap;
