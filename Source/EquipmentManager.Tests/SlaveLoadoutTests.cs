@@ -13,7 +13,7 @@ namespace EquipmentManager.Tests;
 
 [TestFixture]
 [NonParallelizable]
-public sealed class SlaveLoadoutTests
+public sealed class SlaveLoadoutTests : StateIsolationTestBase
 {
     private const int LegacyCustomLoadoutId = 7;
     private const int AssignedWorkToolRuleId = 0;
@@ -246,22 +246,10 @@ public sealed class SlaveLoadoutTests
     {
         var document = new XmlDocument();
         document.LoadXml(xml);
-        var originalMode = Scribe.mode;
-        var originalNode = Scribe.loader.curXmlParent;
-        var originalPath = Scribe.loader.curPathRelToParent;
         var loadout = new Loadout(0);
-        try
-        {
-            Scribe.mode = LoadSaveMode.LoadingVars;
-            Scribe.loader.curXmlParent = document.DocumentElement;
-            loadout.ExposeData();
-        }
-        finally
-        {
-            Scribe.loader.curXmlParent = originalNode;
-            Scribe.loader.curPathRelToParent = originalPath;
-            Scribe.mode = originalMode;
-        }
+        Scribe.mode = LoadSaveMode.LoadingVars;
+        Scribe.loader.curXmlParent = document.DocumentElement;
+        loadout.ExposeData();
         return loadout;
     }
 
