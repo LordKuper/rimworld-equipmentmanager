@@ -41,6 +41,12 @@ responsibility:
 - Pre-strategy Scope: full. One test project, no name filter, shared loadout and rule paths.
 - Pre-strategy Result: pass — 18 passed, 0 failed, 6 existing skips, exit 0.
 - Pre-strategy HEAD: 09444a1.
+- Command: `dotnet test Source/EquipmentManager.slnx -p:OutputPath=obj/asd-test-output/` with the game and Common environment paths above.
+- Scope: full
+- Scope evidence: shared loadout and rule paths, one test project, no name filter.
+- Result: pass — 20 passed, 0 failed, 6 existing skips, exit 0.
+- Lint / build: pass — `dotnet format Source/EquipmentManager.slnx --verify-no-changes` and `dotnet build Source/EquipmentManager.slnx -c Release -p:OutputPath=obj/asd-release-output/`; build reported 0 warnings and 0 errors.
+- HEAD: a0e7e42098118818d49d2a244e7c7f1070675fc5
 
 ## Defects
 
