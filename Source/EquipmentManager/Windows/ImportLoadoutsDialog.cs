@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Xml;
 using LordKuper.Common;
+using LordKuper.Common.Filters;
 using LordKuper.Common.Filters.Limits;
 using LordKuper.Common.UI;
 using LordKuper.EquipmentManager.CustomWidgets;
@@ -239,6 +240,8 @@ internal class ImportLoadoutsDialog : Window
         var label = string.Empty;
         var priority = 0;
         var pawnCategories = Loadout.PawnCategoryFilter.FreeColonists;
+        bool? filterPawnTypes = null;
+        var allowedPawnTypes = new HashSet<PawnType>();
         var primaryRuleType = Loadout.PrimaryWeaponType.None;
         int? primaryRangedWeaponRuleId = null;
         int? primaryMeleeWeaponRuleId = null;
@@ -273,9 +276,31 @@ internal class ImportLoadoutsDialog : Window
                 case "Priority":
                     priority = xmlReader.ReadElementContentAsInt();
                     break;
-                case nameof(Loadout.PawnCategories):
+                case Loadout.LegacyPawnCategoriesKey:
                     if (Enum.TryParse<Loadout.PawnCategoryFilter>(xmlReader.ReadElementContentAsString(),
                             out var category) && Enum.IsDefined(category)) { pawnCategories = category; }
+                    break;
+                case nameof(PawnFilter.FilterPawnTypes):
+                    if (bool.TryParse(xmlReader.ReadElementContentAsString(), out var filter))
+                    {
+                        filterPawnTypes = filter;
+                    }
+                    break;
+                case nameof(PawnFilter.AllowedPawnTypes):
+                    xmlReader.ReadStartElement();
+                    while (xmlReader.MoveToContent() is XmlNodeType.Element)
+                    {
+                        if (xmlReader.Name != "li")
+                        {
+                            xmlReader.Skip();
+                            continue;
+                        }
+                        if (Enum.TryParse<PawnType>(xmlReader.ReadElementContentAsString(), out var pawnType))
+                        {
+                            allowedPawnTypes.Add(pawnType);
+                        }
+                    }
+                    xmlReader.ReadEndElement();
                     break;
                 case "PrimaryRuleType":
                     _ = Enum.TryParse(xmlReader.ReadElementContentAsString(), out primaryRuleType);
@@ -395,13 +420,12 @@ internal class ImportLoadoutsDialog : Window
                     break;
             }
         }
-        _loadouts.Add(new Loadout(id, label, priority, primaryRuleType, primaryRangedWeaponRuleId,
+        var loadout = new Loadout(id, label, priority, primaryRuleType, primaryRangedWeaponRuleId,
             primaryMeleeWeaponRuleId, rangedSidearmRules, meleeSidearmRules, toolRuleId, pawnTraits, pawnWorkCapacities,
             dropUnassignedWeapons, passionLimits, pawnCapacityLimits, pawnCapacityWeights, skillLimits, skillWeights,
-            statLimits, statWeights)
-        {
-            PawnCategories = pawnCategories
-        });
+            statLimits, statWeights);
+        loadout.RestorePawnTypes(filterPawnTypes, allowedPawnTypes, pawnCategories);
+        _loadouts.Add(loadout);
     }
 
     private void ReadLoadoutsData(string savedGameFile, XmlReader xmlReader)

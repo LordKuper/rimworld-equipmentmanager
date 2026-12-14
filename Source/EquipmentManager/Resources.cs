@@ -69,12 +69,6 @@ internal static class Resources
             internal static readonly string PawnCapacityLimits =
                 $"EquipmentManager.Loadouts.{nameof(PawnCapacityLimits)}".Translate();
 
-            internal static readonly string PawnCategoriesLabel =
-                $"EquipmentManager.Loadouts.{nameof(PawnCategoriesLabel)}".Translate();
-
-            internal static readonly string PawnCategoriesTooltip =
-                $"EquipmentManager.Loadouts.{nameof(PawnCategoriesTooltip)}".Translate();
-
             internal static readonly string PawnCapacityWeights =
                 $"EquipmentManager.Loadouts.{nameof(PawnCapacityWeights)}".Translate();
 
@@ -123,11 +117,6 @@ internal static class Resources
             internal static string GetPrimaryWeaponTypeLabel(Loadout.PrimaryWeaponType primaryWeaponType)
             {
                 return $"EquipmentManager.Loadouts.PrimaryWeaponTypes.{primaryWeaponType}".Translate();
-            }
-
-            internal static string GetPawnCategoryLabel(Loadout.PawnCategoryFilter category)
-            {
-                return $"EquipmentManager.Loadouts.PawnCategories.{category}".Translate();
             }
 
             internal static class Default
