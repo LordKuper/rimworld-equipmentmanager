@@ -1,13 +1,13 @@
 {
   "sprint_id": "002-rimworld-17",
   "branch": "sprint/002-rimworld-17",
-  "phase": "pr",
+  "phase": "done",
   "workflow": "lite",
   "documents": { "audit": true, "prd": true, "ux_spec": false, "design_system": false, "adr": true, "c4": false },
   "mockup_format": "none",
   "cleanup": true,
   "user_gates": "adaptive",
-  "gate_decisions": [{ "gate": "workflow", "decision": "lite", "decision_actor": "user" }, { "gate": "approach choice", "decision": "local game references; preserve previous builds", "decision_actor": "user" }, { "gate": "scope", "decision": "accepted; include issues 9, 2, 1", "decision_actor": "user", "evidence": "sprint.md AC-1–AC-9", "artifact_revision": "working tree" }, { "gate": "audit", "decision_actor": "orchestrator", "reason": "adaptive: accepted scope and bounded audit", "evidence": "audit.md", "artifact_revision": "working tree" }, { "gate": "plan", "decision_actor": "user", "reason": "user requested autonomous complete plan and approved in advance", "evidence": "plan.md", "artifact_revision": "working tree" }, { "gate": "impl assessment", "decision_actor": "orchestrator", "reason": "adaptive: tasks complete and build/lint green", "evidence": "plan.md; jb-inspect.sarif", "artifact_revision": "d7ab4ba" }],
+  "gate_decisions": [{ "gate": "workflow", "decision": "lite", "decision_actor": "user" }, { "gate": "approach choice", "decision": "local game references; preserve previous builds", "decision_actor": "user" }, { "gate": "scope", "decision": "accepted; include issues 9, 2, 1", "decision_actor": "user", "evidence": "sprint.md AC-1–AC-9", "artifact_revision": "working tree" }, { "gate": "audit", "decision_actor": "orchestrator", "reason": "adaptive: accepted scope and bounded audit", "evidence": "audit.md", "artifact_revision": "working tree" }, { "gate": "plan", "decision_actor": "user", "reason": "user requested autonomous complete plan and approved in advance", "evidence": "plan.md", "artifact_revision": "working tree" }, { "gate": "impl assessment", "decision_actor": "orchestrator", "reason": "adaptive: tasks complete and build/lint green", "evidence": "plan.md; jb-inspect.sarif", "artifact_revision": "d7ab4ba" }, { "gate": "sprint-closure", "decision_actor": "orchestrator", "reason": "merged PR", "evidence": "db4376a9790085878a156b92ff4387bb48691285" }],
   "task_routing": { "Task 2": { "execution": "agent", "tier": "escalated", "reason": "risk:cross-domain", "raise_effort": false, "resolved_model": "gpt-6.2-sol" }, "Task 3": { "execution": "agent", "tier": "standard", "reason": "risk:content compatibility", "raise_effort": false, "resolved_model": "gpt-6.2-sol" }, "Task 4": { "execution": "agent", "tier": "standard", "reason": "risk:behavior correctness", "raise_effort": false, "resolved_model": "gpt-6.2-sol" }, "D-1": { "execution": "agent", "tier": "standard", "reason": "risk:UI readability", "raise_effort": false, "resolved_model": "gpt-6.2-sol" }, "D-2": { "execution": "agent", "tier": "standard", "reason": "risk:build metadata", "raise_effort": false, "resolved_model": "gpt-6.2-sol" } },
   "skipped_phases": [],
   "reviews": {
@@ -15,9 +15,9 @@
     "impl": { "wave": 1, "waves": [ { "iteration": 2, "verdicts": { "iter-01": { "combined": "CONCERNS" }, "iter-02": { "combined": "APPROVE" } }, "iteration_heads": { "iter-01": "7eb3973", "iter-02": "eb8b42b" }, "latched": { "combined": 2 } } ] }
   },
   "created_at": "2026-12-12T20:33:00Z",
-  "updated_at": "2026-12-12T20:33:00Z",
+  "updated_at": "2026-12-14T12:23:34Z",
   "review_fixes_pending": null,
   "test_defects_pending": null,
-  "pr": { "number": 11, "url": "https://github.com/LordKuper/rimworld-equipmentmanager/pull/11", "state": "open" },
-  "archived_at": null
+  "pr": { "number": 11, "url": "https://github.com/LordKuper/rimworld-equipmentmanager/pull/11", "state": "merged", "merge_commit": "db4376a9790085878a156b92ff4387bb48691285" },
+  "archived_at": "2026-12-14T12:23:34Z"
 }
