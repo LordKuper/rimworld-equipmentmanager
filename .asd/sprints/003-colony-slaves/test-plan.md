@@ -51,12 +51,12 @@ Entry 1 evidence is superseded by the amended per-loadout design. See [entry 1](
 
 ## Suite run
 
-- Command: `dotnet test Source/EquipmentManager.slnx -p:OutputPath=obj/asd-test-output/` with `RIMWORLD_DIR=D:/Games/Steam/steamapps/common/RimWorld` and `LORDKUPER_COMMON_DIR=D:/Projects/rimworld-common`.
-- Scope: full
-- Scope evidence: shared loadout and rule paths, one test project, no name filter.
-- Result: pass — 28 passed, 0 failed, 6 existing skips, exit 0.
-- Lint / build: pass — implementation verification on the same production revision used Release build, dotnet format and JetBrains inspection, with 0 warnings and 0 errors.
-- HEAD: bb366fdca07c0daac04246e28cd885f837345f06
+- Command: `dotnet test Source/EquipmentManager.slnx -p:OutputPath=obj/asd-test-output/ --filter FullyQualifiedName~SlaveLoadoutTests` with `RIMWORLD_DIR=D:/Games/Steam/steamapps/common/RimWorld` and `LORDKUPER_COMMON_DIR=D:/Projects/rimworld-common`.
+- Scope: named
+- Scope evidence: review-fix verification of combined.md findings 1–3. The prior full suite at bb366fd had 28 passed, 0 failed and 6 existing skips.
+- Result: pass — 11 passed, 0 failed, 0 skipped, exit 0.
+- Lint / build: pass — implementation verification on dcad889 used Release build, dotnet format and JetBrains inspection, with 0 warnings and 0 errors.
+- HEAD: 5d3f2c41b827e81e4b38c1e8c345baec0e53f039
 - Line delta: tests +0/−0 (net 0); other +473/−136 (net 337)
 
 ## Defects
