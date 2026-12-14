@@ -38,10 +38,10 @@ Entry 1 evidence is superseded by the amended per-loadout design. See [entry 1](
 
 - Command: `dotnet test Source/EquipmentManager.slnx -p:OutputPath=obj/asd-test-output/` with `RIMWORLD_DIR=D:/Games/Steam/steamapps/common/RimWorld` and `LORDKUPER_COMMON_DIR=D:/Projects/rimworld-common`.
 - Scope: full
-- Scope evidence: shared loadout and assignment paths, one test project, no name filter.
-- Result: pass — 29 passed, 0 failed, 6 existing skips, exit 0.
-- Lint / build: pass — `dotnet format Source/EquipmentManager.slnx --verify-no-changes` and `dotnet build Source/EquipmentManager.slnx -c Release -p:OutputPath=obj/asd-release-output/`; build reported 0 warnings and 0 errors.
-- HEAD: e7ac69703b47a394253b5188efcafd892a51a3af
+- Scope evidence: terminal full-suite reuse from `e7ac69703b47a394253b5188efcafd892a51a3af`. The unfiltered run covered the test project. The revision delta contains only sprint bookkeeping. Code, tests, stubs, shipped artifacts and test commands match, and relevant working-tree paths are clean.
+- Result: pass — reused from `e7ac69703b47a394253b5188efcafd892a51a3af`, 29 passed, 0 failed, 6 existing skips, exit 0.
+- Lint / build: pass — reused from the same revision. `dotnet format Source/EquipmentManager.slnx --verify-no-changes` and `dotnet build Source/EquipmentManager.slnx -c Release -p:OutputPath=obj/asd-release-output/` passed. Build reported 0 warnings and 0 errors.
+- HEAD: 84179a139dba493ae3037e153fd71d1824355f71
 - Line delta: tests +0/−0 (net 0); other +512/−136 (net 376)
 
 ## Defects
