@@ -24,5 +24,7 @@ responsibility:
 - 2026-12-14 — user revised the feature: replace the global option and protected default with an editable per-loadout pawn-category filter; ordinary loadouts default to free colonists, the normal deletable `Slave` default targets slaves with priority 5, slaves use normal Auto, and priority 0 disables automatic selection. This supersedes the earlier approach and associated verification; updated sprint.md and plan.md capture the revised scope.
 - 2026-12-14 — impl-review wave 1 iter 01: combined CONCERNS, findings 1–3 routed to impl review-fix and testing; external review disabled.
 - 2026-12-14 — impl fix for wave-1/iter-01: findings 1–3 resolved by dcad889 and 5d3f2c4; Release build, format and inspection passed. Return to impl-test.
+- 2026-12-14 — impl-review wave 1 iter 02: combined APPROVE; terminal full-suite reused e7ac697 (29 passed, 6 existing skips), verified through 84179a1 with no code/test/stub changes. External review disabled.
+- 2026-12-14 — design-promote: updated flat product requirements and existing RimWorld technical reference; no subsystem boundary or mockups changed.
 - 2026-12-14 — impl-test: impacted set green (28 passed, 6 skipped), user reported all manual checks pass
 - 2026-12-14 — impl-test entry 3: full suite green (29 passed, 6 existing skips), review-fix verified
