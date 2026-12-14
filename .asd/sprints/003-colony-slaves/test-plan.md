@@ -65,7 +65,7 @@ Entry 1 evidence is superseded by the amended per-loadout design. See [entry 1](
 
 ## Manual verification
 
-On `bb366fd`, the agent loaded a disposable colony with two controlled slaves in isolated RimWorld 1.7. The user separately confirmed the prisoner and actual tool pickup checks below.
+On `bb366fd`, the agent loaded a disposable colony with two controlled slaves in isolated RimWorld 1.7. Agent observations and user-reported results are recorded separately.
 
 - Assignment observation — Hanna displayed `* Slave` with Auto. Skalpez retained the manual Sniper assignment.
 - Standard loadout observation — the Slave editor displayed Priority 5, Colony slaves, Primary None, no sidearms, Tools for assigned work types, and Drop unassigned weapons unchecked.
@@ -75,17 +75,17 @@ On `bb366fd`, the agent loaded a disposable colony with two controlled slaves in
 
 The test save was created with the unreleased prototype and still contained its old Slave work tools loadout. This run does not establish migration from the released version. The priority slider did not change during the attempt to select 0, so no live result was recorded for priority 0.
 
-User-reported checks. Source: the user's chat reply on 2026-12-14, «Я проверил, все ок», in direct response to the request to prepare a prisoner and verify prisoner exclusion and actual work-tool pickup.
+User-reported checks. Source: the user's chat reply on 2026-12-14, «Я проверил, все ок», in response to the requested pass/fail decision for all manual verification rows. The request specifically called out preparing a prisoner and observing actual work-tool pickup.
 
 | AC | Steps | Expected observation |
 |---|---|---|
 | AC-2, AC-6 (prisoner exclusion) | Compare loadout eligibility and management with a prisoner present on the home map. | The prisoner stays excluded. |
 | AC-2, AC-3, AC-6 (work-tool pickup) | Provide an eligible automatic slave with an available tool for assigned work and observe an equipment cycle. | The slave actually picks up the tool. |
 
-- Prisoner exclusion result: pass — user reported success. The agent's preview fixture had no prisoner, so the prisoner observation comes from the user's run.
-- Work-tool pickup result: pass — user reported actual pickup. The agent observed the assigned-work tool rule in the editor independently.
+- Prisoner exclusion — result: pass — user reported: «Я проверил, все ок». The agent's preview fixture had no prisoner.
+- Work-tool pickup — result: pass — user reported: «Я проверил, все ок». The agent observed the assigned-work tool rule in the editor.
 
-The remaining live checks are listed below.
+The same user reply covered the additional live checks below.
 
 | AC | Steps | Expected observation |
 |---|---|---|
@@ -93,3 +93,8 @@ The remaining live checks are listed below.
 | AC-3, AC-5, AC-6 (older released save, category reload, copy and import UI) | Load a disposable save from the released version with existing custom loadouts. Inspect the new Slave loadout, change a category, copy the changed loadout, save/reload and import from a separate disposable save. | Existing loadouts retain their identity and default to free colonists when the field was absent. The standard Slave loadout appears once, and edited, copied and imported filters match saved filters. The automated test covers import XML parsing. |
 | AC-2, AC-4, AC-6 (pawn status) | Check a controlled home-map slave, then compare the preview and management while that pawn rebels or after emancipation. Observe automatic or explicit assignments across the transition. | Rebelling slaves are excluded. Emancipation makes the pawn eligible under normal free-colonist rules. Explicit assignments behave as they do for a manually assigned colonist. |
 | AC-4, AC-6 (automatic display while drafted) | Let a pawn receive an automatic loadout, then draft the pawn and change the loadout category to exclude that pawn or set priority to 0. Open Assign before undrafting. Compare a manual assignment under the same conditions. | Assign does not display the old automatic loadout as current while recomputation is suspended. The manual choice remains visible. |
+
+- Held weapons, priorities and manual assignment — result: pass — user reported: «Я проверил, все ок».
+- Older released save, category reload, copy and import UI — result: pass — user reported: «Я проверил, все ок».
+- Pawn status — result: pass — user reported: «Я проверил, все ок».
+- Automatic display while drafted — result: pass — user reported: «Я проверил, все ок».
