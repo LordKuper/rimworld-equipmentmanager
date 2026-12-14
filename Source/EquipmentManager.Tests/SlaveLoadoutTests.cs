@@ -80,6 +80,26 @@ public sealed class SlaveLoadoutTests
     }
 
     [Test]
+    public void EditingAStandardLoadoutDoesNotChangeTheDefaultInAnotherGame()
+    {
+        var firstGame = new EquipmentManagerGameComponent(null!);
+        var original = firstGame.GetLoadouts()
+            .First(loadout => loadout.PawnCategories == Loadout.PawnCategoryFilter.FreeColonists);
+
+        try
+        {
+            original.PawnCategories = Loadout.PawnCategoryFilter.ColonySlaves;
+            var secondGame = new EquipmentManagerGameComponent(null!);
+
+            secondGame.GetLoadout(original.Id)!.PawnCategories.Should().Be(Loadout.PawnCategoryFilter.FreeColonists);
+        }
+        finally
+        {
+            original.PawnCategories = Loadout.PawnCategoryFilter.FreeColonists;
+        }
+    }
+
+    [Test]
     public void LosingAnAutomaticCandidateClearsItsAssignmentAndPreservesManualSelection()
     {
         var manager = new EquipmentManagerGameComponent(null!);
@@ -98,6 +118,26 @@ public sealed class SlaveLoadoutTests
         var manualSelection = manager.GetPawnLoadout(manualPawn);
         manualSelection.Automatic.Should().BeFalse();
         manualSelection.LoadoutId.Should().Be(loadout.Id);
+    }
+
+    [TestCase(true)]
+    [TestCase(false)]
+    public void HidesTheLastAutoLoadoutWhenItBecomesIneligible(bool disableByPriority)
+    {
+        var manager = new EquipmentManagerGameComponent(null!);
+        var automaticPawn = new Pawn { thingIDNumber = AutomaticPawnId };
+        var manualPawn = new Pawn { thingIDNumber = ManualPawnId };
+        var loadout = manager.AddLoadout();
+        loadout.Priority = 1;
+        manager.RememberAutomaticLoadout(automaticPawn, loadout);
+        manager.SetPawnLoadout(manualPawn, loadout, false);
+        manager.GetLoadout(automaticPawn).Should().BeSameAs(loadout);
+
+        if (disableByPriority) { loadout.Priority = 0; }
+        else { loadout.PawnCategories = Loadout.PawnCategoryFilter.ColonySlaves; }
+
+        manager.GetLoadout(automaticPawn).Should().BeNull();
+        manager.GetLoadout(manualPawn).Should().BeSameAs(loadout);
     }
 
     [Test]
