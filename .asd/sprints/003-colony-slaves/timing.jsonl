@@ -82,3 +82,22 @@
 {"op":"close","id":"suite impl-test entry 3 full#1","kind":"suite","parent":"impl-test entry 3 tester#1","start":"2026-12-14T14:30:11.337Z","end":"2026-12-14T14:30:28.029Z","outcome":"done","attrs":{"scope":"full"}}
 {"op":"close","id":"impl-test entry 3 tester#1","kind":"dispatch","parent":"impl-test#1","start":"2026-12-14T14:30:01.716Z","end":"2026-12-14T14:31:32.480Z","outcome":"done","attrs":{"agent":"asd-tester","tier":"standard","model":"sol"}}
 {"op":"close","id":"impl-test#1","kind":"phase","parent":null,"start":"2026-12-14T13:13:43.127Z","end":"2026-12-14T14:38:41.726Z","outcome":"done","attrs":{}}
+{"op":"open","id":"impl#3","kind":"phase","parent":null,"start":"2026-12-14T15:46:47.380Z","attrs":{}}
+{"op":"open","id":"pawn types tester#1","kind":"dispatch","parent":"impl#3","start":"2026-12-14T15:46:57.336Z","attrs":{"agent":"asd-tester","tier":"standard","model":"sol"}}
+{"op":"open","id":"suite pawn types baseline#1","kind":"suite","parent":"pawn types tester#1","start":"2026-12-14T15:47:32.084Z","attrs":{"scope":"full"}}
+{"op":"close","id":"suite pawn types baseline#1","kind":"suite","parent":"pawn types tester#1","start":"2026-12-14T15:47:32.084Z","end":"2026-12-14T15:47:56.739Z","outcome":"done","attrs":{"scope":"full"}}
+{"op":"open","id":"suite pawn types targeted#1","kind":"suite","parent":"pawn types tester#1","start":"2026-12-14T15:49:46.427Z","attrs":{"scope":"named"}}
+{"op":"close","id":"suite pawn types targeted#1","kind":"suite","parent":"pawn types tester#1","start":"2026-12-14T15:49:46.427Z","end":"2026-12-14T15:50:10.348Z","outcome":"done","attrs":{"scope":"named"}}
+{"op":"open","id":"suite pawn types mutation#1","kind":"suite","parent":"pawn types tester#1","start":"2026-12-14T15:52:03.991Z","attrs":{"scope":"named"}}
+{"op":"open","id":"suite pawn types targeted#2","kind":"suite","parent":"pawn types tester#1","start":"2026-12-14T15:52:18.809Z","attrs":{"scope":"named"}}
+{"op":"close","id":"suite pawn types mutation#1","kind":"suite","parent":"pawn types tester#1","start":"2026-12-14T15:52:03.991Z","end":"2026-12-14T15:52:54.265Z","outcome":"done","attrs":{"scope":"named"}}
+{"op":"close","id":"suite pawn types targeted#2","kind":"suite","parent":"pawn types tester#1","start":"2026-12-14T15:52:18.809Z","end":"2026-12-14T15:52:54.265Z","outcome":"done","attrs":{"scope":"named"}}
+{"op":"open","id":"suite pawn types mutation#2","kind":"suite","parent":"pawn types tester#1","start":"2026-12-14T15:54:33.457Z","attrs":{"scope":"named"}}
+{"op":"open","id":"suite pawn types gate#1","kind":"suite","parent":"pawn types tester#1","start":"2026-12-14T15:54:55.623Z","attrs":{"scope":"full"}}
+{"op":"close","id":"suite pawn types mutation#2","kind":"suite","parent":"pawn types tester#1","start":"2026-12-14T15:54:33.457Z","end":"2026-12-14T15:55:29.032Z","outcome":"done","attrs":{"scope":"named"}}
+{"op":"close","id":"suite pawn types gate#1","kind":"suite","parent":"pawn types tester#1","start":"2026-12-14T15:54:55.623Z","end":"2026-12-14T15:55:29.032Z","outcome":"done","attrs":{"scope":"full"}}
+{"op":"open","id":"suite scribe isolation gate#1","kind":"suite","parent":"pawn types tester#1","start":"2026-12-14T16:02:50.225Z","attrs":{"scope":"full"}}
+{"op":"close","id":"suite scribe isolation gate#1","kind":"suite","parent":"pawn types tester#1","start":"2026-12-14T16:02:50.225Z","end":"2026-12-14T16:03:39.048Z","outcome":"done","attrs":{"scope":"full"}}
+{"op":"open","id":"suite scribe isolation gate#2","kind":"suite","parent":"pawn types tester#1","start":"2026-12-14T16:03:39.048Z","attrs":{"scope":"full"}}
+{"op":"close","id":"suite scribe isolation gate#2","kind":"suite","parent":"pawn types tester#1","start":"2026-12-14T16:03:39.048Z","end":"2026-12-14T16:04:01.678Z","outcome":"done","attrs":{"scope":"full"}}
+{"op":"close","id":"pawn types tester#1","kind":"dispatch","parent":"impl#3","start":"2026-12-14T15:46:57.336Z","end":"2026-12-14T16:04:56.291Z","outcome":"done","attrs":{"agent":"asd-tester","tier":"standard","model":"sol"}}

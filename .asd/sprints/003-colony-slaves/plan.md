@@ -30,8 +30,8 @@ Material risk: none
 
 ### Task 3: Correct the pawn type filter interface
 Material risk: change: migration
-- [ ] Replace the pawn-category dropdown with the shared Pawn Types filter used by Work Manager. Preserve existing free-colonist/slave selections in existing saves, imports and copies, and retain the established eligible pawn roster and manual assignment behavior.
-- [ ] Verify the filter's supported states and save compatibility, and build the updated assembly.
+- [x] Replace the pawn-category dropdown with the shared Pawn Types filter used by Work Manager. Preserve existing free-colonist/slave selections in existing saves, imports and copies, and retain the established eligible pawn roster and manual assignment behavior.
+- [x] Verify the filter's supported states and save compatibility, and build the updated assembly.
 
 ## Risks
 
