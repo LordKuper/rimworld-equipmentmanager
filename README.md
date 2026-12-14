@@ -18,11 +18,11 @@ Current [requirements](docs/product/requirements.html) and [technology stack](do
 
 ### Colony slaves (RimWorld 1.7 with Ideology)
 
-Enable the Equipment Manager option in RimWorld's Mod Settings to manage equipment for colony slaves under your control. The option starts off.
+Each loadout has a pawn-category filter for automatic selection. Choose free colonists, colony slaves under your control, or both. Ordinary loadouts default to free colonists.
 
-Eligible slaves start with a dedicated loadout that selects tools for their assigned work. Its initial rules leave existing weapons in place and provide no primary weapon or sidearms. You can edit the loadout and assign it manually. The loadout cannot be deleted and is excluded from automatic selection for other colonists.
+The standard **Slave** loadout starts with priority 5 and is eligible for colony slaves only. It starts with a rule for tools suited to assigned work, empty primary weapon and sidearm rules, and automatic weapon removal turned off. You can edit, assign, or delete it like any other loadout.
 
-On first use in an older save, the dedicated loadout becomes the default for slaves with an existing Auto assignment because older saves record the default and a manual choice of Auto the same way. Existing manual loadout assignments and selections made after the update are preserved.
+Slaves use the usual automatic selection when set to Auto. Set a loadout's priority to 0 to exclude it from automatic selection. Manual assignment uses the usual controls.
 
 ## Dependencies
 
