@@ -26,5 +26,7 @@ responsibility:
 - 2026-12-14 — impl fix for wave-1/iter-01: findings 1–3 resolved by dcad889 and 5d3f2c4; Release build, format and inspection passed. Return to impl-test.
 - 2026-12-14 — impl-review wave 1 iter 02: combined APPROVE; terminal full-suite reused e7ac697 (29 passed, 6 existing skips), verified through 84179a1 with no code/test/stub changes. External review disabled.
 - 2026-12-14 — design-promote: updated flat product requirements and existing RimWorld technical reference; no subsystem boundary or mockups changed.
+- 2026-12-14 — cleanup checkpoint 0181521.
+- 2026-12-14 — cleanup: removed none; reverted none; verified n/a: no removals. Inline scan found no remaining symbols from the retired global setting or protected prototype.
 - 2026-12-14 — impl-test: impacted set green (28 passed, 6 skipped), user reported all manual checks pass
 - 2026-12-14 — impl-test entry 3: full suite green (29 passed, 6 existing skips), review-fix verified
