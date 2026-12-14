@@ -16,6 +16,14 @@ Current [requirements](docs/product/requirements.html) and [technology stack](do
 - **Simple Sidearms integration** — assign sidearms alongside primary weapons using the same rule system.
 - **Combat Extended integration** — optional reflective integration; ammo count targets work when CE is loaded.
 
+### Colony slaves (RimWorld 1.7 with Ideology)
+
+Enable the Equipment Manager option in RimWorld's Mod Settings to manage equipment for colony slaves under your control. The option starts off.
+
+Eligible slaves start with a dedicated loadout that selects tools for their assigned work. Its initial rules leave existing weapons in place and provide no primary weapon or sidearms. You can edit the loadout and assign it manually. The loadout cannot be deleted and is excluded from automatic selection for other colonists.
+
+On first use in an older save, the dedicated loadout becomes the default for slaves with an existing Auto assignment because older saves record the default and a manual choice of Auto the same way. Existing manual loadout assignments and selections made after the update are preserved.
+
 ## Dependencies
 
 | Dependency | Required | Notes |
@@ -69,7 +77,7 @@ dotnet format Source/EquipmentManager.slnx
 
 ## Version
 
-Current 1.7 assembly version: `1.7.0.0`. Earlier game versions retain their existing builds.
+Current 1.7 assembly version: `1.7.1.0`. Earlier game versions retain their existing builds.
 
 ## License
 

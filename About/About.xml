@@ -62,6 +62,7 @@ KEY FEATURES:
 - Loadouts: define named equipment sets combining primary weapons, sidearms, and tools. Auto-assign loadouts to colonists by trait, skill level, passion, work capacity, or stat thresholds.
 - Weapon rules: score ranged and melee weapons by configurable stat weights and limits. The mod equips each colonist with the best available weapon per rule.
 - Tool rules: assign work-type tools automatically (e.g. a mining pick for Miners, a chef's knife for Cooks). Supports "one tool per work type", "best available", and "all available" equip modes.
+- Colony slaves (RimWorld 1.7 with Ideology): enable equipment management in Mod Settings. Eligible slaves start with an editable work-tools loadout with no weapon rules. The loadout cannot be deleted or automatically selected for other colonists. On first use in an older save, it becomes the default for slaves previously set to Auto. Manual loadout assignments are preserved.
 - Work-type scoring: configure per-work-type stat weights that drive tool scoring.
 - Sidearm support: assign sidearms alongside primary weapons using the same rule system (requires Simple Sidearms).
 - Combat Extended: optional integration — ammo count targets respected when CE is loaded.
