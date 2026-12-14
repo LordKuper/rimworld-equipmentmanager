@@ -6,6 +6,7 @@ using System.Reflection;
 using System.Xml;
 using LordKuper.EquipmentManager;
 using LordKuper.EquipmentManager.Windows;
+using RimWorld;
 using Verse;
 
 namespace EquipmentManager.Tests;
@@ -37,7 +38,6 @@ public sealed class SlaveLoadoutTests
     {
         var manager = new EquipmentManagerGameComponent(null!);
         var existing = new Loadout(LegacyCustomLoadoutId) { Label = "Legacy custom" };
-        // Apply the list supplied by a save before the category and initialization fields existed.
         typeof(EquipmentManagerGameComponent)
             .GetField("_loadouts", BindingFlags.Instance | BindingFlags.NonPublic)!
             .SetValue(manager, new List<Loadout> { existing });
@@ -141,25 +141,58 @@ public sealed class SlaveLoadoutTests
     }
 
     [Test]
-    public void ImportKeepsTheSavedFilterAndDefaultsOlderLoadoutsToFreeColonists()
+    public void HidesAutoForAColonySlaveOutsideHomeMapsButShowsManualSelection()
+    {
+        var manager = new EquipmentManagerGameComponent(null!);
+        var pawn = CreateUnspawnedColonySlave();
+        var loadout = manager.GetLoadouts()
+            .Single(candidate => candidate.PawnCategories == Loadout.PawnCategoryFilter.ColonySlaves);
+        pawn.IsSlaveOfColony.Should().BeTrue();
+        pawn.Map.Should().BeNull();
+        manager.RememberAutomaticLoadout(pawn, loadout);
+
+        manager.GetLoadout(pawn).Should().BeNull();
+
+        manager.SetPawnLoadout(pawn, loadout, false);
+        manager.GetLoadout(pawn).Should().BeSameAs(loadout);
+    }
+
+    [Test]
+    public void ImportKeepsTheSavedFiltersAndWeaponRemovalSettings()
     {
         var dialog = new ImportLoadoutsDialog();
         using var source = new StringReader("""
             <Loadouts>
                 <li><Label>Existing</Label></li>
-                <li><Label>Both categories</Label><PawnCategories>Both</PawnCategories></li>
+                <li><Label>Slave</Label><PawnCategories>ColonySlaves</PawnCategories></li>
+                <li>
+                    <Label>Both categories</Label>
+                    <PawnCategories>Both</PawnCategories>
+                    <DropUnassignedWeapons>true</DropUnassignedWeapons>
+                </li>
             </Loadouts>
             """);
         using var reader = XmlReader.Create(source, new XmlReaderSettings { IgnoreWhitespace = true });
         var dialogType = typeof(ImportLoadoutsDialog);
 
-        // Use the dialog's parser without opening a window or reading a save file.
         dialogType.GetMethod("ReadLoadoutsData", BindingFlags.Instance | BindingFlags.NonPublic)!
             .Invoke(dialog, ["fixture", reader]);
 
         var imported = (List<Loadout>)dialogType.GetField("_loadouts", BindingFlags.Instance | BindingFlags.NonPublic)!
             .GetValue(dialog)!;
-        imported.Select(loadout => loadout.PawnCategories).Should().Equal(
-            Loadout.PawnCategoryFilter.FreeColonists, Loadout.PawnCategoryFilter.Both);
+        imported.Select(loadout => (loadout.PawnCategories, loadout.DropUnassignedWeapons)).Should().Equal(
+            (Loadout.PawnCategoryFilter.FreeColonists, false),
+            (Loadout.PawnCategoryFilter.ColonySlaves, false),
+            (Loadout.PawnCategoryFilter.Both, true));
+    }
+
+    private static Pawn CreateUnspawnedColonySlave()
+    {
+        var pawn = new Pawn { thingIDNumber = AutomaticPawnId };
+        pawn.guest = new Pawn_GuestTracker(pawn) { guestStatusInt = GuestStatus.Slave };
+        var playerFaction = new Faction { def = new FactionDef { isPlayer = true } };
+        typeof(Thing).GetField("factionInt", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .SetValue(pawn, playerFaction);
+        return pawn;
     }
 }
