@@ -34,3 +34,4 @@ responsibility:
 - 2026-12-14 — Task 3 implementation complete: shared Pawn Types widget, migration and tests. Release build, format and inspection passed; full suite 39 passed and 6 existing skips. Game UI observation recorded; user verification pending.
 - 2026-12-14 — impl-test: impacted set green (28 passed, 6 skipped), user reported all manual checks pass
 - 2026-12-14 — impl-test entry 3: full suite green (29 passed, 6 existing skips), review-fix verified
+- 2026-12-14 — impl-test entry 4: full suite green (39 passed, 6 existing skips), Pawn Types manual verification confirmed by user

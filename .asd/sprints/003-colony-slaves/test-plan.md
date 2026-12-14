@@ -14,7 +14,7 @@ responsibility:
 | 1 | a0e7e42098118818d49d2a244e7c7f1070675fc5 | full change surface |
 | 2 | 4cfc8a15 | delta since entry 1 |
 | 3 | 1911038f | delta since entry 2 |
-| 4 | | delta since entry 3 |
+| 4 | 844b2153 | delta since entry 3 |
 
 Entry 1 evidence is superseded by the amended per-loadout design. See [entry 1](test-plan.entry-01.md) for the historical checks and [entry 2](test-plan.entry-02.md) for the per-loadout and review-fix regression proofs.
 [Entry 3](test-plan.entry-03.md) records the first review-fix entry. Entry 4 covers the Pawn Types correction after publication of the category dropdown.
@@ -55,6 +55,7 @@ The unfiltered pre-change baseline passed at `c12a64f` (29 passed, 6 existing sk
 - Result: pass — 39 passed, 0 failed, 6 existing skips, exit 0.
 - Lint / build: pass — `dotnet format Source/EquipmentManager.slnx --verify-no-changes` passed after the test isolation changes. The Release build at `7d8afc9` had 0 warnings and 0 errors. Production files are unchanged since that build.
 - HEAD: cb7f1d1b36d38b50ead2f394a5c6aeac3f2fbc19
+- Line delta: tests +0/−0 (net 0); other +234/−95 (net 139)
 
 ## Defects
 
@@ -106,3 +107,4 @@ The Pawn Types UI correction adds a separate live check.
 | AC-1, AC-5, AC-6 (Pawn Types editor) | Open Manage Loadouts in RimWorld 1.7 with Ideology and inspect the Pawn Types section for a standard colonist loadout and the Slave loadout. Toggle the section off and on and change each checkbox while observing the pawn preview. | The Work Manager-style toggle and separate Colonist and Slave checkboxes replace the old dropdown. Each default starts with the expected type checked. Disabling the filter allows both eligible types and preserves the previous checks on re-enable. Changing the checks updates the preview, and an enabled filter with both unchecked has no candidates. |
 
 - Pawn Types editor observation — on `7d8afc9` in isolated RimWorld 1.7, the agent opened Slave in disposable save `New Arrivals2`. Pawn types started enabled with Colonist unchecked and Slave checked, and the preview showed Skalpez and Hanna. Disabling the section hid both checkboxes and showed the five colonists and two slaves in the preview. Re-enabling restored the previous checkboxes and slave-only preview. Checking Colonist then added all five colonists to the preview. Unchecking both types while the filter remained enabled cleared the preview. In Assault, the section started enabled with Colonist checked and Slave unchecked, and the preview showed only eligible colonists.
+- Pawn Types editor — result: pass — user confirmed: «Проверку фильтра подтверждаю, продолжай спринт».
