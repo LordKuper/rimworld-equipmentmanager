@@ -52,16 +52,16 @@ Entry 1 evidence is superseded by the amended per-loadout design. See [entry 1](
 - Command: `dotnet test Source/EquipmentManager.slnx -p:OutputPath=obj/asd-test-output/` with `RIMWORLD_DIR=D:/Games/Steam/steamapps/common/RimWorld` and `LORDKUPER_COMMON_DIR=D:/Projects/rimworld-common`.
 - Scope: full
 - Scope evidence: shared loadout and rule paths, one test project, no name filter.
-- Result: pass — 25 passed, 0 failed, 6 existing skips, exit 0.
-- Lint / build: pass — `dotnet format Source/EquipmentManager.slnx --verify-no-changes` and `dotnet build Source/EquipmentManager.slnx -c Release -p:OutputPath=obj/asd-release-output/`; build reported 0 warnings and 0 errors.
-- HEAD: 43ccce22dbfd101664e552867ac20c7d62b7f181
+- Result: pass — 28 passed, 0 failed, 6 existing skips, exit 0.
+- Lint / build: pass — implementation verification on the same production revision used Release build, dotnet format and JetBrains inspection, with 0 warnings and 0 errors.
+- HEAD: bb366fdca07c0daac04246e28cd885f837345f06
 
 ## Defects
 
 | ID | Entry | Location | Symptom | Failing test | Status | Fix commit |
 |---|---|---|---|---|---|---|
-| D-1 | 2 | Source/EquipmentManager/EquipmentManagerGameComponent_Loadouts.cs | Editing the pawn filter on a stock loadout in one game changed that default in a subsequently initialized game. | EditingAStandardLoadoutDoesNotChangeTheDefaultInAnotherGame | pending | |
-| D-2 | 2 | Source/EquipmentManager/EquipmentManagerGameComponent_Loadouts.cs | The last automatic loadout stayed visible after priority 0 or a category mismatch, including while equipment assignment was suspended for a drafted pawn. | HidesTheLastAutoLoadoutWhenItBecomesIneligible | pending | |
+| D-1 | 2 | Source/EquipmentManager/EquipmentManagerGameComponent_Loadouts.cs | Editing the pawn filter on a stock loadout in one game changed that default in a subsequently initialized game. | EditingAStandardLoadoutDoesNotChangeTheDefaultInAnotherGame | fixed | bb366fd |
+| D-2 | 2 | Source/EquipmentManager/EquipmentManagerGameComponent_Loadouts.cs | The last automatic loadout stayed visible after priority 0 or a category mismatch, including while equipment assignment was suspended for a drafted pawn. | HidesTheLastAutoLoadoutWhenItBecomesIneligible | fixed | bb366fd |
 
 ## Manual verification
 
