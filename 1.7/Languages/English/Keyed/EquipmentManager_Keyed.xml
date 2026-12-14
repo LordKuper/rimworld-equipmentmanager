@@ -21,7 +21,12 @@
 	<EquipmentManager.Loadouts.CancelDataImport>Cancel</EquipmentManager.Loadouts.CancelDataImport>
 	<EquipmentManager.Loadouts.AutoSelect>Auto-select</EquipmentManager.Loadouts.AutoSelect>
 	<EquipmentManager.Loadouts.PriorityLabel>Priority:</EquipmentManager.Loadouts.PriorityLabel>
-	<EquipmentManager.Loadouts.PriorityTooltip>Loadout priority for auto-assignment. The higher the value, the more colonists matching the settings will get the loadout. Priority of '0' will disable automatic assignment of this loadout.</EquipmentManager.Loadouts.PriorityTooltip>
+	<EquipmentManager.Loadouts.PawnCategoriesLabel>Pawn categories:</EquipmentManager.Loadouts.PawnCategoriesLabel>
+	<EquipmentManager.Loadouts.PawnCategoriesTooltip>Choose which pawns can receive this loadout through auto-select. Manual assignments are still available.</EquipmentManager.Loadouts.PawnCategoriesTooltip>
+	<EquipmentManager.Loadouts.PawnCategories.FreeColonists>Free colonists</EquipmentManager.Loadouts.PawnCategories.FreeColonists>
+	<EquipmentManager.Loadouts.PawnCategories.ColonySlaves>Colony slaves</EquipmentManager.Loadouts.PawnCategories.ColonySlaves>
+	<EquipmentManager.Loadouts.PawnCategories.Both>Free colonists and colony slaves</EquipmentManager.Loadouts.PawnCategories.Both>
+	<EquipmentManager.Loadouts.PriorityTooltip>Loadout priority for auto-assignment. A higher priority assigns the loadout to more matching pawns. A priority of 0 disables automatic assignment.</EquipmentManager.Loadouts.PriorityTooltip>
 	<EquipmentManager.Loadouts.DropUnassignedWeapons>Drop unassigned weapons</EquipmentManager.Loadouts.DropUnassignedWeapons>
 	<EquipmentManager.Loadouts.DropUnassignedWeaponsTooltip>Pawns will drop and forget all weapons not assigned by the Equipment Manager</EquipmentManager.Loadouts.DropUnassignedWeaponsTooltip>
 	<EquipmentManager.Loadouts.Rules>Rules</EquipmentManager.Loadouts.Rules>
@@ -49,6 +54,7 @@
 	<EquipmentManager.Loadouts.Default.Crusher>Crusher</EquipmentManager.Loadouts.Default.Crusher>
 	<EquipmentManager.Loadouts.Default.Slasher>Slasher</EquipmentManager.Loadouts.Default.Slasher>
 	<EquipmentManager.Loadouts.Default.Pacifist>Pacifist</EquipmentManager.Loadouts.Default.Pacifist>
+	<EquipmentManager.Loadouts.Default.Slave>Slave</EquipmentManager.Loadouts.Default.Slave>
 	<EquipmentManager.WeaponRules.AddRule>Add rule</EquipmentManager.WeaponRules.AddRule>
 	<EquipmentManager.WeaponRules.CopyRule>Copy rule</EquipmentManager.WeaponRules.CopyRule>
 	<EquipmentManager.WeaponRules.DeleteRule>Delete rule</EquipmentManager.WeaponRules.DeleteRule>

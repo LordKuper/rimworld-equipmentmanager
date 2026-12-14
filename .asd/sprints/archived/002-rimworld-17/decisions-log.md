@@ -77,3 +77,4 @@ A decision whose value must survive this sprint's archival is ALSO written into 
 - 2026-12-13 — PR opened: https://github.com/LordKuper/rimworld-equipmentmanager/pull/11
 - 2026-12-12 — impl-test: impacted set green (18 passed, 6 skipped), 0/0 tests; manual AC-6 and AC-7 unverified
 - 2026-12-13 — impl-test: full suite reused at 50eaf470 (18 passed, 6 skipped), 0/0 tests
+- 2026-12-14 — sprint closure: PR #11 merged at db4376a9790085878a156b92ff4387bb48691285; archived at the start of sprint 003.

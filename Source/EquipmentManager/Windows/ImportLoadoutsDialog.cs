@@ -238,6 +238,7 @@ internal class ImportLoadoutsDialog : Window
         var id = 0;
         var label = string.Empty;
         var priority = 0;
+        var pawnCategories = Loadout.PawnCategoryFilter.FreeColonists;
         var primaryRuleType = Loadout.PrimaryWeaponType.None;
         int? primaryRangedWeaponRuleId = null;
         int? primaryMeleeWeaponRuleId = null;
@@ -246,7 +247,7 @@ internal class ImportLoadoutsDialog : Window
         int? toolRuleId = null;
         var pawnTraits = new Dictionary<string, bool>();
         var pawnWorkCapacities = new Dictionary<string, bool>();
-        var dropUnassignedWeapons = true;
+        var dropUnassignedWeapons = false;
         var passionLimits = new List<PassionLimit>();
         var pawnCapacityLimits = new List<PawnCapacityLimit>();
         var pawnCapacityWeights = new List<PawnCapacityWeight>();
@@ -271,6 +272,10 @@ internal class ImportLoadoutsDialog : Window
                     break;
                 case "Priority":
                     priority = xmlReader.ReadElementContentAsInt();
+                    break;
+                case nameof(Loadout.PawnCategories):
+                    if (Enum.TryParse<Loadout.PawnCategoryFilter>(xmlReader.ReadElementContentAsString(),
+                            out var category) && Enum.IsDefined(category)) { pawnCategories = category; }
                     break;
                 case "PrimaryRuleType":
                     _ = Enum.TryParse(xmlReader.ReadElementContentAsString(), out primaryRuleType);
@@ -393,7 +398,10 @@ internal class ImportLoadoutsDialog : Window
         _loadouts.Add(new Loadout(id, label, priority, primaryRuleType, primaryRangedWeaponRuleId,
             primaryMeleeWeaponRuleId, rangedSidearmRules, meleeSidearmRules, toolRuleId, pawnTraits, pawnWorkCapacities,
             dropUnassignedWeapons, passionLimits, pawnCapacityLimits, pawnCapacityWeights, skillLimits, skillWeights,
-            statLimits, statWeights));
+            statLimits, statWeights)
+        {
+            PawnCategories = pawnCategories
+        });
     }
 
     private void ReadLoadoutsData(string savedGameFile, XmlReader xmlReader)

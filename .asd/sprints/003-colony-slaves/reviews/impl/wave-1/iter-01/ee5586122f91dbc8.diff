@@ -1,0 +1,1050 @@
+diff --git a/.asd/sprints/003-colony-slaves/test-plan.entry-01.md b/.asd/sprints/003-colony-slaves/test-plan.entry-01.md
+new file mode 100644
+index 0000000..c25d105
+--- /dev/null
++++ b/.asd/sprints/003-colony-slaves/test-plan.entry-01.md
+@@ -0,0 +1,80 @@
++---
++responsibility:
++  owns: test approach, evidence, defects, manual verification
++  excludes: requirements, task breakdown, production code, review verdicts
++  delegates_to: plan.md (tasks), reviews/ (verdicts)
++---
++
++# Test plan — sprint 003-colony-slaves
++
++Superseded by the per-loadout pawn filter amendment. These checks cover the retired global option and protected default design. The archived results do not verify the amended behavior.
++
++## Entry log
++
++| Entry | HEAD analysed | Scope |
++|---|---|---|
++| 1 | | full change surface |
++
++## Risk → check decisions
++
++| Change | Material risk | Chosen check | Decision | Reason |
++|---|---|---|---|---|
++| Protected loadout lifecycle, AC-3 and AC-5 | Deletion, copies or a colliding import can replace the protected entry or inherit its protection. Priority edits must not reintroduce the entry into automatic allocation. | Focused component checks of deletion, copy, import and automatic candidates with an existing saved identity | add | No existing test exercises loadout lifecycle or candidate selection through the game component. Seed minimal pre-existing loadout data and call the normal component methods. Probe host construction outside the game before adding a fixture. |
++| Assignment provenance and default, AC-4 | Treating explicit Auto as computed Auto can overwrite player choices. Default assignment and legacy migration depend on actual colony-slave eligibility. | Focused component check of explicit selection versus computed assignment, plus isolated save exercise | add | No existing test covers assignment provenance or transitions. Exercise the component with a minimal pawn when possible and use the game for transitions that require a spawned colony slave. |
++| Settings, eligibility and integration, AC-1, AC-2 and AC-6 | A persisted opt-in could be ignored by the Assign tab, scoring roster or map tick. Role changes and in-game equipment behavior depend on Verse and Simple Sidearms. | Static key/host API check and isolated in-game verification | none | Existing APIs, build and key comparison support the static part. A simulated pawn roster does not verify the live engine contract. |
++| Existing loadout and tool rules | Shared rules and the build can regress. | Existing NUnit suite | keep | The existing suite exercises skill, stat, passion and work-type rules. Six game-context cases already skip and are tracked in the baseline count. |
++| README, About, localized labels and mod version, AC-7 | Changed release information or missing translation keys | Static comparison of the project version, README and XML | none | PowerShell XML check passed. All five new translation keys are unique and nonempty. About XML parses and describes colony slave support. README and the project both report version 1.7.1.0. |
++
++## Removed tests
++
++| Test | Reason | In change scope |
++|---|---|---|
++
++## Added tests
++
++| Test | Gap proof | Regression proof |
++|---|---|---|
++| `SlaveLoadoutTests.cs:RecalculatingAutoKeepsOnlyThePlayersChoiceExplicit` | `rg -n 'GetPawnLoadout\|RememberAutomaticLoadout\|HasExplicitSelection' Source/EquipmentManager.Tests` found no prior assignment provenance coverage, while the existing suite passed 18 tests. | Mutation marking computed selection as explicit in the isolated source copy: `dotnet test Source/EquipmentManager.slnx -p:OutputPath=obj/asd-test-output/ --filter FullyQualifiedName~SlaveLoadoutTests` → exit 1, `RecalculatingAutoKeepsOnlyThePlayersChoiceExplicit` failed because computed Auto became explicit. Runs: 1 shared mutation run, 2 matched tests. |
++| `SlaveLoadoutTests.cs:ImportCollisionPreservesProtectedLoadoutAndExcludesItFromAutoSelection` | `rg -n 'ImportLoadouts\|GetAutomaticLoadouts\|IsSlaveWorkLoadout' Source/EquipmentManager.Tests` found no prior lifecycle or candidate coverage, while the existing suite passed 18 tests. | Mutation allowing the protected entry in auto candidates in the isolated source copy: same filtered command → exit 1, `ImportCollisionPreservesProtectedLoadoutAndExcludesItFromAutoSelection` failed because the protected loadout was present. Runs: 1 shared mutation run, 2 matched tests. |
++
++## Suite run
++
++- Pre-strategy Command: `dotnet test Source/EquipmentManager.slnx -p:OutputPath=.asd-test-output/` with `RIMWORLD_DIR=D:/Games/Steam/steamapps/common/RimWorld` and `LORDKUPER_COMMON_DIR=D:/Projects/rimworld-common`.
++- Pre-strategy Scope: full. One test project, no name filter, shared loadout and rule paths.
++- Pre-strategy Result: pass — 18 passed, 0 failed, 6 existing skips, exit 0.
++- Pre-strategy HEAD: 09444a1.
++- Command: `dotnet test Source/EquipmentManager.slnx -p:OutputPath=obj/asd-test-output/` with the game and Common environment paths above.
++- Scope: full
++- Scope evidence: shared loadout and rule paths, one test project, no name filter.
++- Result: pass — 20 passed, 0 failed, 6 existing skips, exit 0.
++- Lint / build: pass — `dotnet format Source/EquipmentManager.slnx --verify-no-changes` and `dotnet build Source/EquipmentManager.slnx -c Release -p:OutputPath=obj/asd-release-output/`; build reported 0 warnings and 0 errors.
++- HEAD: a0e7e42098118818d49d2a244e7c7f1070675fc5
++
++## Defects
++
++| ID | Entry | Location | Symptom | Failing test | Status | Fix commit |
++|---|---|---|---|---|---|---|
++
++## Manual verification
++
++| AC | Steps | Expected observation |
++|---|---|---|
++| AC-3, AC-4, AC-6 (default and deletion UI) | Enable the option for two controlled slaves in an isolated RimWorld 1.7 profile. Inspect their assignments, the work loadout's rules and the deletion menu. | Both are assigned the work loadout without Auto. The loadout configures assigned-work tools, leaves unassigned weapons alone, has no primary or sidearm rule, and is omitted from the deletion menu. |
++| AC-1, AC-4, AC-6 (assignment persistence and option toggle) | Set one slave to Sniper and the other to Auto. Save/reload, then disable and re-enable the option. | Explicit assignments survive the game save round trip. The disabled option makes the slave rows unchangeable. Re-enabling preserves the selections. |
++| AC-5, AC-6 (colonist automatic selection) | Raise the protected loadout priority to 10 and observe ordinary colonists using Auto. | The protected loadout does not appear among their observed assignments. |
++
++The agent observed the expected behavior in these three scenarios. The user has yet to confirm the manual verification results.
++
++- Default and deletion UI observation — Skalpez and Hanna both displayed Slave work tools without Auto. The loadout displayed primary None, no sidearms, assigned-work-types tools and Drop unassigned weapons unchecked. It did not appear in the deletion menu.
++- Assignment persistence and option toggle observation — Skalpez's manual Sniper selection and Hanna's explicit Auto survived save/load. Both rows displayed Unchangeable with the setting off. After re-enabling, the rows showed Sniper and `*Support` respectively.
++- Colonist automatic selection observation — no ordinary colonist observed with Auto received the protected loadout at priority 10. The component test separately checks candidate exclusion at higher priority.
++
++The following live checks still need results.
++
++| AC | Steps | Expected observation |
++|---|---|---|
++| AC-1, AC-2, AC-6 (settings lifecycle and rosters) | Check the default on a fresh isolated profile, restart after enabling, and launch separately without Ideology. Exercise the available-pawn preview and include a prisoner in the scenario. | Fresh settings start unchecked and the enabled value survives application restart. The game shows the localized label and tooltip. With Ideology off, the setting has no gameplay effect. The preview includes eligible slaves and the prisoner is excluded. |
++| AC-2, AC-3, AC-6 (equipment actions) | Provide an available tool for an assigned work type. Observe a slave taking it, then disable management. | The slave actually picks up the tool, the default leaves already held unassigned weapons in place, and the disabled mode stops new slave-management jobs. |
++| AC-3, AC-4, AC-6 (legacy save and loadout edits) | Load the disposable 1.7.0.0 save in Task 1. Enable management, rename or edit the protected loadout, and save/reload. | Exactly one protected loadout appears. Existing custom loadouts survive. A legacy Auto slave receives the protected default once, and the protected loadout retains edits after reload. |
++| AC-3, AC-6 (import UI) | Import from a disposable save whose loadout ID collides with the target's protected loadout. | Both loadouts remain with distinct identities and only the original is protected. The component test passed for the exact ID collision, deletion guard and copied loadout eligibility. The in-game import dialog path remains unverified. |
++| AC-2, AC-4, AC-5, AC-6 (role changes and manual selection) | Observe emancipation and active rebellion on a disposable colony. Check whether an ordinary colonist can explicitly take the protected loadout. | A former slave with only the system default returns to ordinary Auto. A rebelling slave is excluded. The protected loadout remains manually selectable for a colonist. |
+diff --git a/.asd/sprints/003-colony-slaves/test-plan.md b/.asd/sprints/003-colony-slaves/test-plan.md
+new file mode 100644
+index 0000000..fd9c6b1
+--- /dev/null
++++ b/.asd/sprints/003-colony-slaves/test-plan.md
+@@ -0,0 +1,101 @@
++---
++responsibility:
++  owns: test approach, evidence, defects, manual verification
++  excludes: requirements, task breakdown, production code, review verdicts
++  delegates_to: plan.md (tasks), reviews/ (verdicts)
++---
++
++# Test plan — sprint 003-colony-slaves
++
++## Entry log
++
++| Entry | HEAD analysed | Scope |
++|---|---|---|
++| 1 | a0e7e42098118818d49d2a244e7c7f1070675fc5 | full change surface |
++| 2 | 4cfc8a15 | delta since entry 1 |
++
++Entry 1 evidence is superseded by the amended per-loadout design. See [entry 1](test-plan.entry-01.md) for the historical checks.
++
++## Risk → check decisions
++
++| Change | Material risk | Chosen check | Decision | Reason |
++|---|---|---|---|---|
++| Per-loadout categories, AC-1 and AC-5 | Free colonists or colony slaves could match a loadout intended for the other category. | Focused category matrix against the production predicate | add | Covers both pawn categories for each allowed filter choice without needing a live pawn roster. |
++| Standard loadout initialization and ordinary lifecycle, AC-3 and AC-5 | Old saves can lose existing loadouts, generate duplicate defaults, restore a deleted default, or lose filters when copying. | Component checks with an in-memory legacy loadout list and normal copy/delete operations | add | Covers the established list and one-time initialization without relying on save-file setup. Live Scribe and import need separate coverage. |
++| Automatic assignment and import data, AC-4 and AC-5 | An old automatic ID can outlive its candidate. Import can discard an explicit filter. | Component assignment check and in-memory XML against the import parser | add | Tests use normal assignment methods and the reader invoked by the import dialog. Actual equipment jobs and import interactions need a game session. |
++| Separate game components and displayed automatic assignments, AC-1, AC-4 and AC-5 | Editing a shared default can affect a new game. An ineligible previous automatic loadout can appear until equipment assignment runs again. | In-process game component checks with two new game components and last Auto/manual assignments | add | Reproduces the default and display contracts directly. Pawn drafting and the rendered Assign cell remain part of the live scenario. |
++| Eligibility, allocation and equipment, AC-2, AC-4 and AC-6 | A category may be omitted from a real roster, a zero-priority loadout could be chosen automatically, and manual assignment could be accidentally gated by category. | Isolated RimWorld assignment and equipment checks | none | The live map roster, prioritization and equipment jobs depend on the host. The category matrix covers classification independently. |
++| Existing item and work rules | Shared rules can regress. | Existing NUnit suite | keep | Existing tests already exercise these rules. |
++| README, About, labels and version, AC-7 | Category text or release version could disagree with the mod. | Static version and XML comparison | none | XML check passed. Six category or Slave keys are unique and nonempty. The retired global-setting keys are absent. About describes colony slave support. README and project both report 1.7.1.0. |
++
++## Removed tests
++
++| Test | Reason | In change scope |
++|---|---|---|
++| `SlaveLoadoutTests.cs:RecalculatingAutoKeepsOnlyThePlayersChoiceExplicit` | Tests retired explicit-Auto provenance used only by the previous global-switch design. The existing assignment flow applies to slaves. | yes |
++| `SlaveLoadoutTests.cs:ImportCollisionPreservesProtectedLoadoutAndExcludesItFromAutoSelection` | Tests retired special protection and protected-ID remapping. The standard Slave loadout now uses ordinary copy, import and deletion. | yes |
++
++## Added tests
++
++| Test | Gap proof | Regression proof |
++|---|---|---|
++| `SlaveLoadoutTests.cs:PawnFilterMatchesTheSelectedCategories` | Previous tests only checked exclusion of a protected loadout, with no category matrix. | Mutation returns false for Both: `dotnet test Source/EquipmentManager.slnx -p:OutputPath=obj/asd-test-output/ --filter FullyQualifiedName~SlaveLoadoutTests` → exit 1, `PawnFilterMatchesTheSelectedCategories("Both",True,True)` failed. Runs: 1 shared mutation run, 7 matched tests. |
++| `SlaveLoadoutTests.cs:OlderSavesKeepColonistLoadoutsAndGetOneSlaveWorkLoadout` | Previous tests supplied a protected identity and did not verify creation or the defaults from an existing list. | Mutation sets new Slave priority to 0: same filtered command → exit 1, `OlderSavesKeepColonistLoadoutsAndGetOneSlaveWorkLoadout` found 0 instead of 5. Runs: 1 shared mutation run, 7 matched tests. |
++| `SlaveLoadoutTests.cs:CopyPreservesTheSlaveFilterAndDeletionDoesNotRecreateTheDefault` | The old test protected the source from deletion and did not exercise ordinary copy/delete. | Mutation resets initialization after deleting the last slave-only loadout: same filtered command → exit 1, `CopyPreservesTheSlaveFilterAndDeletionDoesNotRecreateTheDefault` found a loadout at the deleted ID. Runs: 1 shared mutation run, 7 matched tests. |
++| `SlaveLoadoutTests.cs:LosingAnAutomaticCandidateClearsItsAssignmentAndPreservesManualSelection` | The previous Auto test verified a provenance flag and did not check a disappearing candidate. | Mutation ignores null automatic updates: same filtered command → exit 1, `LosingAnAutomaticCandidateClearsItsAssignmentAndPreservesManualSelection` found stale ID 7. Runs: 1 shared mutation run, 7 matched tests. |
++| `SlaveLoadoutTests.cs:ImportKeepsTheSavedFilterAndDefaultsOlderLoadoutsToFreeColonists` | `rg -n 'ReadLoadoutsData\|PawnCategories' Source/EquipmentManager.Tests` found no prior coverage of import parsing. | Mutation forces parsed categories to default: same filtered command → exit 1, `ImportKeepsTheSavedFilterAndDefaultsOlderLoadoutsToFreeColonists` found FreeColonists rather than Both in the second record. Runs: 1 shared mutation run, 7 matched tests. |
++| `SlaveLoadoutTests.cs:EditingAStandardLoadoutDoesNotChangeTheDefaultInAnotherGame` | Previous component tests populated or edited one component at a time. The existing suite passed on 43ccce2. | Fail-first vs D-1 at 43ccce2: `dotnet test Source/EquipmentManager.slnx -p:OutputPath=obj/asd-test-output/ --filter FullyQualifiedName~EditingAStandardLoadoutDoesNotChangeTheDefaultInAnotherGame` → exit 1, `EditingAStandardLoadoutDoesNotChangeTheDefaultInAnotherGame` found ColonySlaves in the second game. Runs: 1, 1 matched test. |
++| `SlaveLoadoutTests.cs:HidesTheLastAutoLoadoutWhenItBecomesIneligible` | The prior Auto regression covered updating the stored ID, without testing display of an old ID before a refresh. The existing suite passed on 43ccce2. | Fail-first vs D-2 at 43ccce2: `dotnet test Source/EquipmentManager.slnx -p:OutputPath=obj/asd-test-output/ --filter FullyQualifiedName~HidesTheLastAutoLoadoutWhenItBecomesIneligible` → exit 1, both parameter cases of `HidesTheLastAutoLoadoutWhenItBecomesIneligible` returned a loadout instead of null. Runs: 1, 2 matched tests. |
++
++## Suite run
++
++- Command: `dotnet test Source/EquipmentManager.slnx -p:OutputPath=obj/asd-test-output/` with `RIMWORLD_DIR=D:/Games/Steam/steamapps/common/RimWorld` and `LORDKUPER_COMMON_DIR=D:/Projects/rimworld-common`.
++- Scope: full
++- Scope evidence: shared loadout and rule paths, one test project, no name filter.
++- Result: pass — 28 passed, 0 failed, 6 existing skips, exit 0.
++- Lint / build: pass — implementation verification on the same production revision used Release build, dotnet format and JetBrains inspection, with 0 warnings and 0 errors.
++- HEAD: bb366fdca07c0daac04246e28cd885f837345f06
++- Line delta: tests +0/−0 (net 0); other +473/−136 (net 337)
++
++## Defects
++
++| ID | Entry | Location | Symptom | Failing test | Status | Fix commit |
++|---|---|---|---|---|---|---|
++| D-1 | 2 | Source/EquipmentManager/EquipmentManagerGameComponent_Loadouts.cs | Editing the pawn filter on a stock loadout in one game changed that default in a subsequently initialized game. | EditingAStandardLoadoutDoesNotChangeTheDefaultInAnotherGame | fixed | bb366fd |
++| D-2 | 2 | Source/EquipmentManager/EquipmentManagerGameComponent_Loadouts.cs | The last automatic loadout stayed visible after priority 0 or a category mismatch, including while equipment assignment was suspended for a drafted pawn. | HidesTheLastAutoLoadoutWhenItBecomesIneligible | fixed | bb366fd |
++
++## Manual verification
++
++On `bb366fd`, the agent loaded a disposable colony with two controlled slaves in isolated RimWorld 1.7. Agent observations and user-reported results are recorded separately.
++
++- Assignment observation — Hanna displayed `* Slave` with Auto. Skalpez retained the manual Sniper assignment.
++- Standard loadout observation — the Slave editor displayed Priority 5, Colony slaves, Primary None, no sidearms, Tools for assigned work types, and Drop unassigned weapons unchecked.
++- Category preview observation — Colony slaves displayed only Skalpez and Hanna. Both added five free colonists to the preview. Switching back displayed only the two slaves again.
++- Deletion and reload observation — Slave appeared in Delete and was deleted. After saving and reloading the disposable `New Arrivals3` copy, Select loadout no longer contained Slave. The distinct prototype loadout Slave work tools remained present.
++- Free-colonist preview observation — standard Assault showed Free colonists. Its preview displayed Coyote, Sayuri, Thorgan and Lane, without Skalpez or Hanna. There was no prisoner in the fixture.
++
++The test save was created with the unreleased prototype and still contained its old Slave work tools loadout. This run does not establish migration from the released version. The priority slider did not change during the attempt to select 0, so no live result was recorded for priority 0.
++
++User-reported checks. Source: the user's chat reply on 2026-12-14, «Я проверил, все ок», in response to the requested pass/fail decision for all manual verification rows. The request specifically called out preparing a prisoner and observing actual work-tool pickup.
++
++| AC | Steps | Expected observation |
++|---|---|---|
++| AC-2, AC-6 (prisoner exclusion) | Compare loadout eligibility and management with a prisoner present on the home map. | The prisoner stays excluded. |
++| AC-2, AC-3, AC-6 (work-tool pickup) | Provide an eligible automatic slave with an available tool for assigned work and observe an equipment cycle. | The slave actually picks up the tool. |
++
++- Prisoner exclusion — result: pass — user reported: «Я проверил, все ок». The agent's preview fixture had no prisoner.
++- Work-tool pickup — result: pass — user reported: «Я проверил, все ок». The agent observed the assigned-work tool rule in the editor.
++
++The same user reply covered the additional live checks below.
++
++| AC | Steps | Expected observation |
++|---|---|---|
++| AC-2, AC-3, AC-4, AC-6 (held weapons, priorities and manual assignment) | Give an automatic slave an existing unassigned weapon and observe an equipment cycle. With ordinary colonists on Auto and other positive-priority loadouts present, change the Slave category and then set its priority to 0. Allow an assignment cycle after each change. Explicitly assign Slave to a slave and to a free colonist. | The slave retains the previously held weapon. Free colonists on Auto cannot receive the slave-only loadout. Only candidates matching the changed category affect distribution. At priority 0 the loadout leaves automatic selection and any now-unmatched Auto assignment clears. Manual assignment rules still apply. |
++| AC-3, AC-5, AC-6 (older released save, category reload, copy and import UI) | Load a disposable save from the released version with existing custom loadouts. Inspect the new Slave loadout, change a category, copy the changed loadout, save/reload and import from a separate disposable save. | Existing loadouts retain their identity and default to free colonists when the field was absent. The standard Slave loadout appears once, and edited, copied and imported filters match saved filters. The automated test covers import XML parsing. |
++| AC-2, AC-4, AC-6 (pawn status) | Check a controlled home-map slave, then compare the preview and management while that pawn rebels or after emancipation. Observe automatic or explicit assignments across the transition. | Rebelling slaves are excluded. Emancipation makes the pawn eligible under normal free-colonist rules. Explicit assignments behave as they do for a manually assigned colonist. |
++| AC-4, AC-6 (automatic display while drafted) | Let a pawn receive an automatic loadout, then draft the pawn and change the loadout category to exclude that pawn or set priority to 0. Open Assign before undrafting. Compare a manual assignment under the same conditions. | Assign does not display the old automatic loadout as current while recomputation is suspended. The manual choice remains visible. |
++
++- Held weapons, priorities and manual assignment — result: pass — user reported: «Я проверил, все ок».
++- Older released save, category reload, copy and import UI — result: pass — user reported: «Я проверил, все ок».
++- Pawn status — result: pass — user reported: «Я проверил, все ок».
++- Automatic display while drafted — result: pass — user reported: «Я проверил, все ок».
+diff --git a/1.7/Assemblies/LordKuper.EquipmentManager.dll b/1.7/Assemblies/LordKuper.EquipmentManager.dll
+index da70344..075d43a 100644
+Binary files a/1.7/Assemblies/LordKuper.EquipmentManager.dll and b/1.7/Assemblies/LordKuper.EquipmentManager.dll differ
+diff --git a/1.7/Languages/English/Keyed/EquipmentManager_Keyed.xml b/1.7/Languages/English/Keyed/EquipmentManager_Keyed.xml
+index b8d766b..cd215ed 100644
+--- a/1.7/Languages/English/Keyed/EquipmentManager_Keyed.xml
++++ b/1.7/Languages/English/Keyed/EquipmentManager_Keyed.xml
+@@ -21,7 +21,12 @@
+ 	<EquipmentManager.Loadouts.CancelDataImport>Cancel</EquipmentManager.Loadouts.CancelDataImport>
+ 	<EquipmentManager.Loadouts.AutoSelect>Auto-select</EquipmentManager.Loadouts.AutoSelect>
+ 	<EquipmentManager.Loadouts.PriorityLabel>Priority:</EquipmentManager.Loadouts.PriorityLabel>
+-	<EquipmentManager.Loadouts.PriorityTooltip>Loadout priority for auto-assignment. The higher the value, the more colonists matching the settings will get the loadout. Priority of '0' will disable automatic assignment of this loadout.</EquipmentManager.Loadouts.PriorityTooltip>
++	<EquipmentManager.Loadouts.PawnCategoriesLabel>Pawn categories:</EquipmentManager.Loadouts.PawnCategoriesLabel>
++	<EquipmentManager.Loadouts.PawnCategoriesTooltip>Choose which pawns can receive this loadout through auto-select. Manual assignments are still available.</EquipmentManager.Loadouts.PawnCategoriesTooltip>
++	<EquipmentManager.Loadouts.PawnCategories.FreeColonists>Free colonists</EquipmentManager.Loadouts.PawnCategories.FreeColonists>
++	<EquipmentManager.Loadouts.PawnCategories.ColonySlaves>Colony slaves</EquipmentManager.Loadouts.PawnCategories.ColonySlaves>
++	<EquipmentManager.Loadouts.PawnCategories.Both>Free colonists and colony slaves</EquipmentManager.Loadouts.PawnCategories.Both>
++	<EquipmentManager.Loadouts.PriorityTooltip>Loadout priority for auto-assignment. A higher priority assigns the loadout to more matching pawns. A priority of 0 disables automatic assignment.</EquipmentManager.Loadouts.PriorityTooltip>
+ 	<EquipmentManager.Loadouts.DropUnassignedWeapons>Drop unassigned weapons</EquipmentManager.Loadouts.DropUnassignedWeapons>
+ 	<EquipmentManager.Loadouts.DropUnassignedWeaponsTooltip>Pawns will drop and forget all weapons not assigned by the Equipment Manager</EquipmentManager.Loadouts.DropUnassignedWeaponsTooltip>
+ 	<EquipmentManager.Loadouts.Rules>Rules</EquipmentManager.Loadouts.Rules>
+@@ -49,6 +54,7 @@
+ 	<EquipmentManager.Loadouts.Default.Crusher>Crusher</EquipmentManager.Loadouts.Default.Crusher>
+ 	<EquipmentManager.Loadouts.Default.Slasher>Slasher</EquipmentManager.Loadouts.Default.Slasher>
+ 	<EquipmentManager.Loadouts.Default.Pacifist>Pacifist</EquipmentManager.Loadouts.Default.Pacifist>
++	<EquipmentManager.Loadouts.Default.Slave>Slave</EquipmentManager.Loadouts.Default.Slave>
+ 	<EquipmentManager.WeaponRules.AddRule>Add rule</EquipmentManager.WeaponRules.AddRule>
+ 	<EquipmentManager.WeaponRules.CopyRule>Copy rule</EquipmentManager.WeaponRules.CopyRule>
+ 	<EquipmentManager.WeaponRules.DeleteRule>Delete rule</EquipmentManager.WeaponRules.DeleteRule>
+@@ -138,4 +144,4 @@
+ 	<EquipmentManager.Stats.EM_Tools_WorkType.Description>Item stats that affect performance according to work type rules</EquipmentManager.Stats.EM_Tools_WorkType.Description>
+ 	<EquipmentManager.Stats.EM_Tools_TechLevel.Label>Tech level</EquipmentManager.Stats.EM_Tools_TechLevel.Label>
+ 	<EquipmentManager.Stats.EM_Tools_TechLevel.Description>Tool's tech level</EquipmentManager.Stats.EM_Tools_TechLevel.Description>
+-</LanguageData>
+\ No newline at end of file
++</LanguageData>
+diff --git a/About/About.xml b/About/About.xml
+index c523fe8..c8407d8 100644
+--- a/About/About.xml
++++ b/About/About.xml
+@@ -62,6 +62,7 @@ KEY FEATURES:
+ - Loadouts: define named equipment sets combining primary weapons, sidearms, and tools. Auto-assign loadouts to colonists by trait, skill level, passion, work capacity, or stat thresholds.
+ - Weapon rules: score ranged and melee weapons by configurable stat weights and limits. The mod equips each colonist with the best available weapon per rule.
+ - Tool rules: assign work-type tools automatically (e.g. a mining pick for Miners, a chef's knife for Cooks). Supports "one tool per work type", "best available", and "all available" equip modes.
++- Colony slaves (RimWorld 1.7 with Ideology): choose free colonists, colony slaves, or both for automatic selection on each loadout. Ordinary loadouts default to free colonists. The standard Slave loadout starts at priority 5 and selects work tools for slaves only. Edit, delete, or manually assign it like any other loadout. Priority 0 excludes a loadout from automatic selection.
+ - Work-type scoring: configure per-work-type stat weights that drive tool scoring.
+ - Sidearm support: assign sidearms alongside primary weapons using the same rule system (requires Simple Sidearms).
+ - Combat Extended: optional integration — ammo count targets respected when CE is loaded.
+diff --git a/README.md b/README.md
+index cd4ccae..948412f 100644
+--- a/README.md
++++ b/README.md
+@@ -16,6 +16,14 @@ Current [requirements](docs/product/requirements.html) and [technology stack](do
+ - **Simple Sidearms integration** — assign sidearms alongside primary weapons using the same rule system.
+ - **Combat Extended integration** — optional reflective integration; ammo count targets work when CE is loaded.
+ 
++### Colony slaves (RimWorld 1.7 with Ideology)
++
++Each loadout has a pawn-category filter for automatic selection. Choose free colonists, colony slaves under your control, or both. Ordinary loadouts default to free colonists.
++
++The standard **Slave** loadout starts with priority 5 and is eligible for colony slaves only. It starts with a rule for tools suited to assigned work, empty primary weapon and sidearm rules, and automatic weapon removal turned off. You can edit, assign, or delete it like any other loadout.
++
++Slaves use the usual automatic selection when set to Auto. Set a loadout's priority to 0 to exclude it from automatic selection. Manual assignment uses the usual controls.
++
+ ## Dependencies
+ 
+ | Dependency | Required | Notes |
+@@ -69,7 +77,7 @@ dotnet format Source/EquipmentManager.slnx
+ 
+ ## Version
+ 
+-Current 1.7 assembly version: `1.7.0.0`. Earlier game versions retain their existing builds.
++Current 1.7 assembly version: `1.7.1.0`. Earlier game versions retain their existing builds.
+ 
+ ## License
+ 
+diff --git a/Source/EquipmentManager.Tests/SlaveLoadoutTests.cs b/Source/EquipmentManager.Tests/SlaveLoadoutTests.cs
+new file mode 100644
+index 0000000..4bf35dd
+--- /dev/null
++++ b/Source/EquipmentManager.Tests/SlaveLoadoutTests.cs
+@@ -0,0 +1,165 @@
++using System;
++using System.Collections.Generic;
++using System.IO;
++using System.Linq;
++using System.Reflection;
++using System.Xml;
++using LordKuper.EquipmentManager;
++using LordKuper.EquipmentManager.Windows;
++using Verse;
++
++namespace EquipmentManager.Tests;
++
++[TestFixture]
++public sealed class SlaveLoadoutTests
++{
++    private const int LegacyCustomLoadoutId = 7;
++    private const int AssignedWorkToolRuleId = 0;
++    private const int AutomaticPawnId = 11;
++    private const int ManualPawnId = 12;
++
++    [TestCase(nameof(Loadout.PawnCategoryFilter.FreeColonists), true, false)]
++    [TestCase(nameof(Loadout.PawnCategoryFilter.ColonySlaves), false, true)]
++    [TestCase(nameof(Loadout.PawnCategoryFilter.Both), true, true)]
++    public void PawnFilterMatchesTheSelectedCategories(string filter, bool matchesColonist, bool matchesSlave)
++    {
++        var loadout = new Loadout(LegacyCustomLoadoutId)
++        {
++            PawnCategories = Enum.Parse<Loadout.PawnCategoryFilter>(filter)
++        };
++
++        loadout.MatchesPawnCategory(false).Should().Be(matchesColonist);
++        loadout.MatchesPawnCategory(true).Should().Be(matchesSlave);
++    }
++
++    [Test]
++    public void OlderSavesKeepColonistLoadoutsAndGetOneSlaveWorkLoadout()
++    {
++        var manager = new EquipmentManagerGameComponent(null!);
++        var existing = new Loadout(LegacyCustomLoadoutId) { Label = "Legacy custom" };
++        // Apply the list supplied by a save before the category and initialization fields existed.
++        typeof(EquipmentManagerGameComponent)
++            .GetField("_loadouts", BindingFlags.Instance | BindingFlags.NonPublic)!
++            .SetValue(manager, new List<Loadout> { existing });
++        var toolRule = new ToolRule(AssignedWorkToolRuleId, true);
++        typeof(EquipmentManagerGameComponent)
++            .GetField("_toolRules", BindingFlags.Instance | BindingFlags.NonPublic)!
++            .SetValue(manager, new List<ToolRule> { toolRule });
++
++        var loadouts = manager.GetLoadouts().ToList();
++        var slave = loadouts.Single(loadout => loadout.PawnCategories == Loadout.PawnCategoryFilter.ColonySlaves);
++
++        existing.PawnCategories.Should().Be(Loadout.PawnCategoryFilter.FreeColonists);
++        manager.GetLoadout(LegacyCustomLoadoutId).Should().BeSameAs(existing);
++        slave.Id.Should().NotBe(LegacyCustomLoadoutId);
++        slave.Priority.Should().Be(5);
++        slave.PrimaryRuleType.Should().Be(Loadout.PrimaryWeaponType.None);
++        slave.MeleeSidearmRules.Should().BeEmpty();
++        slave.RangedSidearmRules.Should().BeEmpty();
++        slave.DropUnassignedWeapons.Should().BeFalse();
++        slave.ToolRuleId.Should().Be(toolRule.Id);
++        manager.GetLoadouts().Should().BeEquivalentTo(loadouts);
++    }
++
++    [Test]
++    public void CopyPreservesTheSlaveFilterAndDeletionDoesNotRecreateTheDefault()
++    {
++        var manager = new EquipmentManagerGameComponent(null!);
++        var slave = manager.GetLoadouts()
++            .Single(loadout => loadout.PawnCategories == Loadout.PawnCategoryFilter.ColonySlaves);
++
++        var copy = manager.CopyLoadout(slave);
++        manager.DeleteLoadout(slave);
++        manager.DeleteLoadout(copy);
++
++        copy.PawnCategories.Should().Be(Loadout.PawnCategoryFilter.ColonySlaves);
++        copy.Id.Should().NotBe(slave.Id);
++        manager.GetLoadout(slave.Id).Should().BeNull();
++        manager.GetLoadouts().Should()
++            .NotContain(loadout => loadout.PawnCategories == Loadout.PawnCategoryFilter.ColonySlaves);
++    }
++
++    [Test]
++    public void EditingAStandardLoadoutDoesNotChangeTheDefaultInAnotherGame()
++    {
++        var firstGame = new EquipmentManagerGameComponent(null!);
++        var original = firstGame.GetLoadouts()
++            .First(loadout => loadout.PawnCategories == Loadout.PawnCategoryFilter.FreeColonists);
++
++        try
++        {
++            original.PawnCategories = Loadout.PawnCategoryFilter.ColonySlaves;
++            var secondGame = new EquipmentManagerGameComponent(null!);
++
++            secondGame.GetLoadout(original.Id)!.PawnCategories.Should().Be(Loadout.PawnCategoryFilter.FreeColonists);
++        }
++        finally
++        {
++            original.PawnCategories = Loadout.PawnCategoryFilter.FreeColonists;
++        }
++    }
++
++    [Test]
++    public void LosingAnAutomaticCandidateClearsItsAssignmentAndPreservesManualSelection()
++    {
++        var manager = new EquipmentManagerGameComponent(null!);
++        var automaticPawn = new Pawn { thingIDNumber = AutomaticPawnId };
++        var manualPawn = new Pawn { thingIDNumber = ManualPawnId };
++        var loadout = new Loadout(LegacyCustomLoadoutId);
++        manager.RememberAutomaticLoadout(automaticPawn, loadout);
++        manager.SetPawnLoadout(manualPawn, loadout, false);
++
++        manager.RememberAutomaticLoadout(automaticPawn, null);
++        manager.RememberAutomaticLoadout(manualPawn, null);
++
++        var automaticSelection = manager.GetPawnLoadout(automaticPawn);
++        automaticSelection.Automatic.Should().BeTrue();
++        automaticSelection.LoadoutId.Should().BeNull();
++        var manualSelection = manager.GetPawnLoadout(manualPawn);
++        manualSelection.Automatic.Should().BeFalse();
++        manualSelection.LoadoutId.Should().Be(loadout.Id);
++    }
++
++    [TestCase(true)]
++    [TestCase(false)]
++    public void HidesTheLastAutoLoadoutWhenItBecomesIneligible(bool disableByPriority)
++    {
++        var manager = new EquipmentManagerGameComponent(null!);
++        var automaticPawn = new Pawn { thingIDNumber = AutomaticPawnId };
++        var manualPawn = new Pawn { thingIDNumber = ManualPawnId };
++        var loadout = manager.AddLoadout();
++        loadout.Priority = 1;
++        manager.RememberAutomaticLoadout(automaticPawn, loadout);
++        manager.SetPawnLoadout(manualPawn, loadout, false);
++        manager.GetLoadout(automaticPawn).Should().BeSameAs(loadout);
++
++        if (disableByPriority) { loadout.Priority = 0; }
++        else { loadout.PawnCategories = Loadout.PawnCategoryFilter.ColonySlaves; }
++
++        manager.GetLoadout(automaticPawn).Should().BeNull();
++        manager.GetLoadout(manualPawn).Should().BeSameAs(loadout);
++    }
++
++    [Test]
++    public void ImportKeepsTheSavedFilterAndDefaultsOlderLoadoutsToFreeColonists()
++    {
++        var dialog = new ImportLoadoutsDialog();
++        using var source = new StringReader("""
++            <Loadouts>
++                <li><Label>Existing</Label></li>
++                <li><Label>Both categories</Label><PawnCategories>Both</PawnCategories></li>
++            </Loadouts>
++            """);
++        using var reader = XmlReader.Create(source, new XmlReaderSettings { IgnoreWhitespace = true });
++        var dialogType = typeof(ImportLoadoutsDialog);
++
++        // Use the dialog's parser without opening a window or reading a save file.
++        dialogType.GetMethod("ReadLoadoutsData", BindingFlags.Instance | BindingFlags.NonPublic)!
++            .Invoke(dialog, ["fixture", reader]);
++
++        var imported = (List<Loadout>)dialogType.GetField("_loadouts", BindingFlags.Instance | BindingFlags.NonPublic)!
++            .GetValue(dialog)!;
++        imported.Select(loadout => loadout.PawnCategories).Should().Equal(
++            Loadout.PawnCategoryFilter.FreeColonists, Loadout.PawnCategoryFilter.Both);
++    }
++}
+diff --git a/Source/EquipmentManager/EquipmentManager.csproj b/Source/EquipmentManager/EquipmentManager.csproj
+index 6bb46c7..b9be280 100644
+--- a/Source/EquipmentManager/EquipmentManager.csproj
++++ b/Source/EquipmentManager/EquipmentManager.csproj
+@@ -10,7 +10,7 @@
+     <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+     <OutputPath>..\..\1.7\Assemblies\</OutputPath>
+     <GenerateDependencyFile>false</GenerateDependencyFile>
+-    <Version>1.7.0.0</Version>
++    <Version>1.7.1.0</Version>
+     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+     <Company>LordKuper</Company>
+     <Product>EquipmentManager</Product>
+diff --git a/Source/EquipmentManager/EquipmentManagerGameComponent_Loadouts.cs b/Source/EquipmentManager/EquipmentManagerGameComponent_Loadouts.cs
+index 93e939f..680bcfa 100644
+--- a/Source/EquipmentManager/EquipmentManagerGameComponent_Loadouts.cs
++++ b/Source/EquipmentManager/EquipmentManagerGameComponent_Loadouts.cs
+@@ -3,6 +3,7 @@ using System.Collections.Generic;
+ using System.Linq;
+ using LordKuper.Common;
+ using LordKuper.Common.Filters.Limits;
++using RimWorld;
+ using Verse;
+ 
+ namespace LordKuper.EquipmentManager;
+@@ -13,11 +14,12 @@ internal partial class EquipmentManagerGameComponent
+     // GetLoadouts() and GetPawnLoadout() guard with ??= to restore defaults.
+     private List<Loadout>? _loadouts;
+     private List<PawnLoadout>? _pawnLoadouts;
++    private bool _slaveLoadoutInitialized;
+ 
+     public Loadout AddLoadout()
+     {
+         _ = GetLoadouts(); // ensure list is initialized
+-        var id = _loadouts!.Any() ? _loadouts!.Max(l => l.Id) + 1 : 0;
++        var id = NextLoadoutId(_loadouts!);
+         var loadout = new Loadout(id) { Label = $"{id}" };
+         _loadouts!.Add(loadout);
+         return loadout;
+@@ -37,6 +39,7 @@ internal partial class EquipmentManagerGameComponent
+         var newLoadout = AddLoadout();
+         newLoadout.Label = $"{loadout.Label} 2";
+         newLoadout.Priority = loadout.Priority;
++        newLoadout.PawnCategories = loadout.PawnCategories;
+         newLoadout.PrimaryRuleType = loadout.PrimaryRuleType;
+         newLoadout.PrimaryMeleeWeaponRuleId = loadout.PrimaryMeleeWeaponRuleId;
+         newLoadout.PrimaryRangedWeaponRuleId = loadout.PrimaryRangedWeaponRuleId;
+@@ -102,6 +105,7 @@ internal partial class EquipmentManagerGameComponent
+         if (Scribe.mode == LoadSaveMode.Saving) { _ = _pawnLoadouts?.RemoveAll(pl => pl.Pawn?.Destroyed ?? true); }
+         Scribe_Collections.Look(ref _loadouts, "Loadouts", LookMode.Deep);
+         Scribe_Collections.Look(ref _pawnLoadouts, "PawnLoadouts", LookMode.Deep);
++        Scribe_Values.Look(ref _slaveLoadoutInitialized, "SlaveLoadoutInitialized");
+     }
+ 
+     public Loadout? GetLoadout(int? id)
+@@ -111,17 +115,61 @@ internal partial class EquipmentManagerGameComponent
+ 
+     public Loadout? GetLoadout(Pawn pawn)
+     {
+-        return pawn == null
+-            ? throw new ArgumentNullException(nameof(pawn))
+-            : GetLoadout(GetPawnLoadout(pawn).LoadoutId);
++        return GetDisplayedLoadout(GetPawnLoadout(pawn));
++    }
++
++    internal Loadout? GetDisplayedLoadout(PawnLoadout selection)
++    {
++        var loadout = GetLoadout(selection.LoadoutId);
++        if (loadout == null || !selection.Automatic) { return loadout; }
++        return loadout.Priority > 0 && selection.Pawn is { } pawn && loadout.MatchesPawnCategory(pawn.IsSlaveOfColony)
++            ? loadout
++            : null;
+     }
+ 
+     public IEnumerable<Loadout> GetLoadouts()
+     {
+-        _loadouts ??= [.. Loadout.DefaultLoadouts];
++        _loadouts ??= Loadout.CreateDefaultLoadouts();
++        if (_slaveLoadoutInitialized) { return _loadouts; }
++        _loadouts.Add(new Loadout(NextLoadoutId(_loadouts))
++        {
++            Label = Resources.Strings.Loadouts.Default.Slave,
++            PawnCategories = Loadout.PawnCategoryFilter.ColonySlaves,
++            Priority = 5,
++            ToolRuleId = GetAssignedWorkToolRule().Id,
++            DropUnassignedWeapons = false
++        });
++        _slaveLoadoutInitialized = true;
+         return _loadouts;
+     }
+ 
++    private ToolRule GetAssignedWorkToolRule()
++    {
++        var toolRule = GetToolRules().FirstOrDefault(rule =>
++            rule.EquipMode == ItemRule.ToolEquipMode.OneForEveryAssignedWorkType);
++        if (toolRule != null) { return toolRule; }
++        toolRule = AddToolRule();
++        toolRule.Label = Resources.Strings.WeaponRules.Tools.Default.AssignedWorkTypes;
++        return toolRule;
++    }
++
++    private static int NextLoadoutId(List<Loadout> loadouts)
++    {
++        if (loadouts.Count == 0) { return 0; }
++        var maxId = loadouts.Max(loadout => loadout.Id);
++        if (maxId < int.MaxValue) { return maxId + 1; }
++        var usedIds = loadouts.Select(loadout => loadout.Id).ToHashSet();
++        return Enumerable.Range(0, loadouts.Count + 1).First(id => !usedIds.Contains(id));
++    }
++
++    internal static IEnumerable<Pawn> GetEligibleColonySlaves(Map map)
++    {
++        return ModsConfig.IdeologyActive && map.IsPlayerHome
++            ? map.mapPawns.SlavesOfColonySpawned.Where(pawn => pawn.IsSlaveOfColony &&
++                pawn.IsColonistPlayerControlled && !pawn.HasExtraHomeFaction() && !pawn.HasExtraMiniFaction())
++            : Enumerable.Empty<Pawn>();
++    }
++
+     public PawnLoadout GetPawnLoadout(Pawn pawn)
+     {
+         ArgumentNullException.ThrowIfNull(pawn);
+@@ -153,4 +201,10 @@ internal partial class EquipmentManagerGameComponent
+         }
+         else { _pawnLoadouts!.Add(new PawnLoadout { Pawn = pawn, LoadoutId = loadout?.Id, Automatic = automatic }); }
+     }
++
++    internal void RememberAutomaticLoadout(Pawn pawn, Loadout? loadout)
++    {
++        var pawnLoadout = GetPawnLoadout(pawn);
++        if (pawnLoadout.Automatic) { pawnLoadout.LoadoutId = loadout?.Id; }
++    }
+ }
+diff --git a/Source/EquipmentManager/EquipmentManagerMapComponent.cs b/Source/EquipmentManager/EquipmentManagerMapComponent.cs
+index 8acd8a9..fc91d2f 100644
+--- a/Source/EquipmentManager/EquipmentManagerMapComponent.cs
++++ b/Source/EquipmentManager/EquipmentManagerMapComponent.cs
+@@ -399,9 +399,9 @@ internal class EquipmentManagerMapComponent(Map map) : MapComponent(map)
+         }
+         foreach (var pawn in _pawnCache.Values)
+         {
+-            if (pawn.AutoLoadout && pawn.AssignedLoadout != null)
++            if (pawn.AutoLoadout && pawn.ShouldUpdateEquipment)
+             {
+-                EquipmentManager.SetPawnLoadout(pawn.Pawn, pawn.AssignedLoadout, true);
++                EquipmentManager.RememberAutomaticLoadout(pawn.Pawn, pawn.AssignedLoadout);
+             }
+             pawn.AssignedWeapons.Clear();
+             pawn.AssignedAmmo.Clear();
+@@ -513,7 +513,8 @@ internal class EquipmentManagerMapComponent(Map map) : MapComponent(map)
+         _allPawns.Clear();
+         _allPawns.AddRange(map.mapPawns.FreeColonistsSpawned.Where(pawn =>
+             pawn.Faction == Faction.OfPlayer && !pawn.HasExtraHomeFaction() && !pawn.HasExtraMiniFaction() &&
+-            pawn.GuestStatus == null));
++            pawn.GuestStatus == null && !pawn.IsSlave));
++        _allPawns.AddRange(EquipmentManagerGameComponent.GetEligibleColonySlaves(map));
+         foreach (var pawn in _pawnCache.Keys.Where(p => !_allPawns.Contains(p)).ToList())
+         {
+             _ = _pawnCache.Remove(pawn);
+diff --git a/Source/EquipmentManager/Loadout.cs b/Source/EquipmentManager/Loadout.cs
+index d4b9855..6c4a8ca 100644
+--- a/Source/EquipmentManager/Loadout.cs
++++ b/Source/EquipmentManager/Loadout.cs
+@@ -19,83 +19,93 @@ internal class Loadout : IExposable
+         MeleeWeapon
+     }
+ 
+-    public static readonly IEnumerable<Loadout> DefaultLoadouts =
+-    [
+-        new(1)
+-        {
+-            Label = Resources.Strings.Loadouts.Default.Assault,
+-            Priority = 5,
+-            PrimaryRuleType = PrimaryWeaponType.RangedWeapon,
+-            PrimaryRangedWeaponRuleId = 0,
+-            RangedSidearmRules = { 1 },
+-            MeleeSidearmRules = { 0 },
+-            ToolRuleId = 0,
+-            PawnTraits = { { "Brawler", false } },
+-            PawnWorkCapacities = { { "Violent", true } },
+-            DropUnassignedWeapons = true
+-        },
+-        new(2)
+-        {
+-            Label = Resources.Strings.Loadouts.Default.Sniper,
+-            Priority = 3,
+-            PrimaryRuleType = PrimaryWeaponType.RangedWeapon,
+-            PrimaryRangedWeaponRuleId = 3,
+-            RangedSidearmRules = { 1 },
+-            MeleeSidearmRules = { 0 },
+-            ToolRuleId = 0,
+-            PawnTraits = { { "Brawler", false } },
+-            PawnWorkCapacities = { { "Violent", true } },
+-            DropUnassignedWeapons = true,
+-            SkillWeights = { new SkillWeight("Shooting", 1f) },
+-            StatWeights = { new StatWeight("ShootingAccuracyPawn", 2f, false) }
+-        },
+-        new(3)
+-        {
+-            Label = Resources.Strings.Loadouts.Default.Support,
+-            Priority = 2,
+-            PrimaryRuleType = PrimaryWeaponType.RangedWeapon,
+-            PrimaryRangedWeaponRuleId = 2,
+-            RangedSidearmRules = { 1 },
+-            MeleeSidearmRules = { 0 },
+-            ToolRuleId = 0,
+-            PawnTraits = { { "Brawler", false } },
+-            PawnWorkCapacities = { { "Violent", true } },
+-            DropUnassignedWeapons = true,
+-            SkillWeights = { new SkillWeight("Shooting", -1f) },
+-            StatWeights = { new StatWeight("ShootingAccuracyPawn", -2f, false) }
+-        },
+-        new(4)
+-        {
+-            Label = Resources.Strings.Loadouts.Default.Slasher,
+-            Priority = 5,
+-            PrimaryRuleType = PrimaryWeaponType.MeleeWeapon,
+-            PrimaryMeleeWeaponRuleId = 1,
+-            ToolRuleId = 0,
+-            PawnTraits = { { "Brawler", true } },
+-            PawnWorkCapacities = { { "Violent", true } },
+-            DropUnassignedWeapons = true
+-        },
+-        new(5)
+-        {
+-            Label = Resources.Strings.Loadouts.Default.Crusher,
+-            Priority = 5,
+-            PrimaryRuleType = PrimaryWeaponType.MeleeWeapon,
+-            PrimaryMeleeWeaponRuleId = 2,
+-            ToolRuleId = 0,
+-            PawnTraits = { { "Brawler", true } },
+-            PawnWorkCapacities = { { "Violent", true } },
+-            DropUnassignedWeapons = true
+-        },
+-        new(6)
+-        {
+-            Label = Resources.Strings.Loadouts.Default.Pacifist,
+-            Priority = 5,
+-            PrimaryRuleType = PrimaryWeaponType.None,
+-            ToolRuleId = 0,
+-            PawnWorkCapacities = { { "Violent", false } },
+-            DropUnassignedWeapons = true
+-        }
+-    ];
++    public enum PawnCategoryFilter
++    {
++        FreeColonists,
++        ColonySlaves,
++        Both
++    }
++
++    internal static List<Loadout> CreateDefaultLoadouts()
++    {
++        return
++        [
++            new Loadout(1)
++            {
++                Label = Resources.Strings.Loadouts.Default.Assault,
++                Priority = 5,
++                PrimaryRuleType = PrimaryWeaponType.RangedWeapon,
++                PrimaryRangedWeaponRuleId = 0,
++                RangedSidearmRules = { 1 },
++                MeleeSidearmRules = { 0 },
++                ToolRuleId = 0,
++                PawnTraits = { { "Brawler", false } },
++                PawnWorkCapacities = { { "Violent", true } },
++                DropUnassignedWeapons = true
++            },
++            new Loadout(2)
++            {
++                Label = Resources.Strings.Loadouts.Default.Sniper,
++                Priority = 3,
++                PrimaryRuleType = PrimaryWeaponType.RangedWeapon,
++                PrimaryRangedWeaponRuleId = 3,
++                RangedSidearmRules = { 1 },
++                MeleeSidearmRules = { 0 },
++                ToolRuleId = 0,
++                PawnTraits = { { "Brawler", false } },
++                PawnWorkCapacities = { { "Violent", true } },
++                DropUnassignedWeapons = true,
++                SkillWeights = { new SkillWeight("Shooting", 1f) },
++                StatWeights = { new StatWeight("ShootingAccuracyPawn", 2f, false) }
++            },
++            new Loadout(3)
++            {
++                Label = Resources.Strings.Loadouts.Default.Support,
++                Priority = 2,
++                PrimaryRuleType = PrimaryWeaponType.RangedWeapon,
++                PrimaryRangedWeaponRuleId = 2,
++                RangedSidearmRules = { 1 },
++                MeleeSidearmRules = { 0 },
++                ToolRuleId = 0,
++                PawnTraits = { { "Brawler", false } },
++                PawnWorkCapacities = { { "Violent", true } },
++                DropUnassignedWeapons = true,
++                SkillWeights = { new SkillWeight("Shooting", -1f) },
++                StatWeights = { new StatWeight("ShootingAccuracyPawn", -2f, false) }
++            },
++            new Loadout(4)
++            {
++                Label = Resources.Strings.Loadouts.Default.Slasher,
++                Priority = 5,
++                PrimaryRuleType = PrimaryWeaponType.MeleeWeapon,
++                PrimaryMeleeWeaponRuleId = 1,
++                ToolRuleId = 0,
++                PawnTraits = { { "Brawler", true } },
++                PawnWorkCapacities = { { "Violent", true } },
++                DropUnassignedWeapons = true
++            },
++            new Loadout(5)
++            {
++                Label = Resources.Strings.Loadouts.Default.Crusher,
++                Priority = 5,
++                PrimaryRuleType = PrimaryWeaponType.MeleeWeapon,
++                PrimaryMeleeWeaponRuleId = 2,
++                ToolRuleId = 0,
++                PawnTraits = { { "Brawler", true } },
++                PawnWorkCapacities = { { "Violent", true } },
++                DropUnassignedWeapons = true
++            },
++            new Loadout(6)
++            {
++                Label = Resources.Strings.Loadouts.Default.Pacifist,
++                Priority = 5,
++                PrimaryRuleType = PrimaryWeaponType.None,
++                ToolRuleId = 0,
++                PawnWorkCapacities = { { "Violent", false } },
++                DropUnassignedWeapons = true
++            }
++        ];
++    }
+ 
+     private readonly Dictionary<PawnCapacityDef, FloatRange> _scoreCapacityRanges = new();
+     private readonly Dictionary<SkillDef, FloatRange> _scoreSkillRanges = new();
+@@ -114,6 +124,7 @@ internal class Loadout : IExposable
+     private PrimaryWeaponType _primaryRuleType = PrimaryWeaponType.None;
+     private List<int>? _rangedSidearmRules = [];
+     private List<Pawn>? _scoreContextPawns = [];
++    private PawnCategoryFilter _scoreContextPawnCategories;
+     private int _scoreContextTick = -1;
+     private List<PawnSkillLimit>? _skillLimits = [];
+     private List<SkillWeight>? _skillWeights = [];
+@@ -124,6 +135,7 @@ internal class Loadout : IExposable
+     // Populated by Scribe on load (IExposable lifecycle); = null! asserts the field is always
+     // set before any read, consistent with the RimWorld load contract.
+     public string Label = null!;
++    public PawnCategoryFilter PawnCategories = PawnCategoryFilter.FreeColonists;
+     public int? PrimaryMeleeWeaponRuleId;
+     public int? PrimaryRangedWeaponRuleId;
+     public int Priority;
+@@ -299,6 +311,7 @@ internal class Loadout : IExposable
+         Scribe_Values.Look(ref label, nameof(Label));
+         Label = label ?? Label;
+         Scribe_Values.Look(ref Priority, nameof(Priority));
++        Scribe_Values.Look(ref PawnCategories, nameof(PawnCategories));
+         Scribe_Values.Look(ref _primaryRuleType, nameof(PrimaryRuleType));
+         Scribe_Values.Look(ref PrimaryRangedWeaponRuleId, nameof(PrimaryRangedWeaponRuleId));
+         Scribe_Values.Look(ref PrimaryMeleeWeaponRuleId, nameof(PrimaryMeleeWeaponRuleId));
+@@ -320,9 +333,10 @@ internal class Loadout : IExposable
+     private void EnsureScoreContext()
+     {
+         var tick = Find.TickManager.TicksGame;
+-        if (_scoreContextTick == tick) { return; }
++        if (_scoreContextTick == tick && _scoreContextPawnCategories == PawnCategories) { return; }
+         _scoreContextTick = tick;
+-        _scoreContextPawns = PawnsFinder.AllMaps_FreeColonistsSpawned.ToList();
++        _scoreContextPawnCategories = PawnCategories;
++        _scoreContextPawns = GetLoadoutPawns().Where(pawn => MatchesPawnCategory(pawn.IsSlaveOfColony)).ToList();
+         _scoreStatRanges.Clear();
+         // _statWeights/_skillWeights/_pawnCapacityWeights are guaranteed non-null here:
+         // EnsureScoreContext() is only called from GetScore(), which calls Initialize() first.
+@@ -354,7 +368,15 @@ internal class Loadout : IExposable
+     public IReadOnlyList<Pawn> GetAvailablePawnsOrdered()
+     {
+         Initialize();
+-        return new List<Pawn>(PawnsFinder.AllMaps_FreeColonistsSpawned.Where(IsAvailable).OrderByDescending(GetScore));
++        return new List<Pawn>(GetLoadoutPawns().Where(IsAvailable).OrderByDescending(GetScore));
++    }
++
++    private static IEnumerable<Pawn> GetLoadoutPawns()
++    {
++        var colonists = PawnsFinder.AllMaps_FreeColonistsSpawned.Where(pawn => !pawn.IsSlave);
++        return ModsConfig.IdeologyActive
++            ? colonists.Concat(Find.Maps.SelectMany(EquipmentManagerGameComponent.GetEligibleColonySlaves))
++            : colonists;
+     }
+ 
+     public float GetScore(Pawn pawn)
+@@ -405,6 +427,7 @@ internal class Loadout : IExposable
+ 
+     public bool IsAvailable(Pawn pawn)
+     {
++        if (!MatchesPawnCategory(pawn.IsSlaveOfColony)) { return false; }
+         Initialize();
+         if (ModsConfig.IdeologyActive && pawn.Ideo != null)
+         {
+@@ -469,9 +492,19 @@ internal class Loadout : IExposable
+         return true;
+     }
+ 
++    internal bool MatchesPawnCategory(bool isColonySlave)
++    {
++        return PawnCategories switch
++        {
++            PawnCategoryFilter.ColonySlaves => isColonySlave,
++            PawnCategoryFilter.Both => true,
++            _ => !isColonySlave
++        };
++    }
++
+     internal void NormalizeLegacyCustomStatDefNames()
+     {
+         _statLimits = _statLimits?.Select(LegacyCustomStatDefs.NormalizeStatLimit).ToList() ?? [];
+         _statWeights = _statWeights?.Select(LegacyCustomStatDefs.NormalizeStatWeight).ToList() ?? [];
+     }
+-}
+\ No newline at end of file
++}
+diff --git a/Source/EquipmentManager/PawnCache.cs b/Source/EquipmentManager/PawnCache.cs
+index 775e1fa..c326b60 100644
+--- a/Source/EquipmentManager/PawnCache.cs
++++ b/Source/EquipmentManager/PawnCache.cs
+@@ -1,4 +1,5 @@
+ using System.Collections.Generic;
++using System.Linq;
+ using LordKuper.Common;
+ using LordKuper.Common.Cache;
+ using RimWorld;
+@@ -43,9 +44,9 @@ internal class PawnCache(Pawn pawn) : TimedCache(6f, true)
+         AutoLoadout = pawnLoadout.Automatic;
+         AssignedLoadout = AutoLoadout ? null : EquipmentManager.GetLoadout(pawnLoadout.LoadoutId);
+         ShouldUpdateEquipment = capable && base.Update(time);
+-        if (!ShouldUpdateEquipment) { return false; }
+         AvailableLoadouts.Clear();
+-        foreach (var loadout in EquipmentManager.GetLoadouts())
++        if (!ShouldUpdateEquipment) { return false; }
++        foreach (var loadout in EquipmentManager.GetLoadouts().Where(loadout => loadout.Priority > 0))
+         {
+             if (loadout.IsAvailable(Pawn)) { AvailableLoadouts.Add(loadout, loadout.GetScore(Pawn)); }
+         }
+diff --git a/Source/EquipmentManager/PawnColumnWorkers/Loadout.cs b/Source/EquipmentManager/PawnColumnWorkers/Loadout.cs
+index 96e65e6..a6681cc 100644
+--- a/Source/EquipmentManager/PawnColumnWorkers/Loadout.cs
++++ b/Source/EquipmentManager/PawnColumnWorkers/Loadout.cs
+@@ -41,8 +41,8 @@ internal class Loadout : PawnColumnWorker
+ 
+     public override int Compare(Pawn a, Pawn b)
+     {
+-        return (EquipmentManager.GetPawnLoadout(a).LoadoutId ?? int.MinValue).CompareTo(
+-            EquipmentManager.GetPawnLoadout(b).LoadoutId ?? int.MinValue);
++        return (EquipmentManager.GetLoadout(a)?.Id ?? int.MinValue).CompareTo(
++            EquipmentManager.GetLoadout(b)?.Id ?? int.MinValue);
+     }
+ 
+     public override void DoCell(Rect rect, Pawn pawn, PawnTable table)
+@@ -58,7 +58,7 @@ internal class Loadout : PawnColumnWorker
+         else
+         {
+             var pawnLoadout = EquipmentManager.GetPawnLoadout(pawn);
+-            var loadout = EquipmentManager.GetLoadout(pawnLoadout.LoadoutId);
++            var loadout = EquipmentManager.GetDisplayedLoadout(pawnLoadout);
+             var label = loadout != null ? loadout.Label : Resources.Strings.Loadouts.Default.NoLoadout;
+             if (pawnLoadout.Automatic) { label = $"* {label}"; }
+             Widgets.Dropdown(loadoutButtonRect, pawn, _ => EquipmentManager.GetLoadout(pawn), Button_GenerateMenu,
+@@ -102,4 +102,4 @@ internal class Loadout : PawnColumnWorker
+     {
+         _equipmentManager = null;
+     }
+-}
+\ No newline at end of file
++}
+diff --git a/Source/EquipmentManager/Resources.cs b/Source/EquipmentManager/Resources.cs
+index 18d2c78..c5f4f68 100644
+--- a/Source/EquipmentManager/Resources.cs
++++ b/Source/EquipmentManager/Resources.cs
+@@ -69,6 +69,12 @@ internal static class Resources
+             internal static readonly string PawnCapacityLimits =
+                 $"EquipmentManager.Loadouts.{nameof(PawnCapacityLimits)}".Translate();
+ 
++            internal static readonly string PawnCategoriesLabel =
++                $"EquipmentManager.Loadouts.{nameof(PawnCategoriesLabel)}".Translate();
++
++            internal static readonly string PawnCategoriesTooltip =
++                $"EquipmentManager.Loadouts.{nameof(PawnCategoriesTooltip)}".Translate();
++
+             internal static readonly string PawnCapacityWeights =
+                 $"EquipmentManager.Loadouts.{nameof(PawnCapacityWeights)}".Translate();
+ 
+@@ -119,6 +125,11 @@ internal static class Resources
+                 return $"EquipmentManager.Loadouts.PrimaryWeaponTypes.{primaryWeaponType}".Translate();
+             }
+ 
++            internal static string GetPawnCategoryLabel(Loadout.PawnCategoryFilter category)
++            {
++                return $"EquipmentManager.Loadouts.PawnCategories.{category}".Translate();
++            }
++
+             internal static class Default
+             {
+                 internal static readonly string Assault =
+@@ -136,6 +147,9 @@ internal static class Resources
+                 internal static readonly string Slasher =
+                     $"EquipmentManager.Loadouts.Default.{nameof(Slasher)}".Translate();
+ 
++                internal static readonly string Slave =
++                    $"EquipmentManager.Loadouts.Default.{nameof(Slave)}".Translate();
++
+                 internal static readonly string Sniper =
+                     $"EquipmentManager.Loadouts.Default.{nameof(Sniper)}".Translate();
+ 
+@@ -318,4 +332,4 @@ internal static class Resources
+         internal static readonly Texture2D PassionMajor = ContentFinder<Texture2D>.Get("UI/Icons/PassionMajor");
+         internal static readonly Texture2D PassionMinor = ContentFinder<Texture2D>.Get("UI/Icons/PassionMinor");
+     }
+-}
+\ No newline at end of file
++}
+diff --git a/Source/EquipmentManager/Windows/ImportLoadoutsDialog.cs b/Source/EquipmentManager/Windows/ImportLoadoutsDialog.cs
+index 430c7db..09187da 100644
+--- a/Source/EquipmentManager/Windows/ImportLoadoutsDialog.cs
++++ b/Source/EquipmentManager/Windows/ImportLoadoutsDialog.cs
+@@ -238,6 +238,7 @@ internal class ImportLoadoutsDialog : Window
+         var id = 0;
+         var label = string.Empty;
+         var priority = 0;
++        var pawnCategories = Loadout.PawnCategoryFilter.FreeColonists;
+         var primaryRuleType = Loadout.PrimaryWeaponType.None;
+         int? primaryRangedWeaponRuleId = null;
+         int? primaryMeleeWeaponRuleId = null;
+@@ -246,7 +247,7 @@ internal class ImportLoadoutsDialog : Window
+         int? toolRuleId = null;
+         var pawnTraits = new Dictionary<string, bool>();
+         var pawnWorkCapacities = new Dictionary<string, bool>();
+-        var dropUnassignedWeapons = true;
++        var dropUnassignedWeapons = false;
+         var passionLimits = new List<PassionLimit>();
+         var pawnCapacityLimits = new List<PawnCapacityLimit>();
+         var pawnCapacityWeights = new List<PawnCapacityWeight>();
+@@ -272,6 +273,10 @@ internal class ImportLoadoutsDialog : Window
+                 case "Priority":
+                     priority = xmlReader.ReadElementContentAsInt();
+                     break;
++                case nameof(Loadout.PawnCategories):
++                    if (Enum.TryParse<Loadout.PawnCategoryFilter>(xmlReader.ReadElementContentAsString(),
++                            out var category) && Enum.IsDefined(category)) { pawnCategories = category; }
++                    break;
+                 case "PrimaryRuleType":
+                     _ = Enum.TryParse(xmlReader.ReadElementContentAsString(), out primaryRuleType);
+                     break;
+@@ -393,7 +398,10 @@ internal class ImportLoadoutsDialog : Window
+         _loadouts.Add(new Loadout(id, label, priority, primaryRuleType, primaryRangedWeaponRuleId,
+             primaryMeleeWeaponRuleId, rangedSidearmRules, meleeSidearmRules, toolRuleId, pawnTraits, pawnWorkCapacities,
+             dropUnassignedWeapons, passionLimits, pawnCapacityLimits, pawnCapacityWeights, skillLimits, skillWeights,
+-            statLimits, statWeights));
++            statLimits, statWeights)
++        {
++            PawnCategories = pawnCategories
++        });
+     }
+ 
+     private void ReadLoadoutsData(string savedGameFile, XmlReader xmlReader)
+@@ -1030,4 +1038,4 @@ internal class ImportLoadoutsDialog : Window
+         }
+         else { Logger.LogError($"Could not find 'WorkTypeRules' node in the save game file {savedGameFile}"); }
+     }
+-}
+\ No newline at end of file
++}
+diff --git a/Source/EquipmentManager/Windows/ManageLoadoutsDialog.cs b/Source/EquipmentManager/Windows/ManageLoadoutsDialog.cs
+index 5e581c3..06e0a42 100644
+--- a/Source/EquipmentManager/Windows/ManageLoadoutsDialog.cs
++++ b/Source/EquipmentManager/Windows/ManageLoadoutsDialog.cs
+@@ -1,4 +1,5 @@
+ using System;
++using System.Collections.Generic;
+ using System.Linq;
+ using LordKuper.Common;
+ using LordKuper.Common.Filters.Limits;
+@@ -132,7 +133,12 @@ internal class ManageLoadoutsDialog : Window
+         var priorityFloat = (float)SelectedLoadout!.Priority;
+         Widgets.HorizontalSlider(priorityRect, ref priorityFloat, new FloatRange(0, 10), $"{priorityFloat:N0}", 1f);
+         SelectedLoadout!.Priority = (int)priorityFloat;
+-        var settingsRect = new Rect(rect.x, priorityRect.yMax + UiHelpers.ElementGap, rect.width,
++        var categoryRect = UiHelpers.DoLabeledRect(
++            new Rect(rect.x, priorityRect.yMax + UiHelpers.ElementGap, rect.width, UiHelpers.ListRowHeight),
++            Resources.Strings.Loadouts.PawnCategoriesLabel, Resources.Strings.Loadouts.PawnCategoriesTooltip);
++        Widgets.Dropdown(categoryRect, SelectedLoadout!, loadout => loadout.PawnCategories, GetPawnCategoryOptions,
++            Resources.Strings.Loadouts.GetPawnCategoryLabel(SelectedLoadout!.PawnCategories));
++        var settingsRect = new Rect(rect.x, categoryRect.yMax + UiHelpers.ElementGap, rect.width,
+             UiHelpers.ListRowHeight);
+         var columnWidth = (settingsRect.width - UiHelpers.ElementGap * (UiHelpers.BoolSettingsColumnCount - 1)) /
+             UiHelpers.BoolSettingsColumnCount;
+@@ -159,6 +165,18 @@ internal class ManageLoadoutsDialog : Window
+         return dropUnassignedWeaponsRect.yMax - rect.yMin;
+     }
+ 
++    private static IEnumerable<Widgets.DropdownMenuElement<Loadout.PawnCategoryFilter>> GetPawnCategoryOptions(
++        Loadout loadout)
++    {
++        return Enum.GetValues<Loadout.PawnCategoryFilter>().Select(category =>
++            new Widgets.DropdownMenuElement<Loadout.PawnCategoryFilter>
++            {
++                option = new FloatMenuOption(Resources.Strings.Loadouts.GetPawnCategoryLabel(category),
++                    () => loadout.PawnCategories = category),
++                payload = category
++            });
++    }
++
+     private void DoMeleeSidearmRules(Rect rect)
+     {
+         var rulesRect = UiHelpers.DoLabeledRect(rect, Resources.Strings.Loadouts.MeleeSidearmRulesLabel);

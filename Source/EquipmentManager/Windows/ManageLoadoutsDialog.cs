@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using LordKuper.Common;
 using LordKuper.Common.Filters.Limits;
@@ -132,7 +133,12 @@ internal class ManageLoadoutsDialog : Window
         var priorityFloat = (float)SelectedLoadout!.Priority;
         Widgets.HorizontalSlider(priorityRect, ref priorityFloat, new FloatRange(0, 10), $"{priorityFloat:N0}", 1f);
         SelectedLoadout!.Priority = (int)priorityFloat;
-        var settingsRect = new Rect(rect.x, priorityRect.yMax + UiHelpers.ElementGap, rect.width,
+        var categoryRect = UiHelpers.DoLabeledRect(
+            new Rect(rect.x, priorityRect.yMax + UiHelpers.ElementGap, rect.width, UiHelpers.ListRowHeight),
+            Resources.Strings.Loadouts.PawnCategoriesLabel, Resources.Strings.Loadouts.PawnCategoriesTooltip);
+        Widgets.Dropdown(categoryRect, SelectedLoadout!, loadout => loadout.PawnCategories, GetPawnCategoryOptions,
+            Resources.Strings.Loadouts.GetPawnCategoryLabel(SelectedLoadout!.PawnCategories));
+        var settingsRect = new Rect(rect.x, categoryRect.yMax + UiHelpers.ElementGap, rect.width,
             UiHelpers.ListRowHeight);
         var columnWidth = (settingsRect.width - UiHelpers.ElementGap * (UiHelpers.BoolSettingsColumnCount - 1)) /
             UiHelpers.BoolSettingsColumnCount;
@@ -157,6 +163,18 @@ internal class ManageLoadoutsDialog : Window
         Widgets.Label(dropUnassignedWeaponsLabelRect, Resources.Strings.Loadouts.DropUnassignedWeapons);
         Text.Anchor = anchor;
         return dropUnassignedWeaponsRect.yMax - rect.yMin;
+    }
+
+    private static IEnumerable<Widgets.DropdownMenuElement<Loadout.PawnCategoryFilter>> GetPawnCategoryOptions(
+        Loadout loadout)
+    {
+        return Enum.GetValues<Loadout.PawnCategoryFilter>().Select(category =>
+            new Widgets.DropdownMenuElement<Loadout.PawnCategoryFilter>
+            {
+                option = new FloatMenuOption(Resources.Strings.Loadouts.GetPawnCategoryLabel(category),
+                    () => loadout.PawnCategories = category),
+                payload = category
+            });
     }
 
     private void DoMeleeSidearmRules(Rect rect)

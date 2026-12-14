@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using LordKuper.Common;
 using LordKuper.Common.Filters.Limits;
+using RimWorld;
 using Verse;
 
 namespace LordKuper.EquipmentManager;
@@ -13,11 +14,12 @@ internal partial class EquipmentManagerGameComponent
     // GetLoadouts() and GetPawnLoadout() guard with ??= to restore defaults.
     private List<Loadout>? _loadouts;
     private List<PawnLoadout>? _pawnLoadouts;
+    private bool _slaveLoadoutInitialized;
 
     public Loadout AddLoadout()
     {
         _ = GetLoadouts(); // ensure list is initialized
-        var id = _loadouts!.Any() ? _loadouts!.Max(l => l.Id) + 1 : 0;
+        var id = NextLoadoutId(_loadouts!);
         var loadout = new Loadout(id) { Label = $"{id}" };
         _loadouts!.Add(loadout);
         return loadout;
@@ -37,6 +39,7 @@ internal partial class EquipmentManagerGameComponent
         var newLoadout = AddLoadout();
         newLoadout.Label = $"{loadout.Label} 2";
         newLoadout.Priority = loadout.Priority;
+        newLoadout.PawnCategories = loadout.PawnCategories;
         newLoadout.PrimaryRuleType = loadout.PrimaryRuleType;
         newLoadout.PrimaryMeleeWeaponRuleId = loadout.PrimaryMeleeWeaponRuleId;
         newLoadout.PrimaryRangedWeaponRuleId = loadout.PrimaryRangedWeaponRuleId;
@@ -102,6 +105,7 @@ internal partial class EquipmentManagerGameComponent
         if (Scribe.mode == LoadSaveMode.Saving) { _ = _pawnLoadouts?.RemoveAll(pl => pl.Pawn?.Destroyed ?? true); }
         Scribe_Collections.Look(ref _loadouts, "Loadouts", LookMode.Deep);
         Scribe_Collections.Look(ref _pawnLoadouts, "PawnLoadouts", LookMode.Deep);
+        Scribe_Values.Look(ref _slaveLoadoutInitialized, "SlaveLoadoutInitialized");
     }
 
     public Loadout? GetLoadout(int? id)
@@ -111,15 +115,65 @@ internal partial class EquipmentManagerGameComponent
 
     public Loadout? GetLoadout(Pawn pawn)
     {
-        return pawn == null
-            ? throw new ArgumentNullException(nameof(pawn))
-            : GetLoadout(GetPawnLoadout(pawn).LoadoutId);
+        return GetDisplayedLoadout(GetPawnLoadout(pawn));
+    }
+
+    internal Loadout? GetDisplayedLoadout(PawnLoadout selection)
+    {
+        var loadout = GetLoadout(selection.LoadoutId);
+        if (loadout == null || !selection.Automatic) { return loadout; }
+        if (loadout.Priority <= 0 || selection.Pawn is not { } pawn) { return null; }
+        var isSlave = pawn.IsSlave;
+        if (isSlave && !IsEligibleColonySlave(pawn)) { return null; }
+        return loadout.MatchesPawnCategory(isSlave) ? loadout : null;
     }
 
     public IEnumerable<Loadout> GetLoadouts()
     {
-        _loadouts ??= [.. Loadout.DefaultLoadouts];
+        _loadouts ??= Loadout.CreateDefaultLoadouts();
+        if (_slaveLoadoutInitialized) { return _loadouts; }
+        _loadouts.Add(new Loadout(NextLoadoutId(_loadouts))
+        {
+            Label = Resources.Strings.Loadouts.Default.Slave,
+            PawnCategories = Loadout.PawnCategoryFilter.ColonySlaves,
+            Priority = 5,
+            ToolRuleId = GetAssignedWorkToolRule().Id,
+            DropUnassignedWeapons = false
+        });
+        _slaveLoadoutInitialized = true;
         return _loadouts;
+    }
+
+    private ToolRule GetAssignedWorkToolRule()
+    {
+        var toolRule = GetToolRules().FirstOrDefault(rule =>
+            rule.EquipMode == ItemRule.ToolEquipMode.OneForEveryAssignedWorkType);
+        if (toolRule != null) { return toolRule; }
+        toolRule = AddToolRule();
+        toolRule.Label = Resources.Strings.WeaponRules.Tools.Default.AssignedWorkTypes;
+        return toolRule;
+    }
+
+    private static int NextLoadoutId(List<Loadout> loadouts)
+    {
+        if (loadouts.Count == 0) { return 0; }
+        var maxId = loadouts.Max(loadout => loadout.Id);
+        if (maxId < int.MaxValue) { return maxId + 1; }
+        var usedIds = loadouts.Select(loadout => loadout.Id).ToHashSet();
+        return Enumerable.Range(0, loadouts.Count + 1).First(id => !usedIds.Contains(id));
+    }
+
+    internal static IEnumerable<Pawn> GetEligibleColonySlaves(Map map)
+    {
+        return ModsConfig.IdeologyActive && map.IsPlayerHome
+            ? map.mapPawns.SlavesOfColonySpawned.Where(IsEligibleColonySlave)
+            : Enumerable.Empty<Pawn>();
+    }
+
+    private static bool IsEligibleColonySlave(Pawn pawn)
+    {
+        return pawn.Map?.IsPlayerHome == true && ModsConfig.IdeologyActive && pawn.IsSlaveOfColony &&
+               pawn.IsColonistPlayerControlled && !pawn.HasExtraHomeFaction() && !pawn.HasExtraMiniFaction();
     }
 
     public PawnLoadout GetPawnLoadout(Pawn pawn)
@@ -152,5 +206,11 @@ internal partial class EquipmentManagerGameComponent
             pawnLoadout.Automatic = automatic;
         }
         else { _pawnLoadouts!.Add(new PawnLoadout { Pawn = pawn, LoadoutId = loadout?.Id, Automatic = automatic }); }
+    }
+
+    internal void RememberAutomaticLoadout(Pawn pawn, Loadout? loadout)
+    {
+        var pawnLoadout = GetPawnLoadout(pawn);
+        if (pawnLoadout.Automatic) { pawnLoadout.LoadoutId = loadout?.Id; }
     }
 }

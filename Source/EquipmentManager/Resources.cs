@@ -69,6 +69,12 @@ internal static class Resources
             internal static readonly string PawnCapacityLimits =
                 $"EquipmentManager.Loadouts.{nameof(PawnCapacityLimits)}".Translate();
 
+            internal static readonly string PawnCategoriesLabel =
+                $"EquipmentManager.Loadouts.{nameof(PawnCategoriesLabel)}".Translate();
+
+            internal static readonly string PawnCategoriesTooltip =
+                $"EquipmentManager.Loadouts.{nameof(PawnCategoriesTooltip)}".Translate();
+
             internal static readonly string PawnCapacityWeights =
                 $"EquipmentManager.Loadouts.{nameof(PawnCapacityWeights)}".Translate();
 
@@ -119,6 +125,11 @@ internal static class Resources
                 return $"EquipmentManager.Loadouts.PrimaryWeaponTypes.{primaryWeaponType}".Translate();
             }
 
+            internal static string GetPawnCategoryLabel(Loadout.PawnCategoryFilter category)
+            {
+                return $"EquipmentManager.Loadouts.PawnCategories.{category}".Translate();
+            }
+
             internal static class Default
             {
                 internal static readonly string Assault =
@@ -135,6 +146,9 @@ internal static class Resources
 
                 internal static readonly string Slasher =
                     $"EquipmentManager.Loadouts.Default.{nameof(Slasher)}".Translate();
+
+                internal static readonly string Slave =
+                    $"EquipmentManager.Loadouts.Default.{nameof(Slave)}".Translate();
 
                 internal static readonly string Sniper =
                     $"EquipmentManager.Loadouts.Default.{nameof(Sniper)}".Translate();

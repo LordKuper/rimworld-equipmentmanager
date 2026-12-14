@@ -399,9 +399,9 @@ internal class EquipmentManagerMapComponent(Map map) : MapComponent(map)
         }
         foreach (var pawn in _pawnCache.Values)
         {
-            if (pawn.AutoLoadout && pawn.AssignedLoadout != null)
+            if (pawn.AutoLoadout && pawn.ShouldUpdateEquipment)
             {
-                EquipmentManager.SetPawnLoadout(pawn.Pawn, pawn.AssignedLoadout, true);
+                EquipmentManager.RememberAutomaticLoadout(pawn.Pawn, pawn.AssignedLoadout);
             }
             pawn.AssignedWeapons.Clear();
             pawn.AssignedAmmo.Clear();
@@ -513,7 +513,8 @@ internal class EquipmentManagerMapComponent(Map map) : MapComponent(map)
         _allPawns.Clear();
         _allPawns.AddRange(map.mapPawns.FreeColonistsSpawned.Where(pawn =>
             pawn.Faction == Faction.OfPlayer && !pawn.HasExtraHomeFaction() && !pawn.HasExtraMiniFaction() &&
-            pawn.GuestStatus == null));
+            pawn.GuestStatus == null && !pawn.IsSlave));
+        _allPawns.AddRange(EquipmentManagerGameComponent.GetEligibleColonySlaves(map));
         foreach (var pawn in _pawnCache.Keys.Where(p => !_allPawns.Contains(p)).ToList())
         {
             _ = _pawnCache.Remove(pawn);

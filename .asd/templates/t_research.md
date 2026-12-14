@@ -10,7 +10,7 @@ responsibility:
 <!-- Stages and conceptual boundary: .asd/rules/sprint-lifecycle.md "Staged solution design". Unavailable web research: .asd/workflows/asd-phase-scope.md step 2(b). -->
 
 ## Requirements
-Raw scope and stage (a) answers; stage (c) refines the answers.
+Raw scope, requirements and material assumptions captured at stage (a) and refined at stage (c).
 - Raw scope: {{raw scope}}
 - Problem: {{problem}}
 - Actors: {{actors}}

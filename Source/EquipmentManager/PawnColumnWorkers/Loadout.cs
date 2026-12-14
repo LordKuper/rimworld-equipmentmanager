@@ -41,8 +41,8 @@ internal class Loadout : PawnColumnWorker
 
     public override int Compare(Pawn a, Pawn b)
     {
-        return (EquipmentManager.GetPawnLoadout(a).LoadoutId ?? int.MinValue).CompareTo(
-            EquipmentManager.GetPawnLoadout(b).LoadoutId ?? int.MinValue);
+        return (EquipmentManager.GetLoadout(a)?.Id ?? int.MinValue).CompareTo(
+            EquipmentManager.GetLoadout(b)?.Id ?? int.MinValue);
     }
 
     public override void DoCell(Rect rect, Pawn pawn, PawnTable table)
@@ -58,7 +58,7 @@ internal class Loadout : PawnColumnWorker
         else
         {
             var pawnLoadout = EquipmentManager.GetPawnLoadout(pawn);
-            var loadout = EquipmentManager.GetLoadout(pawnLoadout.LoadoutId);
+            var loadout = EquipmentManager.GetDisplayedLoadout(pawnLoadout);
             var label = loadout != null ? loadout.Label : Resources.Strings.Loadouts.Default.NoLoadout;
             if (pawnLoadout.Automatic) { label = $"* {label}"; }
             Widgets.Dropdown(loadoutButtonRect, pawn, _ => EquipmentManager.GetLoadout(pawn), Button_GenerateMenu,
