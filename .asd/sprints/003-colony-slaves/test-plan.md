@@ -61,9 +61,11 @@ responsibility:
 | AC-1, AC-4, AC-6 (assignment persistence and option toggle) | Set one slave to Sniper and the other to Auto. Save/reload, then disable and re-enable the option. | Explicit assignments survive the game save round trip. The disabled option makes the slave rows unchangeable. Re-enabling preserves the selections. |
 | AC-5, AC-6 (colonist automatic selection) | Raise the protected loadout priority to 10 and observe ordinary colonists using Auto. | The protected loadout does not appear among their observed assignments. |
 
-- Default and deletion UI result: pass — Skalpez and Hanna both displayed Slave work tools without Auto. The loadout displayed primary None, no sidearms, assigned-work-types tools and Drop unassigned weapons unchecked. It did not appear in the deletion menu.
-- Assignment persistence and option toggle result: pass — Skalpez's manual Sniper selection and Hanna's explicit Auto survived save/load. Both rows displayed Unchangeable with the setting off. After re-enabling, the rows showed Sniper and `*Support` respectively.
-- Colonist automatic selection result: pass — no ordinary colonist observed with Auto received the protected loadout at priority 10. The component test separately checks candidate exclusion at higher priority.
+The agent observed the expected behavior in these three scenarios. The user has yet to confirm the manual verification results.
+
+- Default and deletion UI observation — Skalpez and Hanna both displayed Slave work tools without Auto. The loadout displayed primary None, no sidearms, assigned-work-types tools and Drop unassigned weapons unchecked. It did not appear in the deletion menu.
+- Assignment persistence and option toggle observation — Skalpez's manual Sniper selection and Hanna's explicit Auto survived save/load. Both rows displayed Unchangeable with the setting off. After re-enabling, the rows showed Sniper and `*Support` respectively.
+- Colonist automatic selection observation — no ordinary colonist observed with Auto received the protected loadout at priority 10. The component test separately checks candidate exclusion at higher priority.
 
 The following live checks still need results.
 
