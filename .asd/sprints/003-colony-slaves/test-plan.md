@@ -11,42 +11,42 @@ responsibility:
 
 | Entry | HEAD analysed | Scope |
 |---|---|---|
-| 1 | | full change surface |
+| 1 | a0e7e42098118818d49d2a244e7c7f1070675fc5 | full change surface |
+| 2 | | delta since entry 1 |
+
+Entry 1 evidence is superseded by the amended per-loadout design. See [entry 1](test-plan.entry-01.md) for the historical checks.
 
 ## Risk → check decisions
 
 | Change | Material risk | Chosen check | Decision | Reason |
 |---|---|---|---|---|
-| Protected loadout lifecycle, AC-3 and AC-5 | Deletion, copies or a colliding import can replace the protected entry or inherit its protection. Priority edits must not reintroduce the entry into automatic allocation. | Focused component checks of deletion, copy, import and automatic candidates with an existing saved identity | add | No existing test exercises loadout lifecycle or candidate selection through the game component. Seed minimal pre-existing loadout data and call the normal component methods. Probe host construction outside the game before adding a fixture. |
-| Assignment provenance and default, AC-4 | Treating explicit Auto as computed Auto can overwrite player choices. Default assignment and legacy migration depend on actual colony-slave eligibility. | Focused component check of explicit selection versus computed assignment, plus isolated save exercise | add | No existing test covers assignment provenance or transitions. Exercise the component with a minimal pawn when possible and use the game for transitions that require a spawned colony slave. |
-| Settings, eligibility and integration, AC-1, AC-2 and AC-6 | A persisted opt-in could be ignored by the Assign tab, scoring roster or map tick. Role changes and in-game equipment behavior depend on Verse and Simple Sidearms. | Static key/host API check and isolated in-game verification | none | Existing APIs, build and key comparison support the static part. A simulated pawn roster does not verify the live engine contract. |
-| Existing loadout and tool rules | Shared rules and the build can regress. | Existing NUnit suite | keep | The existing suite exercises skill, stat, passion and work-type rules. Six game-context cases already skip and are tracked in the baseline count. |
-| README, About, localized labels and mod version, AC-7 | Changed release information or missing translation keys | Static comparison of the project version, README and XML | none | PowerShell XML check passed. All five new translation keys are unique and nonempty. About XML parses and describes colony slave support. README and the project both report version 1.7.1.0. |
+| Per-loadout categories, AC-1 and AC-5 | Free colonists or colony slaves could match a loadout intended for the other category. | Focused category matrix against the production predicate | add | Covers both pawn categories for each allowed filter choice without needing a live pawn roster. |
+| Standard loadout initialization and ordinary lifecycle, AC-3 and AC-5 | Old saves can lose existing loadouts, generate duplicate defaults, restore a deleted default, or lose filters when copying. | Component checks with an in-memory legacy loadout list and normal copy/delete operations | add | Covers the established list and one-time initialization without relying on save-file setup. Live Scribe and import need separate coverage. |
+| Automatic assignment and import data, AC-4 and AC-5 | An old automatic ID can outlive its candidate. Import can discard an explicit filter. | Component assignment check and in-memory XML against the import parser | add | Tests use normal assignment methods and the reader invoked by the import dialog. Actual equipment jobs and import interactions need a game session. |
+| Eligibility, allocation and equipment, AC-2, AC-4 and AC-6 | A category may be omitted from a real roster, a zero-priority loadout could be chosen automatically, and manual assignment could be accidentally gated by category. | Isolated RimWorld assignment and equipment checks | none | The live map roster, prioritization and equipment jobs depend on the host. The category matrix covers classification independently. |
+| Existing item and work rules | Shared rules can regress. | Existing NUnit suite | keep | Existing tests already exercise these rules. |
+| README, About, labels and version, AC-7 | Category text or release version could disagree with the mod. | Static version and XML comparison | none | XML check passed. Six category or Slave keys are unique and nonempty. The retired global-setting keys are absent. About describes colony slave support. README and project both report 1.7.1.0. |
 
 ## Removed tests
 
 | Test | Reason | In change scope |
 |---|---|---|
+| `SlaveLoadoutTests.cs:RecalculatingAutoKeepsOnlyThePlayersChoiceExplicit` | Tests retired explicit-Auto provenance used only by the previous global-switch design. The existing assignment flow applies to slaves. | yes |
+| `SlaveLoadoutTests.cs:ImportCollisionPreservesProtectedLoadoutAndExcludesItFromAutoSelection` | Tests retired special protection and protected-ID remapping. The standard Slave loadout now uses ordinary copy, import and deletion. | yes |
 
 ## Added tests
 
 | Test | Gap proof | Regression proof |
 |---|---|---|
-| `SlaveLoadoutTests.cs:RecalculatingAutoKeepsOnlyThePlayersChoiceExplicit` | `rg -n 'GetPawnLoadout\|RememberAutomaticLoadout\|HasExplicitSelection' Source/EquipmentManager.Tests` found no prior assignment provenance coverage, while the existing suite passed 18 tests. | Mutation marking computed selection as explicit in the isolated source copy: `dotnet test Source/EquipmentManager.slnx -p:OutputPath=obj/asd-test-output/ --filter FullyQualifiedName~SlaveLoadoutTests` → exit 1, `RecalculatingAutoKeepsOnlyThePlayersChoiceExplicit` failed because computed Auto became explicit. Runs: 1 shared mutation run, 2 matched tests. |
-| `SlaveLoadoutTests.cs:ImportCollisionPreservesProtectedLoadoutAndExcludesItFromAutoSelection` | `rg -n 'ImportLoadouts\|GetAutomaticLoadouts\|IsSlaveWorkLoadout' Source/EquipmentManager.Tests` found no prior lifecycle or candidate coverage, while the existing suite passed 18 tests. | Mutation allowing the protected entry in auto candidates in the isolated source copy: same filtered command → exit 1, `ImportCollisionPreservesProtectedLoadoutAndExcludesItFromAutoSelection` failed because the protected loadout was present. Runs: 1 shared mutation run, 2 matched tests. |
+| `SlaveLoadoutTests.cs:PawnFilterMatchesTheSelectedCategories` | Previous tests only checked exclusion of a protected loadout, with no category matrix. | Mutation returns false for Both: `dotnet test Source/EquipmentManager.slnx -p:OutputPath=obj/asd-test-output/ --filter FullyQualifiedName~SlaveLoadoutTests` → exit 1, `PawnFilterMatchesTheSelectedCategories("Both",True,True)` failed. Runs: 1 shared mutation run, 7 matched tests. |
+| `SlaveLoadoutTests.cs:OlderSavesKeepColonistLoadoutsAndGetOneSlaveWorkLoadout` | Previous tests supplied a protected identity and did not verify creation or the defaults from an existing list. | Mutation sets new Slave priority to 0: same filtered command → exit 1, `OlderSavesKeepColonistLoadoutsAndGetOneSlaveWorkLoadout` found 0 instead of 5. Runs: 1 shared mutation run, 7 matched tests. |
+| `SlaveLoadoutTests.cs:CopyPreservesTheSlaveFilterAndDeletionDoesNotRecreateTheDefault` | The old test protected the source from deletion and did not exercise ordinary copy/delete. | Mutation resets initialization after deleting the last slave-only loadout: same filtered command → exit 1, `CopyPreservesTheSlaveFilterAndDeletionDoesNotRecreateTheDefault` found a loadout at the deleted ID. Runs: 1 shared mutation run, 7 matched tests. |
+| `SlaveLoadoutTests.cs:LosingAnAutomaticCandidateClearsItsAssignmentAndPreservesManualSelection` | The previous Auto test verified a provenance flag and did not check a disappearing candidate. | Mutation ignores null automatic updates: same filtered command → exit 1, `LosingAnAutomaticCandidateClearsItsAssignmentAndPreservesManualSelection` found stale ID 7. Runs: 1 shared mutation run, 7 matched tests. |
+| `SlaveLoadoutTests.cs:ImportKeepsTheSavedFilterAndDefaultsOlderLoadoutsToFreeColonists` | `rg -n 'ReadLoadoutsData\|PawnCategories' Source/EquipmentManager.Tests` found no prior coverage of import parsing. | Mutation forces parsed categories to default: same filtered command → exit 1, `ImportKeepsTheSavedFilterAndDefaultsOlderLoadoutsToFreeColonists` found FreeColonists rather than Both in the second record. Runs: 1 shared mutation run, 7 matched tests. |
 
 ## Suite run
 
-- Pre-strategy Command: `dotnet test Source/EquipmentManager.slnx -p:OutputPath=.asd-test-output/` with `RIMWORLD_DIR=D:/Games/Steam/steamapps/common/RimWorld` and `LORDKUPER_COMMON_DIR=D:/Projects/rimworld-common`.
-- Pre-strategy Scope: full. One test project, no name filter, shared loadout and rule paths.
-- Pre-strategy Result: pass — 18 passed, 0 failed, 6 existing skips, exit 0.
-- Pre-strategy HEAD: 09444a1.
-- Command: `dotnet test Source/EquipmentManager.slnx -p:OutputPath=obj/asd-test-output/` with the game and Common environment paths above.
-- Scope: full
-- Scope evidence: shared loadout and rule paths, one test project, no name filter.
-- Result: pass — 20 passed, 0 failed, 6 existing skips, exit 0.
-- Lint / build: pass — `dotnet format Source/EquipmentManager.slnx --verify-no-changes` and `dotnet build Source/EquipmentManager.slnx -c Release -p:OutputPath=obj/asd-release-output/`; build reported 0 warnings and 0 errors.
-- HEAD: a0e7e42098118818d49d2a244e7c7f1070675fc5
+The amended implementation suite is pending.
 
 ## Defects
 
@@ -57,22 +57,7 @@ responsibility:
 
 | AC | Steps | Expected observation |
 |---|---|---|
-| AC-3, AC-4, AC-6 (default and deletion UI) | Enable the option for two controlled slaves in an isolated RimWorld 1.7 profile. Inspect their assignments, the work loadout's rules and the deletion menu. | Both are assigned the work loadout without Auto. The loadout configures assigned-work tools, leaves unassigned weapons alone, has no primary or sidearm rule, and is omitted from the deletion menu. |
-| AC-1, AC-4, AC-6 (assignment persistence and option toggle) | Set one slave to Sniper and the other to Auto. Save/reload, then disable and re-enable the option. | Explicit assignments survive the game save round trip. The disabled option makes the slave rows unchangeable. Re-enabling preserves the selections. |
-| AC-5, AC-6 (colonist automatic selection) | Raise the protected loadout priority to 10 and observe ordinary colonists using Auto. | The protected loadout does not appear among their observed assignments. |
-
-The agent observed the expected behavior in these three scenarios. The user has yet to confirm the manual verification results.
-
-- Default and deletion UI observation — Skalpez and Hanna both displayed Slave work tools without Auto. The loadout displayed primary None, no sidearms, assigned-work-types tools and Drop unassigned weapons unchecked. It did not appear in the deletion menu.
-- Assignment persistence and option toggle observation — Skalpez's manual Sniper selection and Hanna's explicit Auto survived save/load. Both rows displayed Unchangeable with the setting off. After re-enabling, the rows showed Sniper and `*Support` respectively.
-- Colonist automatic selection observation — no ordinary colonist observed with Auto received the protected loadout at priority 10. The component test separately checks candidate exclusion at higher priority.
-
-The following live checks still need results.
-
-| AC | Steps | Expected observation |
-|---|---|---|
-| AC-1, AC-2, AC-6 (settings lifecycle and rosters) | Check the default on a fresh isolated profile, restart after enabling, and launch separately without Ideology. Exercise the available-pawn preview and include a prisoner in the scenario. | Fresh settings start unchecked and the enabled value survives application restart. The game shows the localized label and tooltip. With Ideology off, the setting has no gameplay effect. The preview includes eligible slaves and the prisoner is excluded. |
-| AC-2, AC-3, AC-6 (equipment actions) | Provide an available tool for an assigned work type. Observe a slave taking it, then disable management. | The slave actually picks up the tool, the default leaves already held unassigned weapons in place, and the disabled mode stops new slave-management jobs. |
-| AC-3, AC-4, AC-6 (legacy save and loadout edits) | Load the disposable 1.7.0.0 save in Task 1. Enable management, rename or edit the protected loadout, and save/reload. | Exactly one protected loadout appears. Existing custom loadouts survive. A legacy Auto slave receives the protected default once, and the protected loadout retains edits after reload. |
-| AC-3, AC-6 (import UI) | Import from a disposable save whose loadout ID collides with the target's protected loadout. | Both loadouts remain with distinct identities and only the original is protected. The component test passed for the exact ID collision, deletion guard and copied loadout eligibility. The in-game import dialog path remains unverified. |
-| AC-2, AC-4, AC-5, AC-6 (role changes and manual selection) | Observe emancipation and active rebellion on a disposable colony. Check whether an ordinary colonist can explicitly take the protected loadout. | A former slave with only the system default returns to ordinary Auto. A rebelling slave is excluded. The protected loadout remains manually selectable for a colonist. |
+| AC-1, AC-2, AC-6 (category editor and roster) | In an isolated RimWorld 1.7 profile with Ideology, open the loadout editor. Cycle one ordinary loadout through free colonists, colony slaves and both. Compare the available-pawn preview with a free colonist, a controlled slave and a prisoner on the home map. | The localized filter is editable per loadout. Eligible roles follow the selected filter. The prisoner stays unmanaged. |
+| AC-2, AC-3, AC-4, AC-6 (default, priority and tools) | In the isolated game, give a slave an available work tool and leave that pawn on Auto. Observe the default Slave loadout selection and equipment. Change its category while other positive-priority loadouts exist, then set its priority to 0 and allow an assignment cycle after each change. Give the same loadout manually to that slave and to an ordinary colonist. | The initial Slave loadout is eligible for the slave and excluded from colonist Auto. The loadout equips assigned-work tools, leaves held unassigned weapons intact and has no weapon or sidearm rule. When the category changes, only candidates matching the new filter affect distribution. At priority 0 the loadout leaves automatic selection and any now-unmatched Auto assignment clears. Manual assignment rules still apply. |
+| AC-3, AC-5, AC-6 (older save, reload, copy and import UI) | Load a disposable older save with existing custom loadouts. Inspect the new Slave loadout, change a category, copy the changed loadout, save/reload and import from a separate disposable save. Delete Slave and save/reload again. | Existing loadouts retain their identity and default to free colonists when the field was absent. The standard Slave loadout appears once, copied and imported filters match saved filters, and deletion persists. The automated test covers import XML parsing. |
+| AC-2, AC-4, AC-6 (pawn status) | Check a controlled home-map slave, then compare the preview and management while that pawn rebels or after emancipation. Observe automatic or explicit assignments across the transition. | Rebelling slaves are excluded. Emancipation makes the pawn eligible under normal free-colonist rules. Explicit assignments behave as they do for a manually assigned colonist. |
