@@ -27,3 +27,35 @@
 {"op":"close","id":"Task 1","kind":"dispatch","parent":"impl#1","start":"2026-12-14T13:01:53.864Z","end":"2026-12-14T13:13:02.853Z","outcome":"done","attrs":{"agent":"asd-dev-escalated","impl_wave":"1","tier":"escalated","model":"gpt-6.2-sol","context_bytes":80527,"context_digest":"bd2285d0b9b0d0810b9219b1e23c9009e83286998f2375ba14aa8b19dd193af0"}}
 {"op":"close","id":"impl#1","kind":"phase","parent":null,"start":"2026-12-14T13:00:03.097Z","end":"2026-12-14T13:13:42.973Z","outcome":"done","attrs":{}}
 {"op":"open","id":"impl-test#1","kind":"phase","parent":null,"start":"2026-12-14T13:13:43.127Z","attrs":{}}
+{"op":"open","id":"impl-test entry 1 strategy","kind":"dispatch","parent":"impl-test#1","start":"2026-12-14T13:14:04.300Z","attrs":{"agent":"asd-tester","tier":"standard","model":"sol","context_bytes":72167}}
+{"op":"open","id":"suite strategy#1","kind":"suite","parent":"impl-test entry 1 strategy","start":"2026-12-14T13:14:27.979Z","attrs":{"scope":"full"}}
+{"op":"close","id":"suite strategy#1","kind":"suite","parent":"impl-test entry 1 strategy","start":"2026-12-14T13:14:27.979Z","end":"2026-12-14T13:14:52.769Z","outcome":"done","attrs":{"scope":"full"}}
+{"op":"close","id":"impl-test entry 1 strategy","kind":"dispatch","parent":"impl-test#1","start":"2026-12-14T13:14:04.300Z","end":"2026-12-14T13:16:29.048Z","outcome":"done","attrs":{"agent":"asd-tester","tier":"standard","model":"sol","context_bytes":72167}}
+{"op":"open","id":"impl-test entry 1 author","kind":"dispatch","parent":"impl-test#1","start":"2026-12-14T13:16:38.110Z","attrs":{"agent":"asd-tester","tier":"standard","model":"sol","context_bytes":72167}}
+{"op":"open","id":"suite author#1","kind":"suite","parent":"impl-test entry 1 author","start":"2026-12-14T13:17:04.098Z","attrs":{"scope":"named"}}
+{"op":"close","id":"suite author#1","kind":"suite","parent":"impl-test entry 1 author","start":"2026-12-14T13:17:04.098Z","end":"2026-12-14T13:17:55.410Z","outcome":"done","attrs":{"scope":"named"}}
+{"op":"open","id":"suite author#2","kind":"suite","parent":"impl-test entry 1 author","start":"2026-12-14T13:17:55.410Z","attrs":{"scope":"named"}}
+{"op":"close","id":"suite author#2","kind":"suite","parent":"impl-test entry 1 author","start":"2026-12-14T13:17:55.410Z","end":"2026-12-14T13:18:11.149Z","outcome":"done","attrs":{"scope":"named"}}
+{"op":"open","id":"suite author mutation#1","kind":"suite","parent":"impl-test entry 1 author","start":"2026-12-14T13:18:11.149Z","attrs":{"scope":"named"}}
+{"op":"close","id":"suite author mutation#1","kind":"suite","parent":"impl-test entry 1 author","start":"2026-12-14T13:18:11.149Z","end":"2026-12-14T13:18:44.188Z","outcome":"done","attrs":{"scope":"named"}}
+{"op":"open","id":"suite author gate#1","kind":"suite","parent":"impl-test entry 1 author","start":"2026-12-14T13:19:26.594Z","attrs":{"scope":"full"}}
+{"op":"close","id":"suite author gate#1","kind":"suite","parent":"impl-test entry 1 author","start":"2026-12-14T13:19:26.594Z","end":"2026-12-14T13:19:44.867Z","outcome":"done","attrs":{"scope":"full"}}
+{"op":"close","id":"impl-test entry 1 author","kind":"dispatch","parent":"impl-test#1","start":"2026-12-14T13:16:38.110Z","end":"2026-12-14T13:21:10.479Z","outcome":"done","attrs":{"agent":"asd-tester","tier":"standard","model":"sol","context_bytes":72167}}
+{"op":"open","id":"impl-test revision tester#1","kind":"dispatch","parent":"impl-test#1","start":"2026-12-14T13:51:51.816Z","attrs":{"agent":"asd-tester","tier":"standard","model":"sol"}}
+{"op":"open","id":"suite revision targeted#1","kind":"suite","parent":"impl-test revision tester#1","start":"2026-12-14T13:55:05.153Z","attrs":{"scope":"named"}}
+{"op":"close","id":"suite revision targeted#1","kind":"suite","parent":"impl-test revision tester#1","start":"2026-12-14T13:55:05.153Z","end":"2026-12-14T13:55:25.364Z","outcome":"done","attrs":{"scope":"named"}}
+{"op":"open","id":"suite revision mutation#1","kind":"suite","parent":"impl-test revision tester#1","start":"2026-12-14T13:56:04.799Z","attrs":{"scope":"named"}}
+{"op":"close","id":"suite revision mutation#1","kind":"suite","parent":"impl-test revision tester#1","start":"2026-12-14T13:56:04.799Z","end":"2026-12-14T13:56:34.687Z","outcome":"done","attrs":{"scope":"named"}}
+{"op":"open","id":"suite revision gate#1","kind":"suite","parent":"impl-test revision tester#1","start":"2026-12-14T13:58:23.182Z","attrs":{"scope":"full"}}
+{"op":"close","id":"suite revision gate#1","kind":"suite","parent":"impl-test revision tester#1","start":"2026-12-14T13:58:23.182Z","end":"2026-12-14T13:58:37.022Z","outcome":"done","attrs":{"scope":"full"}}
+{"op":"close","id":"impl-test revision tester#1","kind":"dispatch","parent":"impl-test#1","start":"2026-12-14T13:51:51.816Z","end":"2026-12-14T13:59:46.170Z","outcome":"done","attrs":{"agent":"asd-tester","tier":"standard","model":"sol"}}
+{"op":"open","id":"impl-test isolation tester#1","kind":"dispatch","parent":"impl-test#1","start":"2026-12-14T13:59:46.170Z","attrs":{"agent":"asd-tester","tier":"standard","model":"sol"}}
+{"op":"open","id":"suite loadout isolation fail-first#1","kind":"suite","parent":"impl-test isolation tester#1","start":"2026-12-14T14:00:04.185Z","attrs":{"scope":"named"}}
+{"op":"close","id":"suite loadout isolation fail-first#1","kind":"suite","parent":"impl-test isolation tester#1","start":"2026-12-14T14:00:04.185Z","end":"2026-12-14T14:00:22.707Z","outcome":"done","attrs":{"scope":"named"}}
+{"op":"open","id":"suite loadout display fail-first#1","kind":"suite","parent":"impl-test isolation tester#1","start":"2026-12-14T14:01:03.046Z","attrs":{"scope":"named"}}
+{"op":"close","id":"suite loadout display fail-first#1","kind":"suite","parent":"impl-test isolation tester#1","start":"2026-12-14T14:01:03.046Z","end":"2026-12-14T14:01:23.249Z","outcome":"done","attrs":{"scope":"named"}}
+{"op":"open","id":"suite loadout isolation targeted#1","kind":"suite","parent":"impl-test isolation tester#1","start":"2026-12-14T14:01:28.285Z","attrs":{"scope":"named"}}
+{"op":"close","id":"suite loadout isolation targeted#1","kind":"suite","parent":"impl-test isolation tester#1","start":"2026-12-14T14:01:28.285Z","end":"2026-12-14T14:01:43.943Z","outcome":"done","attrs":{"scope":"named"}}
+{"op":"open","id":"suite loadout isolation gate#1","kind":"suite","parent":"impl-test isolation tester#1","start":"2026-12-14T14:04:31.703Z","attrs":{"scope":"full"}}
+{"op":"close","id":"suite loadout isolation gate#1","kind":"suite","parent":"impl-test isolation tester#1","start":"2026-12-14T14:04:31.703Z","end":"2026-12-14T14:04:48.142Z","outcome":"done","attrs":{"scope":"full"}}
+{"op":"close","id":"impl-test isolation tester#1","kind":"dispatch","parent":"impl-test#1","start":"2026-12-14T13:59:46.170Z","end":"2026-12-14T14:07:34.301Z","outcome":"done","attrs":{"agent":"asd-tester","tier":"standard","model":"sol"}}

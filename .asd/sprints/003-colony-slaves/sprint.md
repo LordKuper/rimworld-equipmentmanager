@@ -9,17 +9,17 @@ responsibility:
 
 ## Goal
 
-Add an optional capability to extend the mod's functionality to colony slaves.
+Extend loadout-based equipment management to controlled colony slaves through per-loadout pawn filters.
 
 ## Acceptance
 
-- AC-1: A single persisted, localized option enables equipment management for eligible player-controlled colony slaves; it defaults off, and the original colonist behavior remains unchanged while disabled.
-- AC-2: When enabled, eligible colony slaves participate consistently in the relevant equipment-management, loadout display and scoring paths, respecting game control, eligibility, equipment and work restrictions; prisoners, other factions' pawns and uncontrolled slaves are excluded.
-- AC-3: Provide a dedicated loadout, initially configured for assigned-work tools with no primary weapon or sidearms and no automatic removal of already held unassigned weapons. It is editable but cannot be deleted; edits and identity survive save/reload, imports and copies cannot unintentionally replace or inherit its protection, and it is added to existing saves without resetting other loadouts.
-- AC-4: Eligible slaves default to this loadout rather than automatic selection; explicit manual assignments and subsequent selections are respected and persist across updates and reloads. For legacy slave records whose automatic setting does not distinguish an explicit Auto choice from the old default, initialize the protected default once and document that ambiguity.
-- AC-5: The dedicated loadout is excluded from automatic selection for non-slave colonists and from the associated priority calculations, even after its priority is edited; manual assignment remains possible.
-- AC-6: Verify first enable, disabling, save/reload, editing and deletion protection, assignment overrides, import/copy behavior, and relevant pawn status changes with automated tests where feasible and recorded game verification where required.
-- AC-7: Update the mod's user-facing documentation and localizations, and increase the mod major version according to project versioning rules.
+- AC-1: Each loadout has an editable pawn-category filter supporting free colonists, colony slaves, or both. Existing ordinary loadouts default to free colonists, including when loading older saves. No global slave-management setting is introduced.
+- AC-2: Controlled colony slaves on player home maps participate in equipment management and relevant display/scoring paths when appropriate, respecting existing game and equipment restrictions. Prisoners, other factions' pawns and uncontrolled or rebelling slaves are excluded.
+- AC-3: Provide an ordinary standard loadout named `Slave`, initially restricted to colony slaves, with priority 5, assigned-work tools, no primary or sidearm rules and no automatic dropping of unassigned weapons. It is editable and deletable like other standard loadouts; old saves gain it without overwriting existing loadouts or repeatedly restoring it after deletion.
+- AC-4: Slaves use normal automatic loadout selection unless manually assigned. Pawn-category filters restrict automatic eligibility, while manual assignments follow the existing loadout rules. Priority 0 excludes a loadout from automatic selection; positive priorities use ordinary distribution.
+- AC-5: Free colonists are excluded from automatic selection of the default `Slave` loadout unless its category filter is changed; enabling slaves for other loadouts is an explicit per-loadout choice. Save/load, imports and copies preserve filter choices and normal assignment behavior.
+- AC-6: Verify filters, default loadout lifecycle, automatic and manual assignment, priority 0, persistence, older saves and relevant pawn status changes with automated tests where feasible and recorded game verification where required.
+- AC-7: Update user-facing documentation and localization, and increase the mod major version according to project versioning rules.
 
 ## Out of scope
 
