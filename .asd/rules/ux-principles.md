@@ -8,6 +8,8 @@ Interface MAY be atmospheric, MUST NOT block user from reading critical data. De
 
 Use accents, icons, motion and containers where they guide attention, group information or provide feedback. Prefer headings and spacing when they give the same structure. Keep visual choices consistent with the project design system.
 
+Reuse named text styles where the project defines them. Give sustained prose a line length and line spacing suited to the script and reading context. Check rendered line length, spacing and wrapping with representative content at supported widths.
+
 ## 2. Visual Hierarchy follow Importance
 
 Most prominent ≠ most pretty. Most prominent = most decision-critical. Order:
@@ -21,6 +23,8 @@ Most prominent ≠ most pretty. Most prominent = most decision-critical. Order:
 7. Reference info
 
 Show accurate status when it helps users interpret state, compare items or decide what to do. Tie status motion to real activity or feedback.
+
+Make the visual hierarchy, key actions and states clear without hue. Use visible cues such as labels, icons or shapes to convey meaning. Try grayscale when hierarchy or meaning appears to depend on hue.
 
 ## 3. Progressive Disclosure
 

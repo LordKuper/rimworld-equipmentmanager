@@ -28,7 +28,7 @@ Owner: inline orchestrator; dispatches `asd-scout` for scans and `asd-researcher
      - per "include": add explicit `### Task N: Resolve stub <ref>` with owner derived from stub Owner column — except a stub whose files are all tests: it gets no Task and routes to `impl-test` as a plain-text line `Stub <ref> → impl-test` outside every `### Task N:` block, never a checkbox, also recorded in the decisions-log entry below
      - per "accepted-debt": edit stubs.md Reason field prepending `(accepted-debt)` inline after its applicable gate
      - decisions-log entry summarising stub decisions
-   - Locating the code a Task touches may be delegated to `asd-scout` (a question plus paths; read-only, returns a `path:line`-cited summary); the orchestrator reads every section a summary cites that it relies on before writing a Task, and the plan stays its own.
+   - Locating the code a Task touches may be delegated to `asd-scout` with a question and paths. Complete any unscanned scope inline after an `ABORT`, interruption, or partial return. Read cited sections before relying on them to write the Task. The orchestrator owns the plan.
    - Delegate any remaining research or solution design per `design-principles.md` §11 before decomposing affected Tasks. Record its evidence in the plan before relying on it.
    - **Task decomposition** per `sprint-lifecycle.md` "Plan file format" (declarations and wave table) and "Plan author checklist", plus:
      - one Task per coherent unit of work; each Task cites in its body the AC-N it satisfies

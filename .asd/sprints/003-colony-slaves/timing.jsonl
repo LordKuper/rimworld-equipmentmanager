@@ -1,0 +1,2 @@
+{"op":"open","id":"scope#1","kind":"phase","parent":null,"start":"2026-12-14T12:24:29.925Z","attrs":{}}
+{"op":"close","id":"scope#1","kind":"phase","parent":null,"start":"2026-12-14T12:24:29.925Z","end":"2026-12-14T12:26:03.049Z","outcome":"interrupted","attrs":{}}

@@ -11,11 +11,13 @@ At scope accept only `documents.audit: auto|always|off`; legacy values also bloc
 ## Staged solution design
 
 Scope step 2 (`asd-phase-scope.md`), every sprint of both workflows, after the raw scope and before any `AC-N` is written:
-- (a) **Requirements interview** — the orchestrator asks the user in chat for the problem, actors, functional requirements, constraints and success criteria, at the detail needed to start design.
+- (a) **Requirements** — capture the problem, actors, functional requirements, constraints and success criteria at the detail needed for research.
 - (b) **Research and solution design** — `asd-researcher` returns source-backed findings and conceptual approaches for the raw scope's strands only. Scope step 2 handles unavailable web research. Retro intake in step 2a is separate.
-- (c) **Refinement interview** — the orchestrator refines the requirements in chat from that research, then puts the approach choice as a request user decision (`core.md` "Request user decision"), the hard gate `approach choice` (`checkpoints.md` "Gate inventory"), before any `AC-N` is written.
+- (c) **Refinement and approach choice** — refine the requirements from the research and request the hard `approach choice` decision before writing any `AC-N` (`checkpoints.md` "Gate inventory").
 
-The orchestrator writes `<sprint>/research.md` (`artifact-layout.md` "Research") stage by stage — the raw scope and stage (a) answers, the stage (b) findings, the stage (c) refinement and choice (`asd-phase-scope.md` step 2).
+At (a) and (c), reuse supplied facts and applicable evidence. Tell the user about material assumptions that can safely be carried forward. Ask only unresolved questions whose answers affect the requirements or solution, and continue without an interview when none remain. Keep explicit workflow, approach and scope decisions.
+
+Write `<sprint>/research.md` (`artifact-layout.md` "Research") stage by stage: raw scope and captured requirements, findings and approaches, then refined requirements and the accepted choice (`asd-phase-scope.md` step 2).
 
 **Conceptual boundary**: stages (a)-(c) stay at functional requirements and conceptual approaches. Design and plan read `research.md` first ("Input sources" `research`) and delegate only their technical delta (`design-principles.md` §11).
 
@@ -147,7 +149,7 @@ Rows are `standard`'s; `lite` deltas: "Workflows".
 
 | Phase | Owner | Input | Output | Exit criteria |
 |---|---|---|---|---|
-| scope | Main orchestrator + researcher | user request, staged-design interviews ("Staged solution design"), retro intake candidates and upstream proposals; the project's open issues, every project; self-hosting: open `asd-retro` issues (`asd-phase-scope.md` step 2a) | `research.md`, `sprint.md`, sprint id, branch, retro backlog and issue dispositions | scope gate passed, branch created |
+| scope | Main orchestrator + researcher | user request, staged solution design, retro intake candidates and upstream proposals; the project's open issues, every project; self-hosting: open `asd-retro` issues (`asd-phase-scope.md` step 2a) | `research.md`, `sprint.md`, sprint id, branch, retro backlog and issue dispositions | scope gate passed, branch created |
 | audit | Main orchestrator | `sprint.md`, `research.md`, codebase, `docs/`, existing docs any format/location | `audit.md`; optional reverse-engineered/migrated drafts in `<sprint>/design/`; subsystem registry when absent (decomposition enabled) | audit gate passed |
 | design | Main orchestrator + researcher as needed | `audit.md`, `research.md` | drafts in `<sprint>/design/` | drafts complete |
 | design-review | Combined + External Review | `<sprint>/design/` | `reviews/design/iter-NN/<reviewer>.md` | DoD met |

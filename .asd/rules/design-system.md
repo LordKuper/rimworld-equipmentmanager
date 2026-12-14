@@ -79,8 +79,8 @@ Theme MUST NOT change: grid, component size, hit targets, base spacing, notifica
 3. Add to DESIGN.md with usage comment (rule 4).
 4. Regen `design-system.html` once per sprint, at `design-promote`, and only if `DESIGN.md` was actually touched this sprint — never per individual token edit, never left unconditional.
 5. Run `designmd-lint`.
-6. Verify contrast and accessibility (`accessibility.html`).
-7. Update consumer components to reference new token.
+6. Bind affected consumer components to the new or edited token.
+7. Verify accessibility (`accessibility.html`) with the changed token applied. Measure applicable contrast on rendered foreground and background pairs across affected surfaces, themes and states.
 
 ### 11. Linter Pass Criteria
 
