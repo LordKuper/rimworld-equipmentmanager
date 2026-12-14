@@ -26,6 +26,6 @@
   "updated_at": "2026-12-14T12:24:29Z",
   "review_fixes_pending": null,
   "test_defects_pending": null,
-  "pr": null,
+  "pr": { "number": 15, "url": "https://github.com/LordKuper/rimworld-equipmentmanager/pull/15", "state": "open" },
   "archived_at": null
 }

@@ -34,6 +34,7 @@ responsibility:
 - 2026-12-14 — Task 3 implementation complete: shared Pawn Types widget, migration and tests. Release build, format and inspection passed; full suite 39 passed and 6 existing skips. Game UI observation recorded; user verification pending.
 - 2026-12-14 — Pawn Types manual verification confirmed by user. Combined impl-review wave 1 iter 03 APPROVE, independent CLI review also found no actionable defects; full suite reuse verified at 097681f from cb7f1d1 (39 passed, 6 existing skips).
 - 2026-12-14 — correction promotion and cleanup: product requirements updated; no obsolete dropdown symbols found and no removals needed. Existing retrospective remains the record of the original sprint; this correction follows the user's explicit request to resume it.
+- 2026-12-14 — opened follow-up PR #15 for the user-requested correction to merged PR #14; manual verification confirmed and review approved.
 - 2026-12-14 — impl-test: impacted set green (28 passed, 6 skipped), user reported all manual checks pass
 - 2026-12-14 — impl-test entry 3: full suite green (29 passed, 6 existing skips), review-fix verified
 - 2026-12-14 — impl-test entry 4: full suite green (39 passed, 6 existing skips), Pawn Types manual verification confirmed by user
