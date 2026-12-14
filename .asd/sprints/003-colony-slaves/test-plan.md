@@ -55,6 +55,7 @@ The unfiltered pre-change baseline passed at `c12a64f` (29 passed, 6 existing sk
 - Result: pass — 39 passed, 0 failed, 6 existing skips, exit 0.
 - Lint / build: pass — `dotnet format Source/EquipmentManager.slnx --verify-no-changes` passed after the test isolation changes. The Release build at `7d8afc9` had 0 warnings and 0 errors. Production files are unchanged since that build.
 - HEAD: cb7f1d1b36d38b50ead2f394a5c6aeac3f2fbc19
+- Terminal full-suite reuse: pass — 39 passed, 0 failed, 6 existing skips at cb7f1d1; no code, test, or stub path changed through reviewed HEAD 097681f3c6758dc838ec43c354a0cee5efec549e.
 - Line delta: tests +0/−0 (net 0); other +234/−95 (net 139)
 
 ## Defects
