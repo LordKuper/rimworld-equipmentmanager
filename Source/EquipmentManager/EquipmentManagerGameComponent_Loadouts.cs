@@ -115,14 +115,21 @@ internal partial class EquipmentManagerGameComponent
 
     public Loadout? GetLoadout(Pawn pawn)
     {
-        return pawn == null
-            ? throw new ArgumentNullException(nameof(pawn))
-            : GetLoadout(GetPawnLoadout(pawn).LoadoutId);
+        return GetDisplayedLoadout(GetPawnLoadout(pawn));
+    }
+
+    internal Loadout? GetDisplayedLoadout(PawnLoadout selection)
+    {
+        var loadout = GetLoadout(selection.LoadoutId);
+        if (loadout == null || !selection.Automatic) { return loadout; }
+        return loadout.Priority > 0 && selection.Pawn is { } pawn && loadout.MatchesPawnCategory(pawn.IsSlaveOfColony)
+            ? loadout
+            : null;
     }
 
     public IEnumerable<Loadout> GetLoadouts()
     {
-        _loadouts ??= [.. Loadout.DefaultLoadouts];
+        _loadouts ??= Loadout.CreateDefaultLoadouts();
         if (_slaveLoadoutInitialized) { return _loadouts; }
         _loadouts.Add(new Loadout(NextLoadoutId(_loadouts))
         {

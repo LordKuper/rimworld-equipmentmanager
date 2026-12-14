@@ -26,83 +26,86 @@ internal class Loadout : IExposable
         Both
     }
 
-    public static readonly IEnumerable<Loadout> DefaultLoadouts =
-    [
-        new(1)
-        {
-            Label = Resources.Strings.Loadouts.Default.Assault,
-            Priority = 5,
-            PrimaryRuleType = PrimaryWeaponType.RangedWeapon,
-            PrimaryRangedWeaponRuleId = 0,
-            RangedSidearmRules = { 1 },
-            MeleeSidearmRules = { 0 },
-            ToolRuleId = 0,
-            PawnTraits = { { "Brawler", false } },
-            PawnWorkCapacities = { { "Violent", true } },
-            DropUnassignedWeapons = true
-        },
-        new(2)
-        {
-            Label = Resources.Strings.Loadouts.Default.Sniper,
-            Priority = 3,
-            PrimaryRuleType = PrimaryWeaponType.RangedWeapon,
-            PrimaryRangedWeaponRuleId = 3,
-            RangedSidearmRules = { 1 },
-            MeleeSidearmRules = { 0 },
-            ToolRuleId = 0,
-            PawnTraits = { { "Brawler", false } },
-            PawnWorkCapacities = { { "Violent", true } },
-            DropUnassignedWeapons = true,
-            SkillWeights = { new SkillWeight("Shooting", 1f) },
-            StatWeights = { new StatWeight("ShootingAccuracyPawn", 2f, false) }
-        },
-        new(3)
-        {
-            Label = Resources.Strings.Loadouts.Default.Support,
-            Priority = 2,
-            PrimaryRuleType = PrimaryWeaponType.RangedWeapon,
-            PrimaryRangedWeaponRuleId = 2,
-            RangedSidearmRules = { 1 },
-            MeleeSidearmRules = { 0 },
-            ToolRuleId = 0,
-            PawnTraits = { { "Brawler", false } },
-            PawnWorkCapacities = { { "Violent", true } },
-            DropUnassignedWeapons = true,
-            SkillWeights = { new SkillWeight("Shooting", -1f) },
-            StatWeights = { new StatWeight("ShootingAccuracyPawn", -2f, false) }
-        },
-        new(4)
-        {
-            Label = Resources.Strings.Loadouts.Default.Slasher,
-            Priority = 5,
-            PrimaryRuleType = PrimaryWeaponType.MeleeWeapon,
-            PrimaryMeleeWeaponRuleId = 1,
-            ToolRuleId = 0,
-            PawnTraits = { { "Brawler", true } },
-            PawnWorkCapacities = { { "Violent", true } },
-            DropUnassignedWeapons = true
-        },
-        new(5)
-        {
-            Label = Resources.Strings.Loadouts.Default.Crusher,
-            Priority = 5,
-            PrimaryRuleType = PrimaryWeaponType.MeleeWeapon,
-            PrimaryMeleeWeaponRuleId = 2,
-            ToolRuleId = 0,
-            PawnTraits = { { "Brawler", true } },
-            PawnWorkCapacities = { { "Violent", true } },
-            DropUnassignedWeapons = true
-        },
-        new(6)
-        {
-            Label = Resources.Strings.Loadouts.Default.Pacifist,
-            Priority = 5,
-            PrimaryRuleType = PrimaryWeaponType.None,
-            ToolRuleId = 0,
-            PawnWorkCapacities = { { "Violent", false } },
-            DropUnassignedWeapons = true
-        }
-    ];
+    internal static List<Loadout> CreateDefaultLoadouts()
+    {
+        return
+        [
+            new Loadout(1)
+            {
+                Label = Resources.Strings.Loadouts.Default.Assault,
+                Priority = 5,
+                PrimaryRuleType = PrimaryWeaponType.RangedWeapon,
+                PrimaryRangedWeaponRuleId = 0,
+                RangedSidearmRules = { 1 },
+                MeleeSidearmRules = { 0 },
+                ToolRuleId = 0,
+                PawnTraits = { { "Brawler", false } },
+                PawnWorkCapacities = { { "Violent", true } },
+                DropUnassignedWeapons = true
+            },
+            new Loadout(2)
+            {
+                Label = Resources.Strings.Loadouts.Default.Sniper,
+                Priority = 3,
+                PrimaryRuleType = PrimaryWeaponType.RangedWeapon,
+                PrimaryRangedWeaponRuleId = 3,
+                RangedSidearmRules = { 1 },
+                MeleeSidearmRules = { 0 },
+                ToolRuleId = 0,
+                PawnTraits = { { "Brawler", false } },
+                PawnWorkCapacities = { { "Violent", true } },
+                DropUnassignedWeapons = true,
+                SkillWeights = { new SkillWeight("Shooting", 1f) },
+                StatWeights = { new StatWeight("ShootingAccuracyPawn", 2f, false) }
+            },
+            new Loadout(3)
+            {
+                Label = Resources.Strings.Loadouts.Default.Support,
+                Priority = 2,
+                PrimaryRuleType = PrimaryWeaponType.RangedWeapon,
+                PrimaryRangedWeaponRuleId = 2,
+                RangedSidearmRules = { 1 },
+                MeleeSidearmRules = { 0 },
+                ToolRuleId = 0,
+                PawnTraits = { { "Brawler", false } },
+                PawnWorkCapacities = { { "Violent", true } },
+                DropUnassignedWeapons = true,
+                SkillWeights = { new SkillWeight("Shooting", -1f) },
+                StatWeights = { new StatWeight("ShootingAccuracyPawn", -2f, false) }
+            },
+            new Loadout(4)
+            {
+                Label = Resources.Strings.Loadouts.Default.Slasher,
+                Priority = 5,
+                PrimaryRuleType = PrimaryWeaponType.MeleeWeapon,
+                PrimaryMeleeWeaponRuleId = 1,
+                ToolRuleId = 0,
+                PawnTraits = { { "Brawler", true } },
+                PawnWorkCapacities = { { "Violent", true } },
+                DropUnassignedWeapons = true
+            },
+            new Loadout(5)
+            {
+                Label = Resources.Strings.Loadouts.Default.Crusher,
+                Priority = 5,
+                PrimaryRuleType = PrimaryWeaponType.MeleeWeapon,
+                PrimaryMeleeWeaponRuleId = 2,
+                ToolRuleId = 0,
+                PawnTraits = { { "Brawler", true } },
+                PawnWorkCapacities = { { "Violent", true } },
+                DropUnassignedWeapons = true
+            },
+            new Loadout(6)
+            {
+                Label = Resources.Strings.Loadouts.Default.Pacifist,
+                Priority = 5,
+                PrimaryRuleType = PrimaryWeaponType.None,
+                ToolRuleId = 0,
+                PawnWorkCapacities = { { "Violent", false } },
+                DropUnassignedWeapons = true
+            }
+        ];
+    }
 
     private readonly Dictionary<PawnCapacityDef, FloatRange> _scoreCapacityRanges = new();
     private readonly Dictionary<SkillDef, FloatRange> _scoreSkillRanges = new();
