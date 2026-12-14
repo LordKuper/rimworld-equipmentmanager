@@ -32,6 +32,8 @@ responsibility:
 
 | Test | Gap proof | Regression proof |
 |---|---|---|
+| `SlaveLoadoutTests.cs:RecalculatingAutoKeepsOnlyThePlayersChoiceExplicit` | `rg -n 'GetPawnLoadout\|RememberAutomaticLoadout\|HasExplicitSelection' Source/EquipmentManager.Tests` found no prior assignment provenance coverage, while the existing suite passed 18 tests. | Mutation marking computed selection as explicit in the isolated source copy: `dotnet test Source/EquipmentManager.slnx -p:OutputPath=obj/asd-test-output/ --filter FullyQualifiedName~SlaveLoadoutTests` → exit 1, `RecalculatingAutoKeepsOnlyThePlayersChoiceExplicit` failed because computed Auto became explicit. Runs: 1 shared mutation run, 2 matched tests. |
+| `SlaveLoadoutTests.cs:ImportCollisionPreservesProtectedLoadoutAndExcludesItFromAutoSelection` | `rg -n 'ImportLoadouts\|GetAutomaticLoadouts\|IsSlaveWorkLoadout' Source/EquipmentManager.Tests` found no prior lifecycle or candidate coverage, while the existing suite passed 18 tests. | Mutation allowing the protected entry in auto candidates in the isolated source copy: same filtered command → exit 1, `ImportCollisionPreservesProtectedLoadoutAndExcludesItFromAutoSelection` failed because the protected loadout was present. Runs: 1 shared mutation run, 2 matched tests. |
 
 ## Suite run
 
