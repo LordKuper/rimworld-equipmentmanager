@@ -27,6 +27,7 @@ Entry 1 evidence is superseded by the amended per-loadout design. See [entry 1](
 | Legacy migration and new serialization, AC-1 and AC-5 | Old saves or imports can lose a selection. The new save format can conflate an empty enabled filter, an ordinary default and a disabled filter with remembered types. | Verse Scribe read/round-trip and a parser fixture with old and current formats | add | Before the correction there was no game-loader test for a legacy category or a toggle state. Round-trip using Verse's own writer and load path. Keep the existing import equipment-setting assertions. |
 | Independent copied filters, AC-3 and AC-5 | A shared mutable selection can make subsequent edits to a copy alter its source. | Extend the existing copy/delete regression to mutate the copy | add | The old enum could not expose aliasing. |
 | Pawn Types section, AC-1 and AC-6 | A shared Common widget can render or relayout incorrectly, or preview can fail to reflect a gesture. | Isolated RimWorld editor verification | none | The host UI and scroll layout require live interaction. |
+| Shared Scribe setup | The Verse loading context can leak between tests, and an eagerly loaded Verse field can stop discovery before the assembly resolver is ready. | Full NUnit suite with count verification after moving isolation to the shared per-test setup and teardown | keep | The saved data and all existing fixture cases remain covered. Checking discovery and counts prevents a successful runner exit without tests from passing the gate. |
 
 ## Removed tests
 
@@ -52,8 +53,8 @@ The unfiltered pre-change baseline passed at `c12a64f` (29 passed, 6 existing sk
 - Scope: full
 - Scope evidence: the unfiltered run covered the test project. The tracked production, tests, stubs and shipped-artifact paths were clean before and after the run. `HEAD` was unchanged.
 - Result: pass — 39 passed, 0 failed, 6 existing skips, exit 0.
-- Lint / build: pass — implementation verification on the same production revision used Release build and `dotnet format --verify-no-changes`, with 0 warnings and 0 errors.
-- HEAD: 7d8afc9e8b240ab0ccab5a5f9a5c7699fee161ee
+- Lint / build: pass — `dotnet format Source/EquipmentManager.slnx --verify-no-changes` passed after the test isolation changes. The Release build at `7d8afc9` had 0 warnings and 0 errors. Production files are unchanged since that build.
+- HEAD: cb7f1d1b36d38b50ead2f394a5c6aeac3f2fbc19
 
 ## Defects
 
