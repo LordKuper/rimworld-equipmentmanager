@@ -49,7 +49,9 @@ internal class Loadout : PawnColumnWorker
     {
         var loadoutButtonRect = new Rect(rect.x, rect.y + 2f, Mathf.FloorToInt((float)((rect.width - 4.0) * 0.7)),
             rect.height - 4f);
-        if (pawn.IsQuestLodger())
+        var canChangeLoadout = !pawn.IsQuestLodger() &&
+                               (!pawn.IsSlave || EquipmentManagerGameComponent.CanManageColonySlave(pawn));
+        if (!canChangeLoadout)
         {
             Text.Anchor = TextAnchor.MiddleCenter;
             Widgets.Label(loadoutButtonRect, "Unchangeable".Translate().Truncate(loadoutButtonRect.width));
@@ -66,7 +68,7 @@ internal class Loadout : PawnColumnWorker
         }
         var editButtonRect = new Rect(rect.x + loadoutButtonRect.width + 4f, rect.y + 2f,
             Mathf.FloorToInt((float)((rect.width - 4.0) * 0.3)), rect.height - 4f);
-        if (!pawn.IsQuestLodger() && Widgets.ButtonText(editButtonRect, "AssignTabEdit".Translate()))
+        if (canChangeLoadout && Widgets.ButtonText(editButtonRect, "AssignTabEdit".Translate()))
         {
             Find.WindowStack.Add(new ManageLoadoutsDialog(EquipmentManager.GetLoadout(pawn)));
         }

@@ -22,6 +22,7 @@
 	<EquipmentManager.Loadouts.AutoSelect>Auto-select</EquipmentManager.Loadouts.AutoSelect>
 	<EquipmentManager.Loadouts.PriorityLabel>Priority:</EquipmentManager.Loadouts.PriorityLabel>
 	<EquipmentManager.Loadouts.PriorityTooltip>Loadout priority for auto-assignment. The higher the value, the more colonists matching the settings will get the loadout. Priority of '0' will disable automatic assignment of this loadout.</EquipmentManager.Loadouts.PriorityTooltip>
+	<EquipmentManager.Loadouts.SlaveWorkPriorityTooltip>The slave work loadout is excluded from automatic selection. Its priority has no effect.</EquipmentManager.Loadouts.SlaveWorkPriorityTooltip>
 	<EquipmentManager.Loadouts.DropUnassignedWeapons>Drop unassigned weapons</EquipmentManager.Loadouts.DropUnassignedWeapons>
 	<EquipmentManager.Loadouts.DropUnassignedWeaponsTooltip>Pawns will drop and forget all weapons not assigned by the Equipment Manager</EquipmentManager.Loadouts.DropUnassignedWeaponsTooltip>
 	<EquipmentManager.Loadouts.Rules>Rules</EquipmentManager.Loadouts.Rules>
@@ -49,6 +50,10 @@
 	<EquipmentManager.Loadouts.Default.Crusher>Crusher</EquipmentManager.Loadouts.Default.Crusher>
 	<EquipmentManager.Loadouts.Default.Slasher>Slasher</EquipmentManager.Loadouts.Default.Slasher>
 	<EquipmentManager.Loadouts.Default.Pacifist>Pacifist</EquipmentManager.Loadouts.Default.Pacifist>
+	<EquipmentManager.Loadouts.Default.SlaveWorkTools>Slave work tools</EquipmentManager.Loadouts.Default.SlaveWorkTools>
+	<EquipmentManager.Settings.Category>Equipment Manager</EquipmentManager.Settings.Category>
+	<EquipmentManager.Settings.ManageColonySlaves>Manage colony slaves</EquipmentManager.Settings.ManageColonySlaves>
+	<EquipmentManager.Settings.ManageColonySlavesTooltip>Include controlled colony slaves in equipment management. Their default loadout assigns work tools. Requires Ideology.</EquipmentManager.Settings.ManageColonySlavesTooltip>
 	<EquipmentManager.WeaponRules.AddRule>Add rule</EquipmentManager.WeaponRules.AddRule>
 	<EquipmentManager.WeaponRules.CopyRule>Copy rule</EquipmentManager.WeaponRules.CopyRule>
 	<EquipmentManager.WeaponRules.DeleteRule>Delete rule</EquipmentManager.WeaponRules.DeleteRule>

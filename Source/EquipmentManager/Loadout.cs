@@ -114,6 +114,7 @@ internal class Loadout : IExposable
     private PrimaryWeaponType _primaryRuleType = PrimaryWeaponType.None;
     private List<int>? _rangedSidearmRules = [];
     private List<Pawn>? _scoreContextPawns = [];
+    private bool _scoreContextIncludesColonySlaves;
     private int _scoreContextTick = -1;
     private List<PawnSkillLimit>? _skillLimits = [];
     private List<SkillWeight>? _skillWeights = [];
@@ -167,6 +168,11 @@ internal class Loadout : IExposable
     }
 
     public int Id => _id;
+
+    internal void ReassignImportedId(int id)
+    {
+        _id = id;
+    }
 
     public List<int> MeleeSidearmRules
     {
@@ -320,9 +326,11 @@ internal class Loadout : IExposable
     private void EnsureScoreContext()
     {
         var tick = Find.TickManager.TicksGame;
-        if (_scoreContextTick == tick) { return; }
+        var includeColonySlaves = EquipmentManagerMod.ManageColonySlaves;
+        if (_scoreContextTick == tick && _scoreContextIncludesColonySlaves == includeColonySlaves) { return; }
         _scoreContextTick = tick;
-        _scoreContextPawns = PawnsFinder.AllMaps_FreeColonistsSpawned.ToList();
+        _scoreContextIncludesColonySlaves = includeColonySlaves;
+        _scoreContextPawns = GetLoadoutPawns().ToList();
         _scoreStatRanges.Clear();
         // _statWeights/_skillWeights/_pawnCapacityWeights are guaranteed non-null here:
         // EnsureScoreContext() is only called from GetScore(), which calls Initialize() first.
@@ -354,7 +362,15 @@ internal class Loadout : IExposable
     public IReadOnlyList<Pawn> GetAvailablePawnsOrdered()
     {
         Initialize();
-        return new List<Pawn>(PawnsFinder.AllMaps_FreeColonistsSpawned.Where(IsAvailable).OrderByDescending(GetScore));
+        return new List<Pawn>(GetLoadoutPawns().Where(IsAvailable).OrderByDescending(GetScore));
+    }
+
+    private static IEnumerable<Pawn> GetLoadoutPawns()
+    {
+        var colonists = PawnsFinder.AllMaps_FreeColonistsSpawned;
+        if (!EquipmentManagerMod.ManageColonySlaves) { return colonists; }
+        return colonists.Where(pawn => !pawn.IsSlave)
+            .Concat(Find.Maps.SelectMany(EquipmentManagerGameComponent.GetEligibleColonySlaves));
     }
 
     public float GetScore(Pawn pawn)

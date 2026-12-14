@@ -5,6 +5,7 @@ namespace LordKuper.EquipmentManager;
 internal class PawnLoadout : IExposable
 {
     public bool Automatic;
+    public bool HasExplicitSelection;
     public int? LoadoutId;
 
     // Populated by Scribe_References.Look on load (IExposable lifecycle); null when the pawn
@@ -16,5 +17,6 @@ internal class PawnLoadout : IExposable
         Scribe_References.Look(ref Pawn, nameof(Pawn));
         Scribe_Values.Look(ref LoadoutId, nameof(LoadoutId));
         Scribe_Values.Look(ref Automatic, nameof(Automatic));
+        Scribe_Values.Look(ref HasExplicitSelection, nameof(HasExplicitSelection));
     }
 }

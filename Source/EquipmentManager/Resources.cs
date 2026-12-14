@@ -9,6 +9,15 @@ internal static class Resources
     {
         internal static readonly string Add = $"EquipmentManager.{nameof(Add)}".Translate();
 
+        internal static class Settings
+        {
+            internal static string Category => "EquipmentManager.Settings.Category".Translate();
+            internal static string ManageColonySlaves => "EquipmentManager.Settings.ManageColonySlaves".Translate();
+
+            internal static string ManageColonySlavesTooltip =>
+                "EquipmentManager.Settings.ManageColonySlavesTooltip".Translate();
+        }
+
         internal static class Loadouts
         {
             internal static readonly string AddLoadout = $"EquipmentManager.Loadouts.{nameof(AddLoadout)}".Translate();
@@ -37,6 +46,9 @@ internal static class Resources
 
             internal static readonly string DropUnassignedWeaponsTooltip =
                 $"EquipmentManager.Loadouts.{nameof(DropUnassignedWeaponsTooltip)}".Translate();
+
+            internal static readonly string SlaveWorkPriorityTooltip =
+                $"EquipmentManager.Loadouts.{nameof(SlaveWorkPriorityTooltip)}".Translate();
 
             internal static readonly string ImportData = $"EquipmentManager.Loadouts.{nameof(ImportData)}".Translate();
 
@@ -135,6 +147,9 @@ internal static class Resources
 
                 internal static readonly string Slasher =
                     $"EquipmentManager.Loadouts.Default.{nameof(Slasher)}".Translate();
+
+                internal static readonly string SlaveWorkTools =
+                    $"EquipmentManager.Loadouts.Default.{nameof(SlaveWorkTools)}".Translate();
 
                 internal static readonly string Sniper =
                     $"EquipmentManager.Loadouts.Default.{nameof(Sniper)}".Translate();

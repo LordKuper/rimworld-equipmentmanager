@@ -96,9 +96,11 @@ internal class ManageLoadoutsDialog : Window
         }
         if (Widgets.ButtonText(
                 new Rect(rect.x + (buttonWidth + UiHelpers.ButtonGap) * 3, rect.y, buttonWidth, UiHelpers.ButtonHeight),
-                Resources.Strings.Loadouts.DeleteLoadout))
+                Resources.Strings.Loadouts.DeleteLoadout,
+                active: EquipmentManager.GetLoadouts().Any(loadout => !EquipmentManager.IsSlaveWorkLoadout(loadout))))
         {
-            Find.WindowStack.Add(new FloatMenu(EquipmentManager.GetLoadouts().Select(loadout =>
+            Find.WindowStack.Add(new FloatMenu(EquipmentManager.GetLoadouts()
+                .Where(loadout => !EquipmentManager.IsSlaveWorkLoadout(loadout)).Select(loadout =>
                 new FloatMenuOption(loadout.Label, () =>
                 {
                     EquipmentManager.DeleteLoadout(loadout);
@@ -128,7 +130,9 @@ internal class ManageLoadoutsDialog : Window
         Text.Anchor = anchor;
         var priorityRect = UiHelpers.DoLabeledRect(
             new Rect(rect.x, labelRect.yMax + UiHelpers.ElementGap, rect.width, UiHelpers.ListRowHeight),
-            Resources.Strings.Loadouts.PriorityLabel, Resources.Strings.Loadouts.PriorityTooltip);
+            Resources.Strings.Loadouts.PriorityLabel,
+            EquipmentManager.IsSlaveWorkLoadout(SelectedLoadout!) ? Resources.Strings.Loadouts.SlaveWorkPriorityTooltip :
+            Resources.Strings.Loadouts.PriorityTooltip);
         var priorityFloat = (float)SelectedLoadout!.Priority;
         Widgets.HorizontalSlider(priorityRect, ref priorityFloat, new FloatRange(0, 10), $"{priorityFloat:N0}", 1f);
         SelectedLoadout!.Priority = (int)priorityFloat;

@@ -12,7 +12,7 @@ internal class PawnCache(Pawn pawn) : TimedCache(6f, true)
     public readonly Dictionary<Thing, int> AssignedAmmo = new();
     public readonly Dictionary<Thing, string> AssignedWeapons = new();
 
-    // Null when the pawn is on auto-loadout (no manual assignment).
+    // Cleared before each automatic selection pass.
     public Loadout? AssignedLoadout;
     public bool AutoLoadout;
     public bool ShouldUpdateEquipment;
@@ -45,7 +45,7 @@ internal class PawnCache(Pawn pawn) : TimedCache(6f, true)
         ShouldUpdateEquipment = capable && base.Update(time);
         if (!ShouldUpdateEquipment) { return false; }
         AvailableLoadouts.Clear();
-        foreach (var loadout in EquipmentManager.GetLoadouts())
+        foreach (var loadout in EquipmentManager.GetAutomaticLoadouts())
         {
             if (loadout.IsAvailable(Pawn)) { AvailableLoadouts.Add(loadout, loadout.GetScore(Pawn)); }
         }
