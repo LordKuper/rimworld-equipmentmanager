@@ -122,9 +122,10 @@ internal partial class EquipmentManagerGameComponent
     {
         var loadout = GetLoadout(selection.LoadoutId);
         if (loadout == null || !selection.Automatic) { return loadout; }
-        return loadout.Priority > 0 && selection.Pawn is { } pawn && loadout.MatchesPawnCategory(pawn.IsSlaveOfColony)
-            ? loadout
-            : null;
+        if (loadout.Priority <= 0 || selection.Pawn is not { } pawn) { return null; }
+        var isSlave = pawn.IsSlave;
+        if (isSlave && !IsEligibleColonySlave(pawn)) { return null; }
+        return loadout.MatchesPawnCategory(isSlave) ? loadout : null;
     }
 
     public IEnumerable<Loadout> GetLoadouts()
@@ -165,9 +166,14 @@ internal partial class EquipmentManagerGameComponent
     internal static IEnumerable<Pawn> GetEligibleColonySlaves(Map map)
     {
         return ModsConfig.IdeologyActive && map.IsPlayerHome
-            ? map.mapPawns.SlavesOfColonySpawned.Where(pawn => pawn.IsSlaveOfColony &&
-                pawn.IsColonistPlayerControlled && !pawn.HasExtraHomeFaction() && !pawn.HasExtraMiniFaction())
+            ? map.mapPawns.SlavesOfColonySpawned.Where(IsEligibleColonySlave)
             : Enumerable.Empty<Pawn>();
+    }
+
+    private static bool IsEligibleColonySlave(Pawn pawn)
+    {
+        return pawn.Map?.IsPlayerHome == true && ModsConfig.IdeologyActive && pawn.IsSlaveOfColony &&
+               pawn.IsColonistPlayerControlled && !pawn.HasExtraHomeFaction() && !pawn.HasExtraMiniFaction();
     }
 
     public PawnLoadout GetPawnLoadout(Pawn pawn)
