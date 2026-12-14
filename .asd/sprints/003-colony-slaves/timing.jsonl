@@ -59,3 +59,5 @@
 {"op":"open","id":"suite loadout isolation gate#1","kind":"suite","parent":"impl-test isolation tester#1","start":"2026-12-14T14:04:31.703Z","attrs":{"scope":"full"}}
 {"op":"close","id":"suite loadout isolation gate#1","kind":"suite","parent":"impl-test isolation tester#1","start":"2026-12-14T14:04:31.703Z","end":"2026-12-14T14:04:48.142Z","outcome":"done","attrs":{"scope":"full"}}
 {"op":"close","id":"impl-test isolation tester#1","kind":"dispatch","parent":"impl-test#1","start":"2026-12-14T13:59:46.170Z","end":"2026-12-14T14:07:34.301Z","outcome":"done","attrs":{"agent":"asd-tester","tier":"standard","model":"sol"}}
+{"op":"open","id":"impl-review#1","kind":"phase","parent":null,"start":"2026-12-14T14:22:44.592Z","attrs":{}}
+{"op":"open","id":"combined wave-1 iter-01","kind":"dispatch","parent":"impl-review#1","start":"2026-12-14T14:22:49.357Z","attrs":{"agent":"asd-reviewer-combined","tier":"standard","model":"sol"}}
