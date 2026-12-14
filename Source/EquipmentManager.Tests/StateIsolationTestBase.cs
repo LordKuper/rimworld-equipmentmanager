@@ -31,7 +31,8 @@ public abstract class StateIsolationTestBase
     ];
 
     private readonly Dictionary<Type, object?> _snapshot = new();
-    private LoadSaveMode _scribeMode;
+    /// <summary>Keeps Verse type resolution out of the field layout during NUnit discovery.</summary>
+    private int _scribeMode;
     private XmlNode? _scribeXmlParent;
     private string? _scribePath;
 
@@ -45,7 +46,7 @@ public abstract class StateIsolationTestBase
     {
         Scribe.loader.curXmlParent = _scribeXmlParent;
         Scribe.loader.curPathRelToParent = _scribePath;
-        Scribe.mode = _scribeMode;
+        Scribe.mode = (LoadSaveMode)_scribeMode;
         foreach (var type in CachingTypes)
         {
             var field = type.GetField(EquipmentManagerFieldName, BindingFlags.Static | BindingFlags.NonPublic);
@@ -68,7 +69,7 @@ public abstract class StateIsolationTestBase
     [SetUp]
     public void SnapshotState()
     {
-        _scribeMode = Scribe.mode;
+        _scribeMode = (int)Scribe.mode;
         _scribeXmlParent = Scribe.loader.curXmlParent;
         _scribePath = Scribe.loader.curPathRelToParent;
         _snapshot.Clear();
