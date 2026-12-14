@@ -22,3 +22,4 @@ responsibility:
 - 2026-12-14 — route impl-test entry 1: standard, dispatch HEAD 09444a1.
 - 2026-12-14 — route impl-test entry 1 author: standard, dispatch HEAD 70e2d52.
 - 2026-12-14 — user revised the feature: replace the global option and protected default with an editable per-loadout pawn-category filter; ordinary loadouts default to free colonists, the normal deletable `Slave` default targets slaves with priority 5, slaves use normal Auto, and priority 0 disables automatic selection. This supersedes the earlier approach and associated verification; updated sprint.md and plan.md capture the revised scope.
+- 2026-12-14 — impl-test: impacted set green (28 passed, 6 skipped), user reported all manual checks pass

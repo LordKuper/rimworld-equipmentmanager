@@ -12,7 +12,7 @@ responsibility:
 | Entry | HEAD analysed | Scope |
 |---|---|---|
 | 1 | a0e7e42098118818d49d2a244e7c7f1070675fc5 | full change surface |
-| 2 | | delta since entry 1 |
+| 2 | 4cfc8a15 | delta since entry 1 |
 
 Entry 1 evidence is superseded by the amended per-loadout design. See [entry 1](test-plan.entry-01.md) for the historical checks.
 
@@ -55,6 +55,7 @@ Entry 1 evidence is superseded by the amended per-loadout design. See [entry 1](
 - Result: pass — 28 passed, 0 failed, 6 existing skips, exit 0.
 - Lint / build: pass — implementation verification on the same production revision used Release build, dotnet format and JetBrains inspection, with 0 warnings and 0 errors.
 - HEAD: bb366fdca07c0daac04246e28cd885f837345f06
+- Line delta: tests +0/−0 (net 0); other +473/−136 (net 337)
 
 ## Defects
 
