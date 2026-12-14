@@ -1,7 +1,7 @@
 {
   "sprint_id": "003-colony-slaves",
   "branch": "sprint/003-colony-slaves",
-  "phase": "scope",
+  "phase": "impl-test",
   "workflow": "lite",
   "documents": { "audit": true, "prd": true, "ux_spec": false, "design_system": false, "adr": true, "c4": false },
   "mockup_format": "none",
@@ -9,9 +9,14 @@
   "user_gates": "adaptive",
   "gate_decisions": [
     { "gate": "workflow", "decision": "lite", "decision_actor": "user", "reason": "explicit selection", "evidence": "user selection", "artifact_revision": "scope seed" },
-    { "gate": "asd update", "decision": "update to 14.14.2", "decision_actor": "user", "reason": "explicit selection", "evidence": "user selection", "artifact_revision": "scope seed" }
+    { "gate": "asd update", "decision": "update to 14.14.2", "decision_actor": "user", "reason": "explicit selection", "evidence": "user selection", "artifact_revision": "scope seed" },
+    { "gate": "approach choice", "decision": "global switch and protected editable work-tool loadout", "decision_actor": "user", "reason": "explicit selection and refinements", "evidence": "research.md", "artifact_revision": "working tree" },
+    { "gate": "scope", "decision": "accepted AC-1–AC-7; defer P-1–P-5", "decision_actor": "user", "reason": "explicit approval", "evidence": "sprint.md; retro-backlog.md", "artifact_revision": "working tree" },
+    { "gate": "audit", "decision": "advance", "decision_actor": "orchestrator", "reason": "adaptive: accepted scope and bounded audit", "evidence": "audit.md", "artifact_revision": "working tree" },
+    { "gate": "plan", "decision": "accepted", "decision_actor": "orchestrator", "reason": "adaptive: accepted scope and verified baseline", "evidence": "plan.md; Release build 0 warnings, 0 errors", "artifact_revision": "working tree" },
+    { "gate": "impl assessment", "decision": "advance", "decision_actor": "orchestrator", "reason": "adaptive: plan complete and checks green", "evidence": "8cd1a20; 35128ab; Release build, format, JetBrains inspection", "artifact_revision": "8cd1a20" }
   ],
-  "task_routing": {},
+  "task_routing": { "Task 1": { "execution": "agent", "tier": "escalated", "reason": "risk:migration", "raise_effort": false, "resolved_model": "gpt-6.2-sol" }, "Task 2": { "execution": "agent", "tier": "standard", "reason": "normal", "raise_effort": false, "resolved_model": "gpt-6.2-sol" } },
   "skipped_phases": [],
   "reviews": {
     "design": { "iteration": 0, "verdicts": {}, "latched": {} },

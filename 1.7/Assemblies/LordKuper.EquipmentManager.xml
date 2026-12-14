@@ -37,6 +37,12 @@
             <summary>Initializes the mod: patches with Harmony and detects compatible mods.</summary>
             <param name="content">The mod content pack provided by RimWorld.</param>
         </member>
+        <member name="M:LordKuper.EquipmentManager.EquipmentManagerMod.DoSettingsWindowContents(UnityEngine.Rect)">
+            <inheritdoc />
+        </member>
+        <member name="M:LordKuper.EquipmentManager.EquipmentManagerMod.SettingsCategory">
+            <inheritdoc />
+        </member>
         <member name="M:LordKuper.EquipmentManager.ItemRule.GetDefaultStatWeights">
             <summary>
                 Returns the base set of default stat weights applied to all item rules.
