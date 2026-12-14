@@ -13,7 +13,7 @@ responsibility:
 |---|---|---|
 | 1 | a0e7e42098118818d49d2a244e7c7f1070675fc5 | full change surface |
 | 2 | 4cfc8a15 | delta since entry 1 |
-| 3 | | delta since entry 2 |
+| 3 | 1911038f | delta since entry 2 |
 
 Entry 1 evidence is superseded by the amended per-loadout design. See [entry 1](test-plan.entry-01.md) for the historical checks and [entry 2](test-plan.entry-02.md) for the per-loadout and review-fix regression proofs.
 
@@ -42,7 +42,7 @@ Entry 1 evidence is superseded by the amended per-loadout design. See [entry 1](
 - Result: pass — 29 passed, 0 failed, 6 existing skips, exit 0.
 - Lint / build: pass — `dotnet format Source/EquipmentManager.slnx --verify-no-changes` and `dotnet build Source/EquipmentManager.slnx -c Release -p:OutputPath=obj/asd-release-output/`; build reported 0 warnings and 0 errors.
 - HEAD: e7ac69703b47a394253b5188efcafd892a51a3af
-- Line delta: tests +0/−0 (net 0); other +473/−136 (net 337)
+- Line delta: tests +0/−0 (net 0); other +512/−136 (net 376)
 
 ## Defects
 
