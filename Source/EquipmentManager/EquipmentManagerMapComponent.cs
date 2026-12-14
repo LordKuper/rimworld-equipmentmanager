@@ -20,7 +20,6 @@ internal class EquipmentManagerMapComponent(Map map) : MapComponent(map)
     private readonly Dictionary<Pawn, PawnCache> _pawnCache = [];
     private EquipmentManagerGameComponent? _equipmentManager;
     private bool _hasUpdateTime;
-    private bool _managedColonySlaves;
     private RimWorldTime _updateTime;
 
     private EquipmentManagerGameComponent EquipmentManager =>
@@ -261,12 +260,9 @@ internal class EquipmentManagerMapComponent(Map map) : MapComponent(map)
         if (Find.TickManager.CurTimeSpeed == TimeSpeed.Paused || Find.TickManager.TicksGame % 60 != 0) { return; }
         var mapTime = RimWorldTime.GetMapTime(map);
         var hoursPassed = _hasUpdateTime ? mapTime - _updateTime : float.MaxValue;
-        var manageColonySlaves = EquipmentManagerMod.ManageColonySlaves;
-        if (hoursPassed < 6f && _managedColonySlaves == manageColonySlaves) { return; }
-        if (_managedColonySlaves != manageColonySlaves) { _pawnCache.Clear(); }
+        if (hoursPassed < 6f) { return; }
         _updateTime = mapTime;
         _hasUpdateTime = true;
-        _managedColonySlaves = manageColonySlaves;
         EquipmentManager.LogMessage(
             $"Updating equipment at year={_updateTime.Year}, day={_updateTime.Day}, hour={_updateTime.Hour:N1} ====================");
         EquipmentManager.PruneDestroyedThingCaches();
@@ -376,7 +372,7 @@ internal class EquipmentManagerMapComponent(Map map) : MapComponent(map)
 
     private void UpdateLoadouts()
     {
-        foreach (var loadout in EquipmentManager.GetAutomaticLoadouts().Where(loadout => loadout.Priority > 0)
+        foreach (var loadout in EquipmentManager.GetLoadouts().Where(loadout => loadout.Priority > 0)
                      .OrderByDescending(loadout => loadout.PassionLimits.Count + loadout.PawnCapacityLimits.Count +
                          loadout.PawnCapacityWeights.Count + loadout.PawnTraits.Count +
                          loadout.PawnWorkCapacities.Count + loadout.SkillLimits.Count + loadout.SkillWeights.Count +
@@ -403,7 +399,7 @@ internal class EquipmentManagerMapComponent(Map map) : MapComponent(map)
         }
         foreach (var pawn in _pawnCache.Values)
         {
-            if (pawn.AutoLoadout && pawn.AssignedLoadout != null)
+            if (pawn.AutoLoadout && pawn.ShouldUpdateEquipment)
             {
                 EquipmentManager.RememberAutomaticLoadout(pawn.Pawn, pawn.AssignedLoadout);
             }
@@ -517,7 +513,7 @@ internal class EquipmentManagerMapComponent(Map map) : MapComponent(map)
         _allPawns.Clear();
         _allPawns.AddRange(map.mapPawns.FreeColonistsSpawned.Where(pawn =>
             pawn.Faction == Faction.OfPlayer && !pawn.HasExtraHomeFaction() && !pawn.HasExtraMiniFaction() &&
-            pawn.GuestStatus == null));
+            pawn.GuestStatus == null && !pawn.IsSlave));
         _allPawns.AddRange(EquipmentManagerGameComponent.GetEligibleColonySlaves(map));
         foreach (var pawn in _pawnCache.Keys.Where(p => !_allPawns.Contains(p)).ToList())
         {

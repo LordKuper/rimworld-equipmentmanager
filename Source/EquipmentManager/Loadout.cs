@@ -19,6 +19,13 @@ internal class Loadout : IExposable
         MeleeWeapon
     }
 
+    public enum PawnCategoryFilter
+    {
+        FreeColonists,
+        ColonySlaves,
+        Both
+    }
+
     public static readonly IEnumerable<Loadout> DefaultLoadouts =
     [
         new(1)
@@ -114,7 +121,7 @@ internal class Loadout : IExposable
     private PrimaryWeaponType _primaryRuleType = PrimaryWeaponType.None;
     private List<int>? _rangedSidearmRules = [];
     private List<Pawn>? _scoreContextPawns = [];
-    private bool _scoreContextIncludesColonySlaves;
+    private PawnCategoryFilter _scoreContextPawnCategories;
     private int _scoreContextTick = -1;
     private List<PawnSkillLimit>? _skillLimits = [];
     private List<SkillWeight>? _skillWeights = [];
@@ -125,6 +132,7 @@ internal class Loadout : IExposable
     // Populated by Scribe on load (IExposable lifecycle); = null! asserts the field is always
     // set before any read, consistent with the RimWorld load contract.
     public string Label = null!;
+    public PawnCategoryFilter PawnCategories = PawnCategoryFilter.FreeColonists;
     public int? PrimaryMeleeWeaponRuleId;
     public int? PrimaryRangedWeaponRuleId;
     public int Priority;
@@ -168,11 +176,6 @@ internal class Loadout : IExposable
     }
 
     public int Id => _id;
-
-    internal void ReassignImportedId(int id)
-    {
-        _id = id;
-    }
 
     public List<int> MeleeSidearmRules
     {
@@ -305,6 +308,7 @@ internal class Loadout : IExposable
         Scribe_Values.Look(ref label, nameof(Label));
         Label = label ?? Label;
         Scribe_Values.Look(ref Priority, nameof(Priority));
+        Scribe_Values.Look(ref PawnCategories, nameof(PawnCategories));
         Scribe_Values.Look(ref _primaryRuleType, nameof(PrimaryRuleType));
         Scribe_Values.Look(ref PrimaryRangedWeaponRuleId, nameof(PrimaryRangedWeaponRuleId));
         Scribe_Values.Look(ref PrimaryMeleeWeaponRuleId, nameof(PrimaryMeleeWeaponRuleId));
@@ -326,11 +330,10 @@ internal class Loadout : IExposable
     private void EnsureScoreContext()
     {
         var tick = Find.TickManager.TicksGame;
-        var includeColonySlaves = EquipmentManagerMod.ManageColonySlaves;
-        if (_scoreContextTick == tick && _scoreContextIncludesColonySlaves == includeColonySlaves) { return; }
+        if (_scoreContextTick == tick && _scoreContextPawnCategories == PawnCategories) { return; }
         _scoreContextTick = tick;
-        _scoreContextIncludesColonySlaves = includeColonySlaves;
-        _scoreContextPawns = GetLoadoutPawns().ToList();
+        _scoreContextPawnCategories = PawnCategories;
+        _scoreContextPawns = GetLoadoutPawns().Where(pawn => MatchesPawnCategory(pawn.IsSlaveOfColony)).ToList();
         _scoreStatRanges.Clear();
         // _statWeights/_skillWeights/_pawnCapacityWeights are guaranteed non-null here:
         // EnsureScoreContext() is only called from GetScore(), which calls Initialize() first.
@@ -367,10 +370,10 @@ internal class Loadout : IExposable
 
     private static IEnumerable<Pawn> GetLoadoutPawns()
     {
-        var colonists = PawnsFinder.AllMaps_FreeColonistsSpawned;
-        if (!EquipmentManagerMod.ManageColonySlaves) { return colonists; }
-        return colonists.Where(pawn => !pawn.IsSlave)
-            .Concat(Find.Maps.SelectMany(EquipmentManagerGameComponent.GetEligibleColonySlaves));
+        var colonists = PawnsFinder.AllMaps_FreeColonistsSpawned.Where(pawn => !pawn.IsSlave);
+        return ModsConfig.IdeologyActive
+            ? colonists.Concat(Find.Maps.SelectMany(EquipmentManagerGameComponent.GetEligibleColonySlaves))
+            : colonists;
     }
 
     public float GetScore(Pawn pawn)
@@ -421,6 +424,7 @@ internal class Loadout : IExposable
 
     public bool IsAvailable(Pawn pawn)
     {
+        if (!MatchesPawnCategory(pawn.IsSlaveOfColony)) { return false; }
         Initialize();
         if (ModsConfig.IdeologyActive && pawn.Ideo != null)
         {
@@ -483,6 +487,16 @@ internal class Loadout : IExposable
                 (skillLimit.MaxValue != null && skillValue > skillLimit.MaxValue)) { return false; }
         }
         return true;
+    }
+
+    internal bool MatchesPawnCategory(bool isColonySlave)
+    {
+        return PawnCategories switch
+        {
+            PawnCategoryFilter.ColonySlaves => isColonySlave,
+            PawnCategoryFilter.Both => true,
+            _ => !isColonySlave
+        };
     }
 
     internal void NormalizeLegacyCustomStatDefNames()

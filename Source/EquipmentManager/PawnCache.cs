@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using LordKuper.Common;
 using LordKuper.Common.Cache;
 using RimWorld;
@@ -12,7 +13,7 @@ internal class PawnCache(Pawn pawn) : TimedCache(6f, true)
     public readonly Dictionary<Thing, int> AssignedAmmo = new();
     public readonly Dictionary<Thing, string> AssignedWeapons = new();
 
-    // Cleared before each automatic selection pass.
+    // Null when the pawn is on auto-loadout (no manual assignment).
     public Loadout? AssignedLoadout;
     public bool AutoLoadout;
     public bool ShouldUpdateEquipment;
@@ -43,9 +44,9 @@ internal class PawnCache(Pawn pawn) : TimedCache(6f, true)
         AutoLoadout = pawnLoadout.Automatic;
         AssignedLoadout = AutoLoadout ? null : EquipmentManager.GetLoadout(pawnLoadout.LoadoutId);
         ShouldUpdateEquipment = capable && base.Update(time);
-        if (!ShouldUpdateEquipment) { return false; }
         AvailableLoadouts.Clear();
-        foreach (var loadout in EquipmentManager.GetAutomaticLoadouts())
+        if (!ShouldUpdateEquipment) { return false; }
+        foreach (var loadout in EquipmentManager.GetLoadouts().Where(loadout => loadout.Priority > 0))
         {
             if (loadout.IsAvailable(Pawn)) { AvailableLoadouts.Add(loadout, loadout.GetScore(Pawn)); }
         }

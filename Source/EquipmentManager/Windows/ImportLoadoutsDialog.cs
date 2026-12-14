@@ -138,34 +138,25 @@ internal class ImportLoadoutsDialog : Window
     {
         Find.WindowStack.WindowOfType<ManageWeaponRulesDialog>()?.Close();
         Find.WindowStack.WindowOfType<ManageLoadoutsDialog>()?.Close();
-        var existingLoadouts = EquipmentManager.GetLoadouts().ToList();
-        var slaveWorkLoadout = existingLoadouts.FirstOrDefault(EquipmentManager.IsSlaveWorkLoadout);
-        foreach (var loadout in existingLoadouts) { EquipmentManager.DeleteLoadout(loadout); }
+        foreach (var loadout in EquipmentManager.GetLoadouts().ToList()) { EquipmentManager.DeleteLoadout(loadout); }
         foreach (var rule in EquipmentManager.GetMeleeWeaponRules().ToList())
         {
-            if (slaveWorkLoadout?.PrimaryMeleeWeaponRuleId == rule.Id ||
-                slaveWorkLoadout?.MeleeSidearmRules.Contains(rule.Id) == true) { continue; }
             EquipmentManager.DeleteMeleeWeaponRule(rule);
         }
         foreach (var rule in _meleeWeaponRules) { EquipmentManager.AddMeleeWeaponRule(rule); }
         foreach (var rule in EquipmentManager.GetRangedWeaponRules().ToList())
         {
-            if (slaveWorkLoadout?.PrimaryRangedWeaponRuleId == rule.Id ||
-                slaveWorkLoadout?.RangedSidearmRules.Contains(rule.Id) == true) { continue; }
             EquipmentManager.DeleteRangedWeaponRule(rule);
         }
         foreach (var rule in _rangedWeaponRules) { EquipmentManager.AddRangedWeaponRule(rule); }
-        foreach (var rule in EquipmentManager.GetToolRules().ToList())
-        {
-            if (slaveWorkLoadout?.ToolRuleId != rule.Id) { EquipmentManager.DeleteToolRule(rule); }
-        }
+        foreach (var rule in EquipmentManager.GetToolRules().ToList()) { EquipmentManager.DeleteToolRule(rule); }
         foreach (var rule in _toolRules) { EquipmentManager.AddToolRule(rule); }
         foreach (var rule in EquipmentManager.GetWorkTypeRules().ToList())
         {
             EquipmentManager.DeleteWorkTypeRule(rule);
         }
         foreach (var rule in _workTypeRules) { EquipmentManager.AddWorkTypeRule(rule); }
-        EquipmentManager.ImportLoadouts(_loadouts);
+        foreach (var loadout in _loadouts) { EquipmentManager.AddLoadout(loadout); }
     }
 
     private void LoadSavedGames()
@@ -247,6 +238,7 @@ internal class ImportLoadoutsDialog : Window
         var id = 0;
         var label = string.Empty;
         var priority = 0;
+        var pawnCategories = Loadout.PawnCategoryFilter.FreeColonists;
         var primaryRuleType = Loadout.PrimaryWeaponType.None;
         int? primaryRangedWeaponRuleId = null;
         int? primaryMeleeWeaponRuleId = null;
@@ -255,7 +247,7 @@ internal class ImportLoadoutsDialog : Window
         int? toolRuleId = null;
         var pawnTraits = new Dictionary<string, bool>();
         var pawnWorkCapacities = new Dictionary<string, bool>();
-        var dropUnassignedWeapons = true;
+        var dropUnassignedWeapons = false;
         var passionLimits = new List<PassionLimit>();
         var pawnCapacityLimits = new List<PawnCapacityLimit>();
         var pawnCapacityWeights = new List<PawnCapacityWeight>();
@@ -280,6 +272,10 @@ internal class ImportLoadoutsDialog : Window
                     break;
                 case "Priority":
                     priority = xmlReader.ReadElementContentAsInt();
+                    break;
+                case nameof(Loadout.PawnCategories):
+                    if (Enum.TryParse<Loadout.PawnCategoryFilter>(xmlReader.ReadElementContentAsString(),
+                            out var category) && Enum.IsDefined(category)) { pawnCategories = category; }
                     break;
                 case "PrimaryRuleType":
                     _ = Enum.TryParse(xmlReader.ReadElementContentAsString(), out primaryRuleType);
@@ -402,7 +398,10 @@ internal class ImportLoadoutsDialog : Window
         _loadouts.Add(new Loadout(id, label, priority, primaryRuleType, primaryRangedWeaponRuleId,
             primaryMeleeWeaponRuleId, rangedSidearmRules, meleeSidearmRules, toolRuleId, pawnTraits, pawnWorkCapacities,
             dropUnassignedWeapons, passionLimits, pawnCapacityLimits, pawnCapacityWeights, skillLimits, skillWeights,
-            statLimits, statWeights));
+            statLimits, statWeights)
+        {
+            PawnCategories = pawnCategories
+        });
     }
 
     private void ReadLoadoutsData(string savedGameFile, XmlReader xmlReader)
