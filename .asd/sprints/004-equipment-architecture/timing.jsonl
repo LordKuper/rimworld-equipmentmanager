@@ -150,3 +150,53 @@
 {"op":"close","id":"asd-tester entry 1 import close-repair#1","kind":"dispatch","parent":"impl-test#1","start":"2026-12-24T16:52:31.612Z","end":"2026-12-24T16:53:35.062Z","outcome":"continued","attrs":{"agent":"asd-tester","tier":"standard","model":"sol","context_bytes":55528}}
 {"op":"close","id":"Packaged 1.7.2.0 Steam matrix","kind":"suite","parent":"impl-test#1","start":"2026-12-24T16:37:53.034Z","end":"2026-12-24T16:53:35.062Z","outcome":"continued","attrs":{"scope":"named"}}
 {"op":"close","id":"impl-test#1","kind":"phase","parent":null,"start":"2026-12-24T16:24:22.865Z","end":"2026-12-24T16:53:35.062Z","outcome":"continued","attrs":{}}
+{"op":"open","id":"impl#3","kind":"phase","parent":null,"start":"2026-12-24T16:53:39.403Z","attrs":{"mode":"test-fix"}}
+{"op":"open","id":"asd-dev D-1#1","kind":"dispatch","parent":"impl#3","start":"2026-12-24T16:53:43.474Z","attrs":{"agent":"asd-dev","tier":"standard","model":"sol","context_bytes":50491}}
+{"op":"open","id":"asd-tester D-1 regression#1","kind":"dispatch","parent":"impl#3","start":"2026-12-24T16:54:03.082Z","attrs":{"agent":"asd-tester","tier":"standard","model":"sol","context_bytes":55528}}
+{"op":"open","id":"suite D-1#1","kind":"suite","parent":"asd-tester D-1 regression#1","start":"2026-12-24T16:55:01.727Z","attrs":{"scope":"named"}}
+{"op":"close","id":"suite D-1#1","kind":"suite","parent":"asd-tester D-1 regression#1","start":"2026-12-24T16:55:01.727Z","end":"2026-12-24T16:55:04.586Z","outcome":"done","attrs":{"scope":"named"}}
+{"op":"open","id":"suite D-1#2","kind":"suite","parent":"asd-tester D-1 regression#1","start":"2026-12-24T16:55:36.497Z","attrs":{"scope":"named"}}
+{"op":"close","id":"suite D-1#2","kind":"suite","parent":"asd-tester D-1 regression#1","start":"2026-12-24T16:55:36.497Z","end":"2026-12-24T16:55:38.851Z","outcome":"done","attrs":{"scope":"named"}}
+{"op":"open","id":"suite D-1#3","kind":"suite","parent":"asd-tester D-1 regression#1","start":"2026-12-24T16:56:26.581Z","attrs":{"scope":"named"}}
+{"op":"close","id":"suite D-1#3","kind":"suite","parent":"asd-tester D-1 regression#1","start":"2026-12-24T16:56:26.581Z","end":"2026-12-24T16:56:29.418Z","outcome":"done","attrs":{"scope":"named"}}
+{"op":"open","id":"suite D-1#4","kind":"suite","parent":"asd-tester D-1 regression#1","start":"2026-12-24T16:57:08.750Z","attrs":{"scope":"full"}}
+{"op":"close","id":"suite D-1#4","kind":"suite","parent":"asd-tester D-1 regression#1","start":"2026-12-24T16:57:08.750Z","end":"2026-12-24T16:57:11.341Z","outcome":"done","attrs":{"scope":"full"}}
+{"op":"open","id":"suite D-1#5","kind":"suite","parent":"asd-tester D-1 regression#1","start":"2026-12-24T16:58:50.767Z","attrs":{"scope":"full"}}
+{"op":"close","id":"suite D-1#5","kind":"suite","parent":"asd-tester D-1 regression#1","start":"2026-12-24T16:58:50.767Z","end":"2026-12-24T16:58:53.150Z","outcome":"done","attrs":{"scope":"full"}}
+{"op":"close","id":"asd-dev D-1#1","kind":"dispatch","parent":"impl#3","start":"2026-12-24T16:53:43.474Z","end":"2026-12-24T16:59:22.032Z","outcome":"done","attrs":{"agent":"asd-dev","tier":"standard","model":"sol","context_bytes":50491}}
+{"op":"close","id":"asd-tester D-1 regression#1","kind":"dispatch","parent":"impl#3","start":"2026-12-24T16:54:03.082Z","end":"2026-12-24T16:59:22.032Z","outcome":"done","attrs":{"agent":"asd-tester","tier":"standard","model":"sol","context_bytes":55528}}
+{"op":"close","id":"impl#3","kind":"phase","parent":null,"start":"2026-12-24T16:53:39.403Z","end":"2026-12-24T16:59:22.032Z","outcome":"done","attrs":{"mode":"test-fix"}}
+{"op":"open","id":"impl-test#2","kind":"phase","parent":null,"start":"2026-12-24T16:59:22.253Z","attrs":{"entry":"2"}}
+{"op":"open","id":"Packaged 1.7.2.0 fixed Steam matrix","kind":"suite","parent":"impl-test#2","start":"2026-12-24T16:59:22.417Z","attrs":{"scope":"named"}}
+{"op":"open","id":"asd-tester entry2 strategy and suite#1","kind":"dispatch","parent":"impl-test#2","start":"2026-12-24T16:59:22.477Z","attrs":{"agent":"asd-tester","tier":"standard","model":"sol","context_bytes":55528}}
+{"op":"open","id":"suite impl-test#8","kind":"suite","parent":"asd-tester entry2 strategy and suite#1","start":"2026-12-24T16:59:52.000Z","attrs":{"scope":"full"}}
+{"op":"close","id":"suite impl-test#8","kind":"suite","parent":"asd-tester entry2 strategy and suite#1","start":"2026-12-24T16:59:52.000Z","end":"2026-12-24T16:59:54.414Z","outcome":"done","attrs":{"scope":"full"}}
+{"op":"open","id":"suite impl-test#9","kind":"suite","parent":"asd-tester entry2 strategy and suite#1","start":"2026-12-24T17:00:21.286Z","attrs":{"scope":"named"}}
+{"op":"close","id":"suite impl-test#9","kind":"suite","parent":"asd-tester entry2 strategy and suite#1","start":"2026-12-24T17:00:21.286Z","end":"2026-12-24T17:00:23.760Z","outcome":"done","attrs":{"scope":"named"}}
+{"op":"open","id":"asd-tester lifecycle qualification#1","kind":"dispatch","parent":"impl-test#2","start":"2026-12-24T17:00:35.611Z","attrs":{"agent":"asd-tester","tier":"standard","model":"sol","context_bytes":55528}}
+{"op":"close","id":"asd-tester entry2 strategy and suite#1","kind":"dispatch","parent":"impl-test#2","start":"2026-12-24T16:59:22.477Z","end":"2026-12-24T17:04:22.830Z","outcome":"done","attrs":{"agent":"asd-tester","tier":"standard","model":"sol","context_bytes":55528}}
+{"op":"close","id":"asd-tester lifecycle qualification#1","kind":"dispatch","parent":"impl-test#2","start":"2026-12-24T17:00:35.611Z","end":"2026-12-24T17:07:50.677Z","outcome":"done","attrs":{"agent":"asd-tester","tier":"standard","model":"sol","context_bytes":55528}}
+{"op":"open","id":"asd-tester entry2 early release#1","kind":"dispatch","parent":"impl-test#2","start":"2026-12-24T17:12:07.080Z","attrs":{"agent":"asd-tester","tier":"standard","model":"sol","context_bytes":55528}}
+{"op":"close","id":"asd-tester entry2 early release#1","kind":"dispatch","parent":"impl-test#2","start":"2026-12-24T17:12:07.080Z","end":"2026-12-24T17:15:01.144Z","outcome":"done","attrs":{"agent":"asd-tester","tier":"standard","model":"sol","context_bytes":55528}}
+{"op":"open","id":"asd-tester entry2 final proof#1","kind":"dispatch","parent":"impl-test#2","start":"2026-12-24T17:24:52.382Z","attrs":{"agent":"asd-tester","tier":"standard","model":"sol","context_bytes":55528}}
+{"op":"close","id":"asd-tester entry2 final proof#1","kind":"dispatch","parent":"impl-test#2","start":"2026-12-24T17:24:52.382Z","end":"2026-12-24T17:27:14.041Z","outcome":"done","attrs":{"agent":"asd-tester","tier":"standard","model":"sol","context_bytes":55528}}
+{"op":"open","id":"asd-tester entry2 attack triage#1","kind":"dispatch","parent":"impl-test#2","start":"2026-12-24T17:27:14.152Z","attrs":{"agent":"asd-tester","tier":"standard","model":"sol","context_bytes":55528}}
+{"op":"close","id":"asd-tester entry2 attack triage#1","kind":"dispatch","parent":"impl-test#2","start":"2026-12-24T17:27:14.152Z","end":"2026-12-24T17:28:23.219Z","outcome":"continued","attrs":{"agent":"asd-tester","tier":"standard","model":"sol","context_bytes":55528}}
+{"op":"close","id":"Packaged 1.7.2.0 fixed Steam matrix","kind":"suite","parent":"impl-test#2","start":"2026-12-24T16:59:22.417Z","end":"2026-12-24T17:28:23.219Z","outcome":"continued","attrs":{"scope":"named"}}
+{"op":"close","id":"impl-test#2","kind":"phase","parent":null,"start":"2026-12-24T16:59:22.253Z","end":"2026-12-24T17:28:23.219Z","outcome":"continued","attrs":{"entry":"2"}}
+{"op":"open","id":"impl#4","kind":"phase","parent":null,"start":"2026-12-24T17:28:23.510Z","attrs":{"mode":"test-fix"}}
+{"op":"open","id":"asd-dev D-2#1","kind":"dispatch","parent":"impl#4","start":"2026-12-24T17:28:23.560Z","attrs":{"agent":"asd-dev","tier":"standard","model":"sol","context_bytes":50491}}
+{"op":"close","id":"asd-dev D-2#1","kind":"dispatch","parent":"impl#4","start":"2026-12-24T17:28:23.560Z","end":"2026-12-24T17:35:41.079Z","outcome":"done","attrs":{"agent":"asd-dev","tier":"standard","model":"sol","context_bytes":50491}}
+{"op":"close","id":"impl#4","kind":"phase","parent":null,"start":"2026-12-24T17:28:23.510Z","end":"2026-12-24T17:35:41.079Z","outcome":"done","attrs":{"mode":"test-fix"}}
+{"op":"open","id":"impl-test#3","kind":"phase","parent":null,"start":"2026-12-24T17:35:41.275Z","attrs":{"entry":"3"}}
+{"op":"open","id":"Packaged 1.7.2.0 combat Steam matrix","kind":"suite","parent":"impl-test#3","start":"2026-12-24T17:35:41.416Z","attrs":{"scope":"named"}}
+{"op":"open","id":"asd-tester entry3 strategy and suite#1","kind":"dispatch","parent":"impl-test#3","start":"2026-12-24T17:35:41.466Z","attrs":{"agent":"asd-tester","tier":"standard","model":"sol","context_bytes":55528}}
+{"op":"open","id":"suite impl-test#10","kind":"suite","parent":"asd-tester entry3 strategy and suite#1","start":"2026-12-24T17:36:11.222Z","attrs":{"scope":"full"}}
+{"op":"close","id":"suite impl-test#10","kind":"suite","parent":"asd-tester entry3 strategy and suite#1","start":"2026-12-24T17:36:11.222Z","end":"2026-12-24T17:36:13.955Z","outcome":"done","attrs":{"scope":"full"}}
+{"op":"close","id":"asd-tester entry3 strategy and suite#1","kind":"dispatch","parent":"impl-test#3","start":"2026-12-24T17:35:41.466Z","end":"2026-12-24T17:38:39.266Z","outcome":"done","attrs":{"agent":"asd-tester","tier":"standard","model":"sol","context_bytes":55528}}
+{"op":"open","id":"asd-tester entry3 exact release#1","kind":"dispatch","parent":"impl-test#3","start":"2026-12-24T17:47:04.041Z","attrs":{"agent":"asd-tester","tier":"standard","model":"sol","context_bytes":55528}}
+{"op":"close","id":"asd-tester entry3 exact release#1","kind":"dispatch","parent":"impl-test#3","start":"2026-12-24T17:47:04.041Z","end":"2026-12-24T17:49:41.803Z","outcome":"done","attrs":{"agent":"asd-tester","tier":"standard","model":"sol","context_bytes":55528}}
+{"op":"open","id":"asd-tester entry3 terminal evidence#1","kind":"dispatch","parent":"impl-test#3","start":"2026-12-24T17:57:04.646Z","attrs":{"agent":"asd-tester","tier":"standard","model":"sol","context_bytes":55528}}
+{"op":"close","id":"asd-tester entry3 terminal evidence#1","kind":"dispatch","parent":"impl-test#3","start":"2026-12-24T17:57:04.646Z","end":"2026-12-24T18:00:05.097Z","outcome":"done","attrs":{"agent":"asd-tester","tier":"standard","model":"sol","context_bytes":55528}}
+{"op":"close","id":"Packaged 1.7.2.0 combat Steam matrix","kind":"suite","parent":"impl-test#3","start":"2026-12-24T17:35:41.416Z","end":"2026-12-24T18:00:05.097Z","outcome":"done","attrs":{"scope":"named"}}
+{"op":"close","id":"impl-test#3","kind":"phase","parent":null,"start":"2026-12-24T17:35:41.275Z","end":"2026-12-24T18:00:05.097Z","outcome":"done","attrs":{"entry":"3"}}
