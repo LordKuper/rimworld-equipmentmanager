@@ -59,7 +59,7 @@ Material risk: change: external weapon custody and CE ownership during handoff
 
 Paths: RoE adapter and provider binding under `Source/EquipmentManager/`, with only the management and work entry points required for the proven handoff.
 
-- [ ] Follow the proven [RoE contract](../../../docs/architecture/tech-reference/rules-of-engagement-1.7.md) to deliver exact assigned instances, preserve restrictions and custody, and keep EM work tools in inventory when idle. Restore or hand control back to RoE after work and yield to combat according to active RoE and CE ownership settings. AC-3, AC-5, AC-9, AC-10.
+- [x] Follow the proven [RoE contract](../../../docs/architecture/tech-reference/rules-of-engagement-1.7.md) to deliver exact assigned instances, preserve restrictions and custody, and keep EM work tools in inventory when idle. Restore or hand control back to RoE after work and yield to combat according to active RoE and CE ownership settings. AC-3, AC-5, AC-9, AC-10.
 - [ ] Verify EM + RoE with pinned settings and evidence for the assigned instance, queued job, slot ownership, and combat takeover. AC-5, AC-12.
 
 ### Task 5: Integrate Grab Your Tool! across all three profiles

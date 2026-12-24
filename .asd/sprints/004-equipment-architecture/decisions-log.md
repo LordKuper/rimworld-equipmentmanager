@@ -63,3 +63,5 @@ Record decisions that outlive the sprint in an existing persistent home too: the
 - 2026-12-24 — route Task 4: standard, dispatch HEAD 5557d0687f39b92d160e0bd9b89e0bd10d97d466; risk change: external weapon custody and CE ownership during handoff
 
 - 2026-12-24 — Exact Task 3 DLL `d25bc450` passed all three standalone performance repetitions with physical plant tool switches and restores. Seven standalone work and custody scenarios passed on the same DLL in Steam. The focused result closes Task 3. Other work effect groups remain in the release verification matrix.
+
+- 2026-12-24 — Task 4 source committed at `42ec140`. Early production Steam runs verified the exact RoE stock jobs, preservation of policy and off-hand, and work and draft handoff. The final candidate `5d4f46b2` passed build, formatting and inspections. Final RoE/CE runtime checks remain open.
