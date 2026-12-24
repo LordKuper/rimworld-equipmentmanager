@@ -193,6 +193,33 @@ internal class ImportLoadoutsDialog : Window
         LoadSavedGames();
     }
 
+    private void ReadComponentData(string savedGameFile, XmlReader xmlReader)
+    {
+        using var componentReader = xmlReader.ReadSubtree();
+        while (componentReader.Read())
+        {
+            if (componentReader is not { Depth: 1, NodeType: XmlNodeType.Element }) { continue; }
+            switch (componentReader.Name)
+            {
+                case "WorkTypeRules":
+                    ReadSectionData(componentReader, ReadWorkTypeRuleData);
+                    break;
+                case "ToolRules":
+                    ReadSectionData(componentReader, ReadToolRuleData);
+                    break;
+                case "MeleeWeaponRules":
+                    ReadSectionData(componentReader, ReadMeleeWeaponRuleData);
+                    break;
+                case "RangedWeaponRules":
+                    ReadSectionData(componentReader, ReadRangedWeaponRuleData);
+                    break;
+                case "Loadouts":
+                    ReadLoadoutsData(savedGameFile, componentReader);
+                    break;
+            }
+        }
+    }
+
     private static Dictionary<string, string> ReadDictionary(XmlReader xmlReader)
     {
         var result = new Dictionary<string, string>();
@@ -430,18 +457,9 @@ internal class ImportLoadoutsDialog : Window
 
     private void ReadLoadoutsData(string savedGameFile, XmlReader xmlReader)
     {
-        if (xmlReader.ReadToFollowing("Loadouts"))
+        if (xmlReader.MoveToContent() is XmlNodeType.Element && xmlReader.Name == "Loadouts")
         {
-            var node = xmlReader.ReadSubtree();
-            if (node.ReadToDescendant("li"))
-            {
-                do { ReadLoadoutData(node.ReadSubtree()); } while (node.ReadToNextSibling("li"));
-            }
-            else
-            {
-                Logger.LogError(
-                    $"Could not find any 'li' nodes inside the 'Loadouts' node in the save game file {savedGameFile}");
-            }
+            ReadSectionData(xmlReader, ReadLoadoutData);
         }
         else { Logger.LogError($"Could not find 'Loadouts' node in the save game file {savedGameFile}"); }
     }
@@ -529,24 +547,6 @@ internal class ImportLoadoutsDialog : Window
         }
         _meleeWeaponRules.Add(new MeleeWeaponRule(id, label, isProtected, statWeights, statLimits,
             whitelistedItemsDefNames, blacklistedItemsDefNames, equipMode, usableWithShields, rottable));
-    }
-
-    private void ReadMeleeWeaponRulesData(string savedGameFile, XmlReader xmlReader)
-    {
-        if (xmlReader.ReadToFollowing("MeleeWeaponRules"))
-        {
-            var node = xmlReader.ReadSubtree();
-            if (node.ReadToDescendant("li"))
-            {
-                do { ReadMeleeWeaponRuleData(node.ReadSubtree()); } while (node.ReadToNextSibling("li"));
-            }
-            else
-            {
-                Logger.LogError(
-                    $"Could not find any 'li' nodes inside the 'MeleeWeaponRules' node in the save game file {savedGameFile}");
-            }
-        }
-        else { Logger.LogError($"Could not find 'MeleeWeaponRules' node in the save game file {savedGameFile}"); }
     }
 
     private static PassionLimit ReadPassionLimitData(XmlReader xmlReader)
@@ -711,24 +711,6 @@ internal class ImportLoadoutsDialog : Window
             whitelistedItemsDefNames, blacklistedItemsDefNames, equipMode, explosive, manualCast, ammoCount));
     }
 
-    private void ReadRangedWeaponRulesData(string savedGameFile, XmlReader xmlReader)
-    {
-        if (xmlReader.ReadToFollowing("RangedWeaponRules"))
-        {
-            var node = xmlReader.ReadSubtree();
-            if (node.ReadToDescendant("li"))
-            {
-                do { ReadRangedWeaponRuleData(node.ReadSubtree()); } while (node.ReadToNextSibling("li"));
-            }
-            else
-            {
-                Logger.LogError(
-                    $"Could not find any 'li' nodes inside the 'RangedWeaponRules' node in the save game file {savedGameFile}");
-            }
-        }
-        else { Logger.LogError($"Could not find 'RangedWeaponRules' node in the save game file {savedGameFile}"); }
-    }
-
     private void ReadSaveGameData(string savedGameFile)
     {
         _loadoutsListScrollPosition = Vector2.zero;
@@ -739,7 +721,7 @@ internal class ImportLoadoutsDialog : Window
         _workTypeRules.Clear();
         try
         {
-            var xmlReader = XmlReader.Create(savedGameFile,
+            using var xmlReader = XmlReader.Create(savedGameFile,
                 new XmlReaderSettings
                 {
                     IgnoreWhitespace = true,
@@ -756,27 +738,10 @@ internal class ImportLoadoutsDialog : Window
                         {
                             do
                             {
-                                if (!xmlReader.HasAttributes || xmlReader.IsEmptyElement) { continue; }
-                                while (xmlReader.MoveToNextAttribute())
+                                if (xmlReader.GetAttribute("Class") == typeof(EquipmentManagerGameComponent).FullName)
                                 {
-                                    if (xmlReader.Name != "Class") { continue; }
-                                    if (xmlReader.Value == typeof(EquipmentManagerGameComponent).FullName)
-                                    {
-                                        _ = xmlReader.MoveToElement();
-                                        ReadWorkTypeRulesData(savedGameFile, xmlReader.ReadSubtree());
-                                        xmlReader.ReadEndElement();
-                                        ReadToolRulesData(savedGameFile, xmlReader.ReadSubtree());
-                                        xmlReader.ReadEndElement();
-                                        ReadMeleeWeaponRulesData(savedGameFile, xmlReader.ReadSubtree());
-                                        xmlReader.ReadEndElement();
-                                        ReadRangedWeaponRulesData(savedGameFile, xmlReader.ReadSubtree());
-                                        xmlReader.ReadEndElement();
-                                        ReadLoadoutsData(savedGameFile, xmlReader.ReadSubtree());
-                                        xmlReader.Close();
-                                        return;
-                                    }
-                                    _ = xmlReader.MoveToElement();
-                                    break;
+                                    ReadComponentData(savedGameFile, xmlReader);
+                                    return;
                                 }
                             } while (xmlReader.ReadToNextSibling("li"));
                         }
@@ -790,12 +755,22 @@ internal class ImportLoadoutsDialog : Window
                 else { Logger.LogError($"Could not find game data in the save game file {savedGameFile}"); }
             }
             else { Logger.LogError($"Could not find root node in the save game file {savedGameFile}"); }
-            xmlReader.Close();
         }
         catch (Exception exception)
         {
             Logger.LogWarning(
                 $"Could not process save game file {savedGameFile}{Environment.NewLine}{exception.Message}", exception);
+        }
+    }
+
+    private static void ReadSectionData(XmlReader xmlReader, Action<XmlReader> readEntry)
+    {
+        using var sectionReader = xmlReader.ReadSubtree();
+        while (sectionReader.Read())
+        {
+            if (sectionReader is not { Depth: 1, Name: "li", NodeType: XmlNodeType.Element }) { continue; }
+            using var entryReader = sectionReader.ReadSubtree();
+            readEntry(entryReader);
         }
     }
 
@@ -986,24 +961,6 @@ internal class ImportLoadoutsDialog : Window
             blacklistedItemsDefNames, equipMode, ranged));
     }
 
-    private void ReadToolRulesData(string savedGameFile, XmlReader xmlReader)
-    {
-        if (xmlReader.ReadToFollowing("ToolRules"))
-        {
-            var node = xmlReader.ReadSubtree();
-            if (node.ReadToDescendant("li"))
-            {
-                do { ReadToolRuleData(node.ReadSubtree()); } while (node.ReadToNextSibling("li"));
-            }
-            else
-            {
-                Logger.LogError(
-                    $"Could not find any 'li' nodes inside the 'ToolRules' node in the save game file {savedGameFile}");
-            }
-        }
-        else { Logger.LogError($"Could not find 'ToolRules' node in the save game file {savedGameFile}"); }
-    }
-
     private void ReadWorkTypeRuleData(XmlReader xmlReader)
     {
         if (!xmlReader.ReadToFollowing("li") || !xmlReader.Read()) { return; }
@@ -1043,23 +1000,5 @@ internal class ImportLoadoutsDialog : Window
             if (statDef != null) { rule.SetStatWeight(statDef, sw.Weight, sw.Protected); }
         }
         _workTypeRules.Add(rule);
-    }
-
-    private void ReadWorkTypeRulesData(string savedGameFile, XmlReader xmlReader)
-    {
-        if (xmlReader.ReadToFollowing("WorkTypeRules"))
-        {
-            var node = xmlReader.ReadSubtree();
-            if (node.ReadToDescendant("li"))
-            {
-                do { ReadWorkTypeRuleData(node.ReadSubtree()); } while (node.ReadToNextSibling("li"));
-            }
-            else
-            {
-                Logger.LogError(
-                    $"Could not find any 'li' nodes inside the 'WorkTypeRules' node in the save game file {savedGameFile}");
-            }
-        }
-        else { Logger.LogError($"Could not find 'WorkTypeRules' node in the save game file {savedGameFile}"); }
     }
 }
