@@ -237,6 +237,58 @@ public sealed class SlaveLoadoutTests : StateIsolationTestBase
         imported[3].PawnTypes.AllowedPawnTypes.Should().Equal(PawnType.Slave);
     }
 
+    [Test]
+    public void ImportReadsSavedToolRuleAndLoadoutAfterNullWorkTypeRules()
+    {
+        const int toolRuleId = 21;
+        const string toolRuleLabel = "Mining tools";
+        const string loadoutLabel = "Miners";
+        var dialog = new ImportLoadoutsDialog();
+        var dialogType = typeof(ImportLoadoutsDialog);
+        const BindingFlags members = BindingFlags.Instance | BindingFlags.NonPublic;
+        var savePath = Path.GetTempFileName();
+        var verified = false;
+
+        try
+        {
+            File.WriteAllText(savePath, $"""
+                <savegame>
+                    <game>
+                        <components>
+                            <li Class="{typeof(EquipmentManagerGameComponent).FullName}">
+                                <WorkTypeRules IsNull="True" />
+                                <ToolRules><li><Id>{toolRuleId}</Id><Label>{toolRuleLabel}</Label></li></ToolRules>
+                                <MeleeWeaponRules><li><Id>1</Id></li></MeleeWeaponRules>
+                                <RangedWeaponRules><li><Id>2</Id></li></RangedWeaponRules>
+                                <Loadouts>
+                                    <li><Label>{loadoutLabel}</Label><ToolRuleId>{toolRuleId}</ToolRuleId></li>
+                                </Loadouts>
+                            </li>
+                        </components>
+                    </game>
+                </savegame>
+                """);
+
+            dialogType.GetMethod("ReadSaveGameData", members)!.Invoke(dialog, [savePath]);
+
+            var toolRules = (List<ToolRule>)dialogType.GetField("_toolRules", members)!.GetValue(dialog)!;
+            toolRules.Should().ContainSingle(rule => rule.Id == toolRuleId && rule.Label == toolRuleLabel);
+            var loadouts = (List<Loadout>)dialogType.GetField("_loadouts", members)!.GetValue(dialog)!;
+            loadouts.Should().ContainSingle(loadout => loadout.Label == loadoutLabel &&
+                loadout.ToolRuleId == toolRuleId);
+            verified = true;
+        }
+        finally
+        {
+            try { File.Delete(savePath); }
+            catch (IOException) when (!verified)
+            {
+                // A failed import can leak its reader. Preserve the import failure for diagnosis.
+                TestContext.WriteLine($"The failed import left the fixture locked: {savePath}");
+            }
+        }
+    }
+
     private static bool IsSlaveOnly(Loadout loadout)
     {
         return !loadout.MatchesPawnCategory(false) && loadout.MatchesPawnCategory(true);
