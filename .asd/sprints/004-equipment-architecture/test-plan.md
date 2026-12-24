@@ -180,7 +180,7 @@ Version `1.7.2.0` was committed at `b1c9417e8747e63ab647afa15cbad4f11f3065ad`. T
 | 2 | 23480eb6 | delta since entry 1 |
 | 3 | 61e753b6 | delta since entry 2 |
 | 4 | 3ecb459a | delta since entry 3 |
-| 5 | | delta since entry 4 |
+| 5 | 68140265 | delta since entry 4 |
 
 ## Risk → check decisions
 
