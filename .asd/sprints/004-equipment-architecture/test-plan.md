@@ -181,14 +181,15 @@ Version `1.7.2.0` was committed at `b1c9417e8747e63ab647afa15cbad4f11f3065ad`. T
 | 3 | 61e753b6 | delta since entry 2 |
 | 4 | 3ecb459a | delta since entry 3 |
 | 5 | 68140265 | delta since entry 4 |
+| 6 | | delta since entry 5 |
 
 ## Risk → check decisions
 
 | Change | Material risk | Chosen check | Decision | Reason |
 |---|---|---|---|---|
-| GYT enemy-target helper and caller guards (wave 1 iter-02 efficiency F-1, AC-4, AC-6, AC-9) | Removing the duplicate combat-job check can move or weaken the condition that prevents SS from replacing an active GYT tool. | Caller-path inspection and exact configured SS + GYT ordinary, draft/combat and forced Equip scenarios. | keep | The helper still identifies enemy targets and both callers retain their combat and player-precedence checks. Exercise exact stocked-tool acquisition, real GYT equip/return, the distinct original SS combat choice and manual Equip in the existing game fixture. |
-| Lazy native primary capacity snapshot (wave 1 iter-02 efficiency F-2, AC-1.3, AC-1.5, AC-2.2, AC-9) | Reusing free space during a candidate sweep can reject a feasible primary, allow an overweight choice or carry stale capacity into a queued transfer. | Exact capacity-ranking and reservation/transfer fixtures, plus paired workload replay. | keep | Ranking now shares one lazily obtained free-space value scoped to its pawn and sweep. Request and transfer still query live state and preserve exact identity checks. Reuse the two-pawn heavy/light and original stack/forbid/manual cases. Work and custody still use the real host, so the existing runtime fixtures own the changed behavior. |
-| Exact package revalidation after the two efficiency fixes (AC-12, CL-2) | The changed ranker and guards may affect assignment parity, safety during lifecycle changes or the timed workloads. | Full managed suite, exact package matrix and six monitored runs. | keep | The rebuilt DLL and exact stage are pinned below. Retain all earlier paired behavior evidence on its originating package and recapture the same cases against the current candidate. No new test or removal is needed for this delta. |
+| D-3 original SS direct adapter path (AC-11, CL-1) | Original SS whole-game p99 exceeds the fixed limit even when EM mean and worst assignment pass remain within budget. | Same-save predecessor control and current exact package monitored SS series. | keep | Entry 5 preserves both foreground-qualified exact failures, 2/3 and 1/3, and exit 1 for both unchanged-limit validations. Three interleaved controls on prior DLL `259c10bbf254…` passed (reports `193607136`, `194246734`, `194417640`). Their p99 was 1.6094–1.8862 ms, with full foreground coverage and zero losses. Restoring the previous SS adapter/direct eligibility route is a bounded change. The observed performance failure does not establish a causal mechanism. Current results are pending. |
+| Native-only capacity check before primary ranking (AC-1.3, AC-1.5, AC-2.2, AC-9) | Isolating the native stock feasibility check could restore persistent overweight claims or alter the selected exact target when capacity changes. | Current exact capacity/stack/flee and ordinary acquisition checks, plus paired native telemetry. | keep | The native capacity filter remains before ranking, with live revalidation at request and transfer. Retain the predecessor capacity-ranking and exact custody comparison, and record the recapture on the new DLL. |
+| Repackaged release after D-3 (AC-12, CL-2) | A package tested under a stale DLL or fixture may hide regressions on provider paths. | Byte identity, full managed suite and final exact matrix after monitored budgets pass. | keep | Prior functional results stay with their original hashes. The final package, exact assembly and machine evidence must cover the current candidate before entry closure. |
 
 ## Removed tests
 
@@ -202,12 +203,21 @@ Version `1.7.2.0` was committed at `b1c9417e8747e63ab647afa15cbad4f11f3065ad`. T
 
 ## Suite run
 
-- Command: `dotnet test Source/EquipmentManager.slnx -p:OutDir=D:/Projects/rimworld-equipmentmanager/.asd/tmp/004-impl-test-entry5/out/ --results-directory D:/Projects/rimworld-equipmentmanager/.asd/tmp/004-impl-test-entry5/results --logger "trx;LogFileName=entry5.trx"` with `RIMWORLD_DIR=D:/Games/Steam/steamapps/common/RimWorld` and `LORDKUPER_COMMON_DIR=D:/Projects/rimworld-common`.
+- Command: `dotnet test Source/EquipmentManager.slnx -p:OutDir=D:/Projects/rimworld-equipmentmanager/.asd/tmp/004-impl-test-entry6/out/ --results-directory D:/Projects/rimworld-equipmentmanager/.asd/tmp/004-impl-test-entry6/results --logger "trx;LogFileName=entry6.trx"` with `RIMWORLD_DIR=D:/Games/Steam/steamapps/common/RimWorld` and `LORDKUPER_COMMON_DIR=D:/Projects/rimworld-common`.
 - Scope: full
-- Scope evidence: Since `3ecb459a` the source delta changes assignment selection and the management interface, native primary ranking feasibility, and the original SS guard. The 1.7 DLL/XML and the host reference were updated. The single configured solution ran unfiltered. Both reads of HEAD matched, source/test/package/stub paths were clean, and tracked and installed release DLLs match package `6b1077b`, SHA-256 `c1543274f63366b100781178d2c1d54c7dcb86dd7df535e60d9e1851c7c9022f`.
-- Result: pass — exit 0, 42 passed, 0 failed, 6 existing game-context skips, 48 total. Report `.asd/tmp/004-impl-test-entry5/results/entry5.trx`, timing operation `suite impl-test#12`.
-- Lint / build: pass — clean repeat Release build and format on `.asd/tmp/004-ranking-fixed-release/`. Every tracked Source file matches the stage. DLL/PDB/XML digests are recorded in `release-build-sha256.json`. The stage's exact full-solution `jb-inspect-final.sarif` contains zero warnings or errors.
-- HEAD: fd3806c014171409da9647f0f65da2839d0c480b
+- Scope evidence: Since `68140265`, source changes are limited to equipment assignment, its management interface, native primary feasibility and the original SS adapter. The rebuilt 1.7 DLL/XML is `74c7732`. Both reads of HEAD matched, source/test/package/stub paths were clean and the tracked package SHA-256 remained `337091782695e225673fcc540949ef41a4598419f22f9ec93210ac25e590bbf4`.
+- Result: pass — exit 0, 42 passed, 0 failed, 6 existing game-context skips, 48 total. Report `.asd/tmp/004-impl-test-entry6/results/entry6.trx`, timing operation `suite impl-test#13`.
+- Lint / build: pass — clean repeat Release build and format on `.asd/tmp/004-ss-direct-release/`. DLL/PDB/XML digests are recorded in `release-build-sha256.json`. The stage's exact full-solution `jb-inspect-final.sarif` contains zero warnings or errors.
+- HEAD: 459957418e0e0845a2d5edaa9238101669270d7d
+
+### Entry 5 suite record
+
+> - Command: `dotnet test Source/EquipmentManager.slnx -p:OutDir=D:/Projects/rimworld-equipmentmanager/.asd/tmp/004-impl-test-entry5/out/ --results-directory D:/Projects/rimworld-equipmentmanager/.asd/tmp/004-impl-test-entry5/results --logger "trx;LogFileName=entry5.trx"` with `RIMWORLD_DIR=D:/Games/Steam/steamapps/common/RimWorld` and `LORDKUPER_COMMON_DIR=D:/Projects/rimworld-common`.
+> - Scope: full
+> - Scope evidence: Since `3ecb459a` the source delta changes assignment selection and the management interface, native primary ranking feasibility, and the original SS guard. The 1.7 DLL/XML and the host reference were updated. The single configured solution ran unfiltered. Both reads of HEAD matched, source/test/package/stub paths were clean, and tracked and installed release DLLs match package `6b1077b`, SHA-256 `c1543274f63366b100781178d2c1d54c7dcb86dd7df535e60d9e1851c7c9022f`.
+> - Result: pass — exit 0, 42 passed, 0 failed, 6 existing game-context skips, 48 total. Report `.asd/tmp/004-impl-test-entry5/results/entry5.trx`, timing operation `suite impl-test#12`.
+> - Lint / build: pass — clean repeat Release build and format on `.asd/tmp/004-ranking-fixed-release/`. Every tracked Source file matches the stage. DLL/PDB/XML digests are recorded in `release-build-sha256.json`. The stage's exact full-solution `jb-inspect-final.sarif` contains zero warnings or errors.
+> - HEAD: fd3806c014171409da9647f0f65da2839d0c480b
 
 ### Entry 4 suite record
 
