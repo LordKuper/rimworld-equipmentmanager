@@ -238,3 +238,8 @@
 {"op":"close","id":"impl-review#2","kind":"phase","parent":null,"start":"2026-12-24T18:47:31.162Z","end":"2026-12-24T18:52:50.406Z","outcome":"done","attrs":{}}
 {"op":"open","id":"impl#6","kind":"phase","parent":null,"start":"2026-12-24T18:52:50.453Z","attrs":{"mode":"review-fix"}}
 {"op":"open","id":"asd-dev wave-1 iter-02 fixes#1","kind":"dispatch","parent":"impl#6","start":"2026-12-24T18:52:50.619Z","attrs":{"agent":"asd-dev","tier":"standard","model":"sol","context_bytes":49809}}
+{"op":"close","id":"asd-dev wave-1 iter-02 fixes#1","kind":"dispatch","parent":"impl#6","start":"2026-12-24T18:52:50.619Z","end":"2026-12-24T18:58:22.011Z","outcome":"done","attrs":{"agent":"asd-dev","tier":"standard","model":"sol","context_bytes":49809}}
+{"op":"close","id":"impl#6","kind":"phase","parent":null,"start":"2026-12-24T18:52:50.453Z","end":"2026-12-24T18:58:22.058Z","outcome":"done","attrs":{"mode":"review-fix"}}
+{"op":"open","id":"impl-test#5","kind":"phase","parent":null,"start":"2026-12-24T18:58:22.113Z","attrs":{"entry":"5"}}
+{"op":"open","id":"Packaged 1.7.2.0 ranking review Steam matrix","kind":"suite","parent":"impl-test#5","start":"2026-12-24T18:58:22.213Z","attrs":{"scope":"named"}}
+{"op":"open","id":"asd-tester entry5 suite and replay evidence#1","kind":"dispatch","parent":"impl-test#5","start":"2026-12-24T18:58:22.264Z","attrs":{"agent":"asd-tester","tier":"standard","model":"sol","context_bytes":54846}}
