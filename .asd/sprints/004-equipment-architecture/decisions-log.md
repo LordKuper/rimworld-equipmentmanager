@@ -116,3 +116,5 @@ Record decisions that outlive the sprint in an existing persistent home too: the
 - 2026-12-24 — impl-test: defects D-3 → impl test-fix (digest f577c97f0de8fe8b3eb26f4bc2b99e06a67ba52ae9d1015a256c63b699808602)
 
 - 2026-12-24 — The c1543274f633 exact candidate passed 17 compatibility scenarios, 11 lifecycle checks, 16 stat projections and all native performance limits. Both complete SS series failed the approved p99 budget. Recorded all raw results and additional matched 259c10bbf254 controls. Restore the former SS eligibility path while retaining native primary capacity checks as the narrow corrective experiment. The cause of the timed-tick tails remains unproven.
+
+- 2026-12-24 — Test-fix 4b27fec restores direct SS eligibility and leaves a native-only stock filter with live revalidation. Matched prior-build controls 193607136, 194246734 and 194417640 all passed. Clean repeat build, format and full-solution InspectCode passed for the exact new release SHA-256 337091782695e225673fcc540949ef41a4598419f22f9ec93210ac25e590bbf4. Run SS performance before broader matrix replay. D-3 stays pending until measured verification.
