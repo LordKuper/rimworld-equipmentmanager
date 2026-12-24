@@ -48,3 +48,19 @@ Record decisions that outlive the sprint in an existing persistent home too: the
 - 2026-12-24 — The user accepted AC-1–AC-12 in one sprint. Retro intake: P-1–P-3 rejected; P-4 and P-5 included as project checklist items CL-1 and CL-2. Advance to audit.
 
 - 2026-12-24 — Audit advanced under the adaptive gate. Verified the baseline source and installed host, Release tests (39 passed, six existing skips), RoE candidate types, official GYT package and preserved legacy artifacts. Design must address the recorded runtime, ownership and performance gaps before claiming full compatibility.
+
+- 2026-12-24 — design/prd.html § User stories locked (explicit user acceptance).
+
+- 2026-12-24 — design/prd.html § Acceptance criteria locked (explicit user acceptance).
+
+- 2026-12-24 — design/prd.html accepted in full by the user. Proceed to ADR design.
+
+- 2026-12-24 — design/adr.html § ADR-1 — Equipment boundaries and provider binding locked (explicit user acceptance).
+
+- 2026-12-24 — design/adr.html § ADR-2 — Equipment ownership and provider handoffs locked (explicit user acceptance).
+
+- 2026-12-24 — design/adr.html § ADR-3 — Work context and the tool lifecycle locked (explicit user acceptance).
+
+- 2026-12-24 — design/adr.html § ADR-4 — Save compatibility, packaging, and release evidence locked (explicit user acceptance).
+
+- 2026-12-24 — design/adr.html accepted in full by the user. PRD and four ADRs advance to design review.

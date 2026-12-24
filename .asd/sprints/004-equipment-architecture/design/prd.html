@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<!--
+responsibility:
+  owns: user stories and acceptance criteria for sprint 004
+  excludes: design decisions, implementation details, and test procedures
+  delegates_to: adr.html, ../plan.md, ../test-plan.md
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="generator" content="ASD workflow">
+  <meta name="doc-type" content="PRD">
+  <meta name="subsystem" content="sprint">
+  <meta name="sprint-id" content="004-equipment-architecture">
+  <meta name="status" content="in-review">
+  <meta name="updated" content="2026-12-24">
+  <meta name="responsibility" content="User stories and acceptance criteria for sprint 004">
+  <meta name="provenance" content="original">
+  <meta name="source" content="">
+  <title>Equipment Manager 1.7 requirements</title>
+  <link rel="stylesheet" href="mockups/html-assets/tokens.css" data-asd-asset="tokens">
+  <link rel="stylesheet" href="mockups/html-assets/styles.css" data-asd-asset="styles">
+</head>
+<body>
+  <div class="layout">
+    <div class="content">
+      <header>
+        <h1>Equipment Manager 1.7 requirements</h1>
+      </header>
+      <main>
+        <section id="user-stories">
+          <h2>User stories</h2>
+          <details class="role-group" open>
+            <summary>Players</summary>
+            <ul class="stories">
+              <li id="US-1"><strong>Keep control of loadouts.</strong> As a player, I want my automatic and manual loadouts and item rules to determine which gear goes to each pawn, so that equipment management follows my assignments. <a href="#AC-1">AC-1</a></li>
+              <li id="US-2"><strong>Play without equipment integrations.</strong> As a player, I want pawns on RimWorld 1.7 to obtain, carry, replace, and remove assigned gear without Simple Sidearms, Rules of Engagement, or Grab Your Tool! (Continued), so that my colony can use Equipment Manager with vanilla weapon behavior. <a href="#AC-2">AC-2</a></li>
+              <li id="US-3"><strong>Use my preferred equipment mods.</strong> As a player, I want Equipment Manager to respect each active mod's supported capabilities and settings, so that weapon management, combat switching, and work tool use can cooperate and hand control back safely. <a href="#AC-3">AC-3</a>, <a href="#AC-4">AC-4</a>, <a href="#AC-5">AC-5</a>, <a href="#AC-6">AC-6</a></li>
+              <li id="US-4"><strong>Use the best tool for the work in progress.</strong> As a player, I want pawns to equip a carried tool when it materially helps the job step, so that I get the actual game benefit while keeping pawn restrictions and my scoring rules. <a href="#AC-7">AC-7</a>, <a href="#AC-8">AC-8</a>, <a href="#AC-9">AC-9</a></li>
+              <li id="US-5"><strong>Keep gear safe when priorities change.</strong> As a player, I want a pawn to keep or recover suitable equipment when work ends, combat takes priority, or I change an assignment or item, so that pawns can switch activities without losing or duplicating gear. <a href="#AC-9">AC-9</a></li>
+              <li id="US-6"><strong>Keep existing colonies and supported versions.</strong> As a player, I want my existing saves, loadouts, rules, assignments, and import/export workflows to remain usable, so that upgrading to the new RimWorld 1.7 build preserves my setup and RimWorld 1.3–1.6 continues to use its existing builds and behavior. <a href="#AC-10">AC-10</a></li>
+              <li id="US-7"><strong>Run and troubleshoot a large colony.</strong> As a player, I want reliable performance and concise diagnostics for gear choices and mod conflicts, so that a large colony remains playable and I can tell which mod is handling my pawn's equipment. <a href="#AC-3">AC-3</a>, <a href="#AC-11">AC-11</a></li>
+              <li id="US-8"><strong>Know what the release supports.</strong> As a player, I want matching, verified compatibility and setup information on Steam Workshop and GitHub, plus clear Workshop change notes, so that I know which mods and versions work together and what an update changes. <a href="#AC-10">AC-10</a>, <a href="#AC-12">AC-12</a></li>
+            </ul>
+          </details>
+          <details class="role-group" open>
+            <summary>Mod authors and maintainers</summary>
+            <ul class="stories">
+              <li id="US-9"><strong>Extend equipment and work support.</strong> As a mod author, I want to add an equipment provider or describe relevant effects for new activities, so that additional mods can cooperate with Equipment Manager's assignment and tool selection. <a href="#AC-1">AC-1</a>, <a href="#AC-3">AC-3</a>, <a href="#AC-7">AC-7</a></li>
+              <li id="US-10"><strong>Verify release behavior.</strong> As a maintainer, I want evidence for each supported configuration, existing integrations, and large-colony performance, so that I can trace compatibility claims to actual builds and settings. <a href="#AC-4">AC-4</a>, <a href="#AC-5">AC-5</a>, <a href="#AC-6">AC-6</a>, <a href="#AC-10">AC-10</a>, <a href="#AC-11">AC-11</a>, <a href="#AC-12">AC-12</a></li>
+            </ul>
+          </details>
+        </section>
+        <section id="acceptance-criteria">
+          <h2>Acceptance criteria</h2>
+          <p>Each group traces to the <a href="../sprint.md#acceptance">approved sprint scope</a>. All conditions are required for acceptance, with the Workshop change note due after merge.</p>
+          <section aria-labelledby="AC-1">
+            <h3 id="AC-1">AC-1 — Assignment</h3>
+            <table class="ac-table">
+              <thead><tr><th scope="col">ID</th><th scope="col">Acceptance condition</th><th scope="col">Stories</th></tr></thead>
+              <tbody>
+                <tr id="AC-1.1"><th scope="row">AC-1.1</th><td>EM derives each pawn’s target weapons and tools by equipment role without using an external provider to make the assignment decision.</td><td><a href="#US-1">US-1</a>, <a href="#US-9">US-9</a></td></tr>
+                <tr id="AC-1.2"><th scope="row">AC-1.2</th><td>Automatic and manual loadout selection retain their current eligibility and priority behavior.</td><td><a href="#US-1">US-1</a>, <a href="#US-9">US-9</a></td></tr>
+                <tr id="AC-1.3"><th scope="row">AC-1.3</th><td>Existing filters, weights, limits, and ranking rules continue to govern which available items are selected.</td><td><a href="#US-1">US-1</a>, <a href="#US-9">US-9</a></td></tr>
+                <tr id="AC-1.4"><th scope="row">AC-1.4</th><td>An available item instance is allocated to at most one pawn at a time.</td><td><a href="#US-1">US-1</a>, <a href="#US-9">US-9</a></td></tr>
+                <tr id="AC-1.5"><th scope="row">AC-1.5</th><td>Assignment continues to select replacements when a better eligible item becomes available.</td><td><a href="#US-1">US-1</a>, <a href="#US-9">US-9</a></td></tr>
+                <tr id="AC-1.6"><th scope="row">AC-1.6</th><td>Adding a provider for management or usage requires no change to the assignment logic.</td><td><a href="#US-1">US-1</a>, <a href="#US-9">US-9</a></td></tr>
+              </tbody>
+            </table>
+          </section>
+          <section aria-labelledby="AC-2">
+            <h3 id="AC-2">AC-2 — Standalone equipment management</h3>
+            <table class="ac-table">
+              <thead><tr><th scope="col">ID</th><th scope="col">Acceptance condition</th><th scope="col">Stories</th></tr></thead>
+              <tbody>
+                <tr id="AC-2.1"><th scope="row">AC-2.1</th><td>EM builds and starts on RimWorld 1.7 with Harmony and LordKuper.Common and without SS, RoE, or GYT.</td><td><a href="#US-2">US-2</a></td></tr>
+                <tr id="AC-2.2"><th scope="row">AC-2.2</th><td>Standalone pawns obtain and retain the assigned primary weapon, sidearms, and work tools.</td><td><a href="#US-2">US-2</a></td></tr>
+                <tr id="AC-2.3"><th scope="row">AC-2.3</th><td>Standalone management replaces or removes equipment when the target loadout changes.</td><td><a href="#US-2">US-2</a></td></tr>
+                <tr id="AC-2.4"><th scope="row">AC-2.4</th><td>Standalone equipment operations obey RimWorld’s equipping and carrying restrictions.</td><td><a href="#US-2">US-2</a></td></tr>
+                <tr id="AC-2.5"><th scope="row">AC-2.5</th><td>Standalone equipment operations restore previously held gear when it remains valid and the operation calls for restoration.</td><td><a href="#US-2">US-2</a></td></tr>
+                <tr id="AC-2.6"><th scope="row">AC-2.6</th><td>Vanilla RimWorld controls standalone weapon usage.</td><td><a href="#US-2">US-2</a></td></tr>
+              </tbody>
+            </table>
+          </section>
+          <section aria-labelledby="AC-3">
+            <h3 id="AC-3">AC-3 — Provider selection and ownership</h3>
+            <table class="ac-table">
+              <thead><tr><th scope="col">ID</th><th scope="col">Acceptance condition</th><th scope="col">Stories</th></tr></thead>
+              <tbody>
+                <tr id="AC-3.1"><th scope="row">AC-3.1</th><td>Equipment management, combat usage, and work usage are assigned independently using detected capabilities, active settings, and verified compatibility.</td><td><a href="#US-3">US-3</a>, <a href="#US-7">US-7</a>, <a href="#US-9">US-9</a></td></tr>
+                <tr id="AC-3.2"><th scope="row">AC-3.2</th><td>Each equipment mutation has one executor, including during handoffs between operations that share a slot.</td><td><a href="#US-3">US-3</a>, <a href="#US-7">US-7</a>, <a href="#US-9">US-9</a></td></tr>
+                <tr id="AC-3.3"><th scope="row">AC-3.3</th><td>Applicable external restrictions and player settings are honored during delegated operations.</td><td><a href="#US-3">US-3</a>, <a href="#US-7">US-7</a>, <a href="#US-9">US-9</a></td></tr>
+                <tr id="AC-3.4"><th scope="row">AC-3.4</th><td>A verified active external capability takes precedence over EM for the same operation.</td><td><a href="#US-3">US-3</a>, <a href="#US-7">US-7</a>, <a href="#US-9">US-9</a></td></tr>
+                <tr id="AC-3.5"><th scope="row">AC-3.5</th><td>EM supplies native behavior only for operations with no active external owner.</td><td><a href="#US-3">US-3</a>, <a href="#US-7">US-7</a>, <a href="#US-9">US-9</a></td></tr>
+                <tr id="AC-3.6"><th scope="row">AC-3.6</th><td>Conflicting or unavailable capabilities are reported without automatically changing third-party behavior.</td><td><a href="#US-3">US-3</a>, <a href="#US-7">US-7</a>, <a href="#US-9">US-9</a></td></tr>
+                <tr id="AC-3.7"><th scope="row">AC-3.7</th><td>Optional-provider types and calls remain within their integration boundaries.</td><td><a href="#US-3">US-3</a>, <a href="#US-7">US-7</a>, <a href="#US-9">US-9</a></td></tr>
+              </tbody>
+            </table>
+          </section>
+          <section aria-labelledby="AC-4">
+            <h3 id="AC-4">AC-4 — Simple Sidearms</h3>
+            <table class="ac-table">
+              <thead><tr><th scope="col">ID</th><th scope="col">Acceptance condition</th><th scope="col">Stories</th></tr></thead>
+              <tbody>
+                <tr id="AC-4.1"><th scope="row">AC-4.1</th><td>With original SS on 1.7, delegation preserves its applicable weapon management, restrictions, memory, and restoration behavior.</td><td><a href="#US-3">US-3</a>, <a href="#US-10">US-10</a></td></tr>
+                <tr id="AC-4.2"><th scope="row">AC-4.2</th><td>Original SS retains its applicable combat switching on 1.7.</td><td><a href="#US-3">US-3</a>, <a href="#US-10">US-10</a></td></tr>
+                <tr id="AC-4.3"><th scope="row">AC-4.3</th><td>Original SS performs work switching when selected as the work owner.</td><td><a href="#US-3">US-3</a>, <a href="#US-10">US-10</a></td></tr>
+                <tr id="AC-4.4"><th scope="row">AC-4.4</th><td>The original SS package used for validation has its integration signatures and observed behavior recorded.</td><td><a href="#US-3">US-3</a>, <a href="#US-10">US-10</a></td></tr>
+              </tbody>
+            </table>
+          </section>
+          <section aria-labelledby="AC-5">
+            <h3 id="AC-5">AC-5 — Rules of Engagement</h3>
+            <table class="ac-table">
+              <thead><tr><th scope="col">ID</th><th scope="col">Acceptance condition</th><th scope="col">Stories</th></tr></thead>
+              <tbody>
+                <tr id="AC-5.1"><th scope="row">AC-5.1</th><td>With RoE present and SS absent, EM’s assigned weapons reach RoE through a verified integration.</td><td><a href="#US-3">US-3</a>, <a href="#US-10">US-10</a></td></tr>
+                <tr id="AC-5.2"><th scope="row">AC-5.2</th><td>Delegated operations honor RoE restrictions.</td><td><a href="#US-3">US-3</a>, <a href="#US-10">US-10</a></td></tr>
+                <tr id="AC-5.3"><th scope="row">AC-5.3</th><td>Assigned work tools remain in inventory while idle.</td><td><a href="#US-3">US-3</a>, <a href="#US-10">US-10</a></td></tr>
+                <tr id="AC-5.4"><th scope="row">AC-5.4</th><td>Combat takes precedence over work-tool use whenever RoE owns combat usage.</td><td><a href="#US-3">US-3</a>, <a href="#US-10">US-10</a></td></tr>
+                <tr id="AC-5.5"><th scope="row">AC-5.5</th><td>EM restores equipment or hands control back to RoE after work.</td><td><a href="#US-3">US-3</a>, <a href="#US-10">US-10</a></td></tr>
+                <tr id="AC-5.6"><th scope="row">AC-5.6</th><td>Ownership respects the active CE and RoE settings.</td><td><a href="#US-3">US-3</a>, <a href="#US-10">US-10</a></td></tr>
+                <tr id="AC-5.7"><th scope="row">AC-5.7</th><td>A verified integration gap that would reduce scope is brought to the user before the affected implementation.</td><td><a href="#US-3">US-3</a>, <a href="#US-10">US-10</a></td></tr>
+              </tbody>
+            </table>
+          </section>
+          <section aria-labelledby="AC-6">
+            <h3 id="AC-6">AC-6 — Grab Your Tool! (Continued)</h3>
+            <table class="ac-table">
+              <thead><tr><th scope="col">ID</th><th scope="col">Acceptance condition</th><th scope="col">Stories</th></tr></thead>
+              <tbody>
+                <tr id="AC-6.1"><th scope="row">AC-6.1</th><td>EM supplies assigned work tools when GYT owns work usage.</td><td><a href="#US-3">US-3</a>, <a href="#US-10">US-10</a></td></tr>
+                <tr id="AC-6.2"><th scope="row">AC-6.2</th><td>GYT uses the supplied tools according to its own rules without an EM work switch competing for the slot.</td><td><a href="#US-3">US-3</a>, <a href="#US-10">US-10</a></td></tr>
+                <tr id="AC-6.3"><th scope="row">AC-6.3</th><td>EM and GYT work together without SS or RoE installed.</td><td><a href="#US-3">US-3</a>, <a href="#US-10">US-10</a></td></tr>
+                <tr id="AC-6.4"><th scope="row">AC-6.4</th><td>The SS/GYT and RoE/GYT configurations demonstrate noncompeting behavior and equipment restoration with documented settings.</td><td><a href="#US-3">US-3</a>, <a href="#US-10">US-10</a></td></tr>
+              </tbody>
+            </table>
+          </section>
+          <section aria-labelledby="AC-7">
+            <h3 id="AC-7">AC-7 — Work context and effects</h3>
+            <table class="ac-table">
+              <thead><tr><th scope="col">ID</th><th scope="col">Acceptance condition</th><th scope="col">Stories</th></tr></thead>
+              <tbody>
+                <tr id="AC-7.1"><th scope="row">AC-7.1</th><td>Native work usage evaluates the activity at job and toil granularity using the relevant available work type, work giver, skill, recipe, target, and gameplay stats.</td><td><a href="#US-4">US-4</a>, <a href="#US-9">US-9</a></td></tr>
+                <tr id="AC-7.2"><th scope="row">AC-7.2</th><td>Verification covers the discovered effect groups for speed, yield, quality, success and failure risk, medicine, social activity, research, construction and repair, mining, plants, food preparation, crafting, animal work, and pawn capabilities.</td><td><a href="#US-4">US-4</a>, <a href="#US-9">US-9</a></td></tr>
+                <tr id="AC-7.3"><th scope="row">AC-7.3</th><td>New activity definitions and third-party effects can be added to contextual evaluation.</td><td><a href="#US-4">US-4</a>, <a href="#US-9">US-9</a></td></tr>
+                <tr id="AC-7.4"><th scope="row">AC-7.4</th><td>Unrecognized contexts are reported and receive no assumed tool effect.</td><td><a href="#US-4">US-4</a>, <a href="#US-9">US-9</a></td></tr>
+              </tbody>
+            </table>
+          </section>
+          <section aria-labelledby="AC-8">
+            <h3 id="AC-8">AC-8 — Tool selection</h3>
+            <table class="ac-table">
+              <thead><tr><th scope="col">ID</th><th scope="col">Acceptance condition</th><th scope="col">Stories</th></tr></thead>
+              <tbody>
+                <tr id="AC-8.1"><th scope="row">AC-8.1</th><td>Native tool selection considers the equipped item and eligible carried gear, including weapons with work effects.</td><td><a href="#US-4">US-4</a></td></tr>
+                <tr id="AC-8.2"><th scope="row">AC-8.2</th><td>Native tool selection honors equip restrictions and the player’s EM rules and weights.</td><td><a href="#US-4">US-4</a></td></tr>
+                <tr id="AC-8.3"><th scope="row">AC-8.3</th><td>Native scoring evaluates beneficial and detrimental additive and multiplicative effects together with pawn-specific baselines and limits.</td><td><a href="#US-4">US-4</a></td></tr>
+                <tr id="AC-8.4"><th scope="row">AC-8.4</th><td>Native selection retains the current item when switching offers no material benefit.</td><td><a href="#US-4">US-4</a></td></tr>
+                <tr id="AC-8.5"><th scope="row">AC-8.5</th><td>Assignment and active tool usage use compatible scoring for the same work context.</td><td><a href="#US-4">US-4</a></td></tr>
+                <tr id="AC-8.6"><th scope="row">AC-8.6</th><td>Repeated evaluation of an unchanged work context does not trigger redundant switches.</td><td><a href="#US-4">US-4</a></td></tr>
+              </tbody>
+            </table>
+          </section>
+          <section aria-labelledby="AC-9">
+            <h3 id="AC-9">AC-9 — Physical tool use and restoration</h3>
+            <table class="ac-table">
+              <thead><tr><th scope="col">ID</th><th scope="col">Acceptance condition</th><th scope="col">Stories</th></tr></thead>
+              <tbody>
+                <tr id="AC-9.1"><th scope="row">AC-9.1</th><td>The chosen tool is physically equipped through vanilla or the agreed management operation while its stats affect the work.</td><td><a href="#US-4">US-4</a>, <a href="#US-5">US-5</a></td></tr>
+                <tr id="AC-9.2"><th scope="row">AC-9.2</th><td>Native tool usage responds to transitions within or between jobs, interruptions, and forced jobs.</td><td><a href="#US-4">US-4</a>, <a href="#US-5">US-5</a></td></tr>
+                <tr id="AC-9.3"><th scope="row">AC-9.3</th><td>A manual item change remains authoritative over an automatic tool swap.</td><td><a href="#US-4">US-4</a>, <a href="#US-5">US-5</a></td></tr>
+                <tr id="AC-9.4"><th scope="row">AC-9.4</th><td>Drafted and undrafted combat, hunting, self-defense, and fleeing take precedence over work-tool use.</td><td><a href="#US-4">US-4</a>, <a href="#US-5">US-5</a></td></tr>
+                <tr id="AC-9.5"><th scope="row">AC-9.5</th><td>Restoration or handback remains safe after incapacity, mental breaks, tool loss, loadout or carry-limit changes, map transfer, caravan use, save/load, and pawn death or removal.</td><td><a href="#US-4">US-4</a>, <a href="#US-5">US-5</a></td></tr>
+                <tr id="AC-9.6"><th scope="row">AC-9.6</th><td>The lifecycle scenarios preserve item counts and identities without loss or duplication.</td><td><a href="#US-4">US-4</a>, <a href="#US-5">US-5</a></td></tr>
+                <tr id="AC-9.7"><th scope="row">AC-9.7</th><td>The lifecycle scenarios produce no switching loop.</td><td><a href="#US-4">US-4</a>, <a href="#US-5">US-5</a></td></tr>
+                <tr id="AC-9.8"><th scope="row">AC-9.8</th><td>Automatic tool use does not interrupt higher-priority actions.</td><td><a href="#US-4">US-4</a>, <a href="#US-5">US-5</a></td></tr>
+              </tbody>
+            </table>
+          </section>
+          <section aria-labelledby="AC-10">
+            <h3 id="AC-10">AC-10 — Save, integration, and version compatibility</h3>
+            <table class="ac-table">
+              <thead><tr><th scope="col">ID</th><th scope="col">Acceptance condition</th><th scope="col">Stories</th></tr></thead>
+              <tbody>
+                <tr id="AC-10.1"><th scope="row">AC-10.1</th><td>Existing supported saves retain loadouts, rules, settings, and pawn assignments, using automatic migration wherever saved data changes.</td><td><a href="#US-6">US-6</a>, <a href="#US-8">US-8</a>, <a href="#US-10">US-10</a></td></tr>
+                <tr id="AC-10.2"><th scope="row">AC-10.2</th><td>Existing loadout exports still import successfully and can be re-exported.</td><td><a href="#US-6">US-6</a>, <a href="#US-8">US-8</a>, <a href="#US-10">US-10</a></td></tr>
+                <tr id="AC-10.3"><th scope="row">AC-10.3</th><td>Combat Extended and other supported integrations retain their recorded behavior.</td><td><a href="#US-6">US-6</a>, <a href="#US-8">US-8</a>, <a href="#US-10">US-10</a></td></tr>
+                <tr id="AC-10.4"><th scope="row">AC-10.4</th><td>The shipped RimWorld 1.3–1.6 binaries are unchanged.</td><td><a href="#US-6">US-6</a>, <a href="#US-8">US-8</a>, <a href="#US-10">US-10</a></td></tr>
+                <tr id="AC-10.5"><th scope="row">AC-10.5</th><td>RimWorld 1.3–1.6 retains its existing gameplay behavior and dependency resolution.</td><td><a href="#US-6">US-6</a>, <a href="#US-8">US-8</a>, <a href="#US-10">US-10</a></td></tr>
+                <tr id="AC-10.6"><th scope="row">AC-10.6</th><td>Dependency changes for the new architecture apply only to RimWorld 1.7.</td><td><a href="#US-6">US-6</a>, <a href="#US-8">US-8</a>, <a href="#US-10">US-10</a></td></tr>
+              </tbody>
+            </table>
+          </section>
+          <section aria-labelledby="AC-11">
+            <h3 id="AC-11">AC-11 — Performance and diagnostics</h3>
+            <table class="ac-table">
+              <thead><tr><th scope="col">ID</th><th scope="col">Acceptance condition</th><th scope="col">Stories</th></tr></thead>
+              <tbody>
+                <tr id="AC-11.1"><th scope="row">AC-11.1</th><td>Repeated ticks do not trigger a full rescan of pawn gear or stats.</td><td><a href="#US-7">US-7</a>, <a href="#US-10">US-10</a></td></tr>
+                <tr id="AC-11.2"><th scope="row">AC-11.2</th><td>Unchanged activity and equipment do not produce unnecessary equipment jobs or slot switches.</td><td><a href="#US-7">US-7</a>, <a href="#US-10">US-10</a></td></tr>
+                <tr id="AC-11.3"><th scope="row">AC-11.3</th><td>A repeatable measurement method and acceptable regression threshold are recorded before implementation.</td><td><a href="#US-7">US-7</a>, <a href="#US-10">US-10</a></td></tr>
+                <tr id="AC-11.4"><th scope="row">AC-11.4</th><td>Comparable pre-change and candidate large colonies with many pawns, tools, and active mods meet the agreed update-cost threshold.</td><td><a href="#US-7">US-7</a>, <a href="#US-10">US-10</a></td></tr>
+                <tr id="AC-11.5"><th scope="row">AC-11.5</th><td>Bounded diagnostics identify detected mods and selected owners.</td><td><a href="#US-7">US-7</a>, <a href="#US-10">US-10</a></td></tr>
+                <tr id="AC-11.6"><th scope="row">AC-11.6</th><td>Bounded diagnostics report why tools were selected or skipped and identify integration failures or degraded capabilities.</td><td><a href="#US-7">US-7</a>, <a href="#US-10">US-10</a></td></tr>
+              </tbody>
+            </table>
+          </section>
+          <section aria-labelledby="AC-12">
+            <h3 id="AC-12">AC-12 — Release verification and documentation</h3>
+            <table class="ac-table">
+              <thead><tr><th scope="col">ID</th><th scope="col">Acceptance condition</th><th scope="col">Stories</th></tr></thead>
+              <tbody>
+                <tr id="AC-12.1"><th scope="row">AC-12.1</th><td>Automated tests verify isolated equipment logic and cover regressions for existing integrations where they can be exercised in isolation.</td><td><a href="#US-8">US-8</a>, <a href="#US-10">US-10</a></td></tr>
+                <tr id="AC-12.2"><th scope="row">AC-12.2</th><td>In-game verification covers EM, EM+SS, EM+RoE, EM+GYT, EM+SS+GYT, and EM+RoE+GYT on RimWorld 1.7 and the relevant existing integration regressions.</td><td><a href="#US-8">US-8</a>, <a href="#US-10">US-10</a></td></tr>
+                <tr id="AC-12.3"><th scope="row">AC-12.3</th><td>Each claimed configuration has recorded versions, settings, and test evidence.</td><td><a href="#US-8">US-8</a>, <a href="#US-10">US-10</a></td></tr>
+                <tr id="AC-12.4"><th scope="row">AC-12.4</th><td>Architecture documentation and ADRs describe the verified assignment, management, and usage boundaries.</td><td><a href="#US-8">US-8</a>, <a href="#US-10">US-10</a></td></tr>
+                <tr id="AC-12.5"><th scope="row">AC-12.5</th><td>README and the Steam Workshop description communicate matching player-facing setup, dependency, and compatibility information for the validated release.</td><td><a href="#US-8">US-8</a>, <a href="#US-10">US-10</a></td></tr>
+                <tr id="AC-12.6"><th scope="row">AC-12.6</th><td>After the sprint PR merges, the release handoff includes a Steam Workshop change note for the actual mod version.</td><td><a href="#US-8">US-8</a>, <a href="#US-10">US-10</a></td></tr>
+              </tbody>
+            </table>
+          </section>
+        </section>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

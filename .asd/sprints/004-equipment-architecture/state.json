@@ -1,7 +1,7 @@
 {
   "sprint_id": "004-equipment-architecture",
   "branch": "sprint/004-equipment-architecture",
-  "phase": "design",
+  "phase": "design-review",
   "workflow": "standard",
   "workflow_revision": 2,
   "plan_accepted_commit": null,
@@ -57,6 +57,22 @@
       "reason": "adaptive: accepted scope, current source and dependency evidence, baseline tests passed, open runtime checks documented",
       "evidence": "audit.md; 39 passed and 6 existing skips; accepted scope 4f9cf6c",
       "artifact_revision": "working tree"
+    },
+    {
+      "gate": "prd accept",
+      "decision": "accepted",
+      "decision_actor": "user",
+      "reason": "explicit approval of complete PRD",
+      "evidence": "design/prd.html; 10 user stories and 70 conditions trace to AC-1–AC-12",
+      "artifact_revision": "sha256:59888deed744bce43859da1bae981b63442c17fec3ad481982a666f26c4d31ac"
+    },
+    {
+      "gate": "adr accept",
+      "decision": "accepted",
+      "decision_actor": "user",
+      "reason": "explicit approval of all four ADRs",
+      "evidence": "design/adr.html; ADR-1–ADR-4 separately locked",
+      "artifact_revision": "sha256:7032ffebd5b2238ffbc6d8d0a39ddd6550065e66d0afc5c75a2bd0f606aed32b"
     }
   ],
   "task_routing": {},
@@ -80,7 +96,7 @@
     }
   },
   "created_at": "2026-12-24T08:01:50Z",
-  "updated_at": "2026-12-24T08:28:10Z",
+  "updated_at": "2026-12-24T09:25:53Z",
   "review_fixes_pending": null,
   "test_defects_pending": null,
   "pr": null,
