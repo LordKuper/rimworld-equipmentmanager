@@ -2,7 +2,7 @@
 
 ## Orchestration and adaptive gates
 
-The orchestrator owns scope through release and archival, including judgment on scout and researcher returns, state, gates, manual-step validation and fixes outside Dev's allowlist. Delegate only production code, tests, review, advice, owner memory fixes, read-only scans and research or solution design. Read the cited source before deciding.
+The orchestrator owns scope through release and archival, state, gates, manual-step validation and fixes outside Dev's allowlist. Delegate only production code, tests, review, advice, owner memory fixes, read-only scans and research or solution design. Verify cited sources before adopting scout or researcher findings.
 
 **Retrospective-derived criteria are re-verified at scope.** Verify at current `HEAD`; mark resolved rows `closed` and show evidence at scope without asking. Narrow partial rows to remaining work; disposition goes to the user (scope step 2a). Record verified SHA, outcomes and evidence only in `decisions-log.md`. For host behavior, evidence is host docs or a live dispatch.
 
@@ -15,7 +15,7 @@ Scope step 2 (`asd-phase-scope.md`), every sprint of both workflows, after the r
 - (b) **Research and solution design** — `asd-researcher` returns source-backed findings and conceptual approaches for the raw scope's strands only. Scope step 2 handles unavailable web research. Retro intake in step 2a is separate.
 - (c) **Refinement and approach choice** — refine the requirements from the research and request the hard `approach choice` decision before writing any `AC-N` (`checkpoints.md` "Gate inventory").
 
-At (a) and (c), reuse supplied facts and applicable evidence. Tell the user about material assumptions that can safely be carried forward. Ask only unresolved questions whose answers affect the requirements or solution, and continue without an interview when none remain. Keep explicit workflow, approach and scope decisions.
+At (a) and (c), reuse supplied facts and applicable evidence. Disclose material assumptions and ask only unresolved questions affecting requirements or solution. Keep explicit workflow, approach and scope decisions.
 
 Write `<sprint>/research.md` (`artifact-layout.md` "Research") stage by stage: raw scope and captured requirements, findings and approaches, then refined requirements and the accepted choice (`asd-phase-scope.md` step 2).
 
@@ -25,12 +25,12 @@ Write `<sprint>/research.md` (`artifact-layout.md` "Research") stage by stage: r
 
 Definitions `.asd/workflows/<name>.json` hold only `name`, ordered `phases` (exclude `done`), allowed `next` targets, `reviewers.design`/`reviewers.impl` verdict keys and `rollback_reset` (review node → resetting phases).
 
-**Selection**: hard scope step 1 decision with no config/default. Freeze in `state.json.workflow`; absent legacy field reads `standard`. Use it for routing, preconditions, resume, re-run and rollback reset.
+**Selection**: hard scope step 1 decision with no config/default. Freeze in `state.json.workflow`; absent legacy field reads `standard`. New state seeds numeric `workflow_revision: 2` from `t_state.json`. Revision 1 (also the absent-field default) routes `plan` directly to `impl` and omits `test-design`. Preserve the saved fields on re-entry, including pre-update seeded state. Resolve the effective graph with `node .asd/runtime.js workflow-route --state <sprint>/state.json` for preconditions, NEXT, resume, rerun and rollback. Unknown revisions fail closed.
 
 Derive collapse eligibility from presence of `design` in `phases`. Promote drafts after design-review or accepted implementation after impl-review.
 
 **`lite`** — every rule not named here is `standard`'s:
-- Chain: scope → audit → plan → impl ⇄ impl-test → impl-review → design-promote → cleanup → retro → pr. No `design`, no `design-review`, no drafts.
+- Chain: scope → audit → plan → test-design → impl ⇄ impl-test → impl-review → design-promote → cleanup → retro → pr. No `design`, no `design-review`, no drafts.
 - Acceptance criteria: always `sprint.md`'s `AC-N` list, whatever `documents.prd`. `plan` reads `sprint.md` plus `audit.md` when audit ran; it needs no promoted doc.
 - impl-review uses `combined` and External Review; green → `NEXT: design-promote`.
 - design-promote follows impl-review DoD. Apply "Design-promote phase" steps 1–5 using `sprint.md`, `plan.md`, sprint diff and available `audit.md` as inputs. Promote enabled docs and in-scope mockups independently. An enabled design-system gate precedes UX. Retain hard gates for new subsystem, material stack/UX/brand and each `DESIGN.md` token change. No-op with all five design docs disabled and no in-scope mockups. Commit before `NEXT: cleanup`.
@@ -40,11 +40,11 @@ Derive collapse eligibility from presence of `design` in `phases`. Promote draft
 The chain below is `standard`'s; `lite`'s: "Workflows".
 
 ```
-scope → audit → design → design-review → design-promote → plan → impl ⇄ impl-test → impl-review → cleanup → retro → pr
-                                                                   ↑__________________________|
+scope → audit → design → design-review → design-promote → plan → test-design → impl ⇄ impl-test → impl-review → cleanup → retro → pr
+                                                                                  ↑__________________________|
 ```
 
-`impl` (build/lint/checks) → `impl-test` (impacted suite) → `impl-review` (reviews then full suite). Test authoring stays with Tester, including `Test-only` Tasks. Unresolved findings → review-fix, except in-place test/memory routes in `review-policy.md`. Red terminal suite clears all latches; fix test/memory defects in place and rerun, or route code defects to test-fix. Every fix return to `impl` goes through `impl-test` again. Impl-test rounds continue uncapped until green or a blocker/stalemate; review caps apply separately.
+`test-design` hands off accepted oracles and selective early evidence before initial implementation. `impl` (build/lint/checks) → `impl-test` (implemented behavior and impacted suite) → `impl-review` (reviews then full suite). Test authoring stays with Tester, including `Test-only` Tasks. Unresolved findings → review-fix, except in-place test/memory routes in `review-policy.md`. Red terminal suite clears all latches; fix test/memory defects in place and rerun, or route code defects to test-fix. Every fix return to `impl` goes through `impl-test` again. Impl-test rounds continue uncapped until green or a blocker/stalemate; review caps apply separately.
 
 **Impl-review clean-worktree precondition**: commit dirty timing ledger alone, then require empty `git status --porcelain` once at entry before dispatch. Reviews see committed diffs only. Later phase writes are exempt.
 
@@ -60,9 +60,9 @@ Independent counters in `state.json`, never shared:
 - `reviews.design.iteration` — design-review iterations
 - `reviews.impl.waves[K-1].iteration` — impl-review iterations of review wave K; `reviews.impl.wave` = K, the current wave
 
-Each review phase reads, increments, and reports only its own counter; severity floor and iteration cap (`review-policy.md`) are computed per counter, so per wave in impl-review, less a scope amendment's base ("Scope amendment").
+Each phase reports and updates only its counter. Floor and cap use that counter minus the amendment base (`review-policy.md`, "Scope amendment").
 
-**Review wave** (sole definition; the only other "wave" is the plan Task wave, "Plan file format" Wave declaration): one of the disjoint, sequentially reviewed slices of the impl-review scope, each a standard impl-review over its own node — `iteration`, `verdicts`, `iteration_heads`, `latched` (`t_state.json`), keys inside staying `iter-NN`. Design-review has no waves.
+**Review wave**: a disjoint, sequential slice of impl-review scope — `iteration`, `verdicts`, `iteration_heads` and `latched` (`t_state.json`). Keys stay `iter-NN`. Design-review has no waves. Task waves follow "Plan file format".
 
 - **Division point**: `reviews.impl.waves[0].iteration` is `0` — first entry, or first after a rollback reset. There `node .asd/runtime.js review-waves` measures the scope file list over `<base_branch>...HEAD` — added plus deleted lines (binary files and pure renames count 0), file count, diff bytes — and returns the wave count n: one per threshold begun (`.asd/runtime.js` `WAVE_THRESHOLD_LINES`, `WAVE_THRESHOLD_FILES`, `WAVE_THRESHOLD_BYTES`), whichever measure needs most, at least 1, at most `MAX_REVIEW_WAVES` and at most the scope's file count. Under `lite` n is always 1 (`--single`, below); size-based n is `standard` only.
 - **Division**: the orchestrator groups the scope *files*, never Tasks, into n logically cohesive waves (`lite`: one list, the whole scope). Plan Tasks, `ASD-Task` trailers and directory areas are hints only; a file several Tasks touched, or an untrailered one (agent memory), goes by judgment into exactly one wave. `review-waves --division <json> --out <sprint>/reviews/impl/waves.json` (`lite` adds `--single`, making n = 1 for the returned and recorded `waves`) accepts only exactly n non-empty, disjoint lists covering the scope — an empty scope is the one empty wave `[[]]` — and writes them there with `base`, `head`, the measured `lines`, `files`, `bytes` and the `thresholds` applied — file lists live only there, never in `state.json`. Then `reviews.impl` = `wave: 1` plus n seed nodes. n > 1 adds one decisions-log entry.
@@ -84,42 +84,42 @@ Verdict files: design-review → `<sprint>/reviews/design/iter-NN/`, impl-review
 
 In impl-review, `reviews.<phase>.<field>` below means the current wave node's (`reviews.impl.waves[K-1]`, "Review iteration counters"); "same phase" means same wave, and a new wave starts unlatched.
 
-**Invariant**: a reviewer's key is ALWAYS written to `state.json.reviews.<phase>.verdicts["iter-NN"]` for every iteration of that phase that runs. A latch-skipped reviewer gets its inherited `APPROVE` recorded there without being dispatched. `latched` is purely a dispatch-time optimisation — it decides whether a reviewer is called again — and NEVER participates in DoD or pr-gate aggregation; both read `verdicts["iter-NN"]` alone, except per "User-resolved findings". Consequence: clearing `latched` can never change satisfied-vs-blocking for any iteration, because the verdict keys it would have gated are already there.
+**Invariant**: every executed iteration records every reviewer key in `state.json.reviews.<phase>.verdicts["iter-NN"]`, including inherited `APPROVE` for a latch-skipped reviewer. `latched` controls dispatch only. DoD and PR read `verdicts["iter-NN"]` subject to "User-resolved findings".
 
-Persisted per phase per reviewer key in `state.json.reviews.<phase>.latched` (`t_state.json`) — a map from reviewer key (the same keys used in `verdicts["iter-NN"]`: the frozen workflow's `reviewers.impl` for impl-review, `reviewers.design` for design-review — "Workflows") to the iteration number at which that reviewer returned `APPROVE`. An absent key means that reviewer has never latched, or its latch was cleared. A sprint in flight when this field shipped carries no `latched` object at all under one or both phase nodes — treat a wholly absent `latched` object the same as an empty one (`{}`, no latches), mirroring the `iteration_heads` absent-key fallback ("Review verdict recovery"); never an error.
+`state.json.reviews.<phase>.latched` maps each frozen roster key to its APPROVE iteration. An absent key means unlatched. A missing legacy map reads as `{}`.
 
-A reviewer key present in `reviews.<phase>.latched` is NOT dispatched on any later iteration of the same phase (`asd-phase-impl-review.md` step 6, `asd-phase-design-review.md` step 7). Per the invariant above, its inherited `APPROVE` is still written into that iteration's `verdicts["iter-NN"]` — its existing review file from the iteration it actually latched stands as the evidence backing that entry, unchanged.
+Skip dispatch for a latched reviewer in later iterations of that phase or wave. The original review file backs its inherited APPROVE.
 
 The dispatching phase workflow writes verdicts and latch entries through `node .asd/runtime.js record-verdicts --state <sprint>/state.json --phase design|impl --iteration <N> --verdict "<key>=<value>[;<key>=<value>…]"`: it merges the values into `verdicts["iter-NN"]` (impl: the current wave node's), sets `latched[<key>] = N` for a bare `APPROVE`, deletes `latched[<key>]` for any other value (a late admission's clear), never latches `APPROVE (skipped: …)`, and on bad input exits non-zero writing nothing. `node .asd/runtime.js latch-refresh --state <sprint>/state.json --sprint-dir <sprint>` is the second runtime latch writer ("Fix-round clear"). Iteration increment, `iteration_heads`, red-suite and amendment latch clears stay inline. A reviewer's latch entry is written the moment its parsed verdict token for the current iteration is `APPROVE` — same call that records the token into `verdicts["iter-NN"]`. A reviewer already latched from an earlier iteration is left untouched by the latch write itself (it produced no new token, having not been dispatched) but still receives this iteration's `verdicts["iter-NN"]` entry per the invariant.
 
 **Availability-skip carve-out.** Record External Review's availability skip (`external-review.md` "Outcome contract") in `verdicts["iter-NN"].external` as `"APPROVE (skipped: <reason>)"`. It satisfies the iteration's DoD (`review-policy.md` "DoD per review phase"). Only a bare `"APPROVE"` from an actual review of the whole scope creates a latch.
 
-**Reset.** The rollback reset above already clears `latched` to `{}` alongside `iteration`/`verdicts` for the affected phase — no second mechanism for that route.
+**Reset.** Rollback clears the affected latch map with its counter and verdicts ("Review iteration counters").
 
-**Late-return admission.** A further clearing route: admitting a verified late duplicate return for a reviewer clears that reviewer's latch, that one key only, never in a closed review wave. Mechanics and the admission test stay in `review-policy.md` "Late duplicate return"; this line exists so the sole home of latch persistence names every route that clears it.
+**Late-return admission.** An admitted late duplicate clears only that reviewer's latch in an open wave. See `review-policy.md` "Late duplicate return".
 
 **Fix-round clear.** A further clearing route: `latch-refresh` runs at each impl-review iteration start after the wave's first, before the latch filter. It diffs the wave's last `iteration_heads` sha to `HEAD`; a changed production executable file (executable, not a test) clears the latch of each reviewer whose manifest `files` across the wave's iterations hold it, every latched reviewer when no manifest of the wave holds it. No such file, no latch or no `iteration_heads` entry: nothing cleared, nothing written. The orchestrator records the cleared keys in the decisions log. Recorded verdicts are untouched.
 
-**Scope amendment.** A further clearing route: an amendment accepted after impl-review's division point clears the current wave's `latched` to `{}` in its own write ("Scope amendment" step 3), so the amended code meets the full roster. Recorded verdicts are untouched.
+**Scope amendment.** If accepted after division, step 3 clears the current wave's `latched` in the same write. Preserve verdicts.
 
 **Red-full-suite invalidation.** A red full suite (the end-of-`impl-review` terminal suite run) proves approved code wrong: on that failure, clear `reviews.design.latched` and every impl-review wave node's `latched` to `{}` sprint-wide — not only the reviewer(s) whose domain the regression touched — before the sprint routes back to `impl`. This clears the dispatch-skip optimisation only: the next `impl-review` entry re-dispatches its full required roster. A closed wave is never dispatched again, so this re-arms only the current (last) wave. Recorded verdicts are untouched. A DISTINCT route from the rollback reset above: a red suite routes to `impl` in test-fix mode, and re-entering `impl`/`impl-test` from `impl-review` is normal cycle re-entry ("Setting phase to `impl` or `impl-test` is not earlier than `impl`" above), so `rollback_reset` never fires. This paragraph is the contract the full-suite step must satisfy.
 
 ## Impacted test set
 
-Every scoped test run in `impl` and `impl-test` uses the **impacted set** — sole statement of the impacted set; every other file cross-links this section. `impl-review`'s one terminal run is deliberately unscoped (below).
+Use the **impacted set** for scoped runs in `impl` and `impl-test`. The terminal `impl-review` run is unscoped.
 
 **Definition.** The impacted set is the union of:
 1. test files present in the change-surface diff;
 2. tests exercising a changed unit, resolved by repo search over references/imports of the changed modules;
 3. tests tagged with an AC-N the change touches (the AC-citation convention — the tag lives in the test's name/path, `t_test-plan.md` "Added tests"; the one exception to `code-style.md` §8's in-code document-reference ban).
 
-**Native selector override.** When `commands.yaml` carries a `test_affected` field (a native runner flag such as `--changedSince`/`--onlyChanged`, or a filter expression), that field's result REPLACES the search-derived set above. Field absent → fall back to the search-derived set.
+**Native selector override.** When present, `commands.yaml` `test_affected` replaces the search-derived set.
 
 **Safety valve — checked BEFORE the selector or the search-derived set is used.** At the `impl-test` suite gate (including the inline route) and `cleanup` verification, trace the affected paths and consumers of any changed shared infrastructure. Keep scoped checks when that evidence bounds the impact to named areas and the selected tests cover them. Widen to the **full suite** when the change affects suite-wide behavior (for example shared runner setup or framework-wide runtime), or its reach cannot be bounded. Record the paths and scope decision with the run. `config.yaml` `safety_valve: disabled` (read live, absent = `enabled`) skips the valve; `pr` open mode step 1 then accepts cleanup's green verification record when no code, test or stub path changed since its sha. The `impl-test` pre-strategy run and runs after each authoring batch use the impacted set without the valve.
 
 **Where impacted-only applies**: `impl` (self-verification only, `asd-phase-impl.md` "Rules"); `impl-test`'s suite gate (`asd-phase-impl-test.md` step 8); `cleanup`'s verification ("Cleanup phase").
 
-**Terminal full suite**: one gate per sprint cycle, at the end of `impl-review`, after the last review wave's required reviewers return `APPROVE` or are latched and before the phase's green exit. Use an eligible full reuse or dispatch `asd-tester`. Record the result in `test-plan.md`'s `Suite run` with `HEAD`, which the `pr` gate reads (`asd-phase-pr.md` "Open mode" step 1). Red path and latch-clearing: `impl` bullet and `APPROVE latch` above. Green full suite is part of impl-review's DoD (`review-policy.md` "DoD per review phase").
+**Terminal full suite**: gate green `impl-review` exit once per sprint cycle after the last wave's required approvals or inherited latches. Reuse an eligible full run or dispatch `asd-tester`. Record `Suite run` with `HEAD` in `test-plan.md` for the `pr` gate. On red, follow "APPROVE latch".
 
 **Reuse.** A green run recorded in `test-plan.md`'s `Suite run` at a scope at or above the one needed (full ≥ impacted), after the last latch clear ("APPROVE latch"), counts as the next required `impl-test` or terminal run when no code, test or stub path changed between its recorded `HEAD` and the current one. A reused run is recorded as such, never re-run. A review-fix tester's `Suite run` counts on the same terms.
 
@@ -155,7 +155,8 @@ Rows are `standard`'s; `lite` deltas: "Workflows".
 | design-review | Combined + External Review | `<sprint>/design/` | `reviews/design/iter-NN/<reviewer>.md` | DoD met |
 | design-promote | Main orchestrator | approved drafts | persistent docs in `docs/` | drafts merged, decisions-log entry |
 | plan | Main orchestrator + researcher as needed | promoted persistent docs, `research.md` | `plan.md` | plan gate passed |
-| impl | Dev (Tester for a `Test-only` Task) | `plan.md` (initial), `reviews/impl/wave-<K>/iter-NN/` findings (review-fix), or `test-plan.md` Defects (test-fix) | code, `manual-steps.md`, a `Test-only` Task's tests | all tasks/findings/defects done; build + lint + `checks` pass (completion gate) |
+| test-design | Main orchestrator + Tester | accepted plan, requirements, existing tests | `test-plan.md` early evidence, optional test-only commits | verified handoff or documented no-op |
+| impl | Dev (Tester for a `Test-only` Task) | `plan.md` and early evidence if routed through test-design (initial), `reviews/impl/wave-<K>/iter-NN/` findings (review-fix), or `test-plan.md` Defects (test-fix) | code, `manual-steps.md`, a `Test-only` Task's tests | all tasks/findings/defects done; build + lint + `checks` pass (completion gate) |
 | impl-test | Tester | code diff, `plan.md`, PRD ACs, existing tests (a `Test-only` Task's included) | `test-plan.md`, tests in repo | impacted set green (`Impacted test set` above) → `impl-review`; code defects → `impl` test-fix mode |
 | impl-review | Quality + Efficiency + External Review | code + tests + `test-plan.md` | `reviews/impl/waves.json`, `reviews/impl/wave-<K>/iter-NN/<reviewer>.md` | every review wave's reviewers APPROVE/latched, in order (`Review iteration counters` above), AND terminal full suite green (`Impacted test set` above) → `cleanup`; red suite → `impl` test-fix mode, latches cleared; unresolved findings → `impl` review-fix mode, same wave, minor test-only and agent-memory ones excepted ("Phases (all mandatory)") |
 | cleanup | Main orchestrator | sprint diff, `state.json.cleanup` | removal commits, one decisions-log record line | verification green or removals reverted ("Cleanup phase") → `retro` |
@@ -202,7 +203,7 @@ Never optional: `sprint.md`, `research.md`, `state.json`, `plan.md`, `test-plan.
 
 ### Input sources
 
-The orchestrator resolves each key below into the dispatch payload's `inputs` (`agent-protocol.md` "Dispatch payload"); agents and workflows cite the key and never restate its condition. Every phase citing AC-N (plan, impl, impl-test, impl-review, pr) reads `requirements`.
+The orchestrator resolves each key below into the dispatch payload's `inputs` (`agent-protocol.md` "Dispatch payload"); agents and workflows cite the key and never restate its condition. Every phase citing AC-N (plan, test-design, impl, impl-test, impl-review, pr) reads `requirements`.
 
 | Key | Resolves to | Condition |
 |---|---|---|
@@ -215,7 +216,6 @@ The orchestrator resolves each key below into the dispatch payload's `inputs` (`
 
 ### Independent design docs
 
-Replaces the old hard PRD→UX→ADR chain:
 - PRD (`prd`) reads `sprint.md` + `audit.md` (if `audit` enabled).
 - UX-spec (`ux_spec`) reads PRD if enabled, else `sprint.md`; audit optional. It gates only the sprint ux-spec draft and persistent ux-spec docs.
 - Design system (`design_system`) gates the design-system gate, `design-md-delta.yaml` (the orchestrator proposes token deltas whenever the sprint touches UI), `DESIGN.md`/`design-system.html`/`accessibility.html` promotion.
@@ -256,7 +256,7 @@ The main orchestrator handles gates and writes every promotion itself:
    - ux → `docs/ux/<subsystem>.html` from ux-spec draft when frozen `ux_spec`; when frozen `design_system`, patches `DESIGN.md` from `design-md-delta.yaml` and regenerates `design-system.html`; ux migration items. Promote in-scope mockups independently per `design-system.md` §12.
 5. The dispatching workflow composes promotion records and writes state inline.
 
-Dropping the per-persistent-write and final-mutation gates (former steps 4's trailing sentence and step 5) also drops the **partial rollback** affordance they used to offer (confirm / rollback / partial rollback on the whole batch) — no direct replacement exists at this gate level. The compensating control is a non-blocking post-promotion summary the dispatching workflow posts after all writes land (implemented in `asd-phase-design-promote.md`, not this rule doc).
+Post the non-blocking promotion summary after writes per `asd-phase-design-promote.md`. No per-write, final-mutation or partial rollback gate.
 
 **ADR fold rule**: every architectural decision approved in a sprint's `adr.html` is folded, at `design-promote`, into whichever existing persistent doc already declares ownership of that decision's subject in its `responsibility.owns` frontmatter — never from a lookup table. The `adr.html` article's optional "Fold target" line names the candidate and the matched `owns:` clause; the orchestrator verifies the match, not invents it. A binding rejected alternative folds as one line into the target doc's Constraints-equivalent section (or the fold target's nearest analogous section); a non-binding rejected alternative stays sprint-archive-only, never promoted. When no existing doc's `owns` matches, that is a Complication Approval, not a licence to invent a document — API contracts fold the same way: into a subsystem requirements/architecture doc, `stack.html`, a project-generated OpenAPI/SDL/proto artifact, or, only via Complication Approval, a brand-new doc with no pre-made template. The design gate stays **one approval for the sprint's whole ADR set** — fold-target selection happens after that gate, during promotion, and never re-opens it.
 
@@ -266,7 +266,7 @@ If `subsystem_decomposition: disabled`: drafts merge into flat project-level doc
 
 `<sprint>/friction-log.md` per `t_friction-log.md`. Sprint-scoped, created lazily on the first entry, append-only, archived with the sprint. Never promoted; no cross-sprint history. Entry id `F-N`, sequential, never reused; every entry names the phase it arose in.
 
-**Records** workflow malfunction only: an ambiguous, contradictory or unfollowable rule; a phase, gate or routing step that misfired; an agent or skill that behaved wrong; a template or artefact shape that could not be conformed to; a provider CLI or host tool that failed; a terminal full-suite failure on a test outside the last green impacted run's scope, naming the test and the selection rule that missed it. One entry per distinct problem.
+**Records** one entry per distinct workflow malfunction. Covers ambiguous or unworkable rules, failed phase/gate/routing, agent/skill/tool failures, unusable artifact shapes and terminal suite failures outside the last green impacted run. For the last case name the missed test and selection rule.
 
 **Never records** what another file owns — the entry cites that owner's id and stops:
 
@@ -279,7 +279,7 @@ If `subsystem_decomposition: disabled`: drafts merge into flat project-level doc
 
 A problem that is both a code defect and a workflow malfunction (routine under `self_hosting`) gets a `D-N` row for the defect and an `F-N` entry for the malfunction, cross-referenced by id — never the same content twice.
 
-**Writer mechanism** — sole statement of the writer mechanism, referenced by every phase workflow: the main orchestrator running the phase workflow appends every entry itself, from what it observes — including what a dispatched agent's return text, signal or failure reveals. No agent writes the file or self-reports friction; reviewers write no sprint artefact (`review-policy.md`). `state.json` holds no parallel list.
+**Writer mechanism**: only the phase orchestrator appends entries based on its observations and dispatch results. Agents neither write nor self-report friction. No parallel list in `state.json`.
 
 ## Operation timing
 
@@ -295,7 +295,7 @@ Runtime skips a new `dispatch` or `external-review` open with a warning unless i
 
 ## Timing recovery
 
-Close failed/stalled dispatches `interrupted` at detection. On resume, `timing-recover --ledger <path>` interrupts open ops. Close a recovered and continued op `continued`. Closing an unknown/closed ID warns without append; closing a parent cascades to open children with warning. `timing-summary` reports uncovered phase gaps over 30 minutes as `idle`. Launch quota uses `agent-protocol.md` "Model quota retry".
+Close failed/stalled dispatches `interrupted` at detection. On resume, `timing-recover --ledger <path>` interrupts open ops. Close a recovered and continued op `continued`. Closing an unknown/closed ID warns without append; closing a parent cascades to open children with warning. `timing-summary` reports uncovered phase gaps over 30 minutes as `idle`. For provider-specific launch quota handling, see `agent-protocol.md` "Model quota retry".
 
 ## Retro row ids
 
@@ -353,16 +353,14 @@ Optional plan line outside every `### Task N:` block, never a checkbox: `Rename 
 ## Plan author checklist
 
 **Decomposition rules** (before plan acceptance, `asd-phase-plan.md` step 4):
-- A plan changing a rule other files restate lists every restating site a repo grep finds, each assigned to exactly one Task.
-- A plan removing or renaming a name lists the grep forms its universal-reach sweep covers — verdict token, `<key>.md` file name, prose role name, retired tier wording — not the token alone.
+- Assign each restatement of a changed rule to exactly one Task.
+- For removed or renamed names, list reach-search forms, including tokens, filenames, prose names and retired tiers.
 - Tasks in one wave that cite each other's new rule homes name each home by exact file and section heading, listed once in `## Overview`.
-- Every edit several ACs make to one rule doc sits in one Task.
-- A Task holds only work its dispatched agent may perform. An orchestrator-only action is its own plain line outside every `### Task N:` block, never a checkbox, naming its execution point.
-- No two Tasks in one wave touch overlapping paths, a `Test-only` Task's paths and globs included.
+- Group edits to a rule doc in one Task. Tasks in the same wave have disjoint paths, including `Test-only` globs.
+- Scope Tasks to their agent's permissions. Record orchestrator-only actions as plain lines outside Task blocks with their execution points.
 - A subtask adds no helper, guard or export unless it names a caller or a reachable failure (`code-style.md` §1, §3).
 - For a migration Task, identify the smallest failing legacy fixture, the command reproducing the gap and the expected migrated result. Name an existing fixture or inline the minimal input in the Task brief.
-- The plan lists the external APIs each Task needs and extends the tech reference (`artifact-layout.md` "Tech reference docs") where one is missing, before acceptance.
-- Before plan acceptance, check deployment command references and pinned image tags, public contract build sequencing, and the applicable alert and deduplication key cases (`asd-phase-plan.md` step 4).
+- List external APIs and fill missing references before acceptance (`artifact-layout.md` "Tech reference docs"). Check deployment commands, image tags, contract build sequencing and alert/deduplication keys per `asd-phase-plan.md` step 4.
 - A multi-stage interactive step states each stage's on-disk write point and its re-entry evidence.
 - A criterion claiming universal reach lists every triggering site a repo grep finds.
 - A plan decision defining a computed metric or a bounded fetch states its edge semantics — interval overlap, nesting versus concurrency, re-entry of an open operation, total versus idle deadline — before acceptance.
@@ -378,11 +376,15 @@ A criterion added, changed or retired after scope acceptance needs the hard `new
 
 The audit boolean is then reevaluated ("Orchestration and adaptive gates"). `standard`: an amendment accepted after design-review and before `plan` re-enters design, so its write also applies the `reviews.design` reset of "Review iteration counters"; setting `design` is not strictly earlier than `design`, so the rollback rule never fires there. `lite` has no design-review: nothing resets.
 
+After plan acceptance on the test-design route, commit the amended plan, scope and recorded approval together. Bind its full commit SHA to `plan_accepted_commit` and commit the state before authorizing work on the amended Tasks. Recover an interrupted binding from that committed amendment and approval before any initial dispatch. Task ticks and fix commits leave the binding intact. During `test-design`, select a fresh round for the amendment per "Test-design selection and recovery". During implementation, use `asd-phase-impl.md` "Initial test-design handoff" before dispatching newly added or changed Tasks.
+
 An amendment accepted while `review_fixes_pending` is set waits for that fix round: `impl` runs review-fix mode first, and once its finalize clears the flag the same `impl` entry continues in initial mode over the plan's unticked Tasks only. The impl assessment gate runs once, after that pass, then the entry returns one `NEXT: impl-test`. This is the one case where an `impl` entry runs two modes (`asd-phase-impl.md` steps 2, 11).
+
+On the test-design route, if a later phase accepts an amendment with unticked Tasks and there is no review-fix continuation, record the return to `impl` with that approval and use `asd-sprint`'s earlier-phase route after any pending fix completes. Apply its existing rollback rules.
 
 ## Sprint immutability
 
-A sprint folder under `.asd/sprints/archived/<NNN-slug>/` is read-only. The archive move and the terminal write happen together, in the closure write ("PR phase") — the one write that lands in an archived folder, in place for a legacy sprint archived before closure. Once `phase=done`, truly immutable — follow-up work creates a new sprint.
+The closure write moves and closes the sprint together ("PR phase"), in place if already archived by the legacy workflow. It is the only permitted archive write. Once `phase=done`, follow-up work needs a new sprint.
 
 ## State recovery
 
@@ -394,7 +396,19 @@ A sprint folder under `.asd/sprints/archived/<NNN-slug>/` is read-only. The arch
 
 **Failed dispatch**: an `asd-dev` or `asd-tester` dispatch that ends without a completion signal — a stall stop ("Agent liveness") included — is never read as done; its task is re-dispatched fresh. An `impl` (initial, review-fix, test-fix) or `impl-test` dispatch is reconstructed before that re-dispatch. Anchor: the `dispatch HEAD <sha>` of the latest decisions-log routing line naming that dispatch's ids, whichever routed tier it ran on; a `Test-only` Task uses its authoring anchor below. Run `git status --porcelain` and `git log --format='%h %s%n%(trailers:key=ASD-Task,valueonly)' <anchor>..HEAD`. Ids named by an `ASD-Task` trailer (`git-strategy.md` "Commits") landed and are dropped from the re-dispatch — except `impl-test entry N`, which never marks the entry landed: the re-dispatched tester resumes the interrupted current entry from on-disk evidence (`asd-phase-impl-test.md` step 1), re-running each step lacking its output (e.g. no `Suite run` for the entry); `D-N`, which lands only once its `test-plan.md` `Defects` row reads `fixed` with its fix commit — otherwise the re-dispatch carries that `D-N` only to set the row from the trailer commit's sha, no second fix; and a `Test-only` Task (see below). The payload names each uncommitted leftover path the failed dispatch was authorised to touch — never orchestrator-owned bookkeeping or an in-flight sibling dispatch's paths — for the agent to finish or revert; the orchestrator never stages, commits or discards them. Append one decisions-log line `- YYYY-MM-DD — reconstruction: landed <ids>; re-dispatched <ids>`. One cause (session-wide limit, host outage) ending every dispatch then in flight is one event: one reconstruction covers them all and no stall count rises ("Agent liveness"; `review-policy.md` "Correlated interruption"); anything narrower stays per-dispatch.
 
-**Test-only recovery**: reconstruct previously dispatched `Test-only` Tasks with unticked subtasks on initial `impl` re-entry and after a failed authoring or evidence-only dispatch. Use the `dispatch HEAD` of the first authoring routing line across retries. Recover the Task commits and authorised leftovers per the failed-dispatch rule above. Assess each unticked subtask against its planned outcome; it is complete only when the commits establish that outcome and any related leftovers are resolved. Route complete and unfinished work per `asd-phase-impl.md` steps 5 and 7. The Task counts as landed once every subtask's completion and required proof are verified.
+**Test-only recovery**: reconstruct unticked subtasks on initial impl re-entry or a failed authoring/evidence dispatch. Across retries anchor at the first authoring `dispatch HEAD`. Recover commits and authorized leftovers per "Failed dispatch". A subtask is complete when its committed outcome is verified and its leftovers are resolved. Route per `asd-phase-impl.md` steps 5 and 7. The Task lands when all subtasks and required proof are verified.
+
+### Test-design selection and recovery
+
+`state.json.plan_accepted_commit` names the full commit recording the accepted plan and its approval. A new accepted plan replaces it. Task completion ticks and fix-loop bookkeeping leave it intact.
+
+On `plan → test-design` or an explicit rerun or rollback to `test-design`, `asd-sprint` requires this accepted plan and no pending fix. In the same state update that sets `phase="test-design"`, persist `test_design: {round: N, plan: <plan_accepted_commit>}`, with N one greater than any recorded or already selected round (first: 1). An earlier-phase rollback applies the effective graph's review reset in that transition. Commit the selection before phase delegation. Resume keeps it, even if the corresponding round is absent from the ledger. A missing plan identity requires recovery from the recorded approval or re-entry through `plan` before selecting.
+
+An amendment accepted during an active test-design round uses the same selection rule. Persist the fresh selection with the amended plan binding while keeping `phase="test-design"`.
+
+Test-design and initial impl match the selected round number and its plan commit to `Early test evidence`. The selection's plan must equal `plan_accepted_commit`. Test-design can initialize a missing selected round or resume an interrupted one. Impl requires the selected round complete. Recover interrupted Tester dispatches from their anchor. Earlier rounds and their baseline evidence remain history even if their plan matches.
+
+For an accepted amendment handled within initial impl, use the same monotonically increasing selection and commit it with `phase="impl"` before dispatching Tester. Resume an existing selection for the same amended plan. The shared round procedure records new evidence for added or changed material risks and references still-applicable original rows for unchanged risks. A reference carries the original acceptance source, gap proof and baseline. Impl-test and impl-review verify both sets of rows against the current tree.
 
 Area-run dispatches reconstruct from committed `Area runs` evidence that still matches the current relevant paths (`asd-phase-impl-test.md` "Rules"). A route or trailer alone never completes an area or its entry.
 

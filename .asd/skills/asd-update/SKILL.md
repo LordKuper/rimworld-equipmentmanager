@@ -25,19 +25,19 @@ Install the latest ASD framework files and run pending release migrations in a c
 
 ## Steps
 
-1. Confirm with user (it overwrites framework files): show what will update, offer dry run. Skipped in sprint-mediated mode (below).
-2. Run command `node "$(git rev-parse --show-toplevel)/.asd/skills/asd-update/update.js"` (self-locating: works from any repo directory).
-   - Preview first: append `--dry-run` (reports the full classification — add/update/delete/conflict — mutates nothing).
-3. Updater flow: fetch tarball from `repo`@`branch` → compute the full classification for every `managed_paths` entry (fail-closed on an unfamiliar `schema_version`, unsafe path, or case-collision) → show every conflict and planned action → only THEN write (add/update/delete) → run pending migrations → rewrite `.asd/release-manifest.json` (`asd_version` + `upstream_hashes`).
-   - Fetch or validation failure aborts before writes. Skip unresolved conflicts and apply the remaining managed changes. A real retry with no managed file changes still runs pending migrations and records the version reached.
-   - A conflict the user explicitly confirms overwriting is re-run with `--force <relPath...>` (one or more of the reported conflict paths) — this is the only way a `conflict`/`conflict-foreign` file is ever written; never force without asking first.
-4. Migrations (`.asd/migrations/<version>.js`): run AFTER the managed-path replacement above, in ascending version order, for every migration strictly newer than the consumer's current `release-manifest.json.asd_version` up to this release's target version. Each already-applied version is skipped (never re-run past its own target). The runner stops at the first failing migration and reports which one failed and what it had already done; the recorded `asd_version` afterward is the last migration that succeeded (never an unrecorded intermediate) — or the release's full target version if every pending migration succeeded, including when none were pending.
-   - Script contract (also in each script's own header comment): filename (minus `.js`) is the exact target version it migrates a consumer TO, e.g. `.asd/migrations/3.2.0.js`; `module.exports = (ctx) => void | Promise<void>` with `ctx.repoRoot` = the consumer's project root; zero-dependency Node (may `require` `.asd/sync.js` from `ctx.repoRoot` for helpers); idempotent — re-running an already-applied migration is a no-op, never an error.
+1. Show framework changes, offer dry run and get confirmation. Skip this step in sprint-mediated mode.
+2. Run command `node "$(git rev-parse --show-toplevel)/.asd/skills/asd-update/update.js"`.
+   - Preview with `--dry-run`: report add/update/delete/conflict without writes.
+3. Fetch `repo`@`branch`. Classify every `managed_paths` entry before writes and reject unknown `schema_version`, unsafe paths or case collisions. Show conflicts and planned actions, apply allowed changes, run pending migrations and update manifest `asd_version` and `upstream_hashes`.
+   - Abort before writes on fetch or validation failure. Skip unresolved conflicts. A real retry still runs pending migrations and records the version even with no file changes.
+   - Retry `conflict`/`conflict-foreign` paths with `--force <relPath...>` only after explicit overwrite approval for those paths.
+4. After replacements, run `.asd/migrations/<version>.js` in ascending order for versions above the installed `asd_version` through the target release. Skip applied versions. On first failure, report migration and completed work, stop, and record the last successful version. If all succeed or none are pending, record the target.
+   - Migration file stem is its target version. Export `module.exports = (ctx) => void | Promise<void>`, with consumer root `ctx.repoRoot`. Use zero-dependency Node and, where needed, consumer `.asd/sync.js`. Reruns must be no-ops.
 5. Complete once after the final real attempt in either mode. Proceed if a real attempt printed `Applied <N> change(s).` (including partial updates with a failed migration or declined conflict) or exited successfully with `Already up to date.` Preview, version lookup and failures before either result do not qualify.
    - Delegate to `asd-sync` to refresh provider views. Report its result and continue with the config check.
    - At the repo root run `node .asd/runtime.js config-check` against the installed template. Exit 0 needs no prompt. Exit 1: report `missing`, `duplicates`, and `invalid` by dotted path without dumping config. If keys are missing, request user decision: `Run asd-init for missing settings` | `Leave settings`. On opt-in invoke the installed `asd-init` skill's "Update completion" mode with the missing paths. Direct the user to standalone `/asd-init` for invalid or duplicate entries or if the targeted mode is unavailable. On exit 2 or command failure, relay the diagnostic. A declined offer or config diagnostic leaves the framework update result intact.
-6. Report version `old -> new` (or the version actually reached, if a migration failed) + counts from script output.
-7. Remind user: `.claude/settings.json` and `.codex/hooks.json` hold user permissions/hook registration; the user's own entries there are theirs, only `asd-sync` merges its owned entries.
+6. Report `old -> new` and script counts, using the version actually reached on migration failure.
+7. Remind the user that `.claude/settings.json` and `.codex/hooks.json` carry permissions and hooks. Only `asd-sync` merges ASD-owned entries.
 
 ### Sprint-mediated mode
 

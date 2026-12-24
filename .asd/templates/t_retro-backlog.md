@@ -8,10 +8,9 @@ responsibility:
 # Retro backlog
 
 <!--
-Intake, ownership and lifecycle: .asd/workflows/asd-phase-scope.md step 2a — not restated here.
-One line per retro row, updated in place. Row: <NNN-slug>#A-N | <NNN-slug>#P-N. Row, Acts on and Disposition are English literals.
-Disposition: deferred | included | rejected | closed. The first three are the user's explicit choice per row, never a default. closed = verified already resolved at HEAD.
-Decided in: the sprint that last decided the row. Guardrail: the row's text; escape | as \|.
+Update one line per retro row per .asd/workflows/asd-phase-scope.md step 2a. Row, Acts on and Disposition stay in English.
+Row: <NNN-slug>#A-N | <NNN-slug>#P-N. Disposition: deferred | included | rejected (the user's explicit choice per row, never a default) | closed (verified resolved at HEAD).
+Decided in: latest deciding sprint. Guardrail: original row text, escaping | as \|.
 -->
 
 | Row | Acts on | Disposition | Decided in | Guardrail |

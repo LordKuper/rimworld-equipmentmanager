@@ -7,15 +7,12 @@ responsibility:
 
 # Audit
 
-An absent optional section below means an empty finding set for that section, never an unperformed check (`.asd/workflows/asd-phase-audit.md` "Rules"). Omit any optional section entirely when it has no findings — never emit a placeholder row.
-
-The main orchestrator writes all applicable sections. Product/domain ambiguity a source can resolve is resolved from it; ambiguity only authority or preference can settle goes to the user.
+Omit an optional section only when its check found nothing. Use no placeholder rows (`.asd/workflows/asd-phase-audit.md` "Rules"). Resolve ambiguity from sources when possible. Route authority or preference to the user.
 
 ## Scope reference
 [sprint.md](./sprint.md)
 
 ## Touched areas
-Include documentation and implementation touched by scope.
 - {{path or area}}: {{what scope touches here}}
 
 ## Existing docs found
@@ -40,7 +37,7 @@ Include documentation and implementation touched by scope.
 
 ## Related open stubs (optional)
 
-Open stubs from `.asd/project/stubs.md` touching files/subsystems in this sprint's scope. Surfaced for user decision in plan phase: resolve this sprint, defer, or migrate. Omit this section entirely when no stub matches scope.
+List in-scope stubs from `.asd/project/stubs.md` for the plan-phase decision (resolve, defer or migrate).
 
 | Sprint of origin | File:Line | Reason | Owner |
 |---|---|---|---|
@@ -48,10 +45,7 @@ Open stubs from `.asd/project/stubs.md` touching files/subsystems in this sprint
 
 ## Documentation migration plan
 
-Items outside ASD format/location that should become persistent docs in `docs/`.
-Items addressed by sprint design drafts NOT listed here (they flow through design → design-promote).
-Items outside sprint scope but worth promoting wait for design-promote.
-Omit this section entirely when no migrations are needed.
+List material outside ASD format or location for promotion into `docs/`. Omit material covered by sprint design drafts. Defer out-of-scope promotions to design-promote. Omit the section when no migration is needed.
 
 | # | Source (path/URL) | Format | Proposed target in `docs/` | Type | Notes |
 |---|---|---|---|---|---|

@@ -64,16 +64,16 @@ Request user decision, four options (a brownfield candidate defaults D; the user
 
 ### Phase 4 — convergence (universal across variants)
 
-- Create mode only (`docs/product/concept.html` absent): write a skeleton per `t_concept.html` with placeholder sections first. Edit mode enters the loop against the existing file.
+- In create mode, write the `t_concept.html` skeleton with placeholders. In edit mode, use the existing file.
 - Prepare, bind and check the page per `artifact-layout.md` "HTML shell wrapping" before showing it.
-- Per section, per `core.md` "Incremental writing": draft, translate to `language.docs`, write it to disk, post the path and a short delta summary in `language.chat` (never the body, `language-policy.md`).
-  - Apply `checkpoints.md`: lock in automatically only when adaptive authority/evidence covers this routine section; otherwise request **Lock in / Revise this section / Skip**.
-  - Revise: collect feedback, rewrite in place, re-post. Skip: remove the section (heading and placeholder) from the file.
+- Draft each section per `core.md` "Incremental writing". Write in `language.docs`, then share its path and delta summary in `language.chat` per `language-policy.md`.
+  - Apply `checkpoints.md`. Lock in adaptively only with authority and evidence for the routine section. Otherwise ask **Lock in / Revise this section / Skip**.
+  - Revise in place and re-post. Skip removes the section heading and placeholder.
   - Next section per `t_concept.html` order (required first, then per-optional inclusion choice).
 
 ### Phase 5 — final artifact-level gate
 
-- The file already holds every locked-in section. Write-then-review-accept per `checkpoints.md`: post the path and a combined delta summary (never the body); `accept` advances, feedback revises in place (a feedback naming a section may re-enter Phase 4 for it)
+- Post the path and combined delta summary per `checkpoints.md` write-then-review-accept. Require `accept`. Revise in place on feedback, re-entering Phase 4 for affected sections as needed.
 - emit COMPLETED
 
 ### Phase 6 — handoff
@@ -82,7 +82,7 @@ Request user decision, four options (a brownfield candidate defaults D; the user
 
 ### Edit mode (Phase 1 routed here)
 
-- Show the existing concept summary; request user decision: multi-select sections to edit (per template) or add optional ones
+- Summarize the existing concept and ask which sections to edit or add per `t_concept.html`.
 - Per chosen section enter Phase 4; Phases 5-6 as usual
 
 ## Rules

@@ -63,12 +63,12 @@ Read `concept.html` (vision, target users, value prop, tone) and `stack.html` (U
 
 Sections: colors, typography, spacing, radii/borders, shadows/elevation, motion/timing, components (only those the concept needs). With `project.subsystem_decomposition: enabled`, name a token one subsystem owns with its subsystem prefix (`design-system.md` §3).
 
-- Create mode only (`docs/ux/DESIGN.md` absent): write a skeleton (Google Labs format) with placeholder sections first. Edit mode enters the loop against the existing file.
-- Before the first section, have the researcher verify the latest Google Labs DESIGN.md spec. Reuse that evidence within the session.
-- Per section, per `core.md` "Incremental writing": draft, write to `DESIGN.md` on disk, post the path and a short delta summary in `language.chat` (never the body, `language-policy.md`).
-  - Apply `checkpoints.md`: an adaptive pass only for mechanical or already-authorized content; initial or material UX, brand or accessibility direction stays hard. Otherwise request **Lock in / Revise this section / Skip**.
-  - Revise: collect feedback, rewrite in place, re-post. Skip: remove the section (heading and placeholder) from the file.
-- After all sections: run `designmd-install` once per session on Windows, then `designmd-lint` (`commands.yaml`); pass criteria `design-system.md` §11. Fail → fix on disk, re-lint; per persistent warning request user decision: exclude | fix, an approved exclusion recorded with rationale in the DESIGN.md lint-exclusions block.
+- In create mode, write a Google Labs format skeleton with placeholders. In edit mode, use the existing file.
+- Have `asd-researcher` verify the current Google Labs DESIGN.md spec before drafting and reuse its evidence.
+- For each section, apply `core.md` "Incremental writing". Write the draft to `DESIGN.md`, then post its path and delta summary in `language.chat` per `language-policy.md`.
+  - Apply `checkpoints.md`. Pass adaptively only for mechanical or authorized content. Initial or material UX, brand or accessibility direction is hard. Otherwise ask **Lock in / Revise this section / Skip**.
+  - Revise in place and re-post. Skip removes the section heading and placeholder.
+- After all sections, run `designmd-install` once per Windows session, then `designmd-lint` (`commands.yaml`, `design-system.md` §11). Fix failures and rerun. Ask exclude | fix for each persistent warning, and record approved exclusions and reasons in the DESIGN.md lint-exclusions block.
 
 ### Phase 5 — design-system.html regeneration
 
@@ -79,11 +79,11 @@ Sections: colors, typography, spacing, radii/borders, shadows/elevation, motion/
 - Create mode only (`docs/ux/accessibility.html` absent): write a skeleton wrapped in `t_html-shell.html` (DOC_TYPE=Accessibility, SUBSYSTEM=project) with placeholder sections first.
 - Bind and check the page whenever it is written, per `artifact-layout.md` "HTML shell wrapping".
 - Sections: visual (contrast, color-blind, motion), motor (target size, keyboard), cognitive (language, predictability), auditory (captions, transcripts), platform (focus order, ARIA, screen reader).
-- Per section, per `core.md` "Incremental writing": draft, translate to `language.docs`, write to disk, post the path and delta summary as in Phase 4; material accessibility direction stays hard, otherwise request **Lock in / Revise this section**.
+- Per `core.md` "Incremental writing", write sections in `language.docs` and report as in Phase 4. Material accessibility direction stays hard. Otherwise ask **Lock in / Revise this section**.
 
 ### Phase 7 — final artifact-level gate: all three files
 
-- The three files already hold every locked-in section. Write-then-review-accept (`checkpoints.md`): post the three absolute paths and one combined delta summary (never the bodies); `accept` advances, feedback revises in place and may re-enter Phase 4 or 6 for a section. Any DESIGN.md revision re-runs `designmd-lint` to a clean pass and Phase 5 before the summary is re-posted; `accept` may not be requested again until both are done. One loop covers all three files until explicit `accept`
+- Post three absolute paths and one delta summary per `checkpoints.md` write-then-review-accept. Require one explicit `accept` for all three files. Revise on disk and re-enter Phase 4 or 6 if needed. After any DESIGN.md revision, pass `designmd-lint` and repeat Phase 5 before re-posting or asking `accept` again.
 - emit COMPLETED
 
 ### Phase 8 — handoff
@@ -93,7 +93,7 @@ Sections: colors, typography, spacing, radii/borders, shadows/elevation, motion/
 ### Edit mode (Phase 1 routed here)
 
 - Show the DESIGN.md token summary, design-system.html freshness, accessibility.html sections
-- Force-include any of the three files missing on disk, whatever the user selects — a gate-triggered invocation must not reach COMPLETED without producing it
+- Include every missing file regardless of selection. A gate-triggered invocation requires all three files before COMPLETED.
 - Request user decision: multi-select files / sections to edit (DESIGN.md sections, regenerate design-system.html only, accessibility.html sections); per chosen section enter Phase 4 or 6; Phases 5, 7, 8 as usual
 
 ## Rules

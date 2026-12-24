@@ -4,23 +4,23 @@ Apply in design, design-review and design-promote. Verify in impl-review.
 
 ## 1. Evidence over Speculation
 
-Validate the user-facing need first. Prefer vertical slices. An ADR for a new system, layer or module cites concrete usage evidence such as a PRD scenario, measured pain or named consumer.
+Validate the user-facing need. An ADR for a new system, layer or module cites concrete usage evidence.
 
 ## 2. KISS — Simple Core
 
-Choose the simplest design that meets the validated need. Classify and approve complications per `core.md` "Simplicity Default".
+Apply `core.md` "Simplicity Default".
 
 ## 3. Separation of Concerns
 
-Give each natural layer (presentation, domain, data, integration) its own module and explicit ADR contract. Route cross-layer calls through those contracts. Keep domain logic in the domain, persistence in data and transport in adapters.
+Give natural layers their own modules and ADR contracts. Cross-layer calls use those contracts.
 
 ## 4. Loose Coupling / High Cohesion
 
-Group what changes together. Depend through narrow contracts so replacing a module leaves unrelated modules intact.
+Group what changes together. Keep replacement effects within the module contract.
 
 ## 5. Single Source of Truth
 
-Give each fact one home, including config, schemas and constants. Link or import it elsewhere (`artifact-layout.md` SSoT iron rule).
+Apply `artifact-layout.md` "Single Source of Truth (iron rule)" to config, schemas and constants.
 
 ## 6. Fail Fast on Load
 
@@ -28,7 +28,7 @@ Validate content, data and config at load. Stop on invalid state before any save
 
 ## 7. Observability by Design
 
-Design every long-lived component to ship with structured contextual logs, metric counters, traces, a health/readiness endpoint and inspectable runtime state.
+Long-lived components ship structured contextual logs, metric counters, traces, health/readiness and inspectable state.
 
 ## 8. Backward Compatibility
 
@@ -36,7 +36,7 @@ Version persisted formats, public APIs and wire protocols. Prefer additive chang
 
 ## 9. Evolutionary Architecture
 
-Defer costly-to-reverse commitments. Every ADR records reversibility (easy / moderate / hard) and a re-evaluation trigger.
+Each ADR records reversibility (easy / moderate / hard) and a re-evaluation trigger.
 
 ## 10. Over-Engineering & Structure Smells
 
@@ -44,9 +44,9 @@ Apply both `review-policy.md` checklists (over-engineering, structure/cohesion) 
 
 ## 11. Research Current Best Practices
 
-Delegate research and solution options to `asd-researcher` per `agent-protocol.md` "Dispatch payload" with `write_scope: []`, `question`, `mode`, `language` and `inputs.source_paths`. Pass accepted research and scope by path. For standalone work use the skill's phase key and `sprint: null` when no sprint applies. Verify current best practices for new design decisions, reusing applicable evidence. The orchestrator validates and cites the return in the owning artifact and owns every draft and gate. Present material alternatives per `core.md` "Request user decision".
+Verify current best practices for new decisions and reuse applicable evidence. Delegate options to `asd-researcher` with `write_scope: []`, `question`, `mode`, `language` and `inputs.source_paths` (`agent-protocol.md` "Dispatch payload"). Pass accepted research and scope by path. Standalone work uses the skill's phase key and `sprint: null` when applicable. The orchestrator validates and cites the return and owns the drafts and gates. Present material alternatives per `core.md` "Request user decision".
 
-Resume from recorded findings or decisions. If a dispatch is interrupted before a validated return, use a fresh agent with the same inputs. Apply the host's quota and stall recovery. A terminal `FAILED`, `ABORT` or second interruption blocks the dependent design step. Surface its cause and recovery through `agent-protocol.md` "Relay" or the calling skill's failure path. Scope handles unavailable web research per its own step 2.
+Resume recorded findings or decisions. Before a validated return, interruption retries with a fresh agent and the same inputs under host quota/stall rules. Terminal `FAILED`, `ABORT` or second interruption blocks the dependent step. Report cause and recovery via `agent-protocol.md` "Relay" or the skill's failure path. Scope step 2 handles unavailable web research.
 
 ## See also
 

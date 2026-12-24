@@ -7,7 +7,7 @@ responsibility:
 
 # Manual Steps
 
-Definition, boundary against `stubs.md` and manual verification, validation duty, status transition and lifecycle: `artifact-layout.md` "Manual steps" (sole SSoT, not restated here). Entries are append-only; entry content is `language.docs`.
+Append entries in `language.docs` per `artifact-layout.md` "Manual steps".
 
 ## Summary
 

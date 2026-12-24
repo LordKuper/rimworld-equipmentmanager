@@ -1,13 +1,14 @@
 {
   "name": "standard",
-  "phases": ["scope", "audit", "design", "design-review", "design-promote", "plan", "impl", "impl-test", "impl-review", "cleanup", "retro", "pr"],
+  "phases": ["scope", "audit", "design", "design-review", "design-promote", "plan", "test-design", "impl", "impl-test", "impl-review", "cleanup", "retro", "pr"],
   "next": {
     "scope": ["audit"],
     "audit": ["design", "plan"],
     "design": ["design-review", "plan"],
     "design-review": ["design-promote"],
     "design-promote": ["plan"],
-    "plan": ["impl"],
+    "plan": ["test-design"],
+    "test-design": ["impl"],
     "impl": ["impl-test"],
     "impl-test": ["impl-review", "impl"],
     "impl-review": ["cleanup", "impl"],
@@ -21,6 +22,6 @@
   },
   "rollback_reset": {
     "design": ["scope", "audit"],
-    "impl": ["scope", "audit", "design", "design-review", "design-promote", "plan"]
+    "impl": ["scope", "audit", "design", "design-review", "design-promote", "plan", "test-design"]
   }
 }
