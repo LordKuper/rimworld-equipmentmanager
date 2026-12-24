@@ -30,6 +30,9 @@ internal sealed partial class NativeEquipmentManagement(
     internal bool PickupAvailable => _pickupJob != null;
 
     /// <inheritdoc />
+    public bool CanShareStockStacks => true;
+
+    /// <inheritdoc />
     public bool CanCarry(Pawn pawn, Thing item)
     {
         return pawn.inventory.innerContainer.CanAcceptAnyOf(item, false) &&
@@ -44,7 +47,10 @@ internal sealed partial class NativeEquipmentManagement(
             roe?.AllowsGear(pawn, item, role) != false &&
             (role != EquipmentRole.Tool || (CanSupplyTool &&
                 (gyt == null || roe?.AllowsWorkTool(pawn, (ThingWithComps)item) != false))) &&
-            (!item.Spawned || CanAccessStock(pawn, item, 1, 1));
+            (!item.Spawned || (!NativeWorkUsage.IsCombatJob(pawn.CurJob?.def) &&
+                CanAccessStock(pawn, item, 1, MaxPickupPawns(item, false)) &&
+                (role is not (EquipmentRole.PrimaryRanged or EquipmentRole.PrimaryMelee) ||
+                    CanReceivePickup(pawn, item, 1, true))));
     }
 
     /// <inheritdoc />
@@ -159,7 +165,13 @@ internal sealed partial class NativeEquipmentManagement(
             else if (state.Map == map)
             {
                 state.Targets.Clear();
-                state.Pickups.RemoveAll(request => !HasLiveJob(pawn, request.Id));
+                if (state.Pickups.Count == 0) { continue; }
+                var liveIds = pawn.jobs.jobQueue.Select(entry => entry.job.loadID).ToHashSet();
+                if (pawn.CurJob is { } current) { liveIds.Add(current.loadID); }
+                foreach (var id in state.Pickups.Keys)
+                {
+                    if (!liveIds.Contains(id)) { state.Pickups.Remove(id); }
+                }
             }
         }
     }
@@ -173,17 +185,28 @@ internal sealed partial class NativeEquipmentManagement(
                 PathEndMode.ClosestTouch, Danger.Some, maxPawns, quantity);
     }
 
-    private bool CanAct(Pawn pawn)
+    internal bool CanAct(Pawn pawn)
     {
         return pawn.Spawned && pawn.IsColonistPlayerControlled && !pawn.IsQuestLodger() &&
             pawn.health.capacities.CapableOf(PawnCapacityDefOf.Manipulation) &&
-            PawnCache.CanUpdateEquipment(pawn) && !HasPlayerOrder(pawn) &&
+            !NativeWorkUsage.IsCombatJob(pawn.CurJob?.def) && PawnCache.CanUpdateEquipment(pawn) &&
+            !HasPlayerOrder(pawn) &&
             roe?.BlocksGearChanges(pawn) != true && !BlocksGytGearChanges(pawn);
+    }
+
+    private static bool CanReceivePickup(Pawn pawn, Thing item, int quantity, bool equip)
+    {
+        if (MassUtility.WillBeOverEncumberedAfterPickingUp(pawn, item, quantity)) { return false; }
+        var inventory = pawn.inventory.innerContainer;
+        if (!equip) { return inventory.CanAcceptAnyOf(item, false); }
+        return item.def.equipmentType == EquipmentType.Primary &&
+            (pawn.equipment.Primary is not { } previous || inventory.CanAcceptAnyOf(previous, false));
     }
 
     internal bool CanRunPickup(Pawn pawn, Job job)
     {
-        return !pawn.Drafted && !HasPlayerOrder(pawn) && roe?.HasCombatDemand(pawn) != true &&
+        return !pawn.Drafted && !NativeWorkUsage.IsCombatJob(pawn.CurJob?.def) && !HasPlayerOrder(pawn) &&
+            roe?.HasCombatDemand(pawn) != true &&
             !BlocksGytGearChanges(pawn) &&
             TryGetRequest(pawn, job, out var state, out var request) &&
             RequestIsCurrent(state, request);
@@ -191,26 +214,26 @@ internal sealed partial class NativeEquipmentManagement(
 
     private bool BlocksGytGearChanges(Pawn pawn)
     {
-        return gyt != null && (IsCombatJob(pawn.CurJob?.def) ||
+        return gyt != null && (NativeWorkUsage.IsCombatJob(pawn.CurJob?.def) ||
             pawn.mindState?.enemyTarget != null);
     }
 
     internal bool DeferRoePolicy(Pawn pawn)
     {
-        if (roe == null || !pawn.Spawned || IsCombat(pawn)) { return false; }
+        if (roe == null || !pawn.Spawned || NativeWorkUsage.IsCombat(pawn, roe)) { return false; }
         if (gyt?.OwnsSlot(pawn) == true && roe.AllowsGytHandoff)
         {
             return pawn.CurJob?.def != JobDefOf.Equip;
         }
         if (HasPlayerOrder(pawn)) { return false; }
-        if (_work.TryGetValue(pawn, out var work) && work.HasCustody && roe.AllowsWork(pawn))
+        if (game.NativeWork.HasCustody(pawn) && roe.AllowsWork(pawn))
         {
             return true;
         }
-        return _pawns.TryGetValue(pawn, out var state) && state.Pickups.Any(request =>
-            !request.Ammo && request.Target.IsPrimary && RequestIsCurrent(state, request) &&
-            HasLiveJob(pawn, request.Id) && IsCurrentSelection(state) && CanAct(pawn) &&
-            IsEligible(request.Target));
+        return _pawns.TryGetValue(pawn, out var state) && state.Pickups.Any(entry =>
+            !entry.Value.Ammo && entry.Value.Target.IsPrimary && RequestIsCurrent(state, entry.Value) &&
+            HasLiveJob(pawn, entry.Key) && IsCurrentSelection(state) && CanAct(pawn) &&
+            IsEligible(entry.Value.Target));
     }
 
     internal bool DeferSidearmsIdle(Pawn pawn, Thing? item)
@@ -236,9 +259,7 @@ internal sealed partial class NativeEquipmentManagement(
         {
             if (!_pawns.TryGetValue(cache.Pawn, out var state)) { continue; }
             state.Pawn.jobs.jobQueue.RemoveAll(state.Pawn,
-                job => job.def == _pickupJob &&
-                    (!TryGetRequest(state.Pawn, job, out _, out var request) ||
-                        !RequestIsCurrent(state, request)));
+                job => job.def == _pickupJob && ShouldRemovePickup(state, job));
             if (state.Removals.Count == 0 || !cache.ShouldUpdateEquipment ||
                 !IsCurrentSelection(state, true)) { continue; }
             var canDrop = CanAct(state.Pawn);
@@ -259,24 +280,24 @@ internal sealed partial class NativeEquipmentManagement(
     {
         if (_pawns.TryGetValue(pawn, out var state))
         {
-            state.Pickups.RemoveAll(request => request.Id == jobId);
+            state.Pickups.Remove(jobId);
         }
     }
 
-    private static bool HasLiveJob(Pawn pawn, int jobId)
+    internal static bool HasLiveJob(Pawn pawn, int jobId)
     {
         return pawn.CurJob?.loadID == jobId ||
             pawn.jobs.jobQueue.Any(entry => entry.job.loadID == jobId);
     }
 
-    private static bool HasPlayerOrder(Pawn pawn)
+    internal static bool HasPlayerOrder(Pawn pawn)
     {
         return pawn.CurJob?.playerForced == true || pawn.jobs.jobQueue.AnyPlayerForced;
     }
 
     internal void Invalidate(Pawn pawn)
     {
-        WorkSettingsChanged(pawn);
+        game.NativeWork.WorkSettingsChanged(pawn);
         if (!_pawns.Remove(pawn, out var state)) { return; }
         state.Detach();
         pawn.jobs?.jobQueue.RemoveAll(pawn, job => job.def == _pickupJob);
@@ -319,15 +340,7 @@ internal sealed partial class NativeEquipmentManagement(
         {
             return false;
         }
-        var workTypes = WorkTypeDefsUtility.WorkTypeDefsInPriorityOrder.Where(wt =>
-            rule.EquipMode switch
-            {
-                ItemRule.ToolEquipMode.OneForEveryAssignedWorkType => wt.visible &&
-                    pawn.workSettings.WorkIsActive(wt),
-                ItemRule.ToolEquipMode.OneForEveryWorkType => wt.visible &&
-                    !pawn.WorkTypeIsDisabled(wt),
-                _ => !pawn.WorkTypeIsDisabled(wt)
-            }).ToList();
+        var workTypes = rule.GetEligibleWorkTypes(pawn);
         return (target.WorkType == null || workTypes.Contains(target.WorkType)) &&
             rule.IsAvailable(target.Item, workTypes, time);
     }
@@ -355,6 +368,12 @@ internal sealed partial class NativeEquipmentManagement(
         };
     }
 
+    /// <summary>Keeps RimWorld's claimant limit stable as reservations take units from the stack.</summary>
+    private static int MaxPickupPawns(Thing item, bool ammo)
+    {
+        return ammo ? 10 : item.def.stackLimit;
+    }
+
     private bool RequestIsCurrent(PawnGear state, Pickup request)
     {
         return state.Targets.TryGetValue(request.Target.Item, out var current) &&
@@ -368,11 +387,11 @@ internal sealed partial class NativeEquipmentManagement(
         bool ammo = false)
     {
         var pawn = state.Pawn;
-        var maxPawns = ammo ? 10 : 1;
+        var maxPawns = MaxPickupPawns(item, ammo);
         if (_pickupJob == null ||
-            state.Pickups.Any(request => request.Item == item && HasLiveJob(pawn, request.Id)) ||
+            state.Pickups.Any(entry => entry.Value.Item == item && HasLiveJob(pawn, entry.Key)) ||
             !CanAccessStock(pawn, item, quantity, maxPawns) ||
-            MassUtility.WillBeOverEncumberedAfterPickingUp(pawn, item, quantity)) { return; }
+            !CanReceivePickup(pawn, item, quantity, !ammo && target.IsPrimary)) { return; }
         var job = JobMaker.MakeJob(_pickupJob, item);
         job.count = quantity;
         if (!pawn.Reserve(item, job, maxPawns, quantity, errorOnFailed: false))
@@ -380,7 +399,7 @@ internal sealed partial class NativeEquipmentManagement(
             JobMaker.ReturnToPool(job);
             return;
         }
-        state.Pickups.Add(new Pickup(job.loadID, item, quantity, target, ammo,
+        state.Pickups.Add(job.loadID, new Pickup(item, quantity, target, ammo,
             state.PrimaryRevision));
         pawn.jobs.jobQueue.EnqueueLast(job);
         roe?.RecordStockRequest(pawn, item, ammo ? null : target.Role);
@@ -399,15 +418,25 @@ internal sealed partial class NativeEquipmentManagement(
         };
     }
 
+    private bool ShouldRemovePickup(PawnGear state, Job job)
+    {
+        if (TryGetRequest(state.Pawn, job, out _, out var request) &&
+            RequestIsCurrent(state, request)) { return false; }
+        state.Pickups.Remove(job.loadID);
+        return true;
+    }
+
     internal bool TryCompletePickup(Pawn pawn, Job job)
     {
         if (!TryGetRequest(pawn, job, out var state, out var request) || !CanAct(pawn) ||
             !RequestIsCurrent(state, request) || !IsCurrentSelection(state, true) ||
             (pawn.Position != request.Item.Position &&
                 !pawn.Position.AdjacentTo(request.Item.Position)) ||
-            !CanAccessStock(pawn, request.Item, request.Quantity, request.Ammo ? 10 : 1) ||
+            !CanAccessStock(pawn, request.Item, request.Quantity,
+                MaxPickupPawns(request.Item, request.Ammo)) ||
             !pawn.HasReserved(request.Item, job) ||
-            MassUtility.WillBeOverEncumberedAfterPickingUp(pawn, request.Item, request.Quantity))
+            !CanReceivePickup(pawn, request.Item, request.Quantity,
+                !request.Ammo && request.Target.IsPrimary))
         {
             return false;
         }
@@ -426,19 +455,9 @@ internal sealed partial class NativeEquipmentManagement(
 
     private bool TryGetRequest(Pawn pawn, Job job, out PawnGear state, out Pickup request)
     {
-        if (_pawns.TryGetValue(pawn, out state!) && pawn.Map == state.Map)
-        {
-            foreach (var pending in state.Pickups)
-            {
-                if (pending.Id == job.loadID && pending.Item == job.targetA.Thing &&
-                    pending.Quantity == job.count)
-                {
-                    request = pending;
-                    return true;
-                }
-            }
-        }
         request = default;
-        return false;
+        return _pawns.TryGetValue(pawn, out state!) && pawn.Map == state.Map &&
+            state.Pickups.TryGetValue(job.loadID, out request) &&
+            request.Item == job.targetA.Thing && request.Quantity == job.count;
     }
 }

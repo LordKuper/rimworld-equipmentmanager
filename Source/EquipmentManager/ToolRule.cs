@@ -101,6 +101,18 @@ internal class ToolRule : ItemRule
                 .OrderByDescending(thing => GetThingScore(thing, workTypeDefs, time));
     }
 
+    internal List<WorkTypeDef> GetEligibleWorkTypes(Pawn pawn)
+    {
+        return WorkTypeDefsUtility.WorkTypeDefsInPriorityOrder.Where(workType => EquipMode switch
+        {
+            ToolEquipMode.OneForEveryAssignedWorkType => workType.visible &&
+                pawn.workSettings.WorkIsActive(workType),
+            ToolEquipMode.OneForEveryWorkType => workType.visible && !pawn.WorkTypeIsDisabled(workType),
+            ToolEquipMode.BestOne or ToolEquipMode.AllAvailable => !pawn.WorkTypeIsDisabled(workType),
+            _ => throw new ArgumentOutOfRangeException(nameof(EquipMode))
+        }).ToList();
+    }
+
     protected internal override IEnumerable<StatWeight> GetDefaultStatWeights()
     {
         return new[]

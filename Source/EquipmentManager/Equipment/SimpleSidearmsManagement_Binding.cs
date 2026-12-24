@@ -189,7 +189,7 @@ internal sealed partial class SimpleSidearmsManagement
     {
         __state = _idlePawn;
         _idlePawn = !__1 && !__0.Drafted &&
-            !NativeEquipmentManagement.IsCombatJob(__0.CurJob?.def) &&
+            !NativeWorkUsage.IsCombatJob(__0.CurJob?.def) &&
             __0.mindState?.enemyTarget == null && __0.CurJob?.playerForced != true
                 ? __0
                 : null;

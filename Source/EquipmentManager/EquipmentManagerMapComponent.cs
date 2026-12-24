@@ -41,7 +41,7 @@ internal class EquipmentManagerMapComponent(Map map) : MapComponent(map)
             var native = EquipmentManager.NativeGear;
             native?.BeginPass(map, _pawnCache);
             new EquipmentAssignment(map, EquipmentManager, _pawnCache.Values, _updateTime,
-                management, native).Run();
+                management, native ?? management).Run();
             native?.FinishPass(_pawnCache);
         }
     }

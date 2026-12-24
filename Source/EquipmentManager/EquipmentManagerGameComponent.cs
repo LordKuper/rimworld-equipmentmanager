@@ -9,12 +9,14 @@ namespace LordKuper.EquipmentManager;
 [UsedImplicitly]
 internal partial class EquipmentManagerGameComponent : GameComponent
 {
-    private List<NativeEquipmentManagement.WorkState>? _loadedWork;
-
     [SuppressMessage("Style", "IDE0060:Remove unused parameter", Justification = "Game API")]
-    public EquipmentManagerGameComponent(Game game) { }
+    public EquipmentManagerGameComponent(Game game)
+    {
+        NativeWork = new NativeWorkUsage(this);
+    }
 
     internal NativeEquipmentManagement? NativeGear { get; private set; }
+    internal NativeWorkUsage NativeWork { get; }
 
     internal NativeEquipmentManagement EnableNativeGear(bool canChangeEquipmentSlot,
         RulesOfEngagement? roe, GrabYourTool? gyt, SimpleSidearmsManagement? sidearms)
@@ -22,11 +24,7 @@ internal partial class EquipmentManagerGameComponent : GameComponent
         if (NativeGear != null) { return NativeGear; }
         NativeGear = new NativeEquipmentManagement(this, canChangeEquipmentSlot, roe, gyt,
             sidearms);
-        if (_loadedWork != null && Scribe.mode == LoadSaveMode.Inactive)
-        {
-            NativeGear.ResumeWork(_loadedWork);
-            _loadedWork = null;
-        }
+        if (canChangeEquipmentSlot && gyt == null) { NativeWork.Enable(NativeGear, roe); }
         if (!NativeGear.PickupAvailable)
         {
             Logger.LogWarning(
@@ -43,12 +41,7 @@ internal partial class EquipmentManagerGameComponent : GameComponent
         ExposeData_MeleeWeaponRules();
         ExposeData_RangedWeaponRules();
         ExposeData_Loadouts();
-        if (Scribe.mode == LoadSaveMode.Saving)
-        {
-            var work = NativeGear?.SavedWork() ?? _loadedWork;
-            Scribe_Collections.Look(ref work, "nativeWork", LookMode.Deep);
-        }
-        else { Scribe_Collections.Look(ref _loadedWork, "nativeWork", LookMode.Deep); }
+        NativeWork.ExposeData();
     }
 
     public override void FinalizeInit()
@@ -72,27 +65,14 @@ internal partial class EquipmentManagerGameComponent : GameComponent
     public override void GameComponentTick()
     {
         if (Scribe.mode != LoadSaveMode.Inactive) { return; }
-        InitializeLoadedWork();
-        NativeGear?.CheckWork();
-    }
-
-    private void InitializeLoadedWork()
-    {
-        if (_loadedWork != null)
-        {
-            _ = EquipmentManagerMod.GetEquipmentManagement(this);
-            if (_loadedWork != null)
-            {
-                NativeGear?.ResumeWork(_loadedWork);
-                _loadedWork = null;
-            }
-        }
+        NativeWork.InitializeLoadedWork();
+        NativeWork.CheckWork();
     }
 
     public override void LoadedGame()
     {
         base.LoadedGame();
-        if (Scribe.mode == LoadSaveMode.Inactive) { InitializeLoadedWork(); }
+        if (Scribe.mode == LoadSaveMode.Inactive) { NativeWork.InitializeLoadedWork(); }
     }
 
     /// <summary>

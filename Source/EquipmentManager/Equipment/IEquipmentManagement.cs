@@ -26,6 +26,9 @@ internal readonly record struct EquipmentTarget(
 
 internal interface IEquipmentManagement
 {
+    /// <summary>Whether this provider can allocate one unit of a stock stack at a time.</summary>
+    bool CanShareStockStacks => false;
+
     /// <summary>Checks the active provider's inventory restrictions for the exact item.</summary>
     bool CanCarry(Pawn pawn, Thing item);
 

@@ -109,7 +109,7 @@ internal static class NativeWorkPatches
     private static void BeforeStartingAttack(Job? newJob, Pawn ___pawn)
     {
         if (newJob?.def is not { } jobDef || jobDef != JobDefOf.AttackStatic || !EquipmentManagerMod.NativeWorkEnabled ||
-            CurrentNative() is not { OwnsWorkSlot: true } owner) { return; }
+            CurrentNative() is not { } owner) { return; }
         try { owner.CheckWorkBeforeAttack(___pawn); }
         catch (Exception exception) { owner.WorkFailure(jobDef, "attack start", exception); }
     }
@@ -123,10 +123,11 @@ internal static class NativeWorkPatches
         catch (Exception exception) { owner.WorkFailure(__instance.pawn.CurJob?.def, "manual equip", exception); }
     }
 
-    private static NativeEquipmentManagement? CurrentNative()
+    private static NativeWorkUsage? CurrentNative()
     {
-        return Scribe.mode == LoadSaveMode.Inactive
-            ? Current.Game?.GetComponent<EquipmentManagerGameComponent>()?.NativeGear
+        return Scribe.mode == LoadSaveMode.Inactive &&
+            Current.Game?.GetComponent<EquipmentManagerGameComponent>()?.NativeWork is { Enabled: true } owner
+            ? owner
             : null;
     }
 
@@ -138,19 +139,19 @@ internal static class NativeWorkPatches
         catch (Exception exception) { owner.WorkFailure(driver.job?.def, stage, exception); }
     }
 
-    private static NativeEquipmentManagement? GetOwner(JobDriver driver)
+    private static NativeWorkUsage? GetOwner(JobDriver driver)
     {
         if (Scribe.mode != LoadSaveMode.Inactive || !EquipmentManagerMod.NativeWorkEnabled ||
             driver.pawn is not { IsColonistPlayerControlled: true } ||
             Current.Game is not { } game) { return null; }
         var component = game.GetComponent<EquipmentManagerGameComponent>();
-        return component == null
-            ? null
-            : EquipmentManagerMod.GetEquipmentManagement(component) as NativeEquipmentManagement;
+        if (component == null) { return null; }
+        _ = EquipmentManagerMod.GetEquipmentManagement(component);
+        return component.NativeWork.Enabled ? component.NativeWork : null;
     }
 
     private static void Guarded(JobDriver driver,
-        Action<NativeEquipmentManagement, JobDriver> operation)
+        Action<NativeWorkUsage, JobDriver> operation)
     {
         if (GetOwner(driver) is not { } owner) { return; }
         try { operation(owner, driver); }

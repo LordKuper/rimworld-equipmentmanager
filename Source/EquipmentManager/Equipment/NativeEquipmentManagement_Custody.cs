@@ -9,6 +9,21 @@ internal sealed partial class NativeEquipmentManagement
 {
     private bool AllowsGearCleanup => canChangeEquipmentSlot && roe == null;
 
+    internal bool IsMovingGear(Pawn pawn)
+    {
+        return _pawns.TryGetValue(pawn, out var state) && state.Moving;
+    }
+
+    private bool WorkOwnsSlot(Pawn pawn)
+    {
+        return gyt?.OwnsSlot(pawn) == true || game.NativeWork.OwnsSlot(pawn);
+    }
+
+    private bool WorkProtects(Pawn pawn, Thing item)
+    {
+        return gyt?.Protects(pawn, item) == true || game.NativeWork.Protects(pawn, item);
+    }
+
     /// <inheritdoc />
     public void CleanUpUnassignedWeapons(Pawn pawn, IReadOnlyDictionary<Thing, string> assignments,
         Action<string> log)
@@ -73,6 +88,7 @@ internal sealed partial class NativeEquipmentManagement
         return state;
     }
 
+    /// <summary>Records the carried copy so the work claim survives splitting a stock stack.</summary>
     private void RememberApplied(PawnGear state, EquipmentTarget target, Thing actual)
     {
         var pawn = target.Pawn;
@@ -93,7 +109,6 @@ internal sealed partial class NativeEquipmentManagement
         state.Applied[actual] = applied;
         if (sidearms != null && target.Role == EquipmentRole.Tool)
         {
-            // A transfer can split a stack, so retain the claim for the tool that was carried.
             state.Targets[actual] = applied.Target;
         }
     }
@@ -102,6 +117,23 @@ internal sealed partial class NativeEquipmentManagement
     {
         return (left.IsPrimary && right.IsPrimary) || (left.Role == right.Role &&
             left.Rule == right.Rule && left.WorkType == right.WorkType);
+    }
+
+    /// <summary>Keeps permanent custody observations in sync around a temporary slot change.</summary>
+    internal bool TryMoveWorkPrimary(Pawn pawn, ThingWithComps? expected, ThingWithComps? desired,
+        Func<bool> canContinue)
+    {
+        _pawns.TryGetValue(pawn, out var assignment);
+        if (assignment != null) { assignment.Moving = true; }
+        try { return NativeGearTransfer.TryChangeHeldPrimary(pawn, expected, desired, canContinue); }
+        finally
+        {
+            if (assignment != null)
+            {
+                assignment.Moving = false;
+                assignment.ObserveOwnedChange();
+            }
+        }
     }
 
     private readonly record struct HeldAssignment(
@@ -139,7 +171,7 @@ internal sealed partial class NativeEquipmentManagement
         internal bool Moving { get; set; }
 
         internal Pawn Pawn { get; }
-        internal List<Pickup> Pickups { get; } = [];
+        internal Dictionary<int, Pickup> Pickups { get; } = new();
         internal int PrimaryRevision { get; private set; }
         internal List<Removal> Removals { get; } = [];
         internal Dictionary<Thing, EquipmentTarget> Targets { get; } = new();
@@ -181,7 +213,6 @@ internal sealed partial class NativeEquipmentManagement
     }
 
     private readonly record struct Pickup(
-        int Id,
         Thing Item,
         int Quantity,
         EquipmentTarget Target,

@@ -9,7 +9,7 @@ using Verse.AI;
 
 namespace LordKuper.EquipmentManager.Equipment;
 
-internal sealed partial class NativeEquipmentManagement
+internal sealed class NativeWorkUsage(EquipmentManagerGameComponent game)
 {
     private const int WorkMessageLimit = 128;
     private const int WorkStatusInterval = 30;
@@ -17,8 +17,41 @@ internal sealed partial class NativeEquipmentManagement
     private readonly Dictionary<Pawn, WorkState> _work = new();
     private readonly List<WorkState> _workChecks = [];
     private readonly HashSet<(JobDef Job, string Stage, string Reason)> _workMessages = [];
+    private List<WorkState>? _loadedWork;
+    private NativeEquipmentManagement? _management;
+    private RulesOfEngagement? _roe;
 
-    internal bool OwnsWorkSlot => canChangeEquipmentSlot && gyt == null;
+    internal bool Enabled => _management != null;
+
+    internal void Enable(NativeEquipmentManagement management, RulesOfEngagement? roe)
+    {
+        _management = management;
+        _roe = roe;
+        if (_loadedWork != null && Scribe.mode == LoadSaveMode.Inactive)
+        {
+            ResumeWork(_loadedWork);
+            _loadedWork = null;
+        }
+    }
+
+    internal void ExposeData()
+    {
+        if (Scribe.mode == LoadSaveMode.Saving)
+        {
+            var work = Enabled ? SavedWork() : _loadedWork;
+            Scribe_Collections.Look(ref work, "nativeWork", LookMode.Deep);
+        }
+        else { Scribe_Collections.Look(ref _loadedWork, "nativeWork", LookMode.Deep); }
+    }
+
+    internal void InitializeLoadedWork()
+    {
+        if (_loadedWork == null) { return; }
+        _ = EquipmentManagerMod.GetEquipmentManagement(game);
+        if (_loadedWork == null) { return; }
+        if (Enabled) { ResumeWork(_loadedWork); }
+        _loadedWork = null;
+    }
 
     internal void BeforeWorkSetup(JobDriver driver)
     {
@@ -27,7 +60,7 @@ internal sealed partial class NativeEquipmentManagement
         var job = driver.job;
         var known = WorkToolCatalog.IsKnown(driver) ||
             job.def.GetModExtension<WorkToolContextExtension>() != null;
-        var providerAllowsWork = !known || roe?.AllowsWork(pawn) != false;
+        var providerAllowsWork = !known || _roe?.AllowsWork(pawn) != false;
         _work.TryGetValue(pawn, out var state);
         if (state is { Moving: true }) { return; }
         if (state != null && state.MapId != pawn.Map.uniqueID)
@@ -38,8 +71,8 @@ internal sealed partial class NativeEquipmentManagement
         }
         if (state != null)
         {
-            state.SuppressedJobs.RemoveAll(id => !HasLiveJob(pawn, id));
-            if (IsCombat(pawn) || !known || !providerAllowsWork)
+            state.SuppressedJobs.RemoveAll(id => !NativeEquipmentManagement.HasLiveJob(pawn, id));
+            if (IsCombat(pawn, _roe) || !known || !providerAllowsWork)
             {
                 EndWorkWindow(state);
                 if (!Live(driver)) { return; }
@@ -56,7 +89,7 @@ internal sealed partial class NativeEquipmentManagement
             }
             return;
         }
-        if (state == null && CanAct(pawn)) { _ = TrackWork(pawn); }
+        if (state == null && _management!.CanAct(pawn)) { _ = TrackWork(pawn); }
         var context = WorkToolCatalog.Context(driver, WorkToolContextExtension.SetupStage, null);
         var effects = WorkToolCatalog.Resolve(context);
         if (effects is { Count: > 0 }) { EnterWork(driver, context.Stage, context.Skill); }
@@ -68,7 +101,7 @@ internal sealed partial class NativeEquipmentManagement
 
     internal void CheckWork()
     {
-        if (!OwnsWorkSlot || _activeWork.Count == 0) { return; }
+        if (_activeWork.Count == 0) { return; }
         _workChecks.AddRange(_activeWork);
         try
         {
@@ -107,11 +140,11 @@ internal sealed partial class NativeEquipmentManagement
             EndWorkWindow(state);
             return;
         }
-        if (state.ReturnPending || pawn.CurJob?.loadID != state.JobId || IsCombat(pawn) ||
+        if (state.ReturnPending || pawn.CurJob?.loadID != state.JobId || IsCombat(pawn, _roe) ||
             pawn.Downed || pawn.InMentalState || pawn.IsFormingCaravan() ||
             (pawn.IsHashIntervalTick(WorkStatusInterval) &&
-                (roe?.AllowsWork(pawn) == false ||
-                    (pawn.stances.curStance is not Stance_Busy && !CanAct(pawn)))))
+                (_roe?.AllowsWork(pawn) == false ||
+                    (pawn.stances.curStance is not Stance_Busy && !_management!.CanAct(pawn)))))
         {
             EndWorkWindow(state);
             if (state.Tool == null && pawn.CurJob == null && state.SuppressedJobs.Count == 0)
@@ -155,12 +188,12 @@ internal sealed partial class NativeEquipmentManagement
         if (state.Moving || state.Tool == null || state.Pawn is not { } pawn) { return; }
         if (!state.HasCustody || !pawn.Spawned || pawn.Map.uniqueID != state.MapId || pawn.Dead ||
             pawn.Downed || pawn.InContainerEnclosed || pawn.InMentalState ||
-            !pawn.IsColonistPlayerControlled || roe?.CeOwnsKit(pawn) == true)
+            !pawn.IsColonistPlayerControlled || _roe?.CeOwnsKit(pawn) == true)
         {
             ForgetWorkTool(state);
             return;
         }
-        if (roe?.PlayerHoldsSlot(pawn) == true)
+        if (_roe?.PlayerHoldsSlot(pawn) == true)
         {
             ObserveWorkCustodyLoss(state);
             return;
@@ -181,10 +214,11 @@ internal sealed partial class NativeEquipmentManagement
         if (state.ReturnPending && state.ReturnAttempted && !state.Dirty &&
             state.LastCapacity.Equals(capacity)) { return; }
         state.ReturnPending = true;
-        if (pawn.stances.curStance is Stance_Busy || (HasPlayerOrder(pawn) && !startingAttack && !IsCombat(pawn)) ||
+        if (pawn.stances.curStance is Stance_Busy ||
+            (NativeEquipmentManagement.HasPlayerOrder(pawn) && !startingAttack && !IsCombat(pawn, _roe)) ||
             !pawn.health.capacities.CapableOf(PawnCapacityDefOf.Manipulation)) { return; }
         if (state.Previous is { } previous && (!EquipmentUtility.CanEquip(previous, pawn) ||
-                roe?.AllowsWorkTool(pawn, previous) == false))
+                _roe?.AllowsWorkTool(pawn, previous) == false))
         {
             ForgetWorkTool(state);
             return;
@@ -210,8 +244,8 @@ internal sealed partial class NativeEquipmentManagement
             return;
         }
         var job = driver.job;
-        if (!CanAct(pawn) || IsCombat(pawn) || pawn.IsFormingCaravan() ||
-            roe?.AllowsWork(pawn) == false || state?.SuppressedJobs.Contains(job.loadID) == true)
+        if (!_management!.CanAct(pawn) || IsCombat(pawn, _roe) || pawn.IsFormingCaravan() ||
+            _roe?.AllowsWork(pawn) == false || state?.SuppressedJobs.Contains(job.loadID) == true)
         {
             if (state != null) { EndWorkWindow(state); }
             return;
@@ -248,7 +282,7 @@ internal sealed partial class NativeEquipmentManagement
         if (primary == pawn.equipment.bondedWeapon && primary != null) { return; }
         var winner = WorkToolSelection.Select(context, rule, effects, state.Tool != null,
             state.Previous, out var keepTemporary, out var reason,
-            roe == null ? null : item => roe.AllowsWorkTool(pawn, item));
+            _roe == null ? null : item => _roe.AllowsWorkTool(pawn, item));
         WorkMessage(job.def, stage, reason);
         if (winner == null)
         {
@@ -288,7 +322,7 @@ internal sealed partial class NativeEquipmentManagement
         state.ForgetTool();
     }
 
-    private bool IsCombat(Pawn pawn)
+    internal static bool IsCombat(Pawn pawn, RulesOfEngagement? roe)
     {
         return pawn.Drafted || roe?.HasCombatDemand(pawn) == true || IsCombatJob(pawn.CurJob?.def);
     }
@@ -314,29 +348,22 @@ internal sealed partial class NativeEquipmentManagement
     {
         var pawn = state.Pawn!;
         var job = pawn.CurJob;
-        _pawns.TryGetValue(pawn, out var assignment);
         state.Moving = true;
-        if (assignment != null) { assignment.Moving = true; }
         try
         {
-            return NativeGearTransfer.TryChangeHeldPrimary(pawn, expected, desired, CanContinue);
+            return _management!.TryMoveWorkPrimary(pawn, expected, desired, CanContinue);
         }
         finally
         {
             state.Moving = false;
             state.ObservedPrimary = pawn.equipment.Primary;
-            if (assignment != null)
-            {
-                assignment.Moving = false;
-                assignment.ObserveOwnedChange();
-            }
         }
 
         bool CanContinue()
         {
             return pawn.Spawned && pawn.Map.uniqueID == state.MapId && !pawn.Dead && !pawn.Downed &&
                 !pawn.InMentalState && pawn.CurJob == job && pawn.jobs.curDriver == driver &&
-                (!forWork || (CanAct(pawn) && roe?.AllowsWork(pawn) != false));
+                (!forWork || (_management!.CanAct(pawn) && _roe?.AllowsWork(pawn) != false));
         }
     }
 
@@ -352,7 +379,7 @@ internal sealed partial class NativeEquipmentManagement
         state.Dirty = true;
         if (state.ObservedPrimary == pawn.equipment.Primary) { return; }
         state.ObservedPrimary = pawn.equipment.Primary;
-        if (_pawns.TryGetValue(pawn, out var assignment) && assignment.Moving) { return; }
+        if (_management!.IsMovingGear(pawn)) { return; }
         ObserveWorkCustodyLoss(state);
     }
 
@@ -365,15 +392,14 @@ internal sealed partial class NativeEquipmentManagement
         }
     }
 
-    internal void ResumeWork(IEnumerable<WorkState> saved)
+    private void ResumeWork(IEnumerable<WorkState> saved)
     {
-        if (!OwnsWorkSlot) { return; }
         foreach (var state in saved)
         {
             if (state.Pawn is not { Spawned: true, Dead: false } pawn ||
                 pawn.Map.uniqueID != state.MapId || _work.ContainsKey(pawn)) { continue; }
             if (state.Tool != null && !state.HasCustody) { state.ForgetTool(); }
-            state.SuppressedJobs.RemoveAll(id => !HasLiveJob(pawn, id));
+            state.SuppressedJobs.RemoveAll(id => !NativeEquipmentManagement.HasLiveJob(pawn, id));
             if (state.Tool == null && state.SuppressedJobs.Count == 0) { continue; }
             state.Attach(this);
             _work.Add(pawn, state);
@@ -383,7 +409,7 @@ internal sealed partial class NativeEquipmentManagement
         }
     }
 
-    internal List<WorkState> SavedWork()
+    private List<WorkState> SavedWork()
     {
         return _work.Values.Where(state => state.Tool != null || state.SuppressedJobs.Count != 0)
             .ToList();
@@ -401,7 +427,7 @@ internal sealed partial class NativeEquipmentManagement
     private static void SuppressJobs(WorkState state)
     {
         var pawn = state.Pawn!;
-        if (state.JobId >= 0 && HasLiveJob(pawn, state.JobId) &&
+        if (state.JobId >= 0 && NativeEquipmentManagement.HasLiveJob(pawn, state.JobId) &&
             !state.SuppressedJobs.Contains(state.JobId)) { state.SuppressedJobs.Add(state.JobId); }
         if (pawn.CurJob is { } current && !state.SuppressedJobs.Contains(current.loadID))
         {
@@ -455,27 +481,31 @@ internal sealed partial class NativeEquipmentManagement
         Logger.LogMessage($"Native work: {job.defName}/{stage}: {reason}.");
     }
 
-    private bool WorkOwnsSlot(Pawn pawn)
+    internal bool HasCustody(Pawn pawn)
     {
-        return gyt?.OwnsSlot(pawn) == true || (_work.TryGetValue(pawn, out var state) &&
+        return _work.TryGetValue(pawn, out var state) && state.HasCustody;
+    }
+
+    internal bool OwnsSlot(Pawn pawn)
+    {
+        return _work.TryGetValue(pawn, out var state) &&
             (state.Tool != null || state.Moving ||
-                (pawn.CurJob is { } job && state.SuppressedJobs.Contains(job.loadID))));
+                (pawn.CurJob is { } job && state.SuppressedJobs.Contains(job.loadID)));
     }
 
-    private bool WorkProtects(Pawn pawn, Thing item)
+    internal bool Protects(Pawn pawn, Thing item)
     {
-        return gyt?.Protects(pawn, item) == true || (_work.TryGetValue(pawn, out var state) &&
-            (item == state.Tool || item == state.Previous));
+        return _work.TryGetValue(pawn, out var state) && (item == state.Tool || item == state.Previous);
     }
 
-    private void WorkSettingsChanged(Pawn pawn)
+    internal void WorkSettingsChanged(Pawn pawn)
     {
         if (!_work.TryGetValue(pawn, out var state)) { return; }
         state.Dirty = true;
         if (state.Tool != null) { state.ReturnPending = true; }
     }
 
-    internal sealed record WorkStamp(
+    private sealed record WorkStamp(
         int JobId,
         string Stage,
         LocalTargetInfo A,
@@ -483,7 +513,7 @@ internal sealed partial class NativeEquipmentManagement
         LocalTargetInfo C,
         RecipeDef? Recipe);
 
-    internal sealed class WorkState : IExposable
+    private sealed class WorkState : IExposable
     {
         internal bool Dirty = true;
         internal bool HadPrevious;
@@ -503,7 +533,7 @@ internal sealed partial class NativeEquipmentManagement
         private ThingOwner? _equipment;
 
         private ThingOwner? _inventory;
-        private NativeEquipmentManagement? _owner;
+        private NativeWorkUsage? _owner;
         private List<int>? _suppressedJobs = [];
 
         [UsedImplicitly]
@@ -529,7 +559,7 @@ internal sealed partial class NativeEquipmentManagement
             Scribe_Collections.Look(ref _suppressedJobs, "suppressedJobs", LookMode.Value);
         }
 
-        internal void Attach(NativeEquipmentManagement owner)
+        internal void Attach(NativeWorkUsage owner)
         {
             var pawn = Pawn!;
             _owner = owner;
