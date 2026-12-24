@@ -14,8 +14,8 @@ EquipmentManager is a RimWorld mod that automatically assigns weapons, tools, an
 ## Project layout
 
 - All source lives under `Source/`: the solution `Source/EquipmentManager.slnx`, the shared `Source/Directory.Build.props`, and one folder per project.
-- **Production**: `Source/EquipmentManager/` (`EquipmentManager.csproj`). Target framework `net48`. `LangVersion latest`. `Nullable` is NOT yet enabled on the production csproj (it is the target standard — see `custom-coding-rules.md`; the test project already enables it). References RimWorld `Assembly-CSharp` + Unity modules (via `$(RimWorldManagedDir)`), `Lib.Harmony` 2.4.2 (compile-only: `PrivateAssets=all`, `ExcludeAssets=runtime`), `Microsoft.CodeAnalysis.NetAnalyzers` 9.0.0, `LordKuper.Common.dll` and `SimpleSidearms.dll` (compile-only references, `Private=False`). Build output goes to `1.6/Assemblies/`. `InternalsVisibleTo` exposes internals to the test project.
-- **Tests**: `Source/EquipmentManager.Tests/` (`EquipmentManager.Tests.csproj`). NUnit 4.x + NUnit3TestAdapter + Microsoft.NET.Test.Sdk + **FluentAssertions 7.x**, `net48`, `Nullable enable`. Real tests already exist (e.g. `SkillWeightTests`, `PassionLimitTests`) with static-state isolation infrastructure (`StateIsolationTestBase`, `RimWorldAssemblyResolverFixture`).
+- [Production](../../Source/EquipmentManager/EquipmentManager.csproj) builds the active RimWorld 1.7 package. The 1.3–1.6 folders retain their version-specific assemblies. [Technology stack](../../docs/architecture/stack.html)
+- [Tests](../../Source/EquipmentManager.Tests/EquipmentManager.Tests.csproj) share the game assembly resolver and static-state isolation fixtures. Use [the configured verification commands](commands.yaml) to run the solution suite.
 
 ## Mod identity
 
@@ -35,6 +35,6 @@ EquipmentManager is a RimWorld mod that automatically assigns weapons, tools, an
 
 ## Upstream dependency
 
-- `LordKuper.Common` is an upstream integration contract, not editable from here. Consume its public surface; do not fork or reimplement what it already provides. Common is resolved at compile time from `$(LordKuperCommonDir)\1.6\Assemblies` (defaults to `..\..\rimworld-common`, overridable via `LORDKUPER_COMMON_DIR`).
-- RimWorld build requires `RimWorldManagedDir` / `RIMWORLD_DIR` pointing at RimWorld's `Managed` dir.
-- SimpleSidearms build reference resolved via `$(SimpleSidearmsDir)` / `SIMPLE_SIDEARMS_DIR`.
+- Consume the public surface of the upstream `LordKuper.Common` integration contract. Keep its implementation in the upstream repository.
+- Set up the 1.7 host and Common paths using the [build instructions](../../README.md#building-from-source). [MSBuild path definitions](../../Source/Directory.Build.props)
+- RimWorld 1.7 discovers optional providers at runtime. [Per-version package dependencies](../../About/About.xml)
