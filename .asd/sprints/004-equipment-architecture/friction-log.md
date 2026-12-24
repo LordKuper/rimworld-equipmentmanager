@@ -18,6 +18,8 @@ responsibility:
 | F-5 | impl-test | Whole-game throughput depended on foreground coverage during the Steam benchmark. | CL-1 |
 | F-6 | test-design | A named reconfirmation fell outside the recorded interval of its owning phase. | — |
 | F-7 | impl-test | Archived helpers or stale probe targets prevented two packaged fixture launches. | F-4 |
+| F-8 | impl-test | Three functional launches timed out with background ticking disabled, and an unfocused benchmark stalled. | F-5 |
+| F-9 | impl-test | A randomly generated colony had no pawn eligible for the probe. | — |
 
 ## F-1 — Missing legacy snapshot digest
 
@@ -72,3 +74,19 @@ responsibility:
 - **What happened**: The first packaged replay of the Simple Sidearms reference save started without its archived benchmark helper. RimWorld could not restore the fixture's definitions and the runner reached its report deadline. Later, the native benchmark requested the pre-refactor owner of its timing hook and stopped before collecting a sample.
 - **Impact**: Restaged the pinned fixture packages from the local archive, closed the isolated process, and separated the retry from the remaining matrix. The runner now closes its owned process before reporting a missing result. Pointed the native probe at the same `CheckWork()` entry point on its current owner and restarted the three samples.
 - **Refs**: F-4
+
+## F-8 — Functional replay and benchmark window focus
+
+- **Phase**: impl-test
+- **Surface**: project fixture — Steam profile preferences
+- **What happened**: The lifecycle and two saved RoE sessions produced no reports before their deadlines. These isolated profiles disabled background ticking. A separately monitored SS benchmark had no focus from launch and stayed stalled after focus returned.
+- **Impact**: Retained raw logs. Enabled background ticking only in the functional profiles and retried. The benchmark keeps background ticking disabled and now activates its own isolated game window before measuring, with independent focus coverage required.
+- **Refs**: F-5
+
+## F-9 — Random colony lacked a required worker
+
+- **Phase**: impl-test
+- **Surface**: project fixture — RoE and GYT conflict scenario
+- **What happened**: The randomized colony had no eligible miner. The probe stopped during setup before exercising ownership or stock decisions.
+- **Impact**: Retained the setup-failure report and ran the same case on a fresh isolated colony with the same packaged build.
+- **Refs**: —
