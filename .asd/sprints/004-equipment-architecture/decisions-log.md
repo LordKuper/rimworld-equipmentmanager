@@ -82,3 +82,7 @@ Record decisions that outlive the sprint in an existing persistent home too: the
 - 2026-12-24 — plan.md § Overview locked (explicit user acceptance).
 
 - 2026-12-24 — `.asd/sprints/004-equipment-architecture/plan.md` accepted in full by the user. The six ordered Tasks, dependencies, and sprint-specific Definition of Done advance to test-design.
+
+- 2026-12-24 — route test-design round 1: standard, dispatch HEAD 190ce74fd0da29cd0f8ca4278a8cf27d5d72d547
+
+- 2026-12-24 — Test-design round 1 verified against accepted plan `1fc6620`: 22 risk/check rows, one committed early test reproduced on the production baseline, four existing checks retained and 17 checks deferred with explicit oracles. Production and shipped artifacts are unchanged. Implementation preflight is blocked on CL-1: the 1.7 host reports missing base assets even with only Core and official DLC, so the playable fixture and performance baselines are pending. Record the observations in test-plan.md and request authorization before Steam modifies the installed game through file verification.
