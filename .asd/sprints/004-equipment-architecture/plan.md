@@ -34,8 +34,8 @@ Material risk: change: original SS behavior and existing assignment priority
 
 Paths: `EquipmentManagerMapComponent.cs`, the provider binding in `EquipmentManagerMod.cs`, and new internal equipment contracts and SS adapter under `Source/EquipmentManager/`; compile references in `EquipmentManager.csproj` and `Source/Directory.Build.props`.
 
-- [ ] Extract the ordered assignment flow, preserving loadouts, ranking, stable instance claims, and explicit removal intent. Route transfers through management and leave usage with the resolved owner. Keep CE ammo and VEF entry points working. AC-1, AC-3, AC-10.
-- [ ] Bind the original SS operations at the integration boundary using the pinned [SS reference](../../../docs/architecture/tech-reference/simple-sidearms-1.6.md). Preserve its restrictions, memory, restore, combat switching, and work switching when configured. Remove the direct SS build reference and compare the extracted path against the playable baseline before enabling native behavior. AC-3, AC-4, AC-10, AC-12.
+- [x] Extract the ordered assignment flow, preserving loadouts, ranking, stable instance claims, and explicit removal intent. Route transfers through management and leave usage with the resolved owner. Keep CE ammo and VEF entry points working. AC-1, AC-3, AC-10.
+- [x] Bind the original SS operations at the integration boundary using the pinned [SS reference](../../../docs/architecture/tech-reference/simple-sidearms-1.6.md). Preserve its restrictions, memory, restore, combat switching, and work switching when configured. Remove the direct SS build reference and compare the extracted path against the playable baseline before enabling native behavior. AC-3, AC-4, AC-10, AC-12.
 
 ### Task 2: Enable native equipment management on RimWorld 1.7
 Material risk: change: exact-item custody and precedence during native transfers

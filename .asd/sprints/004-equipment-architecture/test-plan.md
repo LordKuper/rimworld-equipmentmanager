@@ -86,7 +86,15 @@ The parity probe replays the original SS fixture from tick 576 through tick 5576
 
 The Task 1 Release build from `41fe31ad7b1381ecfe7d8cf930ad6ae00c4e3cd3` built without a Simple Sidearms reference, showed zero build and JetBrains inspection warnings or errors, passed format verification, and passed the named assembly-reference test. The DLL installed in the Steam game folder has SHA-256 `7ff013d746b315e1da58e182f351cbc52af79b80eecfc7b9dcb430a18ecd9947`. The game loaded that exact DLL and bound Simple Sidearms. Its replay matched all 104 claims, 65 synchronous job events, first-pass state and final per-pawn custody. It recorded 118 total equipment job events and differed from the first baseline in two final primary slots. The short probe ran in the background in its isolated test profile to avoid pauses on focus loss. Restore the baseline preference before the performance replay.
 
-The first candidate performance repetition with the baseline focus preference passed with 883.34 TPS, 1.5193 ms game p99, 0.01194 ms/tick EM mean and a 284.67 ms maximum assignment pass. The second stopped progressing when the game lost focus. A control on the original release with background execution enabled reached only 610.95 TPS, below the approved 840 TPS, even though its EM mean and tick latency stayed within the approved limits. These different window conditions cannot serve as comparable throughput evidence. The background trial was stopped and two matched foreground performance repetitions remain.
+All three matched foreground performance repetitions passed on the installed Task 1 DLL, with the original benchmark helper and fixture. The second attempted run stalled after focus loss. A separate control on the old release with background execution enabled reached 610.95 TPS. Both were excluded from the comparable series. The user kept the game foregrounded for the remaining two valid runs.
+
+| Candidate run | TPS | Game p99 ms/tick | EM mean ms/tick | Slowest assignment pass ms | Secondary equip jobs | Primary additions |
+|---|---:|---:|---:|---:|---:|---:|
+| 1 | 883.34 | 1.5193 | 0.01194 | 284.67 | 27 | 20 |
+| 2 | 891.21 | 1.3963 | 0.01220 | 265.90 | 27 | 22 |
+| 3 | 889.53 | 1.3854 | 0.01249 | 292.69 | 26 | 18 |
+
+Each run observed three assignment passes in 45,000 measured ticks. Reports are `measure-20261224-143235300.json`, `measure-20261224-145412388.json` and `measure-20261224-145549884.json` under `.asd/tmp/004-steam-runtime/bench-ss/EquipmentBenchmark/`.
 
 #### RoE pre-implementation exact-item probe
 

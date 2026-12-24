@@ -98,3 +98,6 @@
 {"op":"open","id":"Task 1 Steam performance","kind":"suite","parent":"impl#2","start":"2026-12-24T14:31:05.416Z","attrs":{"scope":"named"}}
 {"op":"close","id":"Task 1 Steam performance","kind":"suite","parent":"impl#2","start":"2026-12-24T14:31:05.416Z","end":"2026-12-24T14:38:43.010Z","outcome":"interrupted","attrs":{"scope":"named"}}
 {"op":"open","id":"wait Task 1 foreground runs","kind":"user-wait","parent":"impl#2","start":"2026-12-24T14:38:43.060Z","attrs":{"gate":"Task 1 comparable foreground performance"}}
+{"op":"close","id":"wait Task 1 foreground runs","kind":"user-wait","parent":"impl#2","start":"2026-12-24T14:38:43.060Z","end":"2026-12-24T14:52:03.329Z","outcome":"done","attrs":{"gate":"Task 1 comparable foreground performance"}}
+{"op":"open","id":"Task 1 foreground repeat","kind":"suite","parent":"impl#2","start":"2026-12-24T14:52:03.329Z","attrs":{"scope":"named"}}
+{"op":"close","id":"Task 1 foreground repeat","kind":"suite","parent":"impl#2","start":"2026-12-24T14:52:03.329Z","end":"2026-12-24T14:56:29.037Z","outcome":"done","attrs":{"scope":"named"}}
