@@ -177,7 +177,7 @@ Version `1.7.2.0` was committed at `b1c9417e8747e63ab647afa15cbad4f11f3065ad`. T
 | Entry | HEAD analysed | Scope |
 |---|---|---|
 | 1 | 817ac920 | full change surface |
-| 2 | | delta since entry 1 |
+| 2 | 23480eb6 | delta since entry 1 |
 
 ## Risk → check decisions
 
