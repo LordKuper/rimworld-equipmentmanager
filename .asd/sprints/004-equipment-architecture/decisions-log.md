@@ -86,3 +86,5 @@ Record decisions that outlive the sprint in an existing persistent home too: the
 
 - 2026-12-24 — route Impl test entry 1 suite: standard, dispatch HEAD c23aa8f
 - 2026-12-24 — impl-test: defects D-1 → impl test-fix (digest 2eef0954e2360c0793045fd6c97b7926968320da49bf2e1c0c85eadbf143d3f8)
+
+- 2026-12-24 — impl test-fix: defects D-1 resolved in source 2942d9b. The unchanged named regression reproduced the legacy import failure against 3bef7bc and passed on 0d986aa. Repackaged 1.7.2.0 at 2ba7efa, DLL SHA-256 20bde2e2fa1f108e7dc783cd016626de568b06e1315c1782c4dac3ffbcbe7aaf. The clean repeat build produced identical DLL, PDB and XML. Proceed to test entry 2 with the pinned Steam candidate.
