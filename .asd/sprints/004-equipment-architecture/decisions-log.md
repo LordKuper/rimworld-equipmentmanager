@@ -61,3 +61,5 @@ Record decisions that outlive the sprint in an existing persistent home too: the
 - 2026-12-24 — Task 3 production source committed at `5557d06`. Build, formatting and inspections passed. The isolated final-binary game and performance checks continue against the installed Task 3 DLL independently of the next source task. Its performance subtask remains open. Initial RoE fixtures qualified exact targets, independent policy deferral, off-hand custody and draft handback, and observed CE stand-down in both settings.
 
 - 2026-12-24 — route Task 4: standard, dispatch HEAD 5557d0687f39b92d160e0bd9b89e0bd10d97d466; risk change: external weapon custody and CE ownership during handoff
+
+- 2026-12-24 — Exact Task 3 DLL `d25bc450` passed all three standalone performance repetitions with physical plant tool switches and restores. Seven standalone work and custody scenarios passed on the same DLL in Steam. The focused result closes Task 3. Other work effect groups remain in the release verification matrix.
