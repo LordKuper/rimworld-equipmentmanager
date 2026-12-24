@@ -118,6 +118,10 @@ The pinned RoE package ran in a disposable Steam profile with Harmony and the of
 
 The fixture save SHA-256 is `aa3bf217fdf2ed98f29841db264805e8983d5aeaab0bdd27c60e43a3996599c1`. The two JSON reports and save are in `.asd/tmp/004-steam-runtime/probe-roe/`.
 
+#### Combat Extended 1.7 qualification
+
+The official [1.7-Test branch build](https://github.com/CombatExtended-Continued/CombatExtended/actions/runs/40142605897) at `677125d2567069fc0a1bdbe433eab3c6b333c0e0` published its [archive](https://combatextended.lp-programming.com/CombatExtended-40142605897.zip) on the upstream download server. The zip SHA-256 is `445fcf85c7b4a7bf1d41d0b23325046813d54561d570d669bc74da1a312a4bf3` and the `CombatExtended.dll` SHA-256 is `d4f58fa40e7ea47542a08228373d52c449b98de70db8d15a83c00f43bc9b3261`. The package reports `CETeam.CombatExtended` version `17.0` and declares RimWorld 1.7 support. Under RimWorld `1.7.5041 rev1065`, an isolated quicktest with the official content, Harmony, LordKuper.Common, Equipment Manager Task 2 and this CE build initialized a playable colony, logged CE detection and emitted no game errors. Report and log are under `.asd/tmp/004-steam-runtime/task4-ce-smoke/`. This qualifies the artifact for the live ammo and joint RoE/CE ownership probes.
+
 ## Entry log
 
 | Entry | HEAD analysed | Scope |

@@ -53,3 +53,7 @@ Record decisions that outlive the sprint in an existing persistent home too: the
 - 2026-12-24 — route Task 2: standard, dispatch HEAD 8157a1a24e140951ad5579bbcbfeee724f910084; risk change: exact-item custody and precedence during native transfers
 
 - 2026-12-24 — Task 2 source committed at `2b71cdc`. The exact installed DLL `6b9e4a90` loaded without optional mods in Steam, passed the native custody and manual-order fixtures, and matched the original Simple Sidearms replay contract. Archived both diagnostic packages and left the verified Equipment Manager build installed. See test-plan.md for evidence and differences observed in the replay.
+
+- 2026-12-24 — The user authorized continuing through the remaining implementation plan.
+
+- 2026-12-24 — route Task 3: standard, dispatch HEAD e87590269b3a3e7cd0577eda8aaf6d809dab1d2d; risk change: work stat read timing and persisted custody of equipped items

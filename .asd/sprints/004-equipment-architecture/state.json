@@ -116,6 +116,13 @@
       "reason": "risk:exact-item custody and precedence during native transfers",
       "raise_effort": false,
       "resolved_model": "sol"
+    },
+    "Task 3": {
+      "execution": "agent",
+      "tier": "standard",
+      "reason": "risk:work stat read timing and persisted custody of equipped items",
+      "raise_effort": false,
+      "resolved_model": "sol"
     }
   },
   "skipped_phases": [],
