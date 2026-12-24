@@ -1,0 +1,1373 @@
+diff --git a/1.7/Assemblies/LordKuper.EquipmentManager.dll b/1.7/Assemblies/LordKuper.EquipmentManager.dll
+index 62e256b..b0da78c 100644
+Binary files a/1.7/Assemblies/LordKuper.EquipmentManager.dll and b/1.7/Assemblies/LordKuper.EquipmentManager.dll differ
+diff --git a/1.7/Assemblies/LordKuper.EquipmentManager.xml b/1.7/Assemblies/LordKuper.EquipmentManager.xml
+index 3b28f5e..dc03900 100644
+--- a/1.7/Assemblies/LordKuper.EquipmentManager.xml
++++ b/1.7/Assemblies/LordKuper.EquipmentManager.xml
+@@ -37,6 +37,9 @@
+             <summary>Initializes the mod: patches with Harmony and detects compatible mods.</summary>
+             <param name="content">The mod content pack provided by RimWorld.</param>
+         </member>
++        <member name="P:LordKuper.EquipmentManager.Equipment.IEquipmentManagement.CanShareStockStacks">
++            <summary>Whether this provider can allocate one unit of a stock stack at a time.</summary>
++        </member>
+         <member name="M:LordKuper.EquipmentManager.Equipment.IEquipmentManagement.CanCarry(Verse.Pawn,Verse.Thing)">
+             <summary>Checks the active provider's inventory restrictions for the exact item.</summary>
+         </member>
+@@ -64,6 +67,9 @@
+         <member name="M:LordKuper.EquipmentManager.Equipment.IEquipmentManagement.SetPrimaryMode(Verse.Pawn,LordKuper.EquipmentManager.Loadout.PrimaryWeaponType)">
+             <summary>Applies the selected primary role independently of whether that role has an available item.</summary>
+         </member>
++        <member name="P:LordKuper.EquipmentManager.Equipment.NativeEquipmentManagement.CanShareStockStacks">
++            <inheritdoc />
++        </member>
+         <member name="M:LordKuper.EquipmentManager.Equipment.NativeEquipmentManagement.CanCarry(Verse.Pawn,Verse.Thing)">
+             <inheritdoc />
+         </member>
+@@ -88,9 +94,18 @@
+         <member name="M:LordKuper.EquipmentManager.Equipment.NativeEquipmentManagement.SetPrimaryMode(Verse.Pawn,LordKuper.EquipmentManager.Loadout.PrimaryWeaponType)">
+             <inheritdoc />
+         </member>
++        <member name="M:LordKuper.EquipmentManager.Equipment.NativeEquipmentManagement.MaxPickupPawns(Verse.Thing,System.Boolean)">
++            <summary>Keeps RimWorld's claimant limit stable as reservations take units from the stack.</summary>
++        </member>
+         <member name="M:LordKuper.EquipmentManager.Equipment.NativeEquipmentManagement.CleanUpUnassignedWeapons(Verse.Pawn,System.Collections.Generic.IReadOnlyDictionary{Verse.Thing,System.String},System.Action{System.String})">
+             <inheritdoc />
+         </member>
++        <member name="M:LordKuper.EquipmentManager.Equipment.NativeEquipmentManagement.RememberApplied(LordKuper.EquipmentManager.Equipment.NativeEquipmentManagement.PawnGear,LordKuper.EquipmentManager.Equipment.EquipmentTarget,Verse.Thing)">
++            <summary>Records the carried copy so the work claim survives splitting a stock stack.</summary>
++        </member>
++        <member name="M:LordKuper.EquipmentManager.Equipment.NativeEquipmentManagement.TryMoveWorkPrimary(Verse.Pawn,Verse.ThingWithComps,Verse.ThingWithComps,System.Func{System.Boolean})">
++            <summary>Keeps permanent custody observations in sync around a temporary slot change.</summary>
++        </member>
+         <member name="M:LordKuper.EquipmentManager.Equipment.SimpleSidearmsManagement.CanCarry(Verse.Pawn,Verse.Thing)">
+             <inheritdoc />
+         </member>
+diff --git a/Source/EquipmentManager.Tests/SlaveLoadoutTests.cs b/Source/EquipmentManager.Tests/SlaveLoadoutTests.cs
+index a10a1b8..074bb08 100644
+--- a/Source/EquipmentManager.Tests/SlaveLoadoutTests.cs
++++ b/Source/EquipmentManager.Tests/SlaveLoadoutTests.cs
+@@ -198,31 +198,34 @@ public sealed class SlaveLoadoutTests : StateIsolationTestBase
+     {
+         var dialog = new ImportLoadoutsDialog();
+         using var source = new StringReader("""
+-            <Loadouts>
+-                <li><Label>Existing</Label></li>
+-                <li><Label>Slave</Label><PawnCategories>ColonySlaves</PawnCategories></li>
+-                <li>
+-                    <Label>Both categories</Label>
+-                    <PawnCategories>Both</PawnCategories>
+-                    <DropUnassignedWeapons>true</DropUnassignedWeapons>
+-                </li>
+-                <li>
+-                    <Label>Disabled filter</Label>
+-                    <FilterPawnTypes>False</FilterPawnTypes>
+-                    <AllowedPawnTypes><li>Slave</li><li>Prisoner</li></AllowedPawnTypes>
+-                </li>
+-                <li>
+-                    <Label>Empty filter</Label>
+-                    <FilterPawnTypes>True</FilterPawnTypes>
+-                    <AllowedPawnTypes />
+-                </li>
+-            </Loadouts>
++            <li>
++                <Loadouts>
++                    <li><Label>Existing</Label></li>
++                    <li><Label>Slave</Label><PawnCategories>ColonySlaves</PawnCategories></li>
++                    <li>
++                        <Label>Both categories</Label>
++                        <PawnCategories>Both</PawnCategories>
++                        <DropUnassignedWeapons>true</DropUnassignedWeapons>
++                    </li>
++                    <li>
++                        <Label>Disabled filter</Label>
++                        <FilterPawnTypes>False</FilterPawnTypes>
++                        <AllowedPawnTypes><li>Slave</li><li>Prisoner</li></AllowedPawnTypes>
++                    </li>
++                    <li>
++                        <Label>Empty filter</Label>
++                        <FilterPawnTypes>True</FilterPawnTypes>
++                        <AllowedPawnTypes />
++                    </li>
++                </Loadouts>
++            </li>
+             """);
+         using var reader = XmlReader.Create(source, new XmlReaderSettings { IgnoreWhitespace = true });
+         var dialogType = typeof(ImportLoadoutsDialog);
+ 
+-        dialogType.GetMethod("ReadLoadoutsData", BindingFlags.Instance | BindingFlags.NonPublic)!
+-            .Invoke(dialog, ["fixture", reader]);
++        _ = reader.MoveToContent();
++        dialogType.GetMethod("ReadComponentData", BindingFlags.Instance | BindingFlags.NonPublic)!
++            .Invoke(dialog, [reader]);
+ 
+         var imported = (List<Loadout>)dialogType.GetField("_loadouts", BindingFlags.Instance | BindingFlags.NonPublic)!
+             .GetValue(dialog)!;
+@@ -247,7 +250,7 @@ public sealed class SlaveLoadoutTests : StateIsolationTestBase
+         var dialogType = typeof(ImportLoadoutsDialog);
+         const BindingFlags members = BindingFlags.Instance | BindingFlags.NonPublic;
+         var savePath = Path.GetTempFileName();
+-        var verified = false;
++        var importAssertionsPassed = false;
+ 
+         try
+         {
+@@ -272,18 +275,18 @@ public sealed class SlaveLoadoutTests : StateIsolationTestBase
+             dialogType.GetMethod("ReadSaveGameData", members)!.Invoke(dialog, [savePath]);
+ 
+             var toolRules = (List<ToolRule>)dialogType.GetField("_toolRules", members)!.GetValue(dialog)!;
+-            toolRules.Should().ContainSingle(rule => rule.Id == toolRuleId && rule.Label == toolRuleLabel);
++            toolRules.Should().ContainSingle(rule => rule.Id == toolRuleId && rule.Label == toolRuleLabel)
++                .Which.EquipMode.Should().Be(ItemRule.ToolEquipMode.OneForEveryWorkType);
+             var loadouts = (List<Loadout>)dialogType.GetField("_loadouts", members)!.GetValue(dialog)!;
+             loadouts.Should().ContainSingle(loadout => loadout.Label == loadoutLabel &&
+                 loadout.ToolRuleId == toolRuleId);
+-            verified = true;
++            importAssertionsPassed = true;
+         }
+         finally
+         {
+             try { File.Delete(savePath); }
+-            catch (IOException) when (!verified)
++            catch (IOException) when (!importAssertionsPassed)
+             {
+-                // A failed import can leak its reader. Preserve the import failure for diagnosis.
+                 TestContext.WriteLine($"The failed import left the fixture locked: {savePath}");
+             }
+         }
+diff --git a/Source/EquipmentManager/Equipment/EquipmentAssignment.cs b/Source/EquipmentManager/Equipment/EquipmentAssignment.cs
+index a39e39b..0b919d8 100644
+--- a/Source/EquipmentManager/Equipment/EquipmentAssignment.cs
++++ b/Source/EquipmentManager/Equipment/EquipmentAssignment.cs
+@@ -14,11 +14,12 @@ internal sealed class EquipmentAssignment(
+     IEnumerable<PawnCache> pawns,
+     RimWorldTime time,
+     IEquipmentManagement management,
+-    NativeEquipmentManagement? toolStock = null)
++    IEquipmentManagement toolManagement)
+ {
+-    private IEquipmentManagement ToolManagement => toolStock as IEquipmentManagement ?? management;
++    private readonly Dictionary<Thing, int> _claims = new();
++    private readonly HashSet<Thing> _excluded = [];
+ 
+-    private Thing? AssignPrimary(PawnCache pawn, HashSet<Thing> claims, EquipmentRole role,
++    private Thing? AssignPrimary(PawnCache pawn, EquipmentRole role,
+         ItemRule rule, IEnumerable<Thing> stock, Func<Thing, bool> eligible,
+         Func<Thing, float> score)
+     {
+@@ -26,41 +27,41 @@ internal sealed class EquipmentAssignment(
+         var carried = management.GetCarriedEquipment(pawn.Pawn).Where(eligible).ToList();
+         available.AddRange(carried);
+         available.RemoveAll(item =>
+-            claims.Contains(item) || !management.CanEquip(pawn.Pawn, item, role));
++            IsClaimed(item, management) || !management.CanEquip(pawn.Pawn, item, role));
+         var scores = role == EquipmentRole.PrimaryRanged
+             ? available.ToDictionary(item => item, score)
+             : null;
+         var preferred = management.GetRememberedPreference(pawn.Pawn);
+         var best = Rank(available, item => scores == null ? score(item) : scores[item], preferred,
+             carried).FirstOrDefault();
+-        if (best != null) { Claim(pawn, claims, best, role, rule, "primary", carried); }
++        if (best != null) { Claim(pawn, best, role, rule, "primary", carried); }
+         return best;
+     }
+ 
+-    private void AssignPrimaryMelee(PawnCache pawn, HashSet<Thing> claims)
++    private void AssignPrimaryMelee(PawnCache pawn)
+     {
+         management.SetPrimaryMode(pawn.Pawn, Loadout.PrimaryWeaponType.MeleeWeapon);
+         if (pawn.AssignedLoadout!.PrimaryMeleeWeaponRuleId is not { } id) { return; }
+         var rule = equipmentManager.GetMeleeWeaponRule(id);
+         if (rule == null) { return; }
+-        AssignPrimary(pawn, claims, EquipmentRole.PrimaryMelee, rule,
++        AssignPrimary(pawn, EquipmentRole.PrimaryMelee, rule,
+             rule.GetCurrentlyAvailableItems(map, time), item => rule.IsAvailable(item, time),
+             item => rule.GetThingScore(item, time));
+     }
+ 
+-    private void AssignPrimaryRanged(PawnCache pawn, HashSet<Thing> claims)
++    private void AssignPrimaryRanged(PawnCache pawn)
+     {
+         management.SetPrimaryMode(pawn.Pawn, Loadout.PrimaryWeaponType.RangedWeapon);
+         if (pawn.AssignedLoadout!.PrimaryRangedWeaponRuleId is not { } id) { return; }
+         var rule = equipmentManager.GetRangedWeaponRule(id);
+         if (rule == null) { return; }
+-        var weapon = AssignPrimary(pawn, claims, EquipmentRole.PrimaryRanged, rule,
++        var weapon = AssignPrimary(pawn, EquipmentRole.PrimaryRanged, rule,
+             rule.GetCurrentlyAvailableItems(map, time), item => rule.IsAvailable(item, time),
+             item => rule.GetThingScore(item, time));
+         if (weapon != null) { UpdateAmmo(pawn, weapon, rule); }
+     }
+ 
+-    private void AssignSidearms(PawnCache pawn, HashSet<Thing> claims, EquipmentRole role,
++    private void AssignSidearms(PawnCache pawn, EquipmentRole role,
+         string label, ItemRule rule, ItemRule.WeaponEquipMode mode, IEnumerable<Thing> stock,
+         Func<Thing, bool> eligible, Func<Thing, float> score, Action<Thing>? updateAmmo = null,
+         Func<Thing, bool>? meleePreference = null)
+@@ -74,14 +75,14 @@ internal sealed class EquipmentAssignment(
+         var carried = management.GetCarriedEquipment(pawn.Pawn).Where(eligible).ToList();
+         available.AddRange(carried);
+         available.RemoveAll(item =>
+-            claims.Contains(item) || !management.CanEquip(pawn.Pawn, item, role));
++            IsClaimed(item, management) || !management.CanEquip(pawn.Pawn, item, role));
+         switch (mode)
+         {
+             case ItemRule.WeaponEquipMode.BestOne:
+                 var best = Rank(available.Where(item => CanSelectSidearm(pawn, item, carried)),
+                     score, preferred, carried).FirstOrDefault();
+                 if (best == null || HasAssignedDefinition(pawn, best)) { return; }
+-                Claim(pawn, claims, best, role, rule, label, carried);
++                Claim(pawn, best, role, rule, label, carried);
+                 updateAmmo?.Invoke(best);
+                 break;
+             case ItemRule.WeaponEquipMode.AllAvailable:
+@@ -93,7 +94,7 @@ internal sealed class EquipmentAssignment(
+                 }
+                 foreach (var item in candidates)
+                 {
+-                    Claim(pawn, claims, item, role, rule, label, carried,
++                    Claim(pawn, item, role, rule, label, carried,
+                         role == EquipmentRole.MeleeSidearm);
+                     updateAmmo?.Invoke(item);
+                 }
+@@ -103,12 +104,12 @@ internal sealed class EquipmentAssignment(
+         }
+     }
+ 
+-    private void AssignTools(PawnCache pawn, HashSet<Thing> claims, ToolRule rule,
++    private void AssignTools(PawnCache pawn, ToolRule rule,
+         IReadOnlyCollection<WorkTypeDef> workTypes)
+     {
+         var bestOne = rule.EquipMode == ItemRule.ToolEquipMode.BestOne;
+-        var preferred = bestOne ? ToolManagement.GetRememberedPreference(pawn.Pawn) : null;
+-        (var available, var carried) = GetToolCandidates(pawn, claims, rule, workTypes, false);
++        var preferred = bestOne ? toolManagement.GetRememberedPreference(pawn.Pawn) : null;
++        (var available, var carried) = GetToolCandidates(pawn, rule, workTypes, false);
+         if (bestOne)
+         {
+             var best = Rank(available.Where(item => CanSelectTool(pawn, item, carried)),
+@@ -116,29 +117,29 @@ internal sealed class EquipmentAssignment(
+                 .FirstOrDefault();
+             if (best != null && !HasAssignedDefinition(pawn, best))
+             {
+-                Claim(pawn, claims, best, EquipmentRole.Tool, rule, "tool", carried);
++                Claim(pawn, best, EquipmentRole.Tool, rule, "tool", carried);
+             }
+             return;
+         }
+         foreach (var item in available.Where(item =>
+                      !HasAssignedDefinition(pawn, item) && CanSelectTool(pawn, item, carried)))
+         {
+-            Claim(pawn, claims, item, EquipmentRole.Tool, rule, "tool", carried);
++            Claim(pawn, item, EquipmentRole.Tool, rule, "tool", carried);
+         }
+     }
+ 
+-    private void AssignToolsForWorkTypes(PawnCache pawn, HashSet<Thing> claims, ToolRule rule,
++    private void AssignToolsForWorkTypes(PawnCache pawn, ToolRule rule,
+         IReadOnlyCollection<WorkTypeDef> workTypes)
+     {
+-        var preferred = ToolManagement.GetRememberedPreference(pawn.Pawn);
+-        (var available, var carried) = GetToolCandidates(pawn, claims, rule, workTypes, true);
++        var preferred = toolManagement.GetRememberedPreference(pawn.Pawn);
++        (var available, var carried) = GetToolCandidates(pawn, rule, workTypes, true);
+         foreach (var workType in workTypes)
+         {
+             var candidates = available.Where(item => CanSelectTool(pawn, item, carried)).ToList();
+             var best = Rank(candidates, item => rule.GetThingScore(item, [workType], time),
+                 preferred, carried).FirstOrDefault();
+             if (best == null || HasAssignedDefinition(pawn, best)) { continue; }
+-            Claim(pawn, claims, best, EquipmentRole.Tool, rule, $"tool_{workType.labelShort}",
++            Claim(pawn, best, EquipmentRole.Tool, rule, $"tool_{workType.labelShort}",
+                 carried, workType: workType);
+         }
+     }
+@@ -150,17 +151,19 @@ internal sealed class EquipmentAssignment(
+ 
+     private bool CanSelectTool(PawnCache pawn, Thing item, List<Thing> carried)
+     {
+-        return carried.Contains(item) || ToolManagement.CanCarry(pawn.Pawn, item);
++        return carried.Contains(item) || toolManagement.CanCarry(pawn.Pawn, item);
+     }
+ 
+-    private void Claim(PawnCache pawn, HashSet<Thing> claims, Thing item, EquipmentRole role,
++    private void Claim(PawnCache pawn, Thing item, EquipmentRole role,
+         ItemRule rule, string label, IReadOnlyList<Thing> carried,
+         bool queueOnlyForWeaponJob = false, WorkTypeDef? workType = null)
+     {
+         pawn.AssignedWeapons.Add(item, label);
+-        claims.Add(item);
+-        var owner = role == EquipmentRole.Tool ? ToolManagement : management;
+-        claims.UnionWith(owner.Reconcile(
++        var owner = role == EquipmentRole.Tool ? toolManagement : management;
++        _claims[item] = owner.CanShareStockStacks && item.Spawned
++            ? _claims.GetValueOrDefault(item) + 1
++            : item.stackCount;
++        _excluded.UnionWith(owner.Reconcile(
+             new EquipmentTarget(pawn.Pawn, item, role, pawn.AssignedLoadout!, rule, workType),
+             carried, queueOnlyForWeaponJob));
+     }
+@@ -170,28 +173,29 @@ internal sealed class EquipmentAssignment(
+         return pawns.Where(pc => pc.ShouldUpdateEquipment && pc.AssignedLoadout != null);
+     }
+ 
+-    private HashSet<Thing> GetExistingClaims()
++    private bool IsClaimed(Thing item, IEquipmentManagement owner)
+     {
+-        return new HashSet<Thing>(pawns.SelectMany(pc => pc.AssignedWeapons.Keys));
++        var limit = owner.CanShareStockStacks && item.Spawned ? item.stackCount : 1;
++        return _excluded.Contains(item) || _claims.GetValueOrDefault(item) >= limit;
+     }
+ 
+     private (List<Thing> Available, List<Thing> Carried) GetToolCandidates(PawnCache pawn,
+-        HashSet<Thing> claims, ToolRule rule, IReadOnlyCollection<WorkTypeDef> workTypes,
++        ToolRule rule, IReadOnlyCollection<WorkTypeDef> workTypes,
+         bool checkStockCarry)
+     {
+         var available = rule.GetCurrentlyAvailableItems(map, workTypes, time).ToList();
+-        available.RemoveAll(claims.Contains);
++        available.RemoveAll(item => IsClaimed(item, toolManagement));
+         if (checkStockCarry)
+         {
+-            available.RemoveAll(item => !ToolManagement.CanCarry(pawn.Pawn, item));
++            available.RemoveAll(item => !toolManagement.CanCarry(pawn.Pawn, item));
+         }
+-        var carried = ToolManagement.GetCarriedEquipment(pawn.Pawn)
++        var carried = toolManagement.GetCarriedEquipment(pawn.Pawn)
+             .Where(item => rule.IsAvailable(item, workTypes, time)).ToList();
+         available.AddRange(carried);
+         var brawler = pawn.Pawn.story.traits.HasTrait(TraitDefOf.Brawler);
+         available.RemoveAll(item =>
+             (brawler && item.def.IsRangedWeapon) ||
+-            !ToolManagement.CanEquip(pawn.Pawn, item, EquipmentRole.Tool));
++            !toolManagement.CanEquip(pawn.Pawn, item, EquipmentRole.Tool));
+         return (available, carried);
+     }
+ 
+@@ -210,8 +214,11 @@ internal sealed class EquipmentAssignment(
+     internal void Run()
+     {
+         UpdatePrimaryWeapons();
++        _excluded.Clear();
+         UpdateRangedSidearms();
++        _excluded.Clear();
+         UpdateMeleeSidearms();
++        _excluded.Clear();
+         UpdateTools();
+         foreach (var pawn in pawns.Where(pc => pc.AssignedWeapons.Any()))
+         {
+@@ -324,7 +331,6 @@ internal sealed class EquipmentAssignment(
+ 
+     private void UpdateMeleeSidearms()
+     {
+-        var claims = GetExistingClaims();
+         foreach (var pawn in EligiblePawns())
+         {
+             var preferred = management.GetRememberedPreference(pawn.Pawn);
+@@ -332,7 +338,7 @@ internal sealed class EquipmentAssignment(
+             {
+                 var rule = equipmentManager.GetMeleeWeaponRule(id);
+                 if (rule == null) { continue; }
+-                AssignSidearms(pawn, claims, EquipmentRole.MeleeSidearm, "melee sidearm", rule,
++                AssignSidearms(pawn, EquipmentRole.MeleeSidearm, "melee sidearm", rule,
+                     rule.EquipMode, rule.GetCurrentlyAvailableItems(map, time),
+                     item => rule.IsAvailable(item, time), item => rule.GetThingScore(item, time),
+                     meleePreference: preferred);
+@@ -342,7 +348,6 @@ internal sealed class EquipmentAssignment(
+ 
+     private void UpdatePrimaryWeapons()
+     {
+-        var claims = GetExistingClaims();
+         foreach (var pawn in EligiblePawns())
+         {
+             var loadout = pawn.AssignedLoadout!;
+@@ -351,10 +356,10 @@ internal sealed class EquipmentAssignment(
+                 case Loadout.PrimaryWeaponType.None:
+                     break;
+                 case Loadout.PrimaryWeaponType.RangedWeapon:
+-                    AssignPrimaryRanged(pawn, claims);
++                    AssignPrimaryRanged(pawn);
+                     break;
+                 case Loadout.PrimaryWeaponType.MeleeWeapon:
+-                    AssignPrimaryMelee(pawn, claims);
++                    AssignPrimaryMelee(pawn);
+                     break;
+                 default:
+                     throw new ArgumentOutOfRangeException();
+@@ -364,14 +369,13 @@ internal sealed class EquipmentAssignment(
+ 
+     private void UpdateRangedSidearms()
+     {
+-        var claims = GetExistingClaims();
+         foreach (var pawn in EligiblePawns())
+         {
+             foreach (var id in pawn.AssignedLoadout!.RangedSidearmRules)
+             {
+                 var rule = equipmentManager.GetRangedWeaponRule(id);
+                 if (rule == null) { continue; }
+-                AssignSidearms(pawn, claims, EquipmentRole.RangedSidearm, "ranged sidearm", rule,
++                AssignSidearms(pawn, EquipmentRole.RangedSidearm, "ranged sidearm", rule,
+                     rule.EquipMode, rule.GetCurrentlyAvailableItems(map, time),
+                     item => rule.IsAvailable(item, time), item => rule.GetThingScore(item, time),
+                     item => UpdateAmmo(pawn, item, rule));
+@@ -381,32 +385,24 @@ internal sealed class EquipmentAssignment(
+ 
+     private void UpdateTools()
+     {
+-        var claims = GetExistingClaims();
+         foreach (var pawn in EligiblePawns())
+         {
+             if (pawn.AssignedLoadout!.ToolRuleId is not { } id ||
+                 equipmentManager.GetToolRule(id) is not { } rule) { continue; }
+-            var workTypes = WorkTypeDefsUtility.WorkTypeDefsInPriorityOrder;
++            var workTypes = rule.GetEligibleWorkTypes(pawn.Pawn);
+             switch (rule.EquipMode)
+             {
+                 case ItemRule.ToolEquipMode.OneForEveryWorkType:
+-                    AssignToolsForWorkTypes(pawn, claims, rule,
+-                        workTypes.Where(wt => wt.visible && !pawn.Pawn.WorkTypeIsDisabled(wt))
+-                            .ToList());
+-                    break;
+                 case ItemRule.ToolEquipMode.OneForEveryAssignedWorkType:
+-                    AssignToolsForWorkTypes(pawn, claims, rule,
+-                        workTypes.Where(wt => wt.visible && pawn.Pawn.workSettings.WorkIsActive(wt))
+-                            .ToList());
++                    AssignToolsForWorkTypes(pawn, rule, workTypes);
+                     break;
+                 case ItemRule.ToolEquipMode.BestOne:
+                 case ItemRule.ToolEquipMode.AllAvailable:
+-                    AssignTools(pawn, claims, rule,
+-                        workTypes.Where(wt => !pawn.Pawn.WorkTypeIsDisabled(wt)).ToList());
++                    AssignTools(pawn, rule, workTypes);
+                     break;
+                 default:
+                     throw new ArgumentOutOfRangeException();
+             }
+         }
+     }
+-}
+\ No newline at end of file
++}
+diff --git a/Source/EquipmentManager/Equipment/IEquipmentManagement.cs b/Source/EquipmentManager/Equipment/IEquipmentManagement.cs
+index 1cfd780..6ed82a2 100644
+--- a/Source/EquipmentManager/Equipment/IEquipmentManagement.cs
++++ b/Source/EquipmentManager/Equipment/IEquipmentManagement.cs
+@@ -26,6 +26,9 @@ internal readonly record struct EquipmentTarget(
+ 
+ internal interface IEquipmentManagement
+ {
++    /// <summary>Whether this provider can allocate one unit of a stock stack at a time.</summary>
++    bool CanShareStockStacks => false;
++
+     /// <summary>Checks the active provider's inventory restrictions for the exact item.</summary>
+     bool CanCarry(Pawn pawn, Thing item);
+ 
+@@ -54,4 +57,4 @@ internal interface IEquipmentManagement
+ 
+     /// <summary>Applies the selected primary role independently of whether that role has an available item.</summary>
+     void SetPrimaryMode(Pawn pawn, Loadout.PrimaryWeaponType mode);
+-}
+\ No newline at end of file
++}
+diff --git a/Source/EquipmentManager/Equipment/NativeEquipmentManagement.cs b/Source/EquipmentManager/Equipment/NativeEquipmentManagement.cs
+index 04d24f1..df9129d 100644
+--- a/Source/EquipmentManager/Equipment/NativeEquipmentManagement.cs
++++ b/Source/EquipmentManager/Equipment/NativeEquipmentManagement.cs
+@@ -29,6 +29,9 @@ internal sealed partial class NativeEquipmentManagement(
+ 
+     internal bool PickupAvailable => _pickupJob != null;
+ 
++    /// <inheritdoc />
++    public bool CanShareStockStacks => true;
++
+     /// <inheritdoc />
+     public bool CanCarry(Pawn pawn, Thing item)
+     {
+@@ -44,7 +47,10 @@ internal sealed partial class NativeEquipmentManagement(
+             roe?.AllowsGear(pawn, item, role) != false &&
+             (role != EquipmentRole.Tool || (CanSupplyTool &&
+                 (gyt == null || roe?.AllowsWorkTool(pawn, (ThingWithComps)item) != false))) &&
+-            (!item.Spawned || CanAccessStock(pawn, item, 1, 1));
++            (!item.Spawned || (!NativeWorkUsage.IsCombatJob(pawn.CurJob?.def) &&
++                CanAccessStock(pawn, item, 1, MaxPickupPawns(item, false)) &&
++                (role is not (EquipmentRole.PrimaryRanged or EquipmentRole.PrimaryMelee) ||
++                    CanReceivePickup(pawn, item, 1, true))));
+     }
+ 
+     /// <inheritdoc />
+@@ -159,7 +165,13 @@ internal sealed partial class NativeEquipmentManagement(
+             else if (state.Map == map)
+             {
+                 state.Targets.Clear();
+-                state.Pickups.RemoveAll(request => !HasLiveJob(pawn, request.Id));
++                if (state.Pickups.Count == 0) { continue; }
++                var liveIds = pawn.jobs.jobQueue.Select(entry => entry.job.loadID).ToHashSet();
++                if (pawn.CurJob is { } current) { liveIds.Add(current.loadID); }
++                foreach (var id in state.Pickups.Keys)
++                {
++                    if (!liveIds.Contains(id)) { state.Pickups.Remove(id); }
++                }
+             }
+         }
+     }
+@@ -173,17 +185,28 @@ internal sealed partial class NativeEquipmentManagement(
+                 PathEndMode.ClosestTouch, Danger.Some, maxPawns, quantity);
+     }
+ 
+-    private bool CanAct(Pawn pawn)
++    internal bool CanAct(Pawn pawn)
+     {
+         return pawn.Spawned && pawn.IsColonistPlayerControlled && !pawn.IsQuestLodger() &&
+             pawn.health.capacities.CapableOf(PawnCapacityDefOf.Manipulation) &&
+-            PawnCache.CanUpdateEquipment(pawn) && !HasPlayerOrder(pawn) &&
++            !NativeWorkUsage.IsCombatJob(pawn.CurJob?.def) && PawnCache.CanUpdateEquipment(pawn) &&
++            !HasPlayerOrder(pawn) &&
+             roe?.BlocksGearChanges(pawn) != true && !BlocksGytGearChanges(pawn);
+     }
+ 
++    private static bool CanReceivePickup(Pawn pawn, Thing item, int quantity, bool equip)
++    {
++        if (MassUtility.WillBeOverEncumberedAfterPickingUp(pawn, item, quantity)) { return false; }
++        var inventory = pawn.inventory.innerContainer;
++        if (!equip) { return inventory.CanAcceptAnyOf(item, false); }
++        return item.def.equipmentType == EquipmentType.Primary &&
++            (pawn.equipment.Primary is not { } previous || inventory.CanAcceptAnyOf(previous, false));
++    }
++
+     internal bool CanRunPickup(Pawn pawn, Job job)
+     {
+-        return !pawn.Drafted && !HasPlayerOrder(pawn) && roe?.HasCombatDemand(pawn) != true &&
++        return !pawn.Drafted && !NativeWorkUsage.IsCombatJob(pawn.CurJob?.def) && !HasPlayerOrder(pawn) &&
++            roe?.HasCombatDemand(pawn) != true &&
+             !BlocksGytGearChanges(pawn) &&
+             TryGetRequest(pawn, job, out var state, out var request) &&
+             RequestIsCurrent(state, request);
+@@ -191,26 +214,26 @@ internal sealed partial class NativeEquipmentManagement(
+ 
+     private bool BlocksGytGearChanges(Pawn pawn)
+     {
+-        return gyt != null && (IsCombatJob(pawn.CurJob?.def) ||
++        return gyt != null && (NativeWorkUsage.IsCombatJob(pawn.CurJob?.def) ||
+             pawn.mindState?.enemyTarget != null);
+     }
+ 
+     internal bool DeferRoePolicy(Pawn pawn)
+     {
+-        if (roe == null || !pawn.Spawned || IsCombat(pawn)) { return false; }
++        if (roe == null || !pawn.Spawned || NativeWorkUsage.IsCombat(pawn, roe)) { return false; }
+         if (gyt?.OwnsSlot(pawn) == true && roe.AllowsGytHandoff)
+         {
+             return pawn.CurJob?.def != JobDefOf.Equip;
+         }
+         if (HasPlayerOrder(pawn)) { return false; }
+-        if (_work.TryGetValue(pawn, out var work) && work.HasCustody && roe.AllowsWork(pawn))
++        if (game.NativeWork.HasCustody(pawn) && roe.AllowsWork(pawn))
+         {
+             return true;
+         }
+-        return _pawns.TryGetValue(pawn, out var state) && state.Pickups.Any(request =>
+-            !request.Ammo && request.Target.IsPrimary && RequestIsCurrent(state, request) &&
+-            HasLiveJob(pawn, request.Id) && IsCurrentSelection(state) && CanAct(pawn) &&
+-            IsEligible(request.Target));
++        return _pawns.TryGetValue(pawn, out var state) && state.Pickups.Any(entry =>
++            !entry.Value.Ammo && entry.Value.Target.IsPrimary && RequestIsCurrent(state, entry.Value) &&
++            HasLiveJob(pawn, entry.Key) && IsCurrentSelection(state) && CanAct(pawn) &&
++            IsEligible(entry.Value.Target));
+     }
+ 
+     internal bool DeferSidearmsIdle(Pawn pawn, Thing? item)
+@@ -236,9 +259,7 @@ internal sealed partial class NativeEquipmentManagement(
+         {
+             if (!_pawns.TryGetValue(cache.Pawn, out var state)) { continue; }
+             state.Pawn.jobs.jobQueue.RemoveAll(state.Pawn,
+-                job => job.def == _pickupJob &&
+-                    (!TryGetRequest(state.Pawn, job, out _, out var request) ||
+-                        !RequestIsCurrent(state, request)));
++                job => job.def == _pickupJob && ShouldRemovePickup(state, job));
+             if (state.Removals.Count == 0 || !cache.ShouldUpdateEquipment ||
+                 !IsCurrentSelection(state, true)) { continue; }
+             var canDrop = CanAct(state.Pawn);
+@@ -259,24 +280,24 @@ internal sealed partial class NativeEquipmentManagement(
+     {
+         if (_pawns.TryGetValue(pawn, out var state))
+         {
+-            state.Pickups.RemoveAll(request => request.Id == jobId);
++            state.Pickups.Remove(jobId);
+         }
+     }
+ 
+-    private static bool HasLiveJob(Pawn pawn, int jobId)
++    internal static bool HasLiveJob(Pawn pawn, int jobId)
+     {
+         return pawn.CurJob?.loadID == jobId ||
+             pawn.jobs.jobQueue.Any(entry => entry.job.loadID == jobId);
+     }
+ 
+-    private static bool HasPlayerOrder(Pawn pawn)
++    internal static bool HasPlayerOrder(Pawn pawn)
+     {
+         return pawn.CurJob?.playerForced == true || pawn.jobs.jobQueue.AnyPlayerForced;
+     }
+ 
+     internal void Invalidate(Pawn pawn)
+     {
+-        WorkSettingsChanged(pawn);
++        game.NativeWork.WorkSettingsChanged(pawn);
+         if (!_pawns.Remove(pawn, out var state)) { return; }
+         state.Detach();
+         pawn.jobs?.jobQueue.RemoveAll(pawn, job => job.def == _pickupJob);
+@@ -319,15 +340,7 @@ internal sealed partial class NativeEquipmentManagement(
+         {
+             return false;
+         }
+-        var workTypes = WorkTypeDefsUtility.WorkTypeDefsInPriorityOrder.Where(wt =>
+-            rule.EquipMode switch
+-            {
+-                ItemRule.ToolEquipMode.OneForEveryAssignedWorkType => wt.visible &&
+-                    pawn.workSettings.WorkIsActive(wt),
+-                ItemRule.ToolEquipMode.OneForEveryWorkType => wt.visible &&
+-                    !pawn.WorkTypeIsDisabled(wt),
+-                _ => !pawn.WorkTypeIsDisabled(wt)
+-            }).ToList();
++        var workTypes = rule.GetEligibleWorkTypes(pawn);
+         return (target.WorkType == null || workTypes.Contains(target.WorkType)) &&
+             rule.IsAvailable(target.Item, workTypes, time);
+     }
+@@ -355,6 +368,12 @@ internal sealed partial class NativeEquipmentManagement(
+         };
+     }
+ 
++    /// <summary>Keeps RimWorld's claimant limit stable as reservations take units from the stack.</summary>
++    private static int MaxPickupPawns(Thing item, bool ammo)
++    {
++        return ammo ? 10 : item.def.stackLimit;
++    }
++
+     private bool RequestIsCurrent(PawnGear state, Pickup request)
+     {
+         return state.Targets.TryGetValue(request.Target.Item, out var current) &&
+@@ -368,11 +387,11 @@ internal sealed partial class NativeEquipmentManagement(
+         bool ammo = false)
+     {
+         var pawn = state.Pawn;
+-        var maxPawns = ammo ? 10 : 1;
++        var maxPawns = MaxPickupPawns(item, ammo);
+         if (_pickupJob == null ||
+-            state.Pickups.Any(request => request.Item == item && HasLiveJob(pawn, request.Id)) ||
++            state.Pickups.Any(entry => entry.Value.Item == item && HasLiveJob(pawn, entry.Key)) ||
+             !CanAccessStock(pawn, item, quantity, maxPawns) ||
+-            MassUtility.WillBeOverEncumberedAfterPickingUp(pawn, item, quantity)) { return; }
++            !CanReceivePickup(pawn, item, quantity, !ammo && target.IsPrimary)) { return; }
+         var job = JobMaker.MakeJob(_pickupJob, item);
+         job.count = quantity;
+         if (!pawn.Reserve(item, job, maxPawns, quantity, errorOnFailed: false))
+@@ -380,7 +399,7 @@ internal sealed partial class NativeEquipmentManagement(
+             JobMaker.ReturnToPool(job);
+             return;
+         }
+-        state.Pickups.Add(new Pickup(job.loadID, item, quantity, target, ammo,
++        state.Pickups.Add(job.loadID, new Pickup(item, quantity, target, ammo,
+             state.PrimaryRevision));
+         pawn.jobs.jobQueue.EnqueueLast(job);
+         roe?.RecordStockRequest(pawn, item, ammo ? null : target.Role);
+@@ -399,15 +418,25 @@ internal sealed partial class NativeEquipmentManagement(
+         };
+     }
+ 
++    private bool ShouldRemovePickup(PawnGear state, Job job)
++    {
++        if (TryGetRequest(state.Pawn, job, out _, out var request) &&
++            RequestIsCurrent(state, request)) { return false; }
++        state.Pickups.Remove(job.loadID);
++        return true;
++    }
++
+     internal bool TryCompletePickup(Pawn pawn, Job job)
+     {
+         if (!TryGetRequest(pawn, job, out var state, out var request) || !CanAct(pawn) ||
+             !RequestIsCurrent(state, request) || !IsCurrentSelection(state, true) ||
+             (pawn.Position != request.Item.Position &&
+                 !pawn.Position.AdjacentTo(request.Item.Position)) ||
+-            !CanAccessStock(pawn, request.Item, request.Quantity, request.Ammo ? 10 : 1) ||
++            !CanAccessStock(pawn, request.Item, request.Quantity,
++                MaxPickupPawns(request.Item, request.Ammo)) ||
+             !pawn.HasReserved(request.Item, job) ||
+-            MassUtility.WillBeOverEncumberedAfterPickingUp(pawn, request.Item, request.Quantity))
++            !CanReceivePickup(pawn, request.Item, request.Quantity,
++                !request.Ammo && request.Target.IsPrimary))
+         {
+             return false;
+         }
+@@ -426,19 +455,9 @@ internal sealed partial class NativeEquipmentManagement(
+ 
+     private bool TryGetRequest(Pawn pawn, Job job, out PawnGear state, out Pickup request)
+     {
+-        if (_pawns.TryGetValue(pawn, out state!) && pawn.Map == state.Map)
+-        {
+-            foreach (var pending in state.Pickups)
+-            {
+-                if (pending.Id == job.loadID && pending.Item == job.targetA.Thing &&
+-                    pending.Quantity == job.count)
+-                {
+-                    request = pending;
+-                    return true;
+-                }
+-            }
+-        }
+         request = default;
+-        return false;
++        return _pawns.TryGetValue(pawn, out state!) && pawn.Map == state.Map &&
++            state.Pickups.TryGetValue(job.loadID, out request) &&
++            request.Item == job.targetA.Thing && request.Quantity == job.count;
+     }
+ }
+diff --git a/Source/EquipmentManager/Equipment/NativeEquipmentManagement_Custody.cs b/Source/EquipmentManager/Equipment/NativeEquipmentManagement_Custody.cs
+index 2ef9468..b1aaf3f 100644
+--- a/Source/EquipmentManager/Equipment/NativeEquipmentManagement_Custody.cs
++++ b/Source/EquipmentManager/Equipment/NativeEquipmentManagement_Custody.cs
+@@ -9,6 +9,21 @@ internal sealed partial class NativeEquipmentManagement
+ {
+     private bool AllowsGearCleanup => canChangeEquipmentSlot && roe == null;
+ 
++    internal bool IsMovingGear(Pawn pawn)
++    {
++        return _pawns.TryGetValue(pawn, out var state) && state.Moving;
++    }
++
++    private bool WorkOwnsSlot(Pawn pawn)
++    {
++        return gyt?.OwnsSlot(pawn) == true || game.NativeWork.OwnsSlot(pawn);
++    }
++
++    private bool WorkProtects(Pawn pawn, Thing item)
++    {
++        return gyt?.Protects(pawn, item) == true || game.NativeWork.Protects(pawn, item);
++    }
++
+     /// <inheritdoc />
+     public void CleanUpUnassignedWeapons(Pawn pawn, IReadOnlyDictionary<Thing, string> assignments,
+         Action<string> log)
+@@ -73,6 +88,7 @@ internal sealed partial class NativeEquipmentManagement
+         return state;
+     }
+ 
++    /// <summary>Records the carried copy so the work claim survives splitting a stock stack.</summary>
+     private void RememberApplied(PawnGear state, EquipmentTarget target, Thing actual)
+     {
+         var pawn = target.Pawn;
+@@ -93,7 +109,6 @@ internal sealed partial class NativeEquipmentManagement
+         state.Applied[actual] = applied;
+         if (sidearms != null && target.Role == EquipmentRole.Tool)
+         {
+-            // A transfer can split a stack, so retain the claim for the tool that was carried.
+             state.Targets[actual] = applied.Target;
+         }
+     }
+@@ -104,6 +119,23 @@ internal sealed partial class NativeEquipmentManagement
+             left.Rule == right.Rule && left.WorkType == right.WorkType);
+     }
+ 
++    /// <summary>Keeps permanent custody observations in sync around a temporary slot change.</summary>
++    internal bool TryMoveWorkPrimary(Pawn pawn, ThingWithComps? expected, ThingWithComps? desired,
++        Func<bool> canContinue)
++    {
++        _pawns.TryGetValue(pawn, out var assignment);
++        if (assignment != null) { assignment.Moving = true; }
++        try { return NativeGearTransfer.TryChangeHeldPrimary(pawn, expected, desired, canContinue); }
++        finally
++        {
++            if (assignment != null)
++            {
++                assignment.Moving = false;
++                assignment.ObserveOwnedChange();
++            }
++        }
++    }
++
+     private readonly record struct HeldAssignment(
+         EquipmentTarget Target,
+         ThingOwner Holder,
+@@ -139,7 +171,7 @@ internal sealed partial class NativeEquipmentManagement
+         internal bool Moving { get; set; }
+ 
+         internal Pawn Pawn { get; }
+-        internal List<Pickup> Pickups { get; } = [];
++        internal Dictionary<int, Pickup> Pickups { get; } = new();
+         internal int PrimaryRevision { get; private set; }
+         internal List<Removal> Removals { get; } = [];
+         internal Dictionary<Thing, EquipmentTarget> Targets { get; } = new();
+@@ -181,7 +213,6 @@ internal sealed partial class NativeEquipmentManagement
+     }
+ 
+     private readonly record struct Pickup(
+-        int Id,
+         Thing Item,
+         int Quantity,
+         EquipmentTarget Target,
+diff --git a/Source/EquipmentManager/Equipment/NativeEquipmentManagement_Work.cs b/Source/EquipmentManager/Equipment/NativeWorkUsage.cs
+similarity index 83%
+rename from Source/EquipmentManager/Equipment/NativeEquipmentManagement_Work.cs
+rename to Source/EquipmentManager/Equipment/NativeWorkUsage.cs
+index 50deb29..4d7c161 100644
+--- a/Source/EquipmentManager/Equipment/NativeEquipmentManagement_Work.cs
++++ b/Source/EquipmentManager/Equipment/NativeWorkUsage.cs
+@@ -9,7 +9,7 @@ using Verse.AI;
+ 
+ namespace LordKuper.EquipmentManager.Equipment;
+ 
+-internal sealed partial class NativeEquipmentManagement
++internal sealed class NativeWorkUsage(EquipmentManagerGameComponent game)
+ {
+     private const int WorkMessageLimit = 128;
+     private const int WorkStatusInterval = 30;
+@@ -17,8 +17,41 @@ internal sealed partial class NativeEquipmentManagement
+     private readonly Dictionary<Pawn, WorkState> _work = new();
+     private readonly List<WorkState> _workChecks = [];
+     private readonly HashSet<(JobDef Job, string Stage, string Reason)> _workMessages = [];
++    private List<WorkState>? _loadedWork;
++    private NativeEquipmentManagement? _management;
++    private RulesOfEngagement? _roe;
+ 
+-    internal bool OwnsWorkSlot => canChangeEquipmentSlot && gyt == null;
++    internal bool Enabled => _management != null;
++
++    internal void Enable(NativeEquipmentManagement management, RulesOfEngagement? roe)
++    {
++        _management = management;
++        _roe = roe;
++        if (_loadedWork != null && Scribe.mode == LoadSaveMode.Inactive)
++        {
++            ResumeWork(_loadedWork);
++            _loadedWork = null;
++        }
++    }
++
++    internal void ExposeData()
++    {
++        if (Scribe.mode == LoadSaveMode.Saving)
++        {
++            var work = Enabled ? SavedWork() : _loadedWork;
++            Scribe_Collections.Look(ref work, "nativeWork", LookMode.Deep);
++        }
++        else { Scribe_Collections.Look(ref _loadedWork, "nativeWork", LookMode.Deep); }
++    }
++
++    internal void InitializeLoadedWork()
++    {
++        if (_loadedWork == null) { return; }
++        _ = EquipmentManagerMod.GetEquipmentManagement(game);
++        if (_loadedWork == null) { return; }
++        if (Enabled) { ResumeWork(_loadedWork); }
++        _loadedWork = null;
++    }
+ 
+     internal void BeforeWorkSetup(JobDriver driver)
+     {
+@@ -27,7 +60,7 @@ internal sealed partial class NativeEquipmentManagement
+         var job = driver.job;
+         var known = WorkToolCatalog.IsKnown(driver) ||
+             job.def.GetModExtension<WorkToolContextExtension>() != null;
+-        var providerAllowsWork = !known || roe?.AllowsWork(pawn) != false;
++        var providerAllowsWork = !known || _roe?.AllowsWork(pawn) != false;
+         _work.TryGetValue(pawn, out var state);
+         if (state is { Moving: true }) { return; }
+         if (state != null && state.MapId != pawn.Map.uniqueID)
+@@ -38,8 +71,8 @@ internal sealed partial class NativeEquipmentManagement
+         }
+         if (state != null)
+         {
+-            state.SuppressedJobs.RemoveAll(id => !HasLiveJob(pawn, id));
+-            if (IsCombat(pawn) || !known || !providerAllowsWork)
++            state.SuppressedJobs.RemoveAll(id => !NativeEquipmentManagement.HasLiveJob(pawn, id));
++            if (IsCombat(pawn, _roe) || !known || !providerAllowsWork)
+             {
+                 EndWorkWindow(state);
+                 if (!Live(driver)) { return; }
+@@ -56,7 +89,7 @@ internal sealed partial class NativeEquipmentManagement
+             }
+             return;
+         }
+-        if (state == null && CanAct(pawn)) { _ = TrackWork(pawn); }
++        if (state == null && _management!.CanAct(pawn)) { _ = TrackWork(pawn); }
+         var context = WorkToolCatalog.Context(driver, WorkToolContextExtension.SetupStage, null);
+         var effects = WorkToolCatalog.Resolve(context);
+         if (effects is { Count: > 0 }) { EnterWork(driver, context.Stage, context.Skill); }
+@@ -68,7 +101,7 @@ internal sealed partial class NativeEquipmentManagement
+ 
+     internal void CheckWork()
+     {
+-        if (!OwnsWorkSlot || _activeWork.Count == 0) { return; }
++        if (_activeWork.Count == 0) { return; }
+         _workChecks.AddRange(_activeWork);
+         try
+         {
+@@ -107,11 +140,11 @@ internal sealed partial class NativeEquipmentManagement
+             EndWorkWindow(state);
+             return;
+         }
+-        if (state.ReturnPending || pawn.CurJob?.loadID != state.JobId || IsCombat(pawn) ||
++        if (state.ReturnPending || pawn.CurJob?.loadID != state.JobId || IsCombat(pawn, _roe) ||
+             pawn.Downed || pawn.InMentalState || pawn.IsFormingCaravan() ||
+             (pawn.IsHashIntervalTick(WorkStatusInterval) &&
+-                (roe?.AllowsWork(pawn) == false ||
+-                    (pawn.stances.curStance is not Stance_Busy && !CanAct(pawn)))))
++                (_roe?.AllowsWork(pawn) == false ||
++                    (pawn.stances.curStance is not Stance_Busy && !_management!.CanAct(pawn)))))
+         {
+             EndWorkWindow(state);
+             if (state.Tool == null && pawn.CurJob == null && state.SuppressedJobs.Count == 0)
+@@ -155,12 +188,12 @@ internal sealed partial class NativeEquipmentManagement
+         if (state.Moving || state.Tool == null || state.Pawn is not { } pawn) { return; }
+         if (!state.HasCustody || !pawn.Spawned || pawn.Map.uniqueID != state.MapId || pawn.Dead ||
+             pawn.Downed || pawn.InContainerEnclosed || pawn.InMentalState ||
+-            !pawn.IsColonistPlayerControlled || roe?.CeOwnsKit(pawn) == true)
++            !pawn.IsColonistPlayerControlled || _roe?.CeOwnsKit(pawn) == true)
+         {
+             ForgetWorkTool(state);
+             return;
+         }
+-        if (roe?.PlayerHoldsSlot(pawn) == true)
++        if (_roe?.PlayerHoldsSlot(pawn) == true)
+         {
+             ObserveWorkCustodyLoss(state);
+             return;
+@@ -181,10 +214,11 @@ internal sealed partial class NativeEquipmentManagement
+         if (state.ReturnPending && state.ReturnAttempted && !state.Dirty &&
+             state.LastCapacity.Equals(capacity)) { return; }
+         state.ReturnPending = true;
+-        if (pawn.stances.curStance is Stance_Busy || (HasPlayerOrder(pawn) && !startingAttack && !IsCombat(pawn)) ||
++        if (pawn.stances.curStance is Stance_Busy ||
++            (NativeEquipmentManagement.HasPlayerOrder(pawn) && !startingAttack && !IsCombat(pawn, _roe)) ||
+             !pawn.health.capacities.CapableOf(PawnCapacityDefOf.Manipulation)) { return; }
+         if (state.Previous is { } previous && (!EquipmentUtility.CanEquip(previous, pawn) ||
+-                roe?.AllowsWorkTool(pawn, previous) == false))
++                _roe?.AllowsWorkTool(pawn, previous) == false))
+         {
+             ForgetWorkTool(state);
+             return;
+@@ -210,8 +244,8 @@ internal sealed partial class NativeEquipmentManagement
+             return;
+         }
+         var job = driver.job;
+-        if (!CanAct(pawn) || IsCombat(pawn) || pawn.IsFormingCaravan() ||
+-            roe?.AllowsWork(pawn) == false || state?.SuppressedJobs.Contains(job.loadID) == true)
++        if (!_management!.CanAct(pawn) || IsCombat(pawn, _roe) || pawn.IsFormingCaravan() ||
++            _roe?.AllowsWork(pawn) == false || state?.SuppressedJobs.Contains(job.loadID) == true)
+         {
+             if (state != null) { EndWorkWindow(state); }
+             return;
+@@ -248,7 +282,7 @@ internal sealed partial class NativeEquipmentManagement
+         if (primary == pawn.equipment.bondedWeapon && primary != null) { return; }
+         var winner = WorkToolSelection.Select(context, rule, effects, state.Tool != null,
+             state.Previous, out var keepTemporary, out var reason,
+-            roe == null ? null : item => roe.AllowsWorkTool(pawn, item));
++            _roe == null ? null : item => _roe.AllowsWorkTool(pawn, item));
+         WorkMessage(job.def, stage, reason);
+         if (winner == null)
+         {
+@@ -288,7 +322,7 @@ internal sealed partial class NativeEquipmentManagement
+         state.ForgetTool();
+     }
+ 
+-    private bool IsCombat(Pawn pawn)
++    internal static bool IsCombat(Pawn pawn, RulesOfEngagement? roe)
+     {
+         return pawn.Drafted || roe?.HasCombatDemand(pawn) == true || IsCombatJob(pawn.CurJob?.def);
+     }
+@@ -314,29 +348,22 @@ internal sealed partial class NativeEquipmentManagement
+     {
+         var pawn = state.Pawn!;
+         var job = pawn.CurJob;
+-        _pawns.TryGetValue(pawn, out var assignment);
+         state.Moving = true;
+-        if (assignment != null) { assignment.Moving = true; }
+         try
+         {
+-            return NativeGearTransfer.TryChangeHeldPrimary(pawn, expected, desired, CanContinue);
++            return _management!.TryMoveWorkPrimary(pawn, expected, desired, CanContinue);
+         }
+         finally
+         {
+             state.Moving = false;
+             state.ObservedPrimary = pawn.equipment.Primary;
+-            if (assignment != null)
+-            {
+-                assignment.Moving = false;
+-                assignment.ObserveOwnedChange();
+-            }
+         }
+ 
+         bool CanContinue()
+         {
+             return pawn.Spawned && pawn.Map.uniqueID == state.MapId && !pawn.Dead && !pawn.Downed &&
+                 !pawn.InMentalState && pawn.CurJob == job && pawn.jobs.curDriver == driver &&
+-                (!forWork || (CanAct(pawn) && roe?.AllowsWork(pawn) != false));
++                (!forWork || (_management!.CanAct(pawn) && _roe?.AllowsWork(pawn) != false));
+         }
+     }
+ 
+@@ -352,7 +379,7 @@ internal sealed partial class NativeEquipmentManagement
+         state.Dirty = true;
+         if (state.ObservedPrimary == pawn.equipment.Primary) { return; }
+         state.ObservedPrimary = pawn.equipment.Primary;
+-        if (_pawns.TryGetValue(pawn, out var assignment) && assignment.Moving) { return; }
++        if (_management!.IsMovingGear(pawn)) { return; }
+         ObserveWorkCustodyLoss(state);
+     }
+ 
+@@ -365,15 +392,14 @@ internal sealed partial class NativeEquipmentManagement
+         }
+     }
+ 
+-    internal void ResumeWork(IEnumerable<WorkState> saved)
++    private void ResumeWork(IEnumerable<WorkState> saved)
+     {
+-        if (!OwnsWorkSlot) { return; }
+         foreach (var state in saved)
+         {
+             if (state.Pawn is not { Spawned: true, Dead: false } pawn ||
+                 pawn.Map.uniqueID != state.MapId || _work.ContainsKey(pawn)) { continue; }
+             if (state.Tool != null && !state.HasCustody) { state.ForgetTool(); }
+-            state.SuppressedJobs.RemoveAll(id => !HasLiveJob(pawn, id));
++            state.SuppressedJobs.RemoveAll(id => !NativeEquipmentManagement.HasLiveJob(pawn, id));
+             if (state.Tool == null && state.SuppressedJobs.Count == 0) { continue; }
+             state.Attach(this);
+             _work.Add(pawn, state);
+@@ -383,7 +409,7 @@ internal sealed partial class NativeEquipmentManagement
+         }
+     }
+ 
+-    internal List<WorkState> SavedWork()
++    private List<WorkState> SavedWork()
+     {
+         return _work.Values.Where(state => state.Tool != null || state.SuppressedJobs.Count != 0)
+             .ToList();
+@@ -401,7 +427,7 @@ internal sealed partial class NativeEquipmentManagement
+     private static void SuppressJobs(WorkState state)
+     {
+         var pawn = state.Pawn!;
+-        if (state.JobId >= 0 && HasLiveJob(pawn, state.JobId) &&
++        if (state.JobId >= 0 && NativeEquipmentManagement.HasLiveJob(pawn, state.JobId) &&
+             !state.SuppressedJobs.Contains(state.JobId)) { state.SuppressedJobs.Add(state.JobId); }
+         if (pawn.CurJob is { } current && !state.SuppressedJobs.Contains(current.loadID))
+         {
+@@ -455,27 +481,31 @@ internal sealed partial class NativeEquipmentManagement
+         Logger.LogMessage($"Native work: {job.defName}/{stage}: {reason}.");
+     }
+ 
+-    private bool WorkOwnsSlot(Pawn pawn)
++    internal bool HasCustody(Pawn pawn)
++    {
++        return _work.TryGetValue(pawn, out var state) && state.HasCustody;
++    }
++
++    internal bool OwnsSlot(Pawn pawn)
+     {
+-        return gyt?.OwnsSlot(pawn) == true || (_work.TryGetValue(pawn, out var state) &&
++        return _work.TryGetValue(pawn, out var state) &&
+             (state.Tool != null || state.Moving ||
+-                (pawn.CurJob is { } job && state.SuppressedJobs.Contains(job.loadID))));
++                (pawn.CurJob is { } job && state.SuppressedJobs.Contains(job.loadID)));
+     }
+ 
+-    private bool WorkProtects(Pawn pawn, Thing item)
++    internal bool Protects(Pawn pawn, Thing item)
+     {
+-        return gyt?.Protects(pawn, item) == true || (_work.TryGetValue(pawn, out var state) &&
+-            (item == state.Tool || item == state.Previous));
++        return _work.TryGetValue(pawn, out var state) && (item == state.Tool || item == state.Previous);
+     }
+ 
+-    private void WorkSettingsChanged(Pawn pawn)
++    internal void WorkSettingsChanged(Pawn pawn)
+     {
+         if (!_work.TryGetValue(pawn, out var state)) { return; }
+         state.Dirty = true;
+         if (state.Tool != null) { state.ReturnPending = true; }
+     }
+ 
+-    internal sealed record WorkStamp(
++    private sealed record WorkStamp(
+         int JobId,
+         string Stage,
+         LocalTargetInfo A,
+@@ -483,7 +513,7 @@ internal sealed partial class NativeEquipmentManagement
+         LocalTargetInfo C,
+         RecipeDef? Recipe);
+ 
+-    internal sealed class WorkState : IExposable
++    private sealed class WorkState : IExposable
+     {
+         internal bool Dirty = true;
+         internal bool HadPrevious;
+@@ -503,7 +533,7 @@ internal sealed partial class NativeEquipmentManagement
+         private ThingOwner? _equipment;
+ 
+         private ThingOwner? _inventory;
+-        private NativeEquipmentManagement? _owner;
++        private NativeWorkUsage? _owner;
+         private List<int>? _suppressedJobs = [];
+ 
+         [UsedImplicitly]
+@@ -529,7 +559,7 @@ internal sealed partial class NativeEquipmentManagement
+             Scribe_Collections.Look(ref _suppressedJobs, "suppressedJobs", LookMode.Value);
+         }
+ 
+-        internal void Attach(NativeEquipmentManagement owner)
++        internal void Attach(NativeWorkUsage owner)
+         {
+             var pawn = Pawn!;
+             _owner = owner;
+diff --git a/Source/EquipmentManager/Equipment/SimpleSidearmsManagement_Binding.cs b/Source/EquipmentManager/Equipment/SimpleSidearmsManagement_Binding.cs
+index 52d2986..80061c7 100644
+--- a/Source/EquipmentManager/Equipment/SimpleSidearmsManagement_Binding.cs
++++ b/Source/EquipmentManager/Equipment/SimpleSidearmsManagement_Binding.cs
+@@ -189,7 +189,7 @@ internal sealed partial class SimpleSidearmsManagement
+     {
+         __state = _idlePawn;
+         _idlePawn = !__1 && !__0.Drafted &&
+-            !NativeEquipmentManagement.IsCombatJob(__0.CurJob?.def) &&
++            !NativeWorkUsage.IsCombatJob(__0.CurJob?.def) &&
+             __0.mindState?.enemyTarget == null && __0.CurJob?.playerForced != true
+                 ? __0
+                 : null;
+diff --git a/Source/EquipmentManager/EquipmentManagerGameComponent.cs b/Source/EquipmentManager/EquipmentManagerGameComponent.cs
+index 229ecac..75f4ce9 100644
+--- a/Source/EquipmentManager/EquipmentManagerGameComponent.cs
++++ b/Source/EquipmentManager/EquipmentManagerGameComponent.cs
+@@ -9,12 +9,14 @@ namespace LordKuper.EquipmentManager;
+ [UsedImplicitly]
+ internal partial class EquipmentManagerGameComponent : GameComponent
+ {
+-    private List<NativeEquipmentManagement.WorkState>? _loadedWork;
+-
+     [SuppressMessage("Style", "IDE0060:Remove unused parameter", Justification = "Game API")]
+-    public EquipmentManagerGameComponent(Game game) { }
++    public EquipmentManagerGameComponent(Game game)
++    {
++        NativeWork = new NativeWorkUsage(this);
++    }
+ 
+     internal NativeEquipmentManagement? NativeGear { get; private set; }
++    internal NativeWorkUsage NativeWork { get; }
+ 
+     internal NativeEquipmentManagement EnableNativeGear(bool canChangeEquipmentSlot,
+         RulesOfEngagement? roe, GrabYourTool? gyt, SimpleSidearmsManagement? sidearms)
+@@ -22,11 +24,7 @@ internal partial class EquipmentManagerGameComponent : GameComponent
+         if (NativeGear != null) { return NativeGear; }
+         NativeGear = new NativeEquipmentManagement(this, canChangeEquipmentSlot, roe, gyt,
+             sidearms);
+-        if (_loadedWork != null && Scribe.mode == LoadSaveMode.Inactive)
+-        {
+-            NativeGear.ResumeWork(_loadedWork);
+-            _loadedWork = null;
+-        }
++        if (canChangeEquipmentSlot && gyt == null) { NativeWork.Enable(NativeGear, roe); }
+         if (!NativeGear.PickupAvailable)
+         {
+             Logger.LogWarning(
+@@ -43,12 +41,7 @@ internal partial class EquipmentManagerGameComponent : GameComponent
+         ExposeData_MeleeWeaponRules();
+         ExposeData_RangedWeaponRules();
+         ExposeData_Loadouts();
+-        if (Scribe.mode == LoadSaveMode.Saving)
+-        {
+-            var work = NativeGear?.SavedWork() ?? _loadedWork;
+-            Scribe_Collections.Look(ref work, "nativeWork", LookMode.Deep);
+-        }
+-        else { Scribe_Collections.Look(ref _loadedWork, "nativeWork", LookMode.Deep); }
++        NativeWork.ExposeData();
+     }
+ 
+     public override void FinalizeInit()
+@@ -72,27 +65,14 @@ internal partial class EquipmentManagerGameComponent : GameComponent
+     public override void GameComponentTick()
+     {
+         if (Scribe.mode != LoadSaveMode.Inactive) { return; }
+-        InitializeLoadedWork();
+-        NativeGear?.CheckWork();
+-    }
+-
+-    private void InitializeLoadedWork()
+-    {
+-        if (_loadedWork != null)
+-        {
+-            _ = EquipmentManagerMod.GetEquipmentManagement(this);
+-            if (_loadedWork != null)
+-            {
+-                NativeGear?.ResumeWork(_loadedWork);
+-                _loadedWork = null;
+-            }
+-        }
++        NativeWork.InitializeLoadedWork();
++        NativeWork.CheckWork();
+     }
+ 
+     public override void LoadedGame()
+     {
+         base.LoadedGame();
+-        if (Scribe.mode == LoadSaveMode.Inactive) { InitializeLoadedWork(); }
++        if (Scribe.mode == LoadSaveMode.Inactive) { NativeWork.InitializeLoadedWork(); }
+     }
+ 
+     /// <summary>
+@@ -122,4 +102,4 @@ internal partial class EquipmentManagerGameComponent : GameComponent
+         }
+         foreach (var key in destroyedTools) { _ = _toolCache.Remove(key); }
+     }
+-}
+\ No newline at end of file
++}
+diff --git a/Source/EquipmentManager/EquipmentManagerMapComponent.cs b/Source/EquipmentManager/EquipmentManagerMapComponent.cs
+index b90c097..88c73d2 100644
+--- a/Source/EquipmentManager/EquipmentManagerMapComponent.cs
++++ b/Source/EquipmentManager/EquipmentManagerMapComponent.cs
+@@ -41,7 +41,7 @@ internal class EquipmentManagerMapComponent(Map map) : MapComponent(map)
+             var native = EquipmentManager.NativeGear;
+             native?.BeginPass(map, _pawnCache);
+             new EquipmentAssignment(map, EquipmentManager, _pawnCache.Values, _updateTime,
+-                management, native).Run();
++                management, native ?? management).Run();
+             native?.FinishPass(_pawnCache);
+         }
+     }
+@@ -69,4 +69,4 @@ internal class EquipmentManagerMapComponent(Map map) : MapComponent(map)
+         EquipmentManager.LogMessage(
+             $"Pawns: {string.Join("; ", _pawnCache.Values.Select(pc => $"{pc.Pawn.LabelShortCap} ({pc.AssignedLoadout?.Label ?? "None"}, {(pc.AutoLoadout ? "auto" : "manual")}) [{(pc.ShouldUpdateEquipment ? "updating" : "not updating")}]"))}");
+     }
+-}
+\ No newline at end of file
++}
+diff --git a/Source/EquipmentManager/Patches/NativeWorkPatches.cs b/Source/EquipmentManager/Patches/NativeWorkPatches.cs
+index 8e92085..23079d0 100644
+--- a/Source/EquipmentManager/Patches/NativeWorkPatches.cs
++++ b/Source/EquipmentManager/Patches/NativeWorkPatches.cs
+@@ -109,7 +109,7 @@ internal static class NativeWorkPatches
+     private static void BeforeStartingAttack(Job? newJob, Pawn ___pawn)
+     {
+         if (newJob?.def is not { } jobDef || jobDef != JobDefOf.AttackStatic || !EquipmentManagerMod.NativeWorkEnabled ||
+-            CurrentNative() is not { OwnsWorkSlot: true } owner) { return; }
++            CurrentNative() is not { } owner) { return; }
+         try { owner.CheckWorkBeforeAttack(___pawn); }
+         catch (Exception exception) { owner.WorkFailure(jobDef, "attack start", exception); }
+     }
+@@ -123,10 +123,11 @@ internal static class NativeWorkPatches
+         catch (Exception exception) { owner.WorkFailure(__instance.pawn.CurJob?.def, "manual equip", exception); }
+     }
+ 
+-    private static NativeEquipmentManagement? CurrentNative()
++    private static NativeWorkUsage? CurrentNative()
+     {
+-        return Scribe.mode == LoadSaveMode.Inactive
+-            ? Current.Game?.GetComponent<EquipmentManagerGameComponent>()?.NativeGear
++        return Scribe.mode == LoadSaveMode.Inactive &&
++            Current.Game?.GetComponent<EquipmentManagerGameComponent>()?.NativeWork is { Enabled: true } owner
++            ? owner
+             : null;
+     }
+ 
+@@ -138,19 +139,19 @@ internal static class NativeWorkPatches
+         catch (Exception exception) { owner.WorkFailure(driver.job?.def, stage, exception); }
+     }
+ 
+-    private static NativeEquipmentManagement? GetOwner(JobDriver driver)
++    private static NativeWorkUsage? GetOwner(JobDriver driver)
+     {
+         if (Scribe.mode != LoadSaveMode.Inactive || !EquipmentManagerMod.NativeWorkEnabled ||
+             driver.pawn is not { IsColonistPlayerControlled: true } ||
+             Current.Game is not { } game) { return null; }
+         var component = game.GetComponent<EquipmentManagerGameComponent>();
+-        return component == null
+-            ? null
+-            : EquipmentManagerMod.GetEquipmentManagement(component) as NativeEquipmentManagement;
++        if (component == null) { return null; }
++        _ = EquipmentManagerMod.GetEquipmentManagement(component);
++        return component.NativeWork.Enabled ? component.NativeWork : null;
+     }
+ 
+     private static void Guarded(JobDriver driver,
+-        Action<NativeEquipmentManagement, JobDriver> operation)
++        Action<NativeWorkUsage, JobDriver> operation)
+     {
+         if (GetOwner(driver) is not { } owner) { return; }
+         try { operation(owner, driver); }
+diff --git a/Source/EquipmentManager/ToolRule.cs b/Source/EquipmentManager/ToolRule.cs
+index 7b8c8ef..fdde92b 100644
+--- a/Source/EquipmentManager/ToolRule.cs
++++ b/Source/EquipmentManager/ToolRule.cs
+@@ -101,6 +101,18 @@ internal class ToolRule : ItemRule
+                 .OrderByDescending(thing => GetThingScore(thing, workTypeDefs, time));
+     }
+ 
++    internal List<WorkTypeDef> GetEligibleWorkTypes(Pawn pawn)
++    {
++        return WorkTypeDefsUtility.WorkTypeDefsInPriorityOrder.Where(workType => EquipMode switch
++        {
++            ToolEquipMode.OneForEveryAssignedWorkType => workType.visible &&
++                pawn.workSettings.WorkIsActive(workType),
++            ToolEquipMode.OneForEveryWorkType => workType.visible && !pawn.WorkTypeIsDisabled(workType),
++            ToolEquipMode.BestOne or ToolEquipMode.AllAvailable => !pawn.WorkTypeIsDisabled(workType),
++            _ => throw new ArgumentOutOfRangeException(nameof(EquipMode))
++        }).ToList();
++    }
++
+     protected internal override IEnumerable<StatWeight> GetDefaultStatWeights()
+     {
+         return new[]
+diff --git a/Source/EquipmentManager/Windows/ImportLoadoutsDialog.cs b/Source/EquipmentManager/Windows/ImportLoadoutsDialog.cs
+index bd03897..8470b28 100644
+--- a/Source/EquipmentManager/Windows/ImportLoadoutsDialog.cs
++++ b/Source/EquipmentManager/Windows/ImportLoadoutsDialog.cs
+@@ -193,7 +193,7 @@ internal class ImportLoadoutsDialog : Window
+         LoadSavedGames();
+     }
+ 
+-    private void ReadComponentData(string savedGameFile, XmlReader xmlReader)
++    private void ReadComponentData(XmlReader xmlReader)
+     {
+         using var componentReader = xmlReader.ReadSubtree();
+         while (componentReader.Read())
+@@ -214,7 +214,7 @@ internal class ImportLoadoutsDialog : Window
+                     ReadSectionData(componentReader, ReadRangedWeaponRuleData);
+                     break;
+                 case "Loadouts":
+-                    ReadLoadoutsData(savedGameFile, componentReader);
++                    ReadSectionData(componentReader, ReadLoadoutData);
+                     break;
+             }
+         }
+@@ -455,15 +455,6 @@ internal class ImportLoadoutsDialog : Window
+         _loadouts.Add(loadout);
+     }
+ 
+-    private void ReadLoadoutsData(string savedGameFile, XmlReader xmlReader)
+-    {
+-        if (xmlReader.MoveToContent() is XmlNodeType.Element && xmlReader.Name == "Loadouts")
+-        {
+-            ReadSectionData(xmlReader, ReadLoadoutData);
+-        }
+-        else { Logger.LogError($"Could not find 'Loadouts' node in the save game file {savedGameFile}"); }
+-    }
+-
+     private void ReadMeleeWeaponRuleData(XmlReader xmlReader)
+     {
+         if (!xmlReader.ReadToFollowing("li") || !xmlReader.Read()) { return; }
+@@ -740,7 +731,7 @@ internal class ImportLoadoutsDialog : Window
+                             {
+                                 if (xmlReader.GetAttribute("Class") == typeof(EquipmentManagerGameComponent).FullName)
+                                 {
+-                                    ReadComponentData(savedGameFile, xmlReader);
++                                    ReadComponentData(xmlReader);
+                                     return;
+                                 }
+                             } while (xmlReader.ReadToNextSibling("li"));
+@@ -890,7 +881,7 @@ internal class ImportLoadoutsDialog : Window
+         var statLimits = new List<StatLimit>();
+         var whitelistedItemsDefNames = new HashSet<string>();
+         var blacklistedItemsDefNames = new HashSet<string>();
+-        var equipMode = ItemRule.ToolEquipMode.OneForEveryAssignedWorkType;
++        var equipMode = ItemRule.ToolEquipMode.OneForEveryWorkType;
+         bool? ranged = null;
+         while (true)
+         {

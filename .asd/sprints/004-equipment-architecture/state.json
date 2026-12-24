@@ -1,7 +1,7 @@
 {
   "sprint_id": "004-equipment-architecture",
   "branch": "sprint/004-equipment-architecture",
-  "phase": "impl-review",
+  "phase": "impl",
   "workflow": "standard",
   "workflow_revision": 2,
   "plan_accepted_commit": "1fc6620c91b02612d656b1c705c2af38670dc66b",
@@ -258,17 +258,24 @@
     "impl": {
       "waves": [
         {
-          "latched": {},
+          "latched": {
+            "quality": 2
+          },
           "verdicts": {
             "iter-01": {
               "quality": "CONCERNS",
               "efficiency": "CONCERNS"
+            },
+            "iter-02": {
+              "quality": "APPROVE",
+              "efficiency": "CONCERNS"
             }
           },
           "iteration_heads": {
-            "iter-01": "3bbda0b77bd54f645008d026a5e85d6195e9cfe2"
+            "iter-01": "3bbda0b77bd54f645008d026a5e85d6195e9cfe2",
+            "iter-02": "dec23e815e2333debe44ac2e025e16953d4f5112"
           },
-          "iteration": 1
+          "iteration": 2
         },
         {
           "latched": {},
@@ -282,7 +289,7 @@
   },
   "created_at": "2026-12-24T08:01:50Z",
   "updated_at": "2026-12-24T10:00:13Z",
-  "review_fixes_pending": null,
+  "review_fixes_pending": "wave-1/iter-02",
   "test_defects_pending": null,
   "pr": null,
   "archived_at": null
