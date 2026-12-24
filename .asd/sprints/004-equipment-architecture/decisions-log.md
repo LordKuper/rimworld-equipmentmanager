@@ -66,3 +66,5 @@ Record decisions that outlive the sprint in an existing persistent home too: the
 - 2026-12-24 — design/adr.html accepted in full by the user. PRD and four ADRs advance to design review.
 
 - 2026-12-24 — Design review iter-01 CONCERNS. Addressed findings 1–8: RoE pre-implementation verification, empty-slot restore, player override lifetime, rule-score mapping, cleanup preference, native performance workload, evidence ownership, and HTML shell. Resubmit the revised drafts for independent review.
+
+- 2026-12-24 — Design review iter-02 CONCERNS. Findings 1–3 addressed: authorized removal with an empty target role, RoE evidence for indistinguishable item definitions with distinct identities, and retained return intent when inventory capacity temporarily blocks restoration.
