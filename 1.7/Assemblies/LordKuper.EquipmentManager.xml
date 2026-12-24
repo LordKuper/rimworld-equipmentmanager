@@ -43,9 +43,6 @@
         <member name="M:LordKuper.EquipmentManager.Equipment.IEquipmentManagement.CanCarry(Verse.Pawn,Verse.Thing)">
             <summary>Checks the active provider's inventory restrictions for the exact item.</summary>
         </member>
-        <member name="M:LordKuper.EquipmentManager.Equipment.IEquipmentManagement.CanEquip(Verse.Pawn,Verse.Thing,LordKuper.EquipmentManager.Equipment.EquipmentRole)">
-            <summary>Checks ordinary equipment and area restrictions.</summary>
-        </member>
         <member name="M:LordKuper.EquipmentManager.Equipment.IEquipmentManagement.CleanUpUnassignedWeapons(Verse.Pawn,System.Collections.Generic.IReadOnlyDictionary{Verse.Thing,System.String},System.Action{System.String})">
             <summary>Executes the loadout's cleanup option against the pawn's current custody.</summary>
         </member>
@@ -54,6 +51,9 @@
         </member>
         <member name="M:LordKuper.EquipmentManager.Equipment.IEquipmentManagement.GetCarriedEquipment(Verse.Pawn)">
             <summary>Returns the provider's ordered view of the pawn's carried and equipped gear.</summary>
+        </member>
+        <member name="M:LordKuper.EquipmentManager.Equipment.IEquipmentManagement.GetEquipEligibility(Verse.Pawn,LordKuper.EquipmentManager.Equipment.EquipmentRole)">
+            <summary>Provides the equipment eligibility check for one candidate sweep.</summary>
         </member>
         <member name="M:LordKuper.EquipmentManager.Equipment.IEquipmentManagement.GetRememberedPreference(Verse.Pawn)">
             <summary>Provides the remembered preference used as a tie breaker.</summary>
@@ -73,13 +73,13 @@
         <member name="M:LordKuper.EquipmentManager.Equipment.NativeEquipmentManagement.CanCarry(Verse.Pawn,Verse.Thing)">
             <inheritdoc />
         </member>
-        <member name="M:LordKuper.EquipmentManager.Equipment.NativeEquipmentManagement.CanEquip(Verse.Pawn,Verse.Thing,LordKuper.EquipmentManager.Equipment.EquipmentRole)">
-            <inheritdoc />
-        </member>
         <member name="M:LordKuper.EquipmentManager.Equipment.NativeEquipmentManagement.DropAmmo(Verse.Pawn,Verse.ThingDef,System.Int32)">
             <inheritdoc />
         </member>
         <member name="M:LordKuper.EquipmentManager.Equipment.NativeEquipmentManagement.GetCarriedEquipment(Verse.Pawn)">
+            <inheritdoc />
+        </member>
+        <member name="M:LordKuper.EquipmentManager.Equipment.NativeEquipmentManagement.GetEquipEligibility(Verse.Pawn,LordKuper.EquipmentManager.Equipment.EquipmentRole)">
             <inheritdoc />
         </member>
         <member name="M:LordKuper.EquipmentManager.Equipment.NativeEquipmentManagement.GetRememberedPreference(Verse.Pawn)">
@@ -109,9 +109,6 @@
         <member name="M:LordKuper.EquipmentManager.Equipment.SimpleSidearmsManagement.CanCarry(Verse.Pawn,Verse.Thing)">
             <inheritdoc />
         </member>
-        <member name="M:LordKuper.EquipmentManager.Equipment.SimpleSidearmsManagement.CanEquip(Verse.Pawn,Verse.Thing,LordKuper.EquipmentManager.Equipment.EquipmentRole)">
-            <inheritdoc />
-        </member>
         <member name="M:LordKuper.EquipmentManager.Equipment.SimpleSidearmsManagement.CleanUpUnassignedWeapons(Verse.Pawn,System.Collections.Generic.IReadOnlyDictionary{Verse.Thing,System.String},System.Action{System.String})">
             <inheritdoc />
         </member>
@@ -119,6 +116,9 @@
             <inheritdoc />
         </member>
         <member name="M:LordKuper.EquipmentManager.Equipment.SimpleSidearmsManagement.GetCarriedEquipment(Verse.Pawn)">
+            <inheritdoc />
+        </member>
+        <member name="M:LordKuper.EquipmentManager.Equipment.SimpleSidearmsManagement.GetEquipEligibility(Verse.Pawn,LordKuper.EquipmentManager.Equipment.EquipmentRole)">
             <inheritdoc />
         </member>
         <member name="M:LordKuper.EquipmentManager.Equipment.SimpleSidearmsManagement.GetRememberedPreference(Verse.Pawn)">
