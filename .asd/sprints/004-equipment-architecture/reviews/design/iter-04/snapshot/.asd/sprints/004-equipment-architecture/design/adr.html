@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<!--
+responsibility:
+  owns: architecture decisions for Equipment Manager on RimWorld 1.7
+  excludes: product requirements, implementation tasks and test procedures
+  delegates_to: prd.html, ../plan.md, ../test-plan.md
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="generator" content="ASD workflow">
+  <meta name="doc-type" content="ADR">
+  <meta name="subsystem" content="sprint">
+  <meta name="sprint-id" content="004-equipment-architecture">
+  <meta name="status" content="in-review">
+  <meta name="updated" content="2026-12-24">
+  <meta name="responsibility" content="Architecture decisions for Equipment Manager on RimWorld 1.7">
+  <meta name="provenance" content="original">
+  <meta name="source" content="">
+  <title>Equipment Manager 1.7 architecture decisions</title>
+  <link rel="stylesheet" href="mockups/html-assets/tokens.css" data-asd-asset="tokens">
+  <link rel="stylesheet" href="mockups/html-assets/styles.css" data-asd-asset="styles">
+</head>
+<body>
+  <div class="layout">
+    <nav class="toc" aria-label="Architecture decisions">
+      <p>Architecture decisions</p>
+      <ol>
+        <li><a href="#adr-1-title">Equipment boundaries and provider binding</a></li>
+        <li><a href="#adr-2-title">Equipment ownership and provider handoffs</a></li>
+        <li><a href="#adr-3-title">Work context and the tool lifecycle</a></li>
+        <li><a href="#adr-4-title">Save compatibility, packaging, and release evidence</a></li>
+      </ol>
+    </nav>
+    <div class="content">
+      <header>
+        <div class="badges">
+          <span>ADR</span>
+          <span>sprint</span>
+          <span class="status-in-review">in review</span>
+        </div>
+        <h1>Equipment Manager 1.7 architecture decisions</h1>
+        <div class="stats">4 decisions · updated 2026-12-24</div>
+      </header>
+      <main>
+        <article class="adr" id="adr-1">
+          <div class="meta"><span class="status-chip status-accepted">accepted</span></div>
+          <h2 id="adr-1-title">ADR-1 — Equipment boundaries and provider binding</h2>
+          <h3 id="adr-1-context">Context</h3>
+          <p>EM’s current map update selects loadouts and ranks stock, then directly reads SS memory, queues jobs, and drops gear. That coupling makes assigning an item inseparable from using a particular provider. Preserve the existing scoring and allocation behavior while allowing vanilla equipment management and optional integrations on RimWorld 1.7. <a href="../audit.md#existing-implementation-found">Audit evidence</a> · <a href="prd.html#AC-1">AC-1</a> · <a href="prd.html#AC-2">AC-2</a> · <a href="prd.html#AC-3">AC-3</a></p>
+          <h3 id="adr-1-decision">Decision</h3>
+          <p class="lede">Keep one EM assembly for RimWorld 1.7. Separate assignment, management, and equipment usage at the existing game entry points. Bind optional integrations at runtime inside their adapters.</p>
+          <ul>
+            <li><strong>Assignment owns the target.</strong> Within the map pass, reuse loadout eligibility, priorities, and ranking. Read an ordered, stable view of eligible pawns, stock, and carried gear for that pass. Let management supply current custody, eligibility, and remembered preference as read-only RimWorld facts when applicable. Produce role-tagged intent with the selected item identity and quantity where relevant. Keep stock claims in this pass so a unique item goes to one pawn while a stack can satisfy multiple allocations within its count. Preserve the baseline pass order of primary weapons, ranged sidearms, melee sidearms, and tools, including existing tie outcomes.</li>
+            <li><strong>Management owns reconciliation.</strong> Compare the target with the pawn’s actual inventory and slots. Revalidate custody, availability, applicable restrictions, reservations, and the pawn’s current activity immediately before requesting a change. Use vanilla or the confirmed provider’s operations for pickup, placement, memory, replacement, and removal. An authorized replacement or removal moves the specific previously assigned weapon, sidearm, or tool to a safe holder. A removal can leave the role empty. Absence from the new target alone conveys no removal authority. Cleanup of other unassigned weapons follows the loadout’s existing <code>DropUnassignedWeapons</code> setting. Hold the old item when a replacement request fails or its outcome is uncertain. Use updated game state for a later retry and avoid issuing a second effective job for the same intent.</li>
+            <li><strong>Carry explicit removal intent.</strong> When a player explicitly disables an active loadout’s primary weapon role or deletes an active sidearm or work-tool rule, compare the affected pawn’s previously applied assignment with the edited rules. An item still called for by another rule stays assigned. If the cleared rule was the only reason for a still-held item, emit a removal intent with the pawn, former role, exact item and quantity, and the authorizing rule edit. Include this intent only when the previous assignment is known. A failed search for a suitable item, automatic loadout selection, a removed eligibility match, or missing prior assignment produces no removal intent. Management confirms the edit is still current, the item is still in the pawn’s custody at the expected quantity, the slot and player holds permit the change, and the destination is safe before acting. A new assignment or manual equipment change invalidates stale intent. Vanilla manual equip and drop commands retain their existing priority.</li>
+            <li><strong>Usage owns which held item serves the current activity.</strong> Resolve combat and work independently. Native combat remains vanilla. The work selector asks the responsible equipment owner to perform an authorized slot change for a held item. Temporary tool swaps neither change the target loadout nor create duplicate pickup intent. Shared-slot handoff rules and provider-specific requirements belong to <a href="#adr-2-title">ADR-2</a> and <a href="#adr-3-title">ADR-3</a>.</li>
+            <li><strong>Keep the provider boundary narrow.</strong> Start with the map pass, the pawn equipment operations, and game activity callbacks. Use existing host types and rule/cache representations at that boundary. Expose a capability only for operations with confirmed behavior. Keep the provider’s objects, reflection, and optional assemblies inside its adapter.</li>
+            <li><strong>Bind capabilities from the enabled package.</strong> In the inspected RimWorld 1.7.5041 rev1065 assembly, mod content loads before mod classes are created. Detect packages through <code>LoadedModManager.RunningModsListForReading</code> and resolve exact types from the matched package’s loaded assemblies. Verify required signatures and relevant settings before enabling a capability. Cache compatible delegates where appropriate so equipment updates can reuse them. All optional lookups happen after package detection. Keep unconditional Harmony patches and required definitions limited to the host and mandatory dependencies. The 1.7 product assembly and its build depend on no optional-provider DLL.</li>
+            <li><strong>Distinguish lack of a provider from uncertain ownership.</strong> Native behavior covers an operation with no active owner. If a running provider may still change the same slot and its behavior or settings cannot be established, leave that operation suspended in EM and report the reason. Keep unrelated verified operations available. A supported combination requires observed cooperation before release.</li>
+          </ul>
+          <p>Extract the boundary against the existing original-SS path first. Compare target selection, shared-stack allocation, and queued or guarded equipment actions against the baseline. Then verify that the 1.7 package builds and starts without the optional equipment mods after native management is available. Preserve CE weapon and ammunition behavior and VEF shield eligibility through their existing integration paths. Retain the shipped 1.3–1.6 payloads and verify dependency resolution for those versions separately.</p>
+          <h3 id="adr-1-consequences">Consequences</h3>
+          <div class="consequences">
+            <div class="pros">
+              <h4>Benefits</h4>
+              <ul>
+                <li>Assignment can be tested independently of external assemblies or equipment mutations.</li>
+                <li>Equipment reconciliation applies current rules and ownership at the point where gear would move.</li>
+              </ul>
+            </div>
+            <div class="cons">
+              <h4>Costs</h4>
+              <ul>
+                <li>Late binding trades compile-time checking of foreign APIs for explicit version, signature, and runtime verification.</li>
+                <li>Separating ranking from mutation can expose ordering dependencies. Compare equal-score choices, per-item claims, stack quantities, and job guards before changing the management backend.</li>
+              </ul>
+            </div>
+          </div>
+          <h3 id="adr-1-alternatives">Alternatives considered</h3>
+          <ul class="alt-list">
+            <li><strong>Conditional typed companion assemblies.</strong> Direct references improve API checking but require separate provider builds, compatible load conditions and packaging, and validation that inactive assemblies stay unloaded. Revisit this option only if the supported integration needs an API shape that the narrow runtime adapter cannot safely represent.</li>
+            <li><strong>Project provider inventory and replace the map pass at once.</strong> This shortens the transition but makes it harder to locate changes in selection, stock arbitration, or equipment job timing. Extract and compare the existing path first.</li>
+          </ul>
+          <h3 id="adr-1-evidence">Evidence</h3>
+          <p><a href="../../../../Source/EquipmentManager/EquipmentManagerMapComponent.cs#L256">Existing map pass</a> · <a href="../../../../Source/EquipmentManager/EquipmentManagerMod.cs#L17">Existing mod discovery</a> · <a href="https://learn.microsoft.com/en-us/dotnet/api/system.reflection.assembly.gettype?view=net-10.0">.NET assembly-specific type lookup</a> · <a href="https://learn.microsoft.com/en-us/dotnet/api/system.reflection.methodinfo.createdelegate?view=net-10.0">.NET method delegates</a></p>
+        </article>
+        <article class="adr" id="adr-2">
+          <div class="meta"><span class="status-chip status-accepted">accepted</span></div>
+          <h2 id="adr-2-title">ADR-2 — Equipment ownership and provider handoffs</h2>
+          <h3 id="adr-2-context">Context</h3>
+          <p>A provider’s work switch, automatic weapon policy, combat logic, and restoration can all write the same main-hand slot. Equipment Manager (EM), Simple Sidearms (SS), Rules of Engagement (RoE), and Grab Your Tool! (Continued) (GYT) need a single executor for each overlapping operation. A working adapter signature proves that EM can call a member. Cooperation depends on the active settings and what the other provider does during real game events. <a href="prd.html#AC-3">AC-3</a> · <a href="prd.html#AC-4">AC-4</a> · <a href="prd.html#AC-5">AC-5</a> · <a href="prd.html#AC-6">AC-6</a> · <a href="prd.html#AC-9">AC-9</a></p>
+
+          <h3 id="adr-2-decision">Decision</h3>
+          <p class="lede">Resolve ownership by operation, pawn, and current activity. Keep assignment in EM. A work owner controls the temporary main-hand change and any restoration until an observed or supported handoff. Treat the following as target configurations with release tests.</p>
+          <table class="ac-table">
+            <thead>
+              <tr><th scope="col">Configuration</th><th scope="col">Management</th><th scope="col">Combat usage</th><th scope="col">Work usage and conditions</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">EM</th><td>EM</td><td>Vanilla</td><td>EM equips and restores its own work tool. Verify combat and player overrides against the vanilla slot behavior.</td></tr>
+              <tr><th scope="row">EM + SS</th><td>SS for its verified carry, inventory, and memory operations. EM for genuinely unowned operations.</td><td>SS switching when active, with vanilla behavior where SS yields.</td><td>SS owns enabled work switching and its restoration. A profile with the SS work feature off needs verification before EM may take over work.</td></tr>
+              <tr><th scope="row">EM + RoE</th><td>RoE weapon policy and jobs where verified. EM stocks tools and handles unowned operations.</td><td>RoE under the actual combat settings, with vanilla behavior where RoE yields.</td><td>EM, after the player turns off RoE <strong>Tool switching</strong> and testing confirms that RoE policy enforcement yields during tool work and resumes afterward.</td></tr>
+              <tr><th scope="row">EM + GYT</th><td>EM supplies inventory and defers overlapping writes during GYT work.</td><td>Vanilla</td><td>GYT equips and restores work gear. Verify that restoration does not overwrite a player change or a combat transition.</td></tr>
+              <tr><th scope="row">EM + SS + GYT</th><td>Same ownership as EM + SS, with GYT’s active tool and previous carried weapon protected.</td><td>SS switching when active.</td><td>GYT equips and restores. The player turns off SS <strong>Tool use autoswitch</strong> before work toils are created. Verify on a fresh game launch and test SS idle, drafted, and undrafted combat transitions.</td></tr>
+              <tr><th scope="row">EM + RoE + GYT</th><td>Same ownership as EM + RoE, with GYT’s active tool and previous carried weapon protected.</td><td>RoE under the actual combat settings.</td><td>GYT equips and restores. The player turns off RoE <strong>Tool switching</strong>. Verify RoE’s independent policy reapply, off-hand handling, and handback to combat.</td></tr>
+            </tbody>
+          </table>
+          <p>Resolve Combat Extended (CE) as an additional input for the RoE configurations. Read actual stand-down, loadout, and combat settings, then identify which system owns each operation. Preserve EM’s existing CE ammunition and stat integration for the operations it retains. A CE-owned operation requires a verified coordination path before EM or RoE also attempts it.</p>
+
+          <h3 id="adr-2-handoff">Handoff and failure rules</h3>
+          <ol>
+            <li><strong>Before mutation:</strong> Confirm owner, pawn, job, item identity, custody, affected slot, and relevant settings. Recheck when an asynchronous pickup or equip job actually runs. Track the item used for work and the previous carried weapon so reconciliation cannot sell, drop, or replace either during a valid work change. Protect RoE’s off-hand and provider-owned memory from generic inventory cleanup.</li>
+            <li><strong>During work:</strong> Yield the shared slot to the work owner while the game confirms the work context. Unrelated inventory operations can continue when they preserve the active tool and the previous carried item. A manual equip change cancels pending EM writes to the slot and suppresses new automatic work swaps and restoration through all toils of that job, including suspension and resumption. A distinct newly started work job can resume automation only after the manual or forced action ends and the provider has released any explicit hold. A new toil, queued callback, or restored job after loading does not release the hold.</li>
+            <li><strong>When work yields:</strong> The outgoing owner completes or safely cancels its pending restore before an incoming automation writes the same slot. A manual change, forced action, combat demand, or lost item invalidates stale EM work intent. EM withdraws its work claim immediately for combat and uses only the agreed release operation. EM never blocks vanilla or external combat while waiting for an integration. A profile whose work owner can overwrite the incoming action fails release verification.</li>
+            <li><strong>When a mutation fails:</strong> Inspect actual custody and record the reason. Preserve gear and the player’s action. Retry only after new evidence of a safe owner and valid items. Skip any standalone compensating swap after an external restore or unexpected manual mutation. Suspend the overlapping EM operation on missing evidence and keep independently verified operations available.</li>
+          </ol>
+          <p>Require a documented player-controlled setting or a verified coordination contract for any needed stand-down. Preserve third-party settings, patches, and user policies. A safe handoff that cannot be demonstrated requires a product decision before reducing the accepted compatibility matrix.</p>
+
+          <h3 id="adr-2-provider-evidence">Provider evidence and required probes</h3>
+          <ul>
+            <li><strong>Original SS:</strong> <code>ToolAutoSwitch</code> gates attachment of work actions during toil creation. Check the setting before the first relevant toil and verify that the remaining SS combat and memory operations stay active. Test already-queued work, idle weapon selection, and restoration around combat. <a href="https://github.com/PeteTimesSix/SimpleSidearms/blob/master/Source/intercepts/Intercepts_AI.cs#L17-L98">SS work hooks</a>.</li>
+            <li><strong>Installed RoE:</strong> Its <strong>Tool switching</strong> option gates the job-start work-tool path. <code>WorkGiver_LoadoutGear</code> can separately apply a <code>WeaponPolicy</code> and queue gear jobs. <code>Arsenal.SidearmsStoodDownForCE</code> depends on both the CE setting and active CE. Before implementing the affected RoE and RoE/GYT paths, prove which operation and settings preserve user policy fields, exact weapon instances, and the shared-slot handoff. Test policy application during tool work. In a disposable fixture, record RoE’s policy-only pickup choices for two pawns and two distinct weapons with identical policy-relevant fields. Reset the scene and give EM valid exact-item stock claims that differ from those choices, such as exchanging the two assignments. Keep item attributes, positions, availability, pawns, and RoE policy fixed. Require both the queued targets and final custody to follow EM’s claims. Record the observed ownership for each operation. Route a confirmed shortfall through scope approval before implementing the affected behavior. <a href="../audit.md#criterion-check-and-gaps">Installed package evidence</a> · <a href="https://steamcommunity.com/workshop/filedetails/discussion/3809985752/581684201210810275/">RoE maintainer on CE ownership</a>.</li>
+            <li><strong>GYT:</strong> Its next-toil hook can call <code>ClearMemory</code> on draft. That path can restore a carried weapon without checking whether the player or combat owner has already changed the primary item. Hunting and melee-skill branches have different behavior. Inspect actual item identity and write order across draft, undrafted combat, hunting, job end, and manual equip. Verify a read-only ownership signal before using one. A GYT restore is a real write, so EM should never issue a second restore on the same handoff. <a href="https://github.com/emipa606/GrabYourTool/blob/44b1dbc54177977a9239dc215161eaad37d88b2b/Source/CM_Grab_Your_Tool/JobDriver_TryActuallyStartNextToil.cs#L17-L61">GYT toil hook</a> · <a href="https://github.com/emipa606/GrabYourTool/blob/44b1dbc54177977a9239dc215161eaad37d88b2b/Source/CM_Grab_Your_Tool/ToolMemoryTracker.cs#L51-L69">GYT restore path</a>.</li>
+          </ul>
+
+          <h3 id="adr-2-consequences">Consequences</h3>
+          <div class="consequences">
+            <div class="pros"><h4>Benefits</h4><ul><li>Owners and expected transfers are observable and can be verified with item identity and actual settings.</li><li>Work and combat preferences remain independent wherever providers cooperate.</li></ul></div>
+            <div class="cons"><h4>Costs</h4><ul><li>Some combinations require a documented player configuration. Duplicate writes, unexpected restores, or different provider versions can leave specific operations unavailable pending verification.</li><li>RoE and GYT require targeted game probes or an upstream agreement before their handoffs can be considered release-ready.</li></ul></div>
+          </div>
+          <h3 id="adr-2-alternatives">Alternatives considered</h3>
+          <ul class="alt-list">
+            <li><strong>Use Harmony ordering or automatically turn off foreign features.</strong> Timing priority alone cannot settle writes from different callbacks. Changing another mod’s settings would also alter player choices outside EM’s ownership.</li>
+            <li><strong>Require an upstream contract for every provider.</strong> A published contract is preferable where existing settings and observed behavior cannot provide a reliable handoff. Requiring it for proven, nonoverlapping operations would delay those integrations unnecessarily.</li>
+          </ul>
+        </article>
+        <article class="adr" id="adr-3">
+          <div class="meta"><span class="status-chip status-accepted">accepted</span></div>
+          <h2 id="adr-3-title">ADR-3 — Work context and the tool lifecycle</h2>
+          <h3 id="adr-3-context">Context</h3>
+          <p>An item can improve one part of a job and have zero benefit during another part. RimWorld can sample a stat while building a job step, while starting it, during its ticks, or when it produces a result. EM needs to choose a physically equipped tool without modifying the pawn, the game’s stat cache, or its equipment while comparing candidates. This decision applies when EM owns work usage under <a href="#adr-2-title">ADR-2</a>. <a href="prd.html#AC-7">AC-7</a> · <a href="prd.html#AC-8">AC-8</a> · <a href="prd.html#AC-9">AC-9</a> · <a href="prd.html#AC-11">AC-11</a></p>
+
+          <h3 id="adr-3-decision">Decision</h3>
+          <p class="lede">Resolve work relevance at the job step, project only verified effects without moving gear, and equip the selected held item through management before the first relevant game stat read.</p>
+          <ul>
+            <li><strong>Define which outcomes the current activity uses.</strong> Match a job and a verified semantic toil stage. Use its recipe, work giver, work type, active skill, target, and pawn state to refine that match. For each supported effect record the actual stat or gameplay outcome, how increasing or decreasing it helps, when the game reads it, and which fallback is safe. Use RimWorld definitions for known mappings and a bounded resolver extension for behavior that requires code. Work type and skill help disambiguate context. They are insufficient by themselves to establish an effect. Keep the current equipment in an unrecognized context and report that outcome once per relevant context.</li>
+            <li><strong>Compare equipment against the live baseline.</strong> Filter the currently equipped item and carried items by equipability, game restrictions, and EM’s existing rules, including eligible gear outside weapon-only discovery. Compare each candidate as a replacement for the current item, or for an empty slot where applicable. Hold constant the task, pawn, target, other equipment, recipe and facilities. Calculate the change in each verified work outcome for that pawn and apply the existing rule weights and limits. Count each outcome once even if multiple stats contribute to it. Use a normalized, documented scale for unlike outcomes so a speed increase, extra yield, or lower failure risk is compared according to the player’s preferences.</li>
+            <li><strong>Keep saved rule meanings.</strong> Assignment retains its item-score normalization, default deviations, and hit-point condition curve. Work evaluation reads the same saved stat IDs, weights, item-level limits, and filter precedence, including explicit allowlists. For a real stat with a verified effect, compare the candidate and current outcomes on the same established normalization scale when their units match. An effect expressed in other units needs a verified mapping back to that stat’s scale before using its saved weight. The synthetic WorkType value remains an item preference and uses the existing work-type score for the applicable work types. Other item-only terms and the existing hit-point curve remain ranking inputs among candidates with a verified material work benefit. They provide no pawn-stat gain on their own. Verify that comparable linear cases preserve ordering and that changed decisions can be explained by job relevance, pawn-specific multipliers, caps, or the absence of a material gain.</li>
+            <li><strong>Project through the relevant calculation stages.</strong> Replace the current primary item’s contribution at the stage where the game uses it. Account for signed offsets, verified multipliers, relevant pawn and target effects, and caps, curves, rounding, and decision thresholds in their observed order. Use a validated incremental delta for a simple linear path. Keep a read-only outcome estimator or require a registered estimator for a supported nonlinear or mod-added path. An unknown custom worker, stat part, or patch is outside the estimator’s claim. Treat a candidate’s benefit as unproven if an unknown material interaction could change its rank. Report that missing effect and retain the current gear until evidence resolves it. Raw item stats and final cached pawn stats cannot supply a general counterfactual. Confirm estimates against actual equipped results in disposable game tests.</li>
+            <li><strong>Make selection stable.</strong> Share eligibility, weights and limits with assignment while keeping assignment’s stock commitments distinct from active work. Keep the current item on ties or immaterial gains, including improvements hidden by caps or rounding. Use a deterministic ordering for remaining eligible candidates. Put any new tunable threshold in the appropriate <code>Def</code> or mod setting if one is needed. Avoid implied bonuses when a tool is absent, insufficiently beneficial, or unsafe to equip.</li>
+            <li><strong>Use narrowly verified timing.</strong> Attach callbacks to known job stages so eligible effects sampled during execution have the tool by pre-init and keep it through their last stat read, including finish and product-generation callbacks. A stat sampled while toils are constructed needs an earlier, verified live-job callback. Verify ordering on the exact build, including one-shot actions and nested job transitions. Toil rebuilding during Scribe load attaches or rebuilds context only. It never initiates a transfer. End signals mark the old work context complete, then determine whether the next context can reuse the same item before restoring. Preserve game job completion and combat ordering if a safe hook is unavailable.</li>
+            <li><strong>Keep one guarded temporary equipment change.</strong> Use the equipment and inventory owner APIs that preserve holder and equipment notifications. Check capacity, exact item identities and custody, approved owner, pawn and job state, and the expected primary slot before moving gear. Preserve the previous item in inventory while the temporary tool is equipped. Protect both items from management cleanup. Use transfers that preserve item identity and confirm success by observing actual holder and slot. If a partial transfer fails, restore the original state only while custody and ownership still match. Leave subsequent manual or external changes authoritative. A failed operation produces no bonus and queues no repeated equip attempts during the same unchanged context.</li>
+            <li><strong>Recover from work interruption and load.</strong> Track the active native change by pawn, job context, and exact tool and previous item references. Persist only the information needed to recognize an in-flight native change after save/load. Rebuild and validate once the game state is live, with no transfer during deserialization. If work ended or combat demands the slot, restore a previous item only when it is still held and the current slot still holds the expected EM tool. If the slot was intentionally empty, return that exact tool to an eligible inventory holder and leave the slot empty while EM still owns the expected slot and custody. A temporary capacity block leaves the item in place and the return pending while ownership and custody still match. Retry after a relevant inventory or carrying-capacity change and a fresh safety check. Cancel the return when the player or a higher-priority owner takes over. Destroyed or moved items, incapacity, death, caravan transfer, and stale references invalidate unsafe restores. Test recovery for each lifecycle category in the approved scope.</li>
+            <li><strong>Evaluate on changes.</strong> Reuse stable job definitions and cache only inputs whose invalidation can be established. Reconsider the affected pawn when its work phase, target, equipment, inventory, applicable settings, or relevant capabilities change. Read skills, capacities, and health again at relevant decision boundaries where reliable invalidation is unavailable. Coalesce changes and avoid re-ranking unchanged work or scanning the full colony each tick. For bounded work-state checks without a reliable event, inspect only pawns with active tool changes and the necessary state. Keep cache lifetime, diagnostic output and update cost verifiable against the baseline performance procedure.</li>
+          </ul>
+
+          <h3 id="adr-3-evidence">RimWorld 1.7.5041 evidence and coverage</h3>
+          <p>In the inspected game assembly, <code>JobDriver.TryActuallyStartNextToil</code> cleans the old toil and selects the next toil before its pre-init and init callbacks. <code>JobDriver.Cleanup</code> invokes global finish actions before current-toil cleanup. <code>JobDriver.ExposeData</code> also rebuilds toils during <code>PostLoadInit</code>. These paths require idempotent callbacks and restoration after the last relevant read. Original SS independently demonstrates using toil pre-init and finish actions. <a href="https://github.com/PeteTimesSix/SimpleSidearms/blob/master/Source/intercepts/Intercepts_AI.cs#L17-L98">SS tool hooks</a></p>
+          <p><code>Toils_Recipe.DoRecipeWork</code> reads pawn work speed and the separate table stat during recipe work. Product creation runs in a later toil. Plant work can read both speed and a product-dependent yield stat. <code>JobDriver_TendPatient.MakeNewToils</code> reads <code>MedicalTendSpeed</code> before pre-init, while <code>TendUtility</code> later uses <code>MedicalTendQuality</code> with a medicine cap. Vanilla <code>StatWorker</code> adds the primary item’s gear offset before later factors and finalization. Use real game read order for each effect, and verify speed, yield, quality, success and failure risk, medicine, social activity, research, construction and repair, mining, plants, food preparation, crafting, animal work, and pawn capabilities. Confirm how the relevant outcome changes, including cases with no material benefit.</p>
+          <p><code>Pawn_EquipmentTracker</code> and <code>ThingOwner</code> expose transfers and equipment/inventory notifications. A successful transfer requires custody confirmation, including whether the operation could merge or split a stack. Compare no-tool, old-tool, candidate, and interruption cases on the target build. If a required effect has no safe timing or reliable read-only prediction, surface the specific gap for a scope decision before reducing the accepted coverage. <a href="../audit.md#criterion-check-and-gaps">Audit and verification gaps</a></p>
+
+          <h3 id="adr-3-consequences">Consequences</h3>
+          <div class="consequences">
+            <div class="pros"><h4>Benefits</h4><ul><li>The selected tool helps at the moment the game calculates the outcome. Ordinary equipment APIs apply the actual effect.</li><li>A bounded, read-only score avoids world mutations during evaluation and keeps unsupported interactions visible.</li></ul></div>
+            <div class="cons"><h4>Costs</h4><ul><li>Effect definitions and outcome tests are needed for supported activities, especially setup-time reads and custom mod effects.</li><li>Pending transfers and early jobs need explicit recovery cases. Save/load, manual changes, and third-party ownership can prevent an otherwise valid restore.</li></ul></div>
+          </div>
+          <h3 id="adr-3-alternatives">Alternatives considered</h3>
+          <ul class="alt-list">
+            <li><strong>Infer effects from skill or work type alone.</strong> This is simple but selects the wrong work stage or ignores relevant yield and capped outcomes.</li>
+            <li><strong>Equip each candidate briefly to measure stats.</strong> This triggers equipment notifications, can interfere with other mods and game state, and multiplies transfer cost.</li>
+            <li><strong>Globally replace the game’s stat pipeline for evaluation.</strong> Broad interception risks changing independent mod calculations and contaminating caches. The selected design confines projections to verified effects and their specific timing.</li>
+          </ul>
+        </article>
+        <article class="adr" id="adr-4">
+          <div class="meta"><span class="status-chip status-accepted">accepted</span></div>
+          <h2 id="adr-4-title">ADR-4 — Save compatibility, packaging, and release evidence</h2>
+          <h3 id="adr-4-context">Context</h3>
+          <p>EM distributes separate builds for RimWorld 1.3–1.7. The sprint adds the new architecture only to 1.7. Existing save and export data remain valuable to players, and temporary tool changes introduce exact-item state that may survive a save. The release also needs evidence for the compatibility matrix and performance claims. The current headless startup demonstrates that the game can reach map processing, while rendering errors leave the playable fixture qualification open. <a href="prd.html#AC-10">AC-10</a> · <a href="prd.html#AC-11">AC-11</a> · <a href="prd.html#AC-12">AC-12</a></p>
+
+          <h3 id="adr-4-decision">Decision</h3>
+          <p class="lede">Keep the existing legacy payload and dependency declarations, extend save data additively in 1.7, and use playable, isolated, version-pinned fixtures to verify the exact 1.7 release build.</p>
+
+          <h3 id="adr-4-packaging">Versioned packaging and distribution</h3>
+          <ul>
+            <li>Build the new assembly and resources for 1.7 only. Preserve the shipped 1.3–1.6 files byte-for-byte, the existing package ID, the shared legacy dependency defaults, and the 1.6 override. Confirm that shared metadata edits preserve the effective dependencies and load order on legacy hosts.</li>
+            <li>Keep Harmony and LordKuper.Common in the explicit 1.7 dependency list and remove the 1.7 required entry for Simple Sidearms. It has no compile-time reference from the new assembly. In the inspected 1.7.5041 rev1065 host, <code>ModMetaDataInternal.InitVersionedData</code> uses the matching versioned list to replace the base list. Keep the 1.7 list complete. Verify effective declarations in the mod manager, the loading result without optional mods, and the absence of an SS assembly reference. Legacy file comparisons establish artifact preservation. A legacy runtime check verifies dependency resolution and package selection where the corresponding host is available. Record any unavailable host separately.</li>
+            <li>Steam applies a Required Items relationship to the whole Workshop listing. Describe required game mods by RimWorld version in both player descriptions. The existing SS relationship can remain visible to preserve legacy discovery while 1.7 supports play with SS inactive. A later choice to remove the item-wide prompt trades simpler 1.7 installation for a documented manual SS step on legacy versions. Live changes to the listing require separate publishing authorization. <a href="https://partner.steamgames.com/doc/api/ISteamUGC#AddDependency">Steamworks item dependencies</a> · <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=2790435986">Current Workshop listing</a></li>
+          </ul>
+
+          <h3 id="adr-4-persistence">Saves and settings</h3>
+          <ul>
+            <li>Retain current Scribe keys, loadout IDs, rule and filter semantics, pawn assignments, settings, and the loadout exchange format. Use the existing normalization entry points for legacy names and omitted values. Any newly required conversion needs an explicit compatibility test and must be safe to run again.</li>
+            <li>Store only in-flight native EM tool changes in an optional game-component record. A missing record defaults to no active change. Record whether the temporary swap is still serving work or is awaiting return. Scribe references identify the pawn, exact equipped tool and, when there was one, exact previous primary. Carry the stable activity identity for active work. A pending return can remain valid after its originating job ends. The installed host persists job IDs and resolves references after it reads save data. Items remain serialized by their original holders. Toils, commands, reflection bindings, scores, and provider state are rebuilt or recalculated as needed.</li>
+            <li>After loading, at the first safe live boundary, validate pawn, exact item custody, current slot owner, and takeover state for both record types under <a href="#adr-3-title">ADR-3</a>. An active swap also requires the same eligible activity. A pending return requires the expected slot and tool and a safe live state even if the source job ended. Complete the return if capacity permits or resume the capacity-triggered retry. Use the guarded return-to-inventory transition for a recorded empty original slot. An unresolved former item is a different state. Invalid records expire while existing equipment remains in its actual holders. Restore checks honor manual holds. Verify old saves, loadout export/import, ordinary reload, reload during a native swap, reload after work ends with a blocked return, missing-item references, and a manual or combat change before recovery. <a href="../../../../Source/EquipmentManager/EquipmentManagerGameComponent.cs#L14">Existing save and initialization paths</a> · <a href="../../../../Source/EquipmentManager/EquipmentManagerGameComponent_Loadouts.cs#L104">Existing loadout save keys</a></li>
+          </ul>
+
+          <h3 id="adr-4-fixtures">Fixtures and performance</h3>
+          <ol>
+            <li>Before behavior changes, qualify a playable original-SS baseline and establish disposable 1.7 profiles for the six <a href="#adr-2-title">ADR-2 configurations</a>. Use isolated save-data directories and copies of fixture saves. Pin game build, EM assembly hash, DLC and mod versions, load order, and relevant provider settings. Add CE and VEF regression profiles for their affected operations. Missing artifacts or a headless run with rendering errors remain fixture gaps, to resolve before claiming coverage.</li>
+            <li>Use established large-colony saves with repeatable work, inventory, and combat scenarios. Pair old and new builds under the same SS configuration, game build, save, device, game speed, mod settings, and warm-up. Separately require a standalone large-colony workload that actively exercises native job and toil resolution, score projections, switches, and restores. Compare it to matched runs on the same host and mandatory dependencies without the native work engine. The old release requires SS and cannot serve as that comparator. Measure equal game-tick windows across multiple six-hour assignment passes. Track aggregate EM main-thread time per tick, upper-tail tick and assignment costs, TPS, and equipment job and switch counts. Before implementation, agree quantitative thresholds for both workloads from repeat baseline variation and a player-visible performance budget. The native run must demonstrate actual tool transitions as well as meet the agreed budget. <a href="https://learn.microsoft.com/en-us/dotnet/api/system.diagnostics.stopwatch?view=net-10.0">.NET elapsed-time measurement</a></li>
+            <li>Keep unit evidence and real game evidence separate. Unit tests cover deterministic selection, state, failure and old data. Game tests cover all six configurations, the selected and actual equipment identities, real handoffs, save/load, combat and manual actions, and the effect timing described in ADR-3. Link build, applicable localization verification, and in-game results to the tested assembly and dependency versions. Compare that artifact to the intended release artifact.</li>
+          </ol>
+
+          <h3 id="adr-4-release">Release handoff</h3>
+          <p>Apply the project’s feature-release version rule to the 1.7 artifact. Before the PR, align the README and Workshop description with the verified configuration and dependency matrix. If evidence reveals an undeliverable requirement, obtain the user’s scope decision before reducing coverage. After the PR merges, prepare the player-facing Steam Workshop BBCode change note from the merged changes and actual mod version, then return the path in the handoff. <a href="../../../project/custom-common-rules.md#player-facing-release-materials">Project release rules</a> · <a href="../../../../WORKSHOP_DESCRIPTION.txt">Workshop description source</a></p>
+
+          <h3 id="adr-4-consequences">Consequences</h3>
+          <div class="consequences">
+            <div class="pros"><h4>Benefits</h4><ul><li>The current RimWorld build can run standalone while old saves and shipped legacy builds retain their original contract.</li><li>Performance and compatibility claims are tied to repeatable profiles and a specific release binary.</li></ul></div>
+            <div class="cons"><h4>Costs</h4><ul><li>The 1.7 and legacy packages need separate effective configuration checks. Steam’s item-wide dependency prompt needs accompanying version-specific instructions.</li><li>A playable fixture, representative saves, provider binaries, and repeat baseline measurements are prerequisites for claiming the release matrix and performance result.</li></ul></div>
+          </div>
+          <h3 id="adr-4-alternatives">Alternatives considered</h3>
+          <ul class="alt-list">
+            <li><strong>Remove SS from shared metadata or split the Workshop listing.</strong> Shared metadata can alter the legacy installation contract. A new listing changes the distribution identity and subscriber flow. Preserve one listing and use version-specific in-game metadata.</li>
+            <li><strong>Persist a complete equipment snapshot or job script.</strong> This would duplicate host and provider state and could replay stale actions. Track the minimum identifiers required to validate a current native change.</li>
+            <li><strong>Rely on headless startup and absolute TPS.</strong> Startup alone cannot establish work behavior, and unpaired TPS includes host, save and mod variance. Use playable profiles and a paired workload with operation-level evidence.</li>
+          </ul>
+        </article>
+      </main>
+      <footer>by ASD workflow | 2026-12-24 | sprint 004-equipment-architecture</footer>
+    </div>
+  </div>
+</body>
+</html>

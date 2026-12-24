@@ -70,3 +70,5 @@ Record decisions that outlive the sprint in an existing persistent home too: the
 - 2026-12-24 — Design review iter-02 CONCERNS. Findings 1–3 addressed: authorized removal with an empty target role, RoE evidence for indistinguishable item definitions with distinct identities, and retained return intent when inventory capacity temporarily blocks restoration.
 
 - 2026-12-24 — Design review iter-03 CONCERNS. Findings 1–3 addressed: explicit role-clear intent, differential RoE instance test, and pending return recovery across saves after the job ends.
+
+- 2026-12-24 — Design review iter-04 CONCERNS. Findings 1–2 addressed: preserve manual overrides after reload, and return gear from an expired but still-owned work context.
