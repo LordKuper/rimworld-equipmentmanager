@@ -72,8 +72,15 @@ internal static class NativeWorkPatches
     [UsedImplicitly, HarmonyPatch(typeof(JobDriver), "SetupToils"), HarmonyPostfix]
     private static void AfterSetup(JobDriver __instance, List<Toil> ___toils)
     {
-        if (!EquipmentManagerMod.NativeWorkEnabled || (!WorkToolCatalog.IsKnown(__instance) &&
-                __instance.job.def.GetModExtension<WorkToolContextExtension>() == null)) { return; }
+        var job = __instance.job;
+        var tracker = __instance.pawn?.jobs;
+        if (!EquipmentManagerMod.NativeWorkEnabled || __instance.ended || job?.def is not { } jobDef ||
+            (Scribe.mode == LoadSaveMode.Inactive &&
+                (tracker == null || tracker.curDriver != __instance || tracker.curJob != job)) ||
+            (!WorkToolCatalog.IsKnown(__instance) && jobDef.GetModExtension<WorkToolContextExtension>() == null))
+        {
+            return;
+        }
         foreach (var toil in ___toils)
         {
             var stage = toil.debugName ?? "unnamed";
@@ -96,6 +103,15 @@ internal static class NativeWorkPatches
     private static void BeforeSetup(JobDriver __instance)
     {
         Guarded(__instance, static (owner, driver) => owner.BeforeWorkSetup(driver));
+    }
+
+    [UsedImplicitly, HarmonyPatch(typeof(Pawn_JobTracker), nameof(Pawn_JobTracker.StartJob)), HarmonyPrefix]
+    private static void BeforeStartingAttack(Job? newJob, Pawn ___pawn)
+    {
+        if (newJob?.def is not { } jobDef || jobDef != JobDefOf.AttackStatic || !EquipmentManagerMod.NativeWorkEnabled ||
+            CurrentNative() is not { OwnsWorkSlot: true } owner) { return; }
+        try { owner.CheckWorkBeforeAttack(___pawn); }
+        catch (Exception exception) { owner.WorkFailure(jobDef, "attack start", exception); }
     }
 
     [UsedImplicitly, HarmonyPatch(typeof(Pawn_EquipmentTracker), nameof(Pawn_EquipmentTracker.MakeRoomFor),

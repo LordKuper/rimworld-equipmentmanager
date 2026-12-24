@@ -22,12 +22,14 @@ internal sealed partial class NativeEquipmentManagement
 
     internal void BeforeWorkSetup(JobDriver driver)
     {
-        var pawn = driver.pawn;
         if (!Live(driver)) { return; }
+        var pawn = driver.pawn;
+        var job = driver.job;
         var known = WorkToolCatalog.IsKnown(driver) ||
-            driver.job.def.GetModExtension<WorkToolContextExtension>() != null;
+            job.def.GetModExtension<WorkToolContextExtension>() != null;
         var providerAllowsWork = !known || roe?.AllowsWork(pawn) != false;
         _work.TryGetValue(pawn, out var state);
+        if (state is { Moving: true }) { return; }
         if (state != null && state.MapId != pawn.Map.uniqueID)
         {
             ForgetWorkTool(state);
@@ -40,15 +42,16 @@ internal sealed partial class NativeEquipmentManagement
             if (IsCombat(pawn) || !known || !providerAllowsWork)
             {
                 EndWorkWindow(state);
+                if (!Live(driver)) { return; }
                 if (state.Tool == null && state.SuppressedJobs.Count == 0) { UntrackWork(state); }
             }
         }
         if (!providerAllowsWork) { return; }
         if (!known)
         {
-            if (driver.job.workGiverDef != null)
+            if (job.workGiverDef != null)
             {
-                WorkMessage(driver.job.def, WorkToolContextExtension.SetupStage,
+                WorkMessage(job.def, WorkToolContextExtension.SetupStage,
                     "unsupported work context");
             }
             return;
@@ -57,9 +60,9 @@ internal sealed partial class NativeEquipmentManagement
         var context = WorkToolCatalog.Context(driver, WorkToolContextExtension.SetupStage, null);
         var effects = WorkToolCatalog.Resolve(context);
         if (effects is { Count: > 0 }) { EnterWork(driver, context.Stage, context.Skill); }
-        else if (effects == null && driver.job.workGiverDef != null)
+        else if (effects == null && job.workGiverDef != null)
         {
-            WorkMessage(driver.job.def, context.Stage, "unsupported work context");
+            WorkMessage(job.def, context.Stage, "unsupported work context");
         }
     }
 
@@ -123,6 +126,14 @@ internal sealed partial class NativeEquipmentManagement
         if (_work.TryGetValue(pawn, out var state) && pawn.Drafted) { EndWorkWindow(state); }
     }
 
+    internal void CheckWorkBeforeAttack(Pawn pawn)
+    {
+        if (_work.TryGetValue(pawn, out var state) && pawn.CurJob?.loadID == state.JobId)
+        {
+            EndWorkWindow(state, true);
+        }
+    }
+
     internal void BeforeManualEquip(Pawn pawn, ThingWithComps incoming)
     {
         if (pawn.CurJob is not { playerForced: true } job || job.def != JobDefOf.Equip ||
@@ -139,7 +150,7 @@ internal sealed partial class NativeEquipmentManagement
         }
     }
 
-    private void EndWorkWindow(WorkState state)
+    private void EndWorkWindow(WorkState state, bool startingAttack = false)
     {
         if (state.Moving || state.Tool == null || state.Pawn is not { } pawn) { return; }
         if (!state.HasCustody || !pawn.Spawned || pawn.Map.uniqueID != state.MapId || pawn.Dead ||
@@ -160,11 +171,17 @@ internal sealed partial class NativeEquipmentManagement
             state.ReturnPending = true;
             return;
         }
+        // Vanilla cancels a current AttackStatic job when any equipped verb is removed.
+        if (pawn.CurJob?.def == JobDefOf.AttackStatic)
+        {
+            state.ReturnPending = true;
+            return;
+        }
         var capacity = MassUtility.Capacity(pawn);
         if (state.ReturnPending && state.ReturnAttempted && !state.Dirty &&
             state.LastCapacity.Equals(capacity)) { return; }
         state.ReturnPending = true;
-        if (pawn.stances.curStance is Stance_Busy || (HasPlayerOrder(pawn) && !IsCombat(pawn)) ||
+        if (pawn.stances.curStance is Stance_Busy || (HasPlayerOrder(pawn) && !startingAttack && !IsCombat(pawn)) ||
             !pawn.health.capacities.CapableOf(PawnCapacityDefOf.Manipulation)) { return; }
         if (state.Previous is { } previous && (!EquipmentUtility.CanEquip(previous, pawn) ||
                 roe?.AllowsWorkTool(pawn, previous) == false))
@@ -287,7 +304,8 @@ internal sealed partial class NativeEquipmentManagement
 
     private static bool Live(JobDriver driver)
     {
-        return Scribe.mode == LoadSaveMode.Inactive && driver.pawn is { Spawned: true } pawn &&
+        return Scribe.mode == LoadSaveMode.Inactive && !driver.ended && driver.job is { def: not null } &&
+            driver.pawn is { Spawned: true } pawn &&
             pawn.CurJob == driver.job && pawn.jobs.curDriver == driver;
     }
 
