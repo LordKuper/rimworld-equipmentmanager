@@ -38,3 +38,4 @@ responsibility:
 - 2026-12-14 — impl-test: impacted set green (28 passed, 6 skipped), user reported all manual checks pass
 - 2026-12-14 — impl-test entry 3: full suite green (29 passed, 6 existing skips), review-fix verified
 - 2026-12-14 — impl-test entry 4: full suite green (39 passed, 6 existing skips), Pawn Types manual verification confirmed by user
+- 2026-12-24 — Archived sprint 003 after GitHub confirmed PR #15 merged at 2a4e36958ebe285a7c465e8f97cfaf8a34bc3938 (decision_actor: orchestrator).
