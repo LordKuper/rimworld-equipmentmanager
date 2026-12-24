@@ -10,10 +10,17 @@ responsibility:
 ## Canonical source
 - Official modder primer: https://docs.google.com/document/d/e/2PACX-1vSykw5_DYaaw42nEznI9zmBZVT_Vgg2bxYq_v2XWvAsHC3QSKFuDK2OyiQ5WC9jvVRUcrjpFt7xLLF5/pub
 - Last verified: 2026-12-14 (installed 1.7.5028 rev893 assembly metadata and IL for pawn eligibility and the Assign roster)
+- Equipment lifecycle and metadata checked on installed 1.7.5041 rev1065 on 2026-12-24. This is a separate fixture from the earlier pawn eligibility verification.
 
 ## API surface used in project
 - `Assembly-CSharp.dll`, `UnityStubs.dll`, `Waylith.dll`: locally installed game APIs, Unity compatibility and engine, respectively; default target: installed game directory; mutation: none from referencing.
 - `-mod=<packageIds>`: run with the specified mods plus Core and installed DLC; default target: selected game process; mutation: does not read or write ModsConfig.xml. Use a separate verified save-data location for isolation.
+- `LoadedModManager.RunningModsListForReading` and `ModContentPack.assemblies.loadedAssemblies` enumerate active packages and their loaded assemblies in the current process. Inspect only the enabled package being bound. The enumeration does not change mod state.
+- `ModMetaDataInternal.InitVersionedData` replaces the effective dependency list with the selected versioned list on the installed 1.7.5041 host. Verify parsed lists against the original package on legacy hosts where available.
+- `JobDriver.SetupToils`, `TryActuallyStartNextToil`, toil pre-init and finish actions, and `JobDriver.Cleanup` target a specific pawn's current job and toil. Setup also runs during load reconstruction. Attaching callbacks mutates the toil, while equipping changes the pawn and is limited to verified live hooks. Validate the first game read and final outcome for each affected effect.
+- `StatWorker.GetValueUnfinalized`, `StatOffsetFromGear` and `FinalizeValue` describe the installed contribution and post-processing stages. Their inputs are the specific stat request and gear. Use them as evidence for validated read-only projections, keeping candidate comparison outside the live equipment and game stat caches.
+- `Pawn_EquipmentTracker.TryTransferEquipmentToContainer`, `AddEquipment`, and `ThingOwner.TryTransferToContainer` target explicit items and holders and can change custody and publish notifications. Confirm resulting slot, identity, and holder after the operation.
+- `Scribe_References.Look` reads and writes load IDs for explicit save references, resolving them later in the host load process. Resolve references to existing items without recreating them. Equipment moves require a separate revalidation in the live game.
 - `ModsConfig.IdeologyActive`, `MapPawns.SlavesOfColonySpawned`, `Pawn.IsSlaveOfColony` and `Pawn.IsColonistPlayerControlled`: DLC guard, spawned colony-slave roster, player-faction slave classification and controlled-colonist eligibility. In this build the last predicate includes secure, spawned colony slaves and excludes released, mentally disturbed, exiting or rebelling slaves; other equipment safety checks remain necessary.
 - `MainTabWindow_Assign.Pawns` enumerates `PawnsFinder.AllMapsCaravansAndTravellingTransporters_Alive_FreeColonists` in this build and excludes babies. `Pawn.IsFreeColonist` requires `IsColonist` and a null host faction. Setting `GuestStatus.Slave` clears `HostFaction`, so secure colony slaves can appear in the stock roster. Use explicit slave status when evaluating a loadout's pawn category.
 

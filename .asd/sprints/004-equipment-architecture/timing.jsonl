@@ -68,3 +68,11 @@
 {"op":"open","id":"wait architecture document home","kind":"user-wait","parent":"design-promote#1","start":"2026-12-24T09:46:22.246Z","attrs":{"gate":"architecture document home"}}
 {"op":"close","id":"wait architecture document home","kind":"user-wait","parent":"design-promote#1","start":"2026-12-24T09:46:22.246Z","end":"2026-12-24T09:58:35.984Z","outcome":"done","attrs":{"gate":"architecture document home"}}
 {"op":"close","id":"design-promote#1","kind":"phase","parent":null,"start":"2026-12-24T09:46:22.025Z","end":"2026-12-24T10:00:13.578Z","outcome":"done","attrs":{}}
+{"op":"open","id":"plan#1","kind":"phase","parent":null,"start":"2026-12-24T10:00:22.492Z","attrs":{}}
+{"op":"open","id":"wait plan overview","kind":"user-wait","parent":"plan#1","start":"2026-12-24T10:00:50.750Z","attrs":{"gate":"plan overview"}}
+{"op":"close","id":"wait plan overview","kind":"user-wait","parent":"plan#1","start":"2026-12-24T10:00:50.750Z","end":"2026-12-24T10:01:38.919Z","outcome":"done","attrs":{"gate":"plan overview"}}
+{"op":"open","id":"asd-scout plan#1","kind":"dispatch","parent":"plan#1","start":"2026-12-24T10:01:39.052Z","attrs":{"agent":"asd-scout","tier":"standard","model":"luna","context_bytes":5863}}
+{"op":"close","id":"asd-scout plan#1","kind":"dispatch","parent":"plan#1","start":"2026-12-24T10:01:39.052Z","end":"2026-12-24T10:04:38.154Z","outcome":"done","attrs":{"agent":"asd-scout","tier":"standard","model":"luna","context_bytes":5863}}
+{"op":"open","id":"wait plan tasks","kind":"user-wait","parent":"plan#1","start":"2026-12-24T10:06:17.496Z","attrs":{"gate":"plan tasks and dependencies"}}
+{"op":"close","id":"wait plan tasks","kind":"user-wait","parent":"plan#1","start":"2026-12-24T10:06:17.496Z","end":"2026-12-24T10:13:55.232Z","outcome":"done","attrs":{"gate":"plan tasks and dependencies"}}
+{"op":"close","id":"plan#1","kind":"phase","parent":null,"start":"2026-12-24T10:00:22.492Z","end":"2026-12-24T10:13:55.232Z","outcome":"done","attrs":{}}
