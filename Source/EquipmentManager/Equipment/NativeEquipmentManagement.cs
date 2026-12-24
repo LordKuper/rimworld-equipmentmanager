@@ -64,8 +64,8 @@ internal sealed partial class NativeEquipmentManagement(
         var pawn = target.Pawn;
         var state = GetOrCreateState(pawn, target.Loadout);
         state.Targets[target.Item] = target;
-        if ((target.IsPrimary && !canChangeEquipmentSlot) || !CanAct(pawn) ||
-            !IsCurrentSelection(state)) { return []; }
+        if ((target.IsPrimary && (!canChangeEquipmentSlot || WorkOwnsSlot(pawn))) ||
+            !CanAct(pawn) || !IsCurrentSelection(state)) { return []; }
         if (!IsEligible(target)) { return []; }
         if (NativeGearTransfer.GetHolder(pawn, target.Item) != null)
         {
@@ -180,6 +180,8 @@ internal sealed partial class NativeEquipmentManagement(
             for (var index = state.Removals.Count - 1; index >= 0; index--)
             {
                 var removal = state.Removals[index];
+                if (WorkProtects(state.Pawn, removal.Previous.Item) || (WorkOwnsSlot(state.Pawn) &&
+                        state.Pawn.equipment.Primary == removal.Previous.Item)) { continue; }
                 if (!CanRemove(state, removal) || (canDrop && DropHeld(state, removal.Previous)))
                 {
                     state.Removals.RemoveAt(index);
@@ -209,6 +211,7 @@ internal sealed partial class NativeEquipmentManagement(
 
     internal void Invalidate(Pawn pawn)
     {
+        WorkSettingsChanged(pawn);
         if (!_pawns.Remove(pawn, out var state)) { return; }
         state.Detach();
         pawn.jobs?.jobQueue.RemoveAll(pawn, job => job.def == _pickupJob);
@@ -288,7 +291,8 @@ internal sealed partial class NativeEquipmentManagement(
         return state.Targets.TryGetValue(request.Target.Item, out var current) &&
             current == request.Target &&
             (!current.IsPrimary || request.PrimaryRevision == state.PrimaryRevision) &&
-            (request.Ammo || !current.IsPrimary || canChangeEquipmentSlot);
+            (request.Ammo || !current.IsPrimary ||
+                (canChangeEquipmentSlot && !WorkOwnsSlot(state.Pawn)));
     }
 
     private void RequestPickup(PawnGear state, Thing item, int quantity, EquipmentTarget target,

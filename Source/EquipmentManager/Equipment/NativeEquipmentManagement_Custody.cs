@@ -20,7 +20,8 @@ internal sealed partial class NativeEquipmentManagement
         var protectsPrimary = state.Targets.Values.Any(target => target.IsPrimary);
         foreach (var item in GetCarriedEquipment(pawn).ToList())
         {
-            if (assignments.ContainsKey(item) ||
+            if (assignments.ContainsKey(item) || WorkProtects(pawn, item) ||
+                (WorkOwnsSlot(pawn) && pawn.equipment.Primary == item) ||
                 (state.Applied.TryGetValue(item, out var previous) &&
                     IsRoleEnabled(previous.Target)) ||
                 state.Removals.Any(removal => removal.Previous.Item == item) ||

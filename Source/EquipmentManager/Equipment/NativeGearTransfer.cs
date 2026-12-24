@@ -1,3 +1,4 @@
+using System;
 using RimWorld;
 using Verse;
 
@@ -10,6 +11,42 @@ internal static class NativeGearTransfer
         if (pawn.equipment.Primary == item) { return pawn.equipment.GetDirectlyHeldThings(); }
         var inventory = pawn.inventory.innerContainer;
         return inventory.Contains(item) ? inventory : null;
+    }
+
+    internal static bool TryChangeHeldPrimary(Pawn pawn, ThingWithComps? expected,
+        ThingWithComps? desired, Func<bool> canContinue)
+    {
+        var equipment = pawn.equipment;
+        var inventory = pawn.inventory.innerContainer;
+        if (!ReferenceEquals(equipment.Primary, expected) || ReferenceEquals(expected, desired) ||
+            expected is { Destroyed: true } or { stackCount: not 1 } ||
+            (desired != null && (desired.Destroyed || desired.stackCount != 1 ||
+                !inventory.Contains(desired))) || !canContinue() ||
+            MassUtility.IsOverEncumbered(pawn)) { return false; }
+        if (desired != null && !inventory.Remove(desired)) { return false; }
+        try
+        {
+            if (!canContinue() || !ReferenceEquals(equipment.Primary, expected)) { return false; }
+            if (expected != null && (!equipment.GetDirectlyHeldThings()
+                        .TryTransferToContainer(expected, inventory, false) ||
+                    !inventory.Contains(expected))) { return false; }
+            if (!canContinue() || equipment.Primary != null) { return false; }
+            if (desired is { Destroyed: false, holdingOwner: null })
+            {
+                equipment.AddEquipment(desired);
+            }
+            return equipment.Primary == desired &&
+                (expected == null || inventory.Contains(expected));
+        }
+        finally
+        {
+            if (equipment.Primary == null && desired != null && canContinue() && expected != null &&
+                inventory.Remove(expected)) { equipment.AddEquipment(expected); }
+            if (desired is { Destroyed: false, holdingOwner: null } && !desired.Spawned)
+            {
+                _ = inventory.TryAdd(desired, false);
+            }
+        }
     }
 
     internal static bool TryDrop(Pawn pawn, ThingOwner holder, Thing item, int quantity)

@@ -9,6 +9,8 @@ namespace LordKuper.EquipmentManager;
 [UsedImplicitly]
 internal partial class EquipmentManagerGameComponent : GameComponent
 {
+    private List<NativeEquipmentManagement.WorkState>? _loadedWork;
+
     [SuppressMessage("Style", "IDE0060:Remove unused parameter", Justification = "Game API")]
     public EquipmentManagerGameComponent(Game game) { }
 
@@ -18,9 +20,15 @@ internal partial class EquipmentManagerGameComponent : GameComponent
     {
         if (NativeGear != null) { return NativeGear; }
         NativeGear = new NativeEquipmentManagement(this, canChangeEquipmentSlot);
+        if (_loadedWork != null && Scribe.mode == LoadSaveMode.Inactive)
+        {
+            NativeGear.ResumeWork(_loadedWork);
+            _loadedWork = null;
+        }
         if (!NativeGear.PickupAvailable)
         {
-            Logger.LogWarning("Equipment Manager's pickup job definition is unavailable. Native stock pickups are suspended.");
+            Logger.LogWarning(
+                "Equipment Manager's pickup job definition is unavailable. Native stock pickups are suspended.");
         }
         return NativeGear;
     }
@@ -33,6 +41,12 @@ internal partial class EquipmentManagerGameComponent : GameComponent
         ExposeData_MeleeWeaponRules();
         ExposeData_RangedWeaponRules();
         ExposeData_Loadouts();
+        if (Scribe.mode == LoadSaveMode.Saving)
+        {
+            var work = NativeGear?.SavedWork() ?? _loadedWork;
+            Scribe_Collections.Look(ref work, "nativeWork", LookMode.Deep);
+        }
+        else { Scribe_Collections.Look(ref _loadedWork, "nativeWork", LookMode.Deep); }
     }
 
     public override void FinalizeInit()
@@ -51,6 +65,32 @@ internal partial class EquipmentManagerGameComponent : GameComponent
         foreach (var rule in GetMeleeWeaponRules()) { rule.UpdateGloballyAvailableItems(); }
         foreach (var rule in GetRangedWeaponRules()) { rule.UpdateGloballyAvailableItems(); }
         foreach (var rule in GetToolRules()) { rule.UpdateGloballyAvailableItems(); }
+    }
+
+    public override void GameComponentTick()
+    {
+        if (Scribe.mode != LoadSaveMode.Inactive) { return; }
+        InitializeLoadedWork();
+        NativeGear?.CheckWork();
+    }
+
+    private void InitializeLoadedWork()
+    {
+        if (_loadedWork != null)
+        {
+            _ = EquipmentManagerMod.GetEquipmentManagement(this);
+            if (_loadedWork != null)
+            {
+                NativeGear?.ResumeWork(_loadedWork);
+                _loadedWork = null;
+            }
+        }
+    }
+
+    public override void LoadedGame()
+    {
+        base.LoadedGame();
+        if (Scribe.mode == LoadSaveMode.Inactive) { InitializeLoadedWork(); }
     }
 
     /// <summary>

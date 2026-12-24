@@ -157,8 +157,7 @@ internal class ToolRule : ItemRule
         var score = StatWeights!.Where(sw => sw.StatDef != null).Sum(statWeight =>
             StatRanges.NormalizeStatValue(statWeight.StatDef!,
                 cache.GetStatValueDeviation(statWeight.StatDef!, workTypeDefs)) * statWeight.Weight);
-        if (thing.def.useHitPoints) { score *= HitPointsCurve.Evaluate((float)thing.HitPoints / thing.MaxHitPoints); }
-        return score;
+        return ConditionAdjustedScore(thing, score);
     }
 
     public bool IsAvailable(Thing thing, IReadOnlyCollection<WorkTypeDef> workTypeDefs, RimWorldTime time)
@@ -168,6 +167,62 @@ internal class ToolRule : ItemRule
         return comp is not { Forbidden: true } && (GetWhitelistedItems().Contains(thing.def) ||
             (GetGloballyAvailableItems(workTypeDefs).Contains(thing.def) &&
                 SatisfiesLimits(thing, workTypeDefs, time)));
+    }
+
+    private static float ConditionAdjustedScore(Thing thing, float score)
+    {
+        return thing.def.useHitPoints
+            ? score * HitPointsCurve.Evaluate((float)thing.HitPoints / thing.MaxHitPoints)
+            : score;
+    }
+
+    internal bool IsAvailableForWork(Thing thing, IReadOnlyCollection<WorkTypeDef> workTypes,
+        IReadOnlyCollection<StatDef> effects, RimWorldTime time)
+    {
+        if (thing.TryGetComp<CompForbiddable>() is { Forbidden: true }) { return false; }
+        var def = thing.def;
+        if (GetWhitelistedItems().Contains(def)) { return true; }
+        // Work eligibility includes already held equippable gear outside weapon-only discovery.
+        return !def.destroyOnDrop && (Ranged == null || def.IsRangedWeapon == Ranged) &&
+            !GetBlacklistedItems().Contains(def) &&
+            ((def.statBases ?? []).Any(modifier => effects.Contains(modifier.stat)) ||
+                (def.equippedStatOffsets ?? []).Any(modifier => effects.Contains(modifier.stat)) ||
+                (workTypes.Count != 0 && GetGloballyAvailableItems(workTypes).Contains(def))) &&
+            SatisfiesLimits(thing, workTypes, time);
+    }
+
+    private static bool NoWorkTypeContext(Def stat, IReadOnlyCollection<WorkTypeDef> workTypes)
+    {
+        return workTypes.Count == 0 && stat.defName == ToolStats.GetStatDefName(ToolStat.WorkType);
+    }
+
+    internal void ObserveWorkPreferences(Thing? thing, IReadOnlyCollection<WorkTypeDef> workTypes,
+        RimWorldTime time, IReadOnlyCollection<StatDef> projected)
+    {
+        if (thing == null) { return; }
+        var cache = EquipmentManager.GetToolCache(thing, time);
+        foreach (var weight in GetStatWeights())
+        {
+            if (weight.StatDef is not { } stat || projected.Contains(stat) ||
+                NoWorkTypeContext(stat, workTypes)) { continue; }
+            _ = StatRanges.NormalizeStatValue(stat, cache.GetStatValueDeviation(stat, workTypes));
+        }
+    }
+
+    internal float WorkScore(Thing thing, IReadOnlyCollection<WorkTypeDef> workTypes,
+        RimWorldTime time, IReadOnlyDictionary<StatDef, float> projectedDeviations)
+    {
+        var cache = EquipmentManager.GetToolCache(thing, time);
+        var score = 0f;
+        foreach (var weight in GetStatWeights())
+        {
+            if (weight.StatDef is not { } stat || NoWorkTypeContext(stat, workTypes)) { continue; }
+            var deviation = projectedDeviations.TryGetValue(stat, out var projected)
+                ? projected
+                : cache.GetStatValueDeviation(stat, workTypes);
+            score += StatRanges.NormalizeStatValue(stat, deviation) * weight.Weight;
+        }
+        return ConditionAdjustedScore(thing, score);
     }
 
     public static void ResetCache()
@@ -184,6 +239,7 @@ internal class ToolRule : ItemRule
         // which calls Initialize() first.
         foreach (var statLimit in StatLimits!.Where(limit => limit.StatDef != null))
         {
+            if (NoWorkTypeContext(statLimit.StatDef!, workTypeDefs)) { return false; }
             var value = GetStatValue(thing, statLimit.StatDef!, workTypeDefs, time);
             if ((statLimit.MinValue != null && value < statLimit.MinValue) ||
                 (statLimit.MaxValue != null && value > statLimit.MaxValue)) { return false; }
