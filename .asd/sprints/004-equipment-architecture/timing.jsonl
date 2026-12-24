@@ -59,3 +59,8 @@
 {"op":"open","id":"combined iter-04","kind":"dispatch","parent":"iter-04","start":"2026-12-24T09:40:21.036Z","attrs":{"agent":"asd-reviewer-combined","tier":"standard","model":"sol","context_bytes":33704}}
 {"op":"close","id":"combined iter-04","kind":"dispatch","parent":"iter-04","start":"2026-12-24T09:40:21.036Z","end":"2026-12-24T09:43:58.752Z","outcome":"done","attrs":{"agent":"asd-reviewer-combined","tier":"standard","model":"sol","context_bytes":33704}}
 {"op":"close","id":"iter-04","kind":"review-iteration","parent":"design-review#1","start":"2026-12-24T09:40:20.767Z","end":"2026-12-24T09:43:58.752Z","outcome":"done","attrs":{}}
+{"op":"open","id":"iter-05","kind":"review-iteration","parent":"design-review#1","start":"2026-12-24T09:44:19.352Z","attrs":{}}
+{"op":"open","id":"combined iter-05","kind":"dispatch","parent":"iter-05","start":"2026-12-24T09:44:19.652Z","attrs":{"agent":"asd-reviewer-combined","tier":"standard","model":"sol","context_bytes":33704}}
+{"op":"close","id":"combined iter-05","kind":"dispatch","parent":"iter-05","start":"2026-12-24T09:44:19.652Z","end":"2026-12-24T09:46:13.027Z","outcome":"done","attrs":{"agent":"asd-reviewer-combined","tier":"standard","model":"sol","context_bytes":33704}}
+{"op":"close","id":"iter-05","kind":"review-iteration","parent":"design-review#1","start":"2026-12-24T09:44:19.352Z","end":"2026-12-24T09:46:13.269Z","outcome":"done","attrs":{}}
+{"op":"close","id":"design-review#1","kind":"phase","parent":null,"start":"2026-12-24T09:26:05.824Z","end":"2026-12-24T09:46:13.269Z","outcome":"done","attrs":{}}

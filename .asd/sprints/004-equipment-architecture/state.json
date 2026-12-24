@@ -1,7 +1,7 @@
 {
   "sprint_id": "004-equipment-architecture",
   "branch": "sprint/004-equipment-architecture",
-  "phase": "design-review",
+  "phase": "design-promote",
   "workflow": "standard",
   "workflow_revision": 2,
   "plan_accepted_commit": null,
@@ -73,16 +73,56 @@
       "reason": "explicit approval of all four ADRs",
       "evidence": "design/adr.html; ADR-1–ADR-4 separately locked",
       "artifact_revision": "sha256:7032ffebd5b2238ffbc6d8d0a39ddd6550065e66d0afc5c75a2bd0f606aed32b"
+    },
+    {
+      "gate": "design-review green handoff",
+      "decision": "advance to design-promote",
+      "decision_actor": "orchestrator",
+      "reason": "adaptive: user-approved scope and designs; validated combined approval after review corrections",
+      "evidence": "reviews/design/iter-05/combined.md; design/prd.html; design/adr.html",
+      "artifact_revision": "0fb16f5"
     }
   ],
   "task_routing": {},
   "skipped_phases": [],
   "reviews": {
-    "design": { "iteration": 4, "verdicts": { "iter-01": { "combined": "CONCERNS" }, "iter-02": { "combined": "CONCERNS" }, "iter-03": { "combined": "CONCERNS" }, "iter-04": { "combined": "CONCERNS" } }, "latched": {} },
-    "impl": { "wave": 1, "waves": [ { "iteration": 0, "verdicts": {}, "iteration_heads": {}, "latched": {} } ] }
+    "design": {
+      "iteration": 5,
+      "verdicts": {
+        "iter-01": {
+          "combined": "CONCERNS"
+        },
+        "iter-02": {
+          "combined": "CONCERNS"
+        },
+        "iter-03": {
+          "combined": "CONCERNS"
+        },
+        "iter-04": {
+          "combined": "CONCERNS"
+        },
+        "iter-05": {
+          "combined": "APPROVE"
+        }
+      },
+      "latched": {
+        "combined": 5
+      }
+    },
+    "impl": {
+      "wave": 1,
+      "waves": [
+        {
+          "iteration": 0,
+          "verdicts": {},
+          "iteration_heads": {},
+          "latched": {}
+        }
+      ]
+    }
   },
   "created_at": "2026-12-24T08:01:50Z",
-  "updated_at": "2026-12-24T09:40:20Z",
+  "updated_at": "2026-12-24T09:46:13Z",
   "review_fixes_pending": null,
   "test_defects_pending": null,
   "pr": null,
