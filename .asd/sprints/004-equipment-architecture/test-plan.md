@@ -227,4 +227,4 @@ Post-authoring full suite: exit 0, 41 passed, 0 failed, 6 existing game-context 
 
 | ID | Entry | Location | Symptom | Failing test | Status | Fix commit |
 |---|---|---|---|---|---|---|
-| D-1 | 1 | `Source/EquipmentManager/Windows/ImportLoadoutsDialog.cs` | `System.Xml.XmlException: 'Element' is an invalid XmlNodeType. Line 6310, position 6.` AC-10.1/AC-10.2 legacy import returns no rules or loadouts from a save with populated data after a self-closing `WorkTypeRules` section. | Steam legacy import/re-export fixture (`run-ce-ammo-fixture.mjs <hash> import`) | pending | |
+| D-1 | 1 | `Source/EquipmentManager/Windows/ImportLoadoutsDialog.cs` | `System.Xml.XmlException: 'Element' is an invalid XmlNodeType. Line 6310, position 6.` AC-10.1/AC-10.2 legacy import returns no rules or loadouts from a save with populated data after a self-closing `WorkTypeRules` section. | Steam legacy import/re-export fixture (`run-ce-ammo-fixture.mjs <hash> import`) | fixed | `2942d9b2264a5fc9f8cca622a935258666a4627a` |
