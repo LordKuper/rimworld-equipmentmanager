@@ -50,7 +50,7 @@ responsibility:
 - Restarted Steam with the installed package and loaded the copied smoke save. The map rendered and the Assign tab showed the existing automatic loadouts. The smoke save SHA-256 is `2a11511d481d244541614fe5b3fce1bbaf2c0a3b02c9a88605ed98a0eba7f611`. The installed 1.3–1.6 and Common files matched the pre-deployment backup by path and hash.
 - Re-ran the existing Release tests against the configured Steam host, excluding the separately verified fail-first assembly-reference test. The result was 39 passed and six existing game-context skips, with scratch build output.
 - A compatible official Combat Extended binary for the pinned game still needs qualification. Upstream's latest published release was [v1.6.7.4.0](https://github.com/CombatExtended-Continued/CombatExtended/releases/tag/v1.6.7.4.0); the [1.7-Test PR build](https://github.com/CombatExtended-Continued/CombatExtended/actions/runs/40212565060) at `bcdd75dc9` failed and the earlier [Build Branch run](https://github.com/CombatExtended-Continued/CombatExtended/actions/runs/40142605897) at `677125d2` exposed no downloadable artifact. Do not count this as an incompatibility test.
-- CL-1 remains open for numerical threshold approval and qualification of the affected dependency profiles. After that, verify original SS parity and gate the RoE/GYT tasks on the respective handoff probes.
+- The playable original SS baseline, pinned payload, and accepted numeric budgets allow Task 1 to begin. Verify original SS parity before advancing beyond Task 1 and qualify the RoE, GYT, and CE-dependent profiles before their affected implementation.
 
 #### Large-colony baseline measurements
 
@@ -71,7 +71,7 @@ responsibility:
 | 2 | 898.13 | 0.36766 | 1.3934 |
 | 3 | 896.76 | 0.36692 | 1.3714 |
 
-The proposed acceptance budgets await user approval.
+The user approved these acceptance budgets for each matched repetition.
 
 | Workload | Minimum TPS | Maximum game p99 ms/tick | Maximum EM mean ms/tick | Maximum single EM assignment pass |
 |---|---:|---:|---:|---:|
