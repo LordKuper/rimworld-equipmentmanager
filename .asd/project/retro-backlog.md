@@ -9,8 +9,8 @@ responsibility:
 
 | Row | Acts on | Disposition | Decided in | Guardrail |
 |---|---|---|---|---|
-| 002-rimworld-17#P-1 | consumer | deferred | 003-colony-slaves | Verify host API and dependency signatures before a cross-version port. |
-| 002-rimworld-17#P-2 | consumer | deferred | 003-colony-slaves | Exercise long localized labels in the actual game before UI review. |
-| 002-rimworld-17#P-3 | consumer | deferred | 003-colony-slaves | Compare release artifact hashes across actual bookkeeping commits. |
-| 002-rimworld-17#P-4 | consumer | deferred | 003-colony-slaves | Establish a working game fixture and dependency matrix before behavior fixes. |
-| 002-rimworld-17#P-5 | consumer | deferred | 003-colony-slaves | Collect build, localization and runtime evidence alongside implementation. |
+| 002-rimworld-17#P-1 | consumer | rejected | 004-equipment-architecture | Verify host API and dependency signatures before a cross-version port. |
+| 002-rimworld-17#P-2 | consumer | rejected | 004-equipment-architecture | Exercise long localized labels in the actual game before UI review. |
+| 002-rimworld-17#P-3 | consumer | rejected | 004-equipment-architecture | Compare release artifact hashes across actual bookkeeping commits. |
+| 002-rimworld-17#P-4 | consumer | included | 004-equipment-architecture | Establish a working game fixture and dependency matrix before behavior fixes. |
+| 002-rimworld-17#P-5 | consumer | included | 004-equipment-architecture | Collect build, localization and runtime evidence alongside implementation. |

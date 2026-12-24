@@ -1,0 +1,12 @@
+{"op":"open","id":"scope#1","kind":"phase","parent":null,"start":"2026-12-24T08:01:06.175Z","attrs":{}}
+{"op":"open","id":"wait workflow","kind":"user-wait","parent":"scope#1","start":"2026-12-24T08:01:09.158Z","attrs":{"gate":"workflow"}}
+{"op":"close","id":"wait workflow","kind":"user-wait","parent":"scope#1","start":"2026-12-24T08:01:09.158Z","end":"2026-12-24T08:01:50.061Z","outcome":"done","attrs":{"gate":"workflow"}}
+{"op":"open","id":"asd-researcher scope#1","kind":"dispatch","parent":"scope#1","start":"2026-12-24T08:02:20.233Z","attrs":{"agent":"asd-researcher","tier":"standard","model":"sol","context_bytes":5671}}
+{"op":"close","id":"asd-researcher scope#1","kind":"dispatch","parent":"scope#1","start":"2026-12-24T08:02:20.233Z","end":"2026-12-24T08:07:01.241Z","outcome":"done","attrs":{"agent":"asd-researcher","tier":"standard","model":"sol","context_bytes":5671}}
+{"op":"open","id":"wait approach choice","kind":"user-wait","parent":"scope#1","start":"2026-12-24T08:07:01.241Z","attrs":{"gate":"approach and version matrix"}}
+{"op":"open","id":"wait version matrix","kind":"user-wait","parent":"scope#1","start":"2026-12-24T08:07:01.241Z","attrs":{"gate":"approach and version matrix"}}
+{"op":"close","id":"wait approach choice","kind":"user-wait","parent":"scope#1","start":"2026-12-24T08:07:01.241Z","end":"2026-12-24T08:15:55.540Z","outcome":"done","attrs":{"gate":"approach and version matrix"}}
+{"op":"close","id":"wait version matrix","kind":"user-wait","parent":"scope#1","start":"2026-12-24T08:07:01.241Z","end":"2026-12-24T08:15:55.540Z","outcome":"done","attrs":{"gate":"approach and version matrix"}}
+{"op":"open","id":"wait scope acceptance","kind":"user-wait","parent":"scope#1","start":"2026-12-24T08:16:58.028Z","attrs":{"gate":"scope acceptance"}}
+{"op":"close","id":"wait scope acceptance","kind":"user-wait","parent":"scope#1","start":"2026-12-24T08:16:58.028Z","end":"2026-12-24T08:23:56.471Z","outcome":"done","attrs":{"gate":"scope acceptance"}}
+{"op":"close","id":"scope#1","kind":"phase","parent":null,"start":"2026-12-24T08:01:06.175Z","end":"2026-12-24T08:23:56.471Z","outcome":"done","attrs":{}}

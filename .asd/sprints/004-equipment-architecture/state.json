@@ -1,0 +1,80 @@
+{
+  "sprint_id": "004-equipment-architecture",
+  "branch": "sprint/004-equipment-architecture",
+  "phase": "audit",
+  "workflow": "standard",
+  "workflow_revision": 2,
+  "plan_accepted_commit": null,
+  "test_design": null,
+  "documents": {
+    "audit": true,
+    "prd": true,
+    "ux_spec": false,
+    "design_system": false,
+    "adr": true,
+    "c4": false
+  },
+  "mockup_format": "none",
+  "cleanup": true,
+  "user_gates": "adaptive",
+  "gate_decisions": [
+    {
+      "gate": "workflow",
+      "decision": "standard",
+      "decision_actor": "user",
+      "reason": "explicit selection",
+      "evidence": "user selection",
+      "artifact_revision": "scope seed"
+    },
+    {
+      "gate": "approach choice",
+      "decision": "select providers by verified capability",
+      "decision_actor": "user",
+      "reason": "explicit user selection",
+      "evidence": "research.md",
+      "artifact_revision": "working tree"
+    },
+    {
+      "gate": "version matrix",
+      "decision": "new architecture for RimWorld 1.7; preserve 1.3–1.6 builds and behavior",
+      "decision_actor": "user",
+      "reason": "explicit user selection",
+      "evidence": "research.md; sprint.md",
+      "artifact_revision": "working tree"
+    },
+    {
+      "gate": "scope",
+      "decision": "accept AC-1–AC-12 in one sprint; reject P-1–P-3; include P-4–P-5",
+      "decision_actor": "user",
+      "reason": "explicit scope approval and retro dispositions",
+      "evidence": "sprint.md; retro-backlog.md; reliability-checklist.md; each AC: 0 review iterations (lower bound), 0 fix rounds",
+      "artifact_revision": "working tree"
+    }
+  ],
+  "task_routing": {},
+  "skipped_phases": [],
+  "reviews": {
+    "design": {
+      "iteration": 0,
+      "verdicts": {},
+      "latched": {}
+    },
+    "impl": {
+      "wave": 1,
+      "waves": [
+        {
+          "iteration": 0,
+          "verdicts": {},
+          "iteration_heads": {},
+          "latched": {}
+        }
+      ]
+    }
+  },
+  "created_at": "2026-12-24T08:01:50Z",
+  "updated_at": "2026-12-24T08:23:56Z",
+  "review_fixes_pending": null,
+  "test_defects_pending": null,
+  "pr": null,
+  "archived_at": null
+}
