@@ -102,7 +102,15 @@
       "artifact_revision": "1fc6620c91b02612d656b1c705c2af38670dc66b"
     }
   ],
-  "task_routing": {},
+  "task_routing": {
+    "Task 1": {
+      "execution": "agent",
+      "tier": "standard",
+      "reason": "risk:original SS behavior and existing assignment priority",
+      "raise_effort": false,
+      "resolved_model": "sol"
+    }
+  },
   "skipped_phases": [],
   "reviews": {
     "design": {

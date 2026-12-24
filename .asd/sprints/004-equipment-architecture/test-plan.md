@@ -80,6 +80,18 @@ The user approved these acceptance budgets for each matched repetition.
 
 Apply each limit to each of three matched repetitions. The TPS budgets allow roughly 5% below the lowest observed reference throughput. The p99 budgets allow about 0.24 ms for SS and 0.21 ms for native work above their worst reference p99. For SS the EM mean and single-pass budgets allow roughly 15–16% above the observed highs. Native work has no existing EM timing on this topology, so its independent EM mean budget is approximately 11% of observed whole-game mean tick time. Report equipment jobs and primary transitions and require actual tool switches and restores for the native candidate. Raw reports are in the `EquipmentBenchmark/` directories of the two test profiles.
 
+#### Original SS assignment replay
+
+The parity probe replays the original SS fixture from tick 576 through tick 5576. Two runs of the installed baseline DLL reproduced the same loaded state, first assignment at tick 600, 104 exact pawn/item/role claims, 65 synchronous equipment job events and final per-pawn item custody. Both runs recorded 118 total equipment job events. The baseline runs differed in asynchronous event order or timing and in five final primary slots. A separate comparison therefore checks the synchronous pass and end custody for equality and reports asynchronous job and slot changes independently. Raw baseline reports are in `.asd/tmp/004-steam-runtime/bench-ss/EquipmentParity/`.
+
+The Task 1 Release build from `41fe31ad7b1381ecfe7d8cf930ad6ae00c4e3cd3` built without a Simple Sidearms reference, showed zero build and JetBrains inspection warnings or errors, passed format verification, and passed the named assembly-reference test. The DLL installed in the Steam game folder has SHA-256 `7ff013d746b315e1da58e182f351cbc52af79b80eecfc7b9dcb430a18ecd9947`. The game loaded that exact DLL and bound Simple Sidearms. Its replay matched all 104 claims, 65 synchronous job events, first-pass state and final per-pawn custody. It recorded 118 total equipment job events and differed from the first baseline in two final primary slots. The short probe ran in the background in its isolated test profile to avoid pauses on focus loss. Restore the baseline preference before the performance replay.
+
+#### RoE pre-implementation exact-item probe
+
+The pinned RoE package ran in a disposable Steam profile with Harmony and the official game content. Reloaded the same save for each run. Two distinct normal-quality machine pistols with the same definition were available to two eligible colonists. The ordinary RoE work giver chose `Gun_MachinePistol37645` for `Human283` and `Gun_MachinePistol37646` for `Human289`; both equipped those choices. Their same-tile jobs finished before the probe read the current job slot. For the exact-claim run, the probe used the same host Equip job and explicitly submitted the opposite targets after checking RoE wielding rules and host reachability and reservation. Both started jobs and final equipment matched the opposite IDs, with the original policy IDs and checked fields preserved. This qualifies the exact main-hand acquisition path in the tested scene. Work-to-combat handoff, off-hand and over-capacity cases, and CE ownership remain open.
+
+The fixture save SHA-256 is `aa3bf217fdf2ed98f29841db264805e8983d5aeaab0bdd27c60e43a3996599c1`. The two JSON reports and save are in `.asd/tmp/004-steam-runtime/probe-roe/`.
+
 ## Entry log
 
 | Entry | HEAD analysed | Scope |
