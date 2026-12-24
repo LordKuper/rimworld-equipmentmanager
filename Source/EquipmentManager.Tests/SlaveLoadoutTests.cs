@@ -198,31 +198,34 @@ public sealed class SlaveLoadoutTests : StateIsolationTestBase
     {
         var dialog = new ImportLoadoutsDialog();
         using var source = new StringReader("""
-            <Loadouts>
-                <li><Label>Existing</Label></li>
-                <li><Label>Slave</Label><PawnCategories>ColonySlaves</PawnCategories></li>
-                <li>
-                    <Label>Both categories</Label>
-                    <PawnCategories>Both</PawnCategories>
-                    <DropUnassignedWeapons>true</DropUnassignedWeapons>
-                </li>
-                <li>
-                    <Label>Disabled filter</Label>
-                    <FilterPawnTypes>False</FilterPawnTypes>
-                    <AllowedPawnTypes><li>Slave</li><li>Prisoner</li></AllowedPawnTypes>
-                </li>
-                <li>
-                    <Label>Empty filter</Label>
-                    <FilterPawnTypes>True</FilterPawnTypes>
-                    <AllowedPawnTypes />
-                </li>
-            </Loadouts>
+            <li>
+                <Loadouts>
+                    <li><Label>Existing</Label></li>
+                    <li><Label>Slave</Label><PawnCategories>ColonySlaves</PawnCategories></li>
+                    <li>
+                        <Label>Both categories</Label>
+                        <PawnCategories>Both</PawnCategories>
+                        <DropUnassignedWeapons>true</DropUnassignedWeapons>
+                    </li>
+                    <li>
+                        <Label>Disabled filter</Label>
+                        <FilterPawnTypes>False</FilterPawnTypes>
+                        <AllowedPawnTypes><li>Slave</li><li>Prisoner</li></AllowedPawnTypes>
+                    </li>
+                    <li>
+                        <Label>Empty filter</Label>
+                        <FilterPawnTypes>True</FilterPawnTypes>
+                        <AllowedPawnTypes />
+                    </li>
+                </Loadouts>
+            </li>
             """);
         using var reader = XmlReader.Create(source, new XmlReaderSettings { IgnoreWhitespace = true });
         var dialogType = typeof(ImportLoadoutsDialog);
 
-        dialogType.GetMethod("ReadLoadoutsData", BindingFlags.Instance | BindingFlags.NonPublic)!
-            .Invoke(dialog, ["fixture", reader]);
+        _ = reader.MoveToContent();
+        dialogType.GetMethod("ReadComponentData", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .Invoke(dialog, [reader]);
 
         var imported = (List<Loadout>)dialogType.GetField("_loadouts", BindingFlags.Instance | BindingFlags.NonPublic)!
             .GetValue(dialog)!;
@@ -247,7 +250,7 @@ public sealed class SlaveLoadoutTests : StateIsolationTestBase
         var dialogType = typeof(ImportLoadoutsDialog);
         const BindingFlags members = BindingFlags.Instance | BindingFlags.NonPublic;
         var savePath = Path.GetTempFileName();
-        var verified = false;
+        var importAssertionsPassed = false;
 
         try
         {
@@ -272,18 +275,18 @@ public sealed class SlaveLoadoutTests : StateIsolationTestBase
             dialogType.GetMethod("ReadSaveGameData", members)!.Invoke(dialog, [savePath]);
 
             var toolRules = (List<ToolRule>)dialogType.GetField("_toolRules", members)!.GetValue(dialog)!;
-            toolRules.Should().ContainSingle(rule => rule.Id == toolRuleId && rule.Label == toolRuleLabel);
+            toolRules.Should().ContainSingle(rule => rule.Id == toolRuleId && rule.Label == toolRuleLabel)
+                .Which.EquipMode.Should().Be(ItemRule.ToolEquipMode.OneForEveryWorkType);
             var loadouts = (List<Loadout>)dialogType.GetField("_loadouts", members)!.GetValue(dialog)!;
             loadouts.Should().ContainSingle(loadout => loadout.Label == loadoutLabel &&
                 loadout.ToolRuleId == toolRuleId);
-            verified = true;
+            importAssertionsPassed = true;
         }
         finally
         {
             try { File.Delete(savePath); }
-            catch (IOException) when (!verified)
+            catch (IOException) when (!importAssertionsPassed)
             {
-                // A failed import can leak its reader. Preserve the import failure for diagnosis.
                 TestContext.WriteLine($"The failed import left the fixture locked: {savePath}");
             }
         }
