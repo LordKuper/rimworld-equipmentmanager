@@ -68,3 +68,5 @@ Record decisions that outlive the sprint in an existing persistent home too: the
 - 2026-12-24 — Design review iter-01 CONCERNS. Addressed findings 1–8: RoE pre-implementation verification, empty-slot restore, player override lifetime, rule-score mapping, cleanup preference, native performance workload, evidence ownership, and HTML shell. Resubmit the revised drafts for independent review.
 
 - 2026-12-24 — Design review iter-02 CONCERNS. Findings 1–3 addressed: authorized removal with an empty target role, RoE evidence for indistinguishable item definitions with distinct identities, and retained return intent when inventory capacity temporarily blocks restoration.
+
+- 2026-12-24 — Design review iter-03 CONCERNS. Findings 1–3 addressed: explicit role-clear intent, differential RoE instance test, and pending return recovery across saves after the job ends.
