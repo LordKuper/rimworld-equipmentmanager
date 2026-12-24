@@ -17,7 +17,8 @@ public class EquipmentManagerMod : Mod
 
     private static readonly Lazy<EquipmentProviders> Providers = new(EquipmentProviders.Resolve);
 
-    internal static bool NativeWorkEnabled => Providers.Value is { Native: true, MayChangeSlot: true };
+    internal static bool NativeWorkEnabled =>
+        Providers.Value is { Native: true, MayChangeSlot: true, Gyt: null };
 
     internal static IEquipmentManagement? GetEquipmentManagement(EquipmentManagerGameComponent game)
     {

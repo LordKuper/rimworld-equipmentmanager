@@ -17,10 +17,11 @@ internal partial class EquipmentManagerGameComponent : GameComponent
     internal NativeEquipmentManagement? NativeGear { get; private set; }
 
     internal NativeEquipmentManagement EnableNativeGear(bool canChangeEquipmentSlot,
-        RulesOfEngagement? roe)
+        RulesOfEngagement? roe, GrabYourTool? gyt, SimpleSidearmsManagement? sidearms)
     {
         if (NativeGear != null) { return NativeGear; }
-        NativeGear = new NativeEquipmentManagement(this, canChangeEquipmentSlot, roe);
+        NativeGear = new NativeEquipmentManagement(this, canChangeEquipmentSlot, roe, gyt,
+            sidearms);
         if (_loadedWork != null && Scribe.mode == LoadSaveMode.Inactive)
         {
             NativeGear.ResumeWork(_loadedWork);

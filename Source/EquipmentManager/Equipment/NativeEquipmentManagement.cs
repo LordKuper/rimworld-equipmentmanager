@@ -11,12 +11,21 @@ namespace LordKuper.EquipmentManager.Equipment;
 internal sealed partial class NativeEquipmentManagement(
     EquipmentManagerGameComponent game,
     bool canChangeEquipmentSlot,
-    RulesOfEngagement? roe = null) : IEquipmentManagement
+    RulesOfEngagement? roe = null,
+    GrabYourTool? gyt = null,
+    SimpleSidearmsManagement? sidearms = null) : IEquipmentManagement
 {
     private readonly Dictionary<Pawn, PawnGear> _pawns = new();
 
     private readonly JobDef? _pickupJob =
         DefDatabase<JobDef>.GetNamedSilentFail("LordKuper_EMAcquireGear");
+    private bool _reportedSidearmsIdle;
+
+    private bool CanChangeManagedPrimary =>
+        canChangeEquipmentSlot && (gyt == null || roe?.AllowsGytHandoff != false);
+
+    private bool CanSupplyTool =>
+        sidearms?.GytHandoffAvailable != false && (gyt == null || roe?.AllowsGytHandoff != false);
 
     internal bool PickupAvailable => _pickupJob != null;
 
@@ -24,7 +33,8 @@ internal sealed partial class NativeEquipmentManagement(
     public bool CanCarry(Pawn pawn, Thing item)
     {
         return pawn.inventory.innerContainer.CanAcceptAnyOf(item, false) &&
-            !MassUtility.WillBeOverEncumberedAfterPickingUp(pawn, item, 1);
+            !MassUtility.WillBeOverEncumberedAfterPickingUp(pawn, item, 1) &&
+            sidearms?.CanCarry(pawn, item) != false;
     }
 
     /// <inheritdoc />
@@ -32,6 +42,8 @@ internal sealed partial class NativeEquipmentManagement(
     {
         return IsEquipment(item) && EquipmentUtility.CanEquip(item, pawn) &&
             roe?.AllowsGear(pawn, item, role) != false &&
+            (role != EquipmentRole.Tool || (CanSupplyTool &&
+                (gyt == null || roe?.AllowsWorkTool(pawn, (ThingWithComps)item) != false))) &&
             (!item.Spawned || CanAccessStock(pawn, item, 1, 1));
     }
 
@@ -70,7 +82,7 @@ internal sealed partial class NativeEquipmentManagement(
         var pawn = target.Pawn;
         var state = GetOrCreateState(pawn, target.Loadout);
         state.Targets[target.Item] = target;
-        if ((target.IsPrimary && (!canChangeEquipmentSlot || WorkOwnsSlot(pawn))) ||
+        if ((target.IsPrimary && (!CanChangeManagedPrimary || WorkOwnsSlot(pawn))) ||
             !CanAct(pawn) || !IsCurrentSelection(state)) { return []; }
         if (!IsEligible(target)) { return []; }
         if (NativeGearTransfer.GetHolder(pawn, target.Item) != null)
@@ -166,22 +178,31 @@ internal sealed partial class NativeEquipmentManagement(
         return pawn.Spawned && pawn.IsColonistPlayerControlled && !pawn.IsQuestLodger() &&
             pawn.health.capacities.CapableOf(PawnCapacityDefOf.Manipulation) &&
             PawnCache.CanUpdateEquipment(pawn) && !HasPlayerOrder(pawn) &&
-            roe?.BlocksGearChanges(pawn) != true;
+            roe?.BlocksGearChanges(pawn) != true && !BlocksGytGearChanges(pawn);
     }
 
     internal bool CanRunPickup(Pawn pawn, Job job)
     {
         return !pawn.Drafted && !HasPlayerOrder(pawn) && roe?.HasCombatDemand(pawn) != true &&
+            !BlocksGytGearChanges(pawn) &&
             TryGetRequest(pawn, job, out var state, out var request) &&
             RequestIsCurrent(state, request);
     }
 
+    private bool BlocksGytGearChanges(Pawn pawn)
+    {
+        return gyt != null && (IsCombatJob(pawn.CurJob?.def) ||
+            pawn.mindState?.enemyTarget != null);
+    }
+
     internal bool DeferRoePolicy(Pawn pawn)
     {
-        if (roe == null || !pawn.Spawned || IsCombat(pawn) || HasPlayerOrder(pawn))
+        if (roe == null || !pawn.Spawned || IsCombat(pawn)) { return false; }
+        if (gyt?.OwnsSlot(pawn) == true && roe.AllowsGytHandoff)
         {
-            return false;
+            return pawn.CurJob?.def != JobDefOf.Equip;
         }
+        if (HasPlayerOrder(pawn)) { return false; }
         if (_work.TryGetValue(pawn, out var work) && work.HasCustody && roe.AllowsWork(pawn))
         {
             return true;
@@ -190,6 +211,23 @@ internal sealed partial class NativeEquipmentManagement(
             !request.Ammo && request.Target.IsPrimary && RequestIsCurrent(state, request) &&
             HasLiveJob(pawn, request.Id) && IsCurrentSelection(state) && CanAct(pawn) &&
             IsEligible(request.Target));
+    }
+
+    internal bool DeferSidearmsIdle(Pawn pawn, Thing? item)
+    {
+        if (sidearms?.GytHandoffAvailable != true) { return false; }
+        var defer = gyt?.OwnsSlot(pawn) == true || (item is { Destroyed: false } &&
+            pawn.inventory?.innerContainer.Contains(item) == true &&
+            _pawns.TryGetValue(pawn, out var state) && pawn.Map == state.Map &&
+            IsCurrentSelection(state) && state.Targets.TryGetValue(item, out var target) &&
+            target.Role == EquipmentRole.Tool && RuleIsActive(target));
+        if (defer && !_reportedSidearmsIdle)
+        {
+            _reportedSidearmsIdle = true;
+            Logger.LogMessage(
+                "Simple Sidearms idle weapon switches yield to Grab Your Tool! work equipment.");
+        }
+        return defer;
     }
 
     internal void FinishPass(IReadOnlyDictionary<Pawn, PawnCache> roster)
@@ -266,7 +304,10 @@ internal sealed partial class NativeEquipmentManagement(
         {
             RangedWeaponRule ranged => ranged.IsAvailable(item, time),
             MeleeWeaponRule melee => melee.IsAvailable(item, time),
-            ToolRule tool => IsEligibleTool(target, tool, time),
+            ToolRule tool => CanSupplyTool && IsEligibleTool(target, tool, time) &&
+                (gyt == null || (item is ThingWithComps weapon &&
+                    roe?.AllowsWorkTool(pawn, weapon) != false)) &&
+                (!item.Spawned || sidearms?.CanCarry(pawn, item) != false),
             _ => false
         };
     }
@@ -319,8 +360,8 @@ internal sealed partial class NativeEquipmentManagement(
         return state.Targets.TryGetValue(request.Target.Item, out var current) &&
             current == request.Target &&
             (!current.IsPrimary || request.PrimaryRevision == state.PrimaryRevision) &&
-            (request.Ammo || !current.IsPrimary ||
-                (canChangeEquipmentSlot && !WorkOwnsSlot(state.Pawn)));
+            (current.Role != EquipmentRole.Tool || CanSupplyTool) && (request.Ammo ||
+                !current.IsPrimary || (CanChangeManagedPrimary && !WorkOwnsSlot(state.Pawn)));
     }
 
     private void RequestPickup(PawnGear state, Thing item, int quantity, EquipmentTarget target,

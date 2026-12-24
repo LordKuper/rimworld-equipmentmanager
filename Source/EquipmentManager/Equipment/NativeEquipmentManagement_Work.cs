@@ -18,7 +18,7 @@ internal sealed partial class NativeEquipmentManagement
     private readonly List<WorkState> _workChecks = [];
     private readonly HashSet<(JobDef Job, string Stage, string Reason)> _workMessages = [];
 
-    internal bool OwnsWorkSlot => canChangeEquipmentSlot;
+    internal bool OwnsWorkSlot => canChangeEquipmentSlot && gyt == null;
 
     internal void BeforeWorkSetup(JobDriver driver)
     {
@@ -273,12 +273,16 @@ internal sealed partial class NativeEquipmentManagement
 
     private bool IsCombat(Pawn pawn)
     {
-        var def = pawn.CurJob?.def;
-        return pawn.Drafted || roe?.HasCombatDemand(pawn) == true || (def != null &&
+        return pawn.Drafted || roe?.HasCombatDemand(pawn) == true || IsCombatJob(pawn.CurJob?.def);
+    }
+
+    internal static bool IsCombatJob(JobDef? def)
+    {
+        return def != null &&
             (def == JobDefOf.Hunt || def == JobDefOf.AttackStatic || def == JobDefOf.AttackMelee ||
                 def == JobDefOf.Wait_Combat || def == JobDefOf.UseVerbOnThing ||
                 def == JobDefOf.UseVerbOnThingStatic || def == JobDefOf.Flee ||
-                def == JobDefOf.FleeAndCower || def == JobDefOf.FleeAndCowerShort));
+                def == JobDefOf.FleeAndCower || def == JobDefOf.FleeAndCowerShort);
     }
 
     private static bool Live(JobDriver driver)
@@ -435,14 +439,15 @@ internal sealed partial class NativeEquipmentManagement
 
     private bool WorkOwnsSlot(Pawn pawn)
     {
-        return _work.TryGetValue(pawn, out var state) && (state.Tool != null || state.Moving ||
-            (pawn.CurJob is { } job && state.SuppressedJobs.Contains(job.loadID)));
+        return gyt?.OwnsSlot(pawn) == true || (_work.TryGetValue(pawn, out var state) &&
+            (state.Tool != null || state.Moving ||
+                (pawn.CurJob is { } job && state.SuppressedJobs.Contains(job.loadID))));
     }
 
     private bool WorkProtects(Pawn pawn, Thing item)
     {
-        return _work.TryGetValue(pawn, out var state) &&
-            (item == state.Tool || item == state.Previous);
+        return gyt?.Protects(pawn, item) == true || (_work.TryGetValue(pawn, out var state) &&
+            (item == state.Tool || item == state.Previous));
     }
 
     private void WorkSettingsChanged(Pawn pawn)

@@ -91,6 +91,11 @@ internal sealed partial class NativeEquipmentManagement
             }
         }
         state.Applied[actual] = applied;
+        if (sidearms != null && target.Role == EquipmentRole.Tool)
+        {
+            // A transfer can split a stack, so retain the claim for the tool that was carried.
+            state.Targets[actual] = applied.Target;
+        }
     }
 
     private static bool SameRole(EquipmentTarget left, EquipmentTarget right)

@@ -9,8 +9,30 @@ namespace LordKuper.EquipmentManager.Equipment;
 
 internal sealed partial class SimpleSidearmsManagement : IEquipmentManagement
 {
+    private GrabYourTool? _gyt;
+    private bool _gytIdleGuardBound;
+    private bool _gytPresent;
     private bool _missingSecondaryJobReported;
+    private bool _reportedGytConflict;
     private JobDef? _secondaryJob;
+    private Func<bool>? _toolSwitchEnabled;
+
+    internal bool GytHandoffAvailable
+    {
+        get
+        {
+            if (_gytIdleGuardBound && _toolSwitchEnabled?.Invoke() == false) { return true; }
+            // Turning it back off cannot remove actions already attached to existing toils.
+            _gytIdleGuardBound = false;
+            if (!_reportedGytConflict)
+            {
+                _reportedGytConflict = true;
+                Logger.LogWarning(
+                    "Simple Sidearms and Grab Your Tool! share work equipment. Disable Simple Sidearms Tool use autoswitch and restart with the verified versions to enable Equipment Manager tool supply, primary changes and gear removals.");
+            }
+            return false;
+        }
+    }
 
     /// <inheritdoc />
     public bool CanCarry(Pawn pawn, Thing item)
@@ -31,6 +53,7 @@ internal sealed partial class SimpleSidearmsManagement : IEquipmentManagement
     public void CleanUpUnassignedWeapons(Pawn pawn, IReadOnlyDictionary<Thing, string> assignments,
         Action<string> log)
     {
+        if (_gytPresent && (!GytHandoffAvailable || _gyt?.OwnsSlot(pawn) == true)) { return; }
         var unassigned = _getCarriedWeapons(pawn, true, true)
             .Where(item => !assignments.ContainsKey(item)).ToList();
         if (unassigned.Count > 0)
@@ -84,7 +107,11 @@ internal sealed partial class SimpleSidearmsManagement : IEquipmentManagement
         var pawn = target.Pawn;
         var item = target.Item;
         var role = target.Role;
-        var primary = role is EquipmentRole.PrimaryMelee or EquipmentRole.PrimaryRanged;
+        var primary = target.IsPrimary;
+        if (primary && _gytPresent && (!GytHandoffAvailable || _gyt?.OwnsSlot(pawn) == true))
+        {
+            return [];
+        }
         if (carried.Contains(item))
         {
             var memory = _getMemory(pawn, true);
@@ -130,8 +157,10 @@ internal sealed partial class SimpleSidearmsManagement : IEquipmentManagement
     private IReadOnlyList<Thing> DropInferiorSidearms(Pawn pawn, Thing replacement,
         IEnumerable<Thing> carried)
     {
-        var inferior = carried
-            .Where(item => item.def == replacement.def && item.Stuff == replacement.Stuff).ToList();
+        if (_gytPresent && !GytHandoffAvailable) { return []; }
+        var inferior = carried.Where(item =>
+            item.def == replacement.def && item.Stuff == replacement.Stuff &&
+            _gyt?.Protects(pawn, item) != true).ToList();
         if (inferior.Count == 0) { return inferior; }
         var current = GetCarriedEquipment(pawn);
         foreach (var item in inferior.Where(current.Contains))

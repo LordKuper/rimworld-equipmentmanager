@@ -13,8 +13,11 @@ internal sealed class EquipmentAssignment(
     EquipmentManagerGameComponent equipmentManager,
     IEnumerable<PawnCache> pawns,
     RimWorldTime time,
-    IEquipmentManagement management)
+    IEquipmentManagement management,
+    NativeEquipmentManagement? toolStock = null)
 {
+    private IEquipmentManagement ToolManagement => toolStock as IEquipmentManagement ?? management;
+
     private Thing? AssignPrimary(PawnCache pawn, HashSet<Thing> claims, EquipmentRole role,
         ItemRule rule, IEnumerable<Thing> stock, Func<Thing, bool> eligible,
         Func<Thing, float> score)
@@ -104,11 +107,11 @@ internal sealed class EquipmentAssignment(
         IReadOnlyCollection<WorkTypeDef> workTypes)
     {
         var bestOne = rule.EquipMode == ItemRule.ToolEquipMode.BestOne;
-        var preferred = bestOne ? management.GetRememberedPreference(pawn.Pawn) : null;
+        var preferred = bestOne ? ToolManagement.GetRememberedPreference(pawn.Pawn) : null;
         (var available, var carried) = GetToolCandidates(pawn, claims, rule, workTypes, false);
         if (bestOne)
         {
-            var best = Rank(available.Where(item => CanSelectSidearm(pawn, item, carried)),
+            var best = Rank(available.Where(item => CanSelectTool(pawn, item, carried)),
                     item => rule.GetThingScore(item, workTypes, time), preferred!, carried)
                 .FirstOrDefault();
             if (best != null && !HasAssignedDefinition(pawn, best))
@@ -118,7 +121,7 @@ internal sealed class EquipmentAssignment(
             return;
         }
         foreach (var item in available.Where(item =>
-                     !HasAssignedDefinition(pawn, item) && CanSelectSidearm(pawn, item, carried)))
+                     !HasAssignedDefinition(pawn, item) && CanSelectTool(pawn, item, carried)))
         {
             Claim(pawn, claims, item, EquipmentRole.Tool, rule, "tool", carried);
         }
@@ -127,12 +130,11 @@ internal sealed class EquipmentAssignment(
     private void AssignToolsForWorkTypes(PawnCache pawn, HashSet<Thing> claims, ToolRule rule,
         IReadOnlyCollection<WorkTypeDef> workTypes)
     {
-        var preferred = management.GetRememberedPreference(pawn.Pawn);
+        var preferred = ToolManagement.GetRememberedPreference(pawn.Pawn);
         (var available, var carried) = GetToolCandidates(pawn, claims, rule, workTypes, true);
         foreach (var workType in workTypes)
         {
-            var candidates = available.Where(item => CanSelectSidearm(pawn, item, carried))
-                .ToList();
+            var candidates = available.Where(item => CanSelectTool(pawn, item, carried)).ToList();
             var best = Rank(candidates, item => rule.GetThingScore(item, [workType], time),
                 preferred, carried).FirstOrDefault();
             if (best == null || HasAssignedDefinition(pawn, best)) { continue; }
@@ -146,13 +148,19 @@ internal sealed class EquipmentAssignment(
         return carried.Contains(item) || management.CanCarry(pawn.Pawn, item);
     }
 
+    private bool CanSelectTool(PawnCache pawn, Thing item, List<Thing> carried)
+    {
+        return carried.Contains(item) || ToolManagement.CanCarry(pawn.Pawn, item);
+    }
+
     private void Claim(PawnCache pawn, HashSet<Thing> claims, Thing item, EquipmentRole role,
         ItemRule rule, string label, IReadOnlyList<Thing> carried,
         bool queueOnlyForWeaponJob = false, WorkTypeDef? workType = null)
     {
         pawn.AssignedWeapons.Add(item, label);
         claims.Add(item);
-        claims.UnionWith(management.Reconcile(
+        var owner = role == EquipmentRole.Tool ? ToolManagement : management;
+        claims.UnionWith(owner.Reconcile(
             new EquipmentTarget(pawn.Pawn, item, role, pawn.AssignedLoadout!, rule, workType),
             carried, queueOnlyForWeaponJob));
     }
@@ -173,14 +181,17 @@ internal sealed class EquipmentAssignment(
     {
         var available = rule.GetCurrentlyAvailableItems(map, workTypes, time).ToList();
         available.RemoveAll(claims.Contains);
-        if (checkStockCarry) { available.RemoveAll(item => !management.CanCarry(pawn.Pawn, item)); }
-        var carried = management.GetCarriedEquipment(pawn.Pawn)
+        if (checkStockCarry)
+        {
+            available.RemoveAll(item => !ToolManagement.CanCarry(pawn.Pawn, item));
+        }
+        var carried = ToolManagement.GetCarriedEquipment(pawn.Pawn)
             .Where(item => rule.IsAvailable(item, workTypes, time)).ToList();
         available.AddRange(carried);
         var brawler = pawn.Pawn.story.traits.HasTrait(TraitDefOf.Brawler);
         available.RemoveAll(item =>
             (brawler && item.def.IsRangedWeapon) ||
-            !management.CanEquip(pawn.Pawn, item, EquipmentRole.Tool));
+            !ToolManagement.CanEquip(pawn.Pawn, item, EquipmentRole.Tool));
         return (available, carried);
     }
 

@@ -4,59 +4,72 @@ using Verse;
 namespace LordKuper.EquipmentManager.Equipment;
 
 internal sealed record EquipmentProviders(
-    IEquipmentManagement? Provider,
+    SimpleSidearmsManagement? Sidearms,
     bool Native,
     bool MayChangeSlot,
-    RulesOfEngagement? Roe = null)
+    RulesOfEngagement? Roe = null,
+    GrabYourTool? Gyt = null)
 {
     internal IEquipmentManagement? ForGame(EquipmentManagerGameComponent game)
     {
-        return Native ? game.EnableNativeGear(MayChangeSlot, Roe) : Provider;
+        if (!Native) { return Sidearms; }
+        var native = game.EnableNativeGear(MayChangeSlot, Roe, Gyt, Sidearms);
+        return Sidearms as IEquipmentManagement ?? native;
+    }
+
+    private static void ReportGytOwnership()
+    {
+        Logger.LogMessage(
+            "Grab Your Tool! controls work tool switches and restoration. Equipment Manager supplies assigned tools.");
     }
 
     internal static EquipmentProviders Resolve()
     {
         var mods = LoadedModManager.RunningModsListForReading;
-        var gyt = Enabled("Mlie.GrabYourTool");
-        var sidearms = Enabled("PeteTimesSix.SimpleSidearms");
-        if (mods.FirstOrDefault(mod => RulesOfEngagement.PackageId.Equals(mod.PackageId,
-                StringComparison.OrdinalIgnoreCase)) is { } roe)
+        var gytPackage = FindPackage(GrabYourTool.PackageId);
+        var sidearms = FindPackage(SimpleSidearmsManagement.PackageId);
+        if (FindPackage(RulesOfEngagement.PackageId) is { } roePackage)
         {
-            if (sidearms || gyt)
+            if (sidearms != null)
             {
                 Logger.LogWarning(
-                    "Rules of Engagement is enabled with another equipment switching provider. Equipment Manager changes are suspended pending a verified handoff.");
+                    "Rules of Engagement and Simple Sidearms share weapon management. Equipment Manager gear changes are suspended.");
                 return new EquipmentProviders(null, false, false);
             }
-            return RulesOfEngagement.Bind(roe) is { } integration
-                ? new EquipmentProviders(null, true, true, integration)
-                : new EquipmentProviders(null, false, false);
-        }
-        if (sidearms)
-        {
-            if (gyt)
+            if (RulesOfEngagement.Bind(roePackage) is not { } roe)
             {
-                Logger.LogWarning(
-                    "Simple Sidearms and Grab Your Tool are enabled. Equipment changes are suspended until their shared equipment slot can be coordinated.");
                 return new EquipmentProviders(null, false, false);
             }
-            return new EquipmentProviders(SimpleSidearmsManagement.Bind(), false, false);
+            if (gytPackage == null) { return new EquipmentProviders(null, true, true, roe); }
+            var gyt = GrabYourTool.Bind(gytPackage);
+            if (gyt != null && roe.AllowsGytHandoff) { ReportGytOwnership(); }
+            return new EquipmentProviders(null, true, gyt != null, roe, gyt);
         }
-        if (gyt)
+        if (gytPackage != null)
         {
-            Logger.LogWarning(
-                "Grab Your Tool is enabled. Equipment Manager can stock inventory. Automatic primary changes and gear removals are suspended.");
+            var gyt = GrabYourTool.Bind(gytPackage);
+            if (sidearms != null)
+            {
+                var management = SimpleSidearmsManagement.Bind(sidearms, true, gyt);
+                if (management?.GytHandoffAvailable == true) { ReportGytOwnership(); }
+                return new EquipmentProviders(management, management != null, false,
+                    Gyt: gyt);
+            }
+            if (gyt != null) { ReportGytOwnership(); }
+            return new EquipmentProviders(null, true, gyt != null, Gyt: gyt);
         }
-        else
+        if (sidearms != null)
         {
-            Logger.LogMessage(
-                "Equipment Manager supplies equipment management. RimWorld controls combat equipment usage.");
+            return new EquipmentProviders(SimpleSidearmsManagement.Bind(sidearms, false, null),
+                false, false);
         }
-        return new EquipmentProviders(null, true, !gyt);
+        Logger.LogMessage(
+            "Equipment Manager supplies equipment management. RimWorld controls combat equipment usage.");
+        return new EquipmentProviders(null, true, true);
 
-        bool Enabled(string packageId)
+        ModContentPack? FindPackage(string packageId)
         {
-            return mods.Any(mod =>
+            return mods.FirstOrDefault(mod =>
                 packageId.Equals(mod.PackageId, StringComparison.OrdinalIgnoreCase));
         }
     }

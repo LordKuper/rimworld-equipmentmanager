@@ -1,20 +1,27 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq.Expressions;
 using System.Reflection;
+using HarmonyLib;
+using JetBrains.Annotations;
 using Verse;
+using Verse.AI;
 
 namespace LordKuper.EquipmentManager.Equipment;
 
 internal sealed partial class SimpleSidearmsManagement
 {
+    internal const string PackageId = "PeteTimesSix.SimpleSidearms";
     private const string ProviderNamespace = "PeteTimesSix.SimpleSidearms.";
     private const string ProviderTypes = "SimpleSidearms.rimworld.";
     private const string ProviderUtilities = ProviderNamespace + "Utilities.";
     private const BindingFlags PublicInstance = BindingFlags.Public | BindingFlags.Instance;
     private const BindingFlags PublicStatic = BindingFlags.Public | BindingFlags.Static;
+    private static readonly Guid VerifiedModule = new("a9a9f80c-cdb1-4d7d-9d2a-8e7e3a8da3ae");
+    [ThreadStatic] private static Pawn? _idlePawn;
 
     private readonly Action<object, Thing> _addPrimary;
     private readonly Action<object, Thing> _addSidearm;
@@ -88,12 +95,17 @@ internal sealed partial class SimpleSidearmsManagement
             .Compile();
     }
 
-    internal static SimpleSidearmsManagement? Bind()
+    [UsedImplicitly]
+    private static bool BeforeIdleEquip(Pawn __0, ThingWithComps? __1)
     {
-        const string packageId = "PeteTimesSix.SimpleSidearms";
-        var package = LoadedModManager.RunningModsListForReading.FirstOrDefault(mod =>
-            packageId.Equals(mod.PackageId, StringComparison.OrdinalIgnoreCase));
-        if (package == null) { return null; }
+        return _idlePawn != __0 || Scribe.mode != LoadSaveMode.Inactive || Current.Game
+            ?.GetComponent<EquipmentManagerGameComponent>()?.NativeGear
+            ?.DeferSidearmsIdle(__0, __1) != true;
+    }
+
+    internal static SimpleSidearmsManagement? Bind(ModContentPack package, bool gytPresent,
+        GrabYourTool? gyt)
+    {
         var assembly =
             package.assemblies.loadedAssemblies.FirstOrDefault(loaded =>
                 loaded.GetName().Name == "SimpleSidearms");
@@ -103,10 +115,21 @@ internal sealed partial class SimpleSidearmsManagement
                 "Simple Sidearms is enabled but its assembly is unavailable. Equipment management is suspended.");
             return null;
         }
-        ReportUsage(assembly);
         try
         {
-            var management = new SimpleSidearmsManagement(assembly);
+            var readToolSwitch = BindUsage(assembly);
+            var management = new SimpleSidearmsManagement(assembly)
+            {
+                _gytPresent = gytPresent,
+                _gyt = gyt,
+                _toolSwitchEnabled = readToolSwitch
+            };
+            if (gytPresent)
+            {
+                management._gytIdleGuardBound = gyt != null && readToolSwitch != null &&
+                    !readToolSwitch() && TryBindGytIdleGuard(assembly);
+                _ = management.GytHandoffAvailable;
+            }
             Logger.LogMessage("Simple Sidearms supplies equipment management.");
             return management;
         }
@@ -129,13 +152,7 @@ internal sealed partial class SimpleSidearmsManagement
                 Expression.Convert(argument, argumentType)), component, argument).Compile();
     }
 
-    private static bool IsBindingFailure(Exception exception)
-    {
-        return exception is TypeLoadException or MissingMemberException or ArgumentException
-            or FileNotFoundException or FileLoadException or TargetInvocationException;
-    }
-
-    private static void ReportUsage(Assembly assembly)
+    private static Func<bool>? BindUsage(Assembly assembly)
     {
         try
         {
@@ -144,19 +161,52 @@ internal sealed partial class SimpleSidearmsManagement
             var settings =
                 RequireMethod(mod, "get_Settings", PublicStatic, settingsType).Invoke(null, null) ??
                 throw new InvalidOperationException("Simple Sidearms settings are unavailable.");
-            var toolSwitch =
-                (bool)RequireField(settingsType, "ToolAutoSwitch", PublicInstance, typeof(bool))
-                    .GetValue(settings)!;
+            var flag = RequireField(settingsType, "ToolAutoSwitch", PublicInstance, typeof(bool));
+
             Logger.LogMessage(
-                $"Simple Sidearms controls its own combat switches and restoration. Tool use autoswitch is {(toolSwitch ? "enabled" : "disabled")}.");
+                $"Simple Sidearms controls its own combat switches and restoration. Tool use autoswitch is {(ToolSwitch() ? "enabled" : "disabled")}.");
+            return ToolSwitch;
+
+            bool ToolSwitch()
+            {
+                return (bool)flag.GetValue(settings)!;
+            }
         }
-        catch (Exception exception) when
-            (IsBindingFailure(exception) || exception is InvalidOperationException)
+        catch (Exception exception) when (IsBindingFailure(exception) ||
+                                          exception is InvalidOperationException)
         {
             Logger.LogWarning(
                 "Simple Sidearms usage settings could not be read. Its switching hooks remain in control.",
                 exception);
+            return null;
         }
+    }
+
+    [UsedImplicitly]
+    [SuppressMessage("ReSharper", "InconsistentNaming",
+        Justification = "Harmony shares the switch scope with the finalizer through its reserved name.")]
+    private static void EnterIdleSwitch(Pawn __0, bool __1, out Pawn? __state)
+    {
+        __state = _idlePawn;
+        _idlePawn = !__1 && !__0.Drafted &&
+            !NativeEquipmentManagement.IsCombatJob(__0.CurJob?.def) &&
+            __0.mindState?.enemyTarget == null && __0.CurJob?.playerForced != true
+                ? __0
+                : null;
+    }
+
+    private static bool IsBindingFailure(Exception exception)
+    {
+        return exception is TypeLoadException or MissingMemberException or ArgumentException
+            or FileNotFoundException or FileLoadException or TargetInvocationException;
+    }
+
+    [UsedImplicitly]
+    [SuppressMessage("ReSharper", "InconsistentNaming",
+        Justification = "Harmony retrieves the switch scope from the prefix through its reserved name.")]
+    private static void LeaveIdleSwitch(Pawn? __state)
+    {
+        _idlePawn = __state;
     }
 
     private static FieldInfo RequireField(Type type, string name, BindingFlags flags,
@@ -180,6 +230,47 @@ internal sealed partial class SimpleSidearmsManagement
     private static Type RequireType(Assembly assembly, string name)
     {
         return assembly.GetType(name, true)!;
+    }
+
+    private static bool TryBindGytIdleGuard(Assembly assembly)
+    {
+        if (assembly.ManifestModule.ModuleVersionId != VerifiedModule) { return false; }
+        try
+        {
+            var idle = RequireMethod(
+                RequireType(assembly, ProviderTypes + "JobGiver_QuicklySwitchWeapons"),
+                "TryGiveJobStatic", PublicStatic, typeof(Job), typeof(Pawn), typeof(bool));
+            var equip = RequireMethod(RequireType(assembly, ProviderUtilities + "WeaponAssingment"),
+                "equipSpecificWeapon", PublicStatic, typeof(bool), typeof(Pawn),
+                typeof(ThingWithComps), typeof(bool), typeof(bool));
+            var harmony = new Harmony(EquipmentManagerMod.ModId);
+            try
+            {
+                harmony.Patch(idle, Patch(nameof(EnterIdleSwitch)),
+                    finalizer: Patch(nameof(LeaveIdleSwitch)));
+                harmony.Patch(equip, Patch(nameof(BeforeIdleEquip)));
+            }
+            catch
+            {
+                harmony.Unpatch(idle, HarmonyPatchType.All, EquipmentManagerMod.ModId);
+                harmony.Unpatch(equip, HarmonyPatchType.All, EquipmentManagerMod.ModId);
+                throw;
+            }
+            return true;
+        }
+        catch (Exception exception) when (IsBindingFailure(exception) ||
+                                          exception is InvalidOperationException
+                                              or HarmonyException)
+        {
+            Logger.LogWarning("Simple Sidearms idle weapon switching could not be coordinated.",
+                exception);
+            return false;
+        }
+
+        static HarmonyMethod Patch(string name)
+        {
+            return new HarmonyMethod(typeof(SimpleSidearmsManagement), name);
+        }
     }
 
     private delegate bool CanPickup(ThingWithComps item, Pawn pawn, out string reason);

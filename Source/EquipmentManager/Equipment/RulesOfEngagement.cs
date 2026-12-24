@@ -115,6 +115,17 @@ internal sealed class RulesOfEngagement
         }
     }
 
+    internal bool AllowsGytHandoff
+    {
+        get
+        {
+            if (!ToolSwitching) { return true; }
+            ReportOwner(
+                "Rules of Engagement and Grab Your Tool! share work equipment. Disable Rules of Engagement Tool switching to enable Equipment Manager tool supply and primary changes.");
+            return false;
+        }
+    }
+
     private bool RoEStocksPolicyGear => (bool)_sidearmSystem.GetValue(null)! && !_stoodDownForCe();
 
     private bool ToolSwitching => (bool)_toolSwitching.GetValue(null)!;
