@@ -2,6 +2,7 @@
 using System.Reflection;
 using HarmonyLib;
 using JetBrains.Annotations;
+using LordKuper.EquipmentManager.Equipment;
 using Verse;
 
 namespace LordKuper.EquipmentManager;
@@ -13,6 +14,10 @@ namespace LordKuper.EquipmentManager;
 public class EquipmentManagerMod : Mod
 {
     internal const string ModId = "LordKuper.EquipmentManager";
+
+    private static readonly Lazy<IEquipmentManagement?> Management = new(SimpleSidearmsManagement.Bind);
+
+    internal static IEquipmentManagement? EquipmentManagement => Management.Value;
 
     /// <summary>Initializes the mod: patches with Harmony and detects compatible mods.</summary>
     /// <param name="content">The mod content pack provided by RimWorld.</param>

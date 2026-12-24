@@ -62,10 +62,6 @@
       <HintPath>$(LordKuperCommonAssembliesDir)\LordKuper.Common.dll</HintPath>
       <Private>False</Private>
     </Reference>
-    <Reference Include="SimpleSidearms">
-      <HintPath>$(SimpleSidearmsDir)\SimpleSidearms.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
   </ItemGroup>
 
 </Project>
