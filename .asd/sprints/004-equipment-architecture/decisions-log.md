@@ -39,3 +39,5 @@ Record decisions that outlive the sprint in an existing persistent home too: the
 <!-- entries appended below this line -->
 
 - 2026-12-24 — The user configured the installed Steam game and directed the sprint to use its current configuration and replace the local Equipment Manager package in the Steam game folder for runtime tests and the final candidate. Backed up the existing package and used a copy of the active game configuration and caches for test saves. The locally loaded release DLL matches the tracked baseline. The current Steam profile reached a playable colony; numeric performance baselines and approval remain pending.
+
+- 2026-12-24 — Both 40-colonist baseline workloads completed three 45,000-tick measurements on the Steam installation. Recorded the measured ranges and proposed numerical budgets in test-plan.md. The approved plan requires accepting these budgets before behavior work. Archived the opt-in diagnostic package outside the live Mods directory and verified the locally installed Equipment Manager DLL remains the baseline artifact.

@@ -91,3 +91,4 @@
 {"op":"close","id":"RimWorld post-Steam baseline","kind":"suite","parent":"impl#1","start":"2026-12-24T10:26:14.917Z","end":"2026-12-24T10:26:52.655Z","outcome":"done","attrs":{"scope":"named"}}
 {"op":"close","id":"impl#1","kind":"phase","parent":null,"start":"2026-12-24T10:22:44.562Z","end":"2026-12-24T10:26:52.718Z","outcome":"interrupted","attrs":{}}
 {"op":"open","id":"impl#2","kind":"phase","parent":null,"start":"2026-12-24T13:48:41.251Z","attrs":{}}
+{"op":"open","id":"wait performance budgets","kind":"user-wait","parent":"impl#2","start":"2026-12-24T14:06:44.268Z","attrs":{"gate":"CL-1 performance budgets"}}

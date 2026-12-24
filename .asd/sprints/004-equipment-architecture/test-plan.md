@@ -47,8 +47,38 @@ responsibility:
 - After user authorization, Steam validated RimWorld build `27448281` and reported `No Error` at 13:25:53 local time. The hashes of `Assets.zip`, `RimWorld.exe`, `RimWorld.dll`, `Assembly-CSharp.dll` and `Version.txt` matched the pre-verification copy. The fresh original SS profile `em-ss-post-steam` again reported missing base textures, including `UI/Icons/Language`, and remained on Initializing. Steam resumed the previously active Workshop queue after base-game verification.
 - After the user's Steam configuration update, launched the installed 1.7.5041 rev1065 game through Steam with the current active mod list, settings and caches copied to `.asd/tmp/004-steam-runtime/profile`. Original SS, VEF, Common and Equipment Manager 1.7.1.1 were active. The game created a home map, accepted menu input, and saved the three-pawn colony to `Saves/New Arrivals1.rws` in the test profile at game tick 576. The run logged one random-weight error during map generation and reached the playable map. This establishes smoke startup and save evidence, with original SS behavior and large-colony measurements still pending.
 - Backed up the installed local mod to `.asd/tmp/004-steam-runtime/installed-mod-before-sprint` before deployment. The local baseline 1.7 DLL had the exact release hash above. After closing the game, synchronized the tracked 1.7 package and About metadata to the local game mod folder and verified five files by hash. The baseline metadata needed replacement. Use this same local folder for candidate deployments and verify the installed DLL hash before each run.
+- Restarted Steam with the installed package and loaded the copied smoke save. The map rendered and the Assign tab showed the existing automatic loadouts. The smoke save SHA-256 is `2a11511d481d244541614fe5b3fce1bbaf2c0a3b02c9a88605ed98a0eba7f611`. The installed 1.3–1.6 and Common files matched the pre-deployment backup by path and hash.
+- Re-ran the existing Release tests against the configured Steam host, excluding the separately verified fail-first assembly-reference test. The result was 39 passed and six existing game-context skips, with scratch build output.
 - A compatible official Combat Extended binary for the pinned game still needs qualification. Upstream's latest published release was [v1.6.7.4.0](https://github.com/CombatExtended-Continued/CombatExtended/releases/tag/v1.6.7.4.0); the [1.7-Test PR build](https://github.com/CombatExtended-Continued/CombatExtended/actions/runs/40212565060) at `bcdd75dc9` failed and the earlier [Build Branch run](https://github.com/CombatExtended-Continued/CombatExtended/actions/runs/40142605897) at `677125d2` exposed no downloadable artifact. Do not count this as an incompatibility test.
-- CL-1 remains open: qualify the dependency profiles, collect repeat measurements from the two large-colony workloads, and agree numerical thresholds before changing behavior. After that, verify original SS parity and gate the RoE/GYT tasks on the respective handoff probes.
+- CL-1 remains open for numerical threshold approval and qualification of the affected dependency profiles. After that, verify original SS parity and gate the RoE/GYT tasks on the respective handoff probes.
+
+#### Large-colony baseline measurements
+
+- Both workloads use the installed Steam host (RimWorld `1.7.5041 rev1065`, host assembly SHA-256 `031463bb992f011de23fa06302181735c4b80b3546c683d33ada090d3bae28ab`) and reset from a saved 40-colonist fixture before each repetition. The local opt-in diagnostic assembly has SHA-256 `b35a197578173b49e9631ee7fda90206ed755547fdb522677153817efcae781b`. It records game and EM time using `Stopwatch`. Run at Ultrafast for 5,000 warm-up ticks followed by 45,000 measured ticks. The test profiles use a 14-day autosave interval to keep autosaves out of the measured window.
+- Original SS parity uses the user's current Steam list and copied settings, plus the opt-in diagnostic. The [SS reference](../../../docs/architecture/tech-reference/simple-sidearms-1.6.md) hash matched the active Workshop assembly. The save at `.asd/tmp/004-steam-runtime/bench-ss/Saves/Equipment Benchmark Fixture.rws` has SHA-256 `1afdb3d0635c65685dd0c8f39a3916c0285f72e5bf49bae1e920f0aa37d89f85`. It has eight tool types, 46 plant-cutting designations and 60 mining designations. Each repetition took samples from tick 5,577 to 50,576 and recorded three EM assignment passes.
+
+| Original SS run | TPS | Game p99 ms/tick | EM mean ms/tick | Slowest assignment pass ms | Secondary equip jobs | Primary additions |
+|---|---:|---:|---:|---:|---:|---:|
+| 1 | 890.33 | 1.7236 | 0.01276 | 291.35 | 27 | 19 |
+| 2 | 887.79 | 1.7501 | 0.01286 | 292.75 | 27 | 22 |
+| 3 | 883.41 | 1.7622 | 0.01374 | 347.94 | 26 | 19 |
+
+- The native-work comparator uses Core and the installed DLC, Harmony, LordKuper.Common, and the same opt-in diagnostic, with the original EM and SS disabled. Its independent 40-colonist save has two test tools with verified mining and plant-work offsets, plus 60 plant-cutting and 18 mining designations. The save at `.asd/tmp/004-steam-runtime/bench-native-reference/Saves/Equipment Benchmark Fixture.rws` has SHA-256 `f6b179d46a94183f620f4fa74bd83f12075e3107124f7dc7dea76941f41a51c7`. All runs measured ticks 5,001–50,000. The candidate must replay this same save under the same settings, enabling EM native work and observing actual switches and restores during the measured interval. Extend candidate-only diagnostic coverage to aggregate timing of native job and toil callbacks plus EM's map work, avoiding nested double-counting. Keep the whole-game tick instrumentation identical.
+
+| Native reference run | TPS | Game mean ms/tick | Game p99 ms/tick |
+|---|---:|---:|---:|
+| 1 | 898.08 | 0.37492 | 1.3910 |
+| 2 | 898.13 | 0.36766 | 1.3934 |
+| 3 | 896.76 | 0.36692 | 1.3714 |
+
+The proposed acceptance budgets await user approval.
+
+| Workload | Minimum TPS | Maximum game p99 ms/tick | Maximum EM mean ms/tick | Maximum single EM assignment pass |
+|---|---:|---:|---:|---:|
+| Original SS parity | 840 | 2.00 | 0.016 | 400 ms |
+| Native standalone work | 850 | 1.60 | 0.040 (map and native work hooks) | — |
+
+Apply each limit to each of three matched repetitions. The TPS budgets allow roughly 5% below the lowest observed reference throughput. The p99 budgets allow about 0.24 ms for SS and 0.21 ms for native work above their worst reference p99. For SS the EM mean and single-pass budgets allow roughly 15–16% above the observed highs. Native work has no existing EM timing on this topology, so its independent EM mean budget is approximately 11% of observed whole-game mean tick time. Report equipment jobs and primary transitions and require actual tool switches and restores for the native candidate. Raw reports are in the `EquipmentBenchmark/` directories of the two test profiles.
 
 ## Entry log
 
