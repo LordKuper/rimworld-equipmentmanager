@@ -1,7 +1,7 @@
 {
   "sprint_id": "004-equipment-architecture",
   "branch": "sprint/004-equipment-architecture",
-  "phase": "audit",
+  "phase": "design",
   "workflow": "standard",
   "workflow_revision": 2,
   "plan_accepted_commit": null,
@@ -49,6 +49,14 @@
       "reason": "explicit scope approval and retro dispositions",
       "evidence": "sprint.md; retro-backlog.md; reliability-checklist.md; each AC: 0 review iterations (lower bound), 0 fix rounds",
       "artifact_revision": "working tree"
+    },
+    {
+      "gate": "audit",
+      "decision": "advance to design",
+      "decision_actor": "orchestrator",
+      "reason": "adaptive: accepted scope, current source and dependency evidence, baseline tests passed, open runtime checks documented",
+      "evidence": "audit.md; 39 passed and 6 existing skips; accepted scope 4f9cf6c",
+      "artifact_revision": "working tree"
     }
   ],
   "task_routing": {},
@@ -72,7 +80,7 @@
     }
   },
   "created_at": "2026-12-24T08:01:50Z",
-  "updated_at": "2026-12-24T08:23:56Z",
+  "updated_at": "2026-12-24T08:28:10Z",
   "review_fixes_pending": null,
   "test_defects_pending": null,
   "pr": null,

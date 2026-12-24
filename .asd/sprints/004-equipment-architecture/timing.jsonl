@@ -10,3 +10,9 @@
 {"op":"open","id":"wait scope acceptance","kind":"user-wait","parent":"scope#1","start":"2026-12-24T08:16:58.028Z","attrs":{"gate":"scope acceptance"}}
 {"op":"close","id":"wait scope acceptance","kind":"user-wait","parent":"scope#1","start":"2026-12-24T08:16:58.028Z","end":"2026-12-24T08:23:56.471Z","outcome":"done","attrs":{"gate":"scope acceptance"}}
 {"op":"close","id":"scope#1","kind":"phase","parent":null,"start":"2026-12-24T08:01:06.175Z","end":"2026-12-24T08:23:56.471Z","outcome":"done","attrs":{}}
+{"op":"open","id":"audit#1","kind":"phase","parent":null,"start":"2026-12-24T08:24:02.101Z","attrs":{}}
+{"op":"open","id":"asd-scout audit#1","kind":"dispatch","parent":"audit#1","start":"2026-12-24T08:24:19.122Z","attrs":{"agent":"asd-scout","tier":"standard","model":"luna","context_bytes":5863}}
+{"op":"open","id":"asd-scout audit#2","kind":"dispatch","parent":"audit#1","start":"2026-12-24T08:24:29.261Z","attrs":{"agent":"asd-scout","tier":"standard","model":"luna","context_bytes":5863}}
+{"op":"close","id":"asd-scout audit#1","kind":"dispatch","parent":"audit#1","start":"2026-12-24T08:24:19.122Z","end":"2026-12-24T08:26:08.278Z","outcome":"done","attrs":{"agent":"asd-scout","tier":"standard","model":"luna","context_bytes":5863}}
+{"op":"close","id":"asd-scout audit#2","kind":"dispatch","parent":"audit#1","start":"2026-12-24T08:24:29.261Z","end":"2026-12-24T08:26:08.278Z","outcome":"done","attrs":{"agent":"asd-scout","tier":"standard","model":"luna","context_bytes":5863}}
+{"op":"close","id":"audit#1","kind":"phase","parent":null,"start":"2026-12-24T08:24:02.101Z","end":"2026-12-24T08:28:10.876Z","outcome":"done","attrs":{}}
