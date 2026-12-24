@@ -17,6 +17,7 @@ responsibility:
 | F-4 | impl-test | A timed-out Steam scenario left RimWorld running and prevented the rest of the matrix from starting. | — |
 | F-5 | impl-test | Whole-game throughput depended on foreground coverage during the Steam benchmark. | CL-1 |
 | F-6 | test-design | A named reconfirmation fell outside the recorded interval of its owning phase. | — |
+| F-7 | impl-test | Archived helpers or stale probe targets prevented two packaged fixture launches. | F-4 |
 
 ## F-1 — Missing legacy snapshot digest
 
