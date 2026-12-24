@@ -57,3 +57,7 @@ Record decisions that outlive the sprint in an existing persistent home too: the
 - 2026-12-24 — The user authorized continuing through the remaining implementation plan.
 
 - 2026-12-24 — route Task 3: standard, dispatch HEAD e87590269b3a3e7cd0577eda8aaf6d809dab1d2d; risk change: work stat read timing and persisted custody of equipped items
+
+- 2026-12-24 — Task 3 production source committed at `5557d06`. Build, formatting and inspections passed. The isolated final-binary game and performance checks continue against the installed Task 3 DLL independently of the next source task. Its performance subtask remains open. Initial RoE fixtures qualified exact targets, independent policy deferral, off-hand custody and draft handback, and observed CE stand-down in both settings.
+
+- 2026-12-24 — route Task 4: standard, dispatch HEAD 5557d0687f39b92d160e0bd9b89e0bd10d97d466; risk change: external weapon custody and CE ownership during handoff

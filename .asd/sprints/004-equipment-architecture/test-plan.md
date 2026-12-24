@@ -134,6 +134,10 @@ Both CE configurations also ran a work-slot handoff probe, with RoE Tool switchi
 
 A RoE-only replay of that handoff also equipped a distinct `Gun_Autopistol41629` in the off-hand slot. The guarded policy application and gear-job callbacks preserved the exact off-hand item and active tool. Draft then allowed policy to return the original weapon to the main hand and put the tool back into inventory. See `.asd/tmp/004-steam-runtime/task4-roe-standalone/roe-handoff.json`.
 
+#### Grab Your Tool! pre-implementation handoff probes
+
+The GYT-only control equipped the exact mining tool before the game read, reported the prior rifle in GYT memory, and later restored the original weapon and returned the tool. A GYT + original SS control used SS Tool use autoswitch `False`. GYT equipped the tool at tick 67 and restored the exact rifle at tick 168. SS's weapon preference path equipped the same tool again at tick 171, after GYT had cleared its memory. No Equipment Manager slot write ran. This establishes that disabling SS's work option leaves a competing idle writer. Reports are `.asd/tmp/004-steam-runtime/task5-gyt-probe/normal-6b9e4a906572.json` and `.asd/tmp/004-steam-runtime/task5-ss-gyt-probe/normal-653e46dfc34b.json`. A scoped idle guard must be proven before delivering that overlap.
+
 ## Entry log
 
 | Entry | HEAD analysed | Scope |
