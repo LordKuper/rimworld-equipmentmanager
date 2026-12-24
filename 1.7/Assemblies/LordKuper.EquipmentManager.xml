@@ -37,6 +37,9 @@
             <summary>Initializes the mod: patches with Harmony and detects compatible mods.</summary>
             <param name="content">The mod content pack provided by RimWorld.</param>
         </member>
+        <member name="P:LordKuper.EquipmentManager.Equipment.IEquipmentManagement.CanShareStockStacks">
+            <summary>Whether this provider can allocate one unit of a stock stack at a time.</summary>
+        </member>
         <member name="M:LordKuper.EquipmentManager.Equipment.IEquipmentManagement.CanCarry(Verse.Pawn,Verse.Thing)">
             <summary>Checks the active provider's inventory restrictions for the exact item.</summary>
         </member>
@@ -64,6 +67,9 @@
         <member name="M:LordKuper.EquipmentManager.Equipment.IEquipmentManagement.SetPrimaryMode(Verse.Pawn,LordKuper.EquipmentManager.Loadout.PrimaryWeaponType)">
             <summary>Applies the selected primary role independently of whether that role has an available item.</summary>
         </member>
+        <member name="P:LordKuper.EquipmentManager.Equipment.NativeEquipmentManagement.CanShareStockStacks">
+            <inheritdoc />
+        </member>
         <member name="M:LordKuper.EquipmentManager.Equipment.NativeEquipmentManagement.CanCarry(Verse.Pawn,Verse.Thing)">
             <inheritdoc />
         </member>
@@ -88,8 +94,17 @@
         <member name="M:LordKuper.EquipmentManager.Equipment.NativeEquipmentManagement.SetPrimaryMode(Verse.Pawn,LordKuper.EquipmentManager.Loadout.PrimaryWeaponType)">
             <inheritdoc />
         </member>
+        <member name="M:LordKuper.EquipmentManager.Equipment.NativeEquipmentManagement.MaxPickupPawns(Verse.Thing,System.Boolean)">
+            <summary>Keeps RimWorld's claimant limit stable as reservations take units from the stack.</summary>
+        </member>
         <member name="M:LordKuper.EquipmentManager.Equipment.NativeEquipmentManagement.CleanUpUnassignedWeapons(Verse.Pawn,System.Collections.Generic.IReadOnlyDictionary{Verse.Thing,System.String},System.Action{System.String})">
             <inheritdoc />
+        </member>
+        <member name="M:LordKuper.EquipmentManager.Equipment.NativeEquipmentManagement.RememberApplied(LordKuper.EquipmentManager.Equipment.NativeEquipmentManagement.PawnGear,LordKuper.EquipmentManager.Equipment.EquipmentTarget,Verse.Thing)">
+            <summary>Records the carried copy so the work claim survives splitting a stock stack.</summary>
+        </member>
+        <member name="M:LordKuper.EquipmentManager.Equipment.NativeEquipmentManagement.TryMoveWorkPrimary(Verse.Pawn,Verse.ThingWithComps,Verse.ThingWithComps,System.Func{System.Boolean})">
+            <summary>Keeps permanent custody observations in sync around a temporary slot change.</summary>
         </member>
         <member name="M:LordKuper.EquipmentManager.Equipment.SimpleSidearmsManagement.CanCarry(Verse.Pawn,Verse.Thing)">
             <inheritdoc />
