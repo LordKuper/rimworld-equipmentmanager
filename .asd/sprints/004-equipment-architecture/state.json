@@ -130,6 +130,13 @@
       "reason": "risk:external weapon custody and CE ownership during handoff",
       "raise_effort": false,
       "resolved_model": "sol"
+    },
+    "Task 5": {
+      "execution": "agent",
+      "tier": "standard",
+      "reason": "risk:provider restore and shared-slot ownership under draft and combat",
+      "raise_effort": false,
+      "resolved_model": "sol"
     }
   },
   "skipped_phases": [],

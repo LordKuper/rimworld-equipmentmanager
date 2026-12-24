@@ -65,3 +65,7 @@ Record decisions that outlive the sprint in an existing persistent home too: the
 - 2026-12-24 — Exact Task 3 DLL `d25bc450` passed all three standalone performance repetitions with physical plant tool switches and restores. Seven standalone work and custody scenarios passed on the same DLL in Steam. The focused result closes Task 3. Other work effect groups remain in the release verification matrix.
 
 - 2026-12-24 — Task 4 source committed at `42ec140`. Early production Steam runs verified the exact RoE stock jobs, preservation of policy and off-hand, and work and draft handoff. The final candidate `5d4f46b2` passed build, formatting and inspections. Final RoE/CE runtime checks remain open.
+
+- 2026-12-24 — Task 5 provider qualification isolated the SS idle writer, demonstrated an exact-item veto scoped outside combat, and verified GYT's own restore on normal work, draft and a manual equip. The GYT + RoE fixture preserved both the main work tool and off-hand while deferring independent policy callbacks, then returned the previous weapon on normal work end and on draft. Proceed with provider binding while Task 4 tests continue against its isolated installed DLL.
+
+- 2026-12-24 — route Task 5: standard, dispatch HEAD cf45fc5739fbd209278c02917d8e8a1ec8ac4a30; risk change: provider restore and shared-slot ownership under draft and combat
