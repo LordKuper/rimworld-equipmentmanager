@@ -250,3 +250,8 @@
 {"op":"close","id":"impl-test#5","kind":"phase","parent":null,"start":"2026-12-24T18:58:22.113Z","end":"2026-12-24T19:42:11.791Z","outcome":"continued","attrs":{"entry":"5"}}
 {"op":"open","id":"impl#7","kind":"phase","parent":null,"start":"2026-12-24T19:42:11.840Z","attrs":{"mode":"test-fix"}}
 {"op":"open","id":"asd-dev D-3 SS eligibility#1","kind":"dispatch","parent":"impl#7","start":"2026-12-24T19:42:11.950Z","attrs":{"agent":"asd-dev","tier":"standard","model":"sol","context_bytes":49809}}
+{"op":"close","id":"asd-dev D-3 SS eligibility#1","kind":"dispatch","parent":"impl#7","start":"2026-12-24T19:42:11.950Z","end":"2026-12-24T19:47:30.412Z","outcome":"done","attrs":{"agent":"asd-dev","tier":"standard","model":"sol","context_bytes":49809}}
+{"op":"close","id":"impl#7","kind":"phase","parent":null,"start":"2026-12-24T19:42:11.840Z","end":"2026-12-24T19:47:30.451Z","outcome":"done","attrs":{"mode":"test-fix"}}
+{"op":"open","id":"impl-test#6","kind":"phase","parent":null,"start":"2026-12-24T19:47:30.503Z","attrs":{"entry":"6"}}
+{"op":"open","id":"Packaged 1.7.2.0 direct SS replay","kind":"suite","parent":"impl-test#6","start":"2026-12-24T19:47:30.617Z","attrs":{"scope":"named"}}
+{"op":"open","id":"asd-tester entry6 suite and replay evidence#1","kind":"dispatch","parent":"impl-test#6","start":"2026-12-24T19:47:30.666Z","attrs":{"agent":"asd-tester","tier":"standard","model":"sol","context_bytes":54846}}
