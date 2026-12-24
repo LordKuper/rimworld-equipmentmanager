@@ -14,6 +14,8 @@ responsibility:
 | F-1 | scope | A legacy retrospective lacked the snapshot digest required for archival. | — |
 | F-2 | scope | The host exposes completion notices without a periodic agent progress feed. | — |
 | F-3 | scope | The due-stub helper errors when a project has no stub registry. | — |
+| F-4 | impl-test | A timed-out Steam scenario left RimWorld running and prevented the rest of the matrix from starting. | — |
+| F-5 | impl-test | Whole-game throughput depended on foreground coverage during the Steam benchmark. | CL-1 |
 
 ## F-1 — Missing legacy snapshot digest
 
@@ -38,3 +40,18 @@ responsibility:
 - **What happened**: The helper returned ENOENT for the absent `.asd/project/stubs.md`.
 - **Impact**: Verified the registry is absent. There are no recorded accepted-debt rows to renew.
 - **Refs**: —
+## F-4 — Steam fixture timeout blocks later cases
+
+- **Phase**: impl-test
+- **Surface**: project fixture — native acquisition runner
+- **What happened**: The test profile reached map setup and then stopped producing ticks. The runner skipped process cleanup when it timed out. The remaining cases refused to launch while that process was present.
+- **Impact**: Closed the identified isolated request, moved timeout cleanup before report validation, and kept the isolated native scenario ticking. Restarted the blocked matrix cases against the same DLL.
+- **Refs**: —
+
+## F-5 — Foreground coverage for the Steam benchmark
+
+- **Phase**: impl-test
+- **Surface**: project fixture — Steam performance replay
+- **What happened**: An uncontrolled release run measured 693.94 TPS. The launch alone did not establish that the game window held focus throughout the sample. The first monitored attempt did not capture the full interval because its observer used unsupported C# syntax for Windows PowerShell.
+- **Impact**: Changed the fixture observer to record process focus independently through the entire measured interval and retained the unqualified measurements for comparison.
+- **Refs**: CL-1

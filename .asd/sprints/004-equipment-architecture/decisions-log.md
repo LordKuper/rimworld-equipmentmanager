@@ -79,3 +79,10 @@ Record decisions that outlive the sprint in an existing persistent home too: the
 - 2026-12-24 — Exact Task 5 candidate passed all tested GYT work, stocked identity, draft, hunting, supported combat selection and manual order scenarios. Packaged candidate passed both conflicting-settings stock guards and preserved player settings.
 
 - 2026-12-24 — Task 6 packaged version `1.7.2.0` at `b1c9417` with DLL SHA-256 `7d87ad8c114973b766d94cb762686bef99202126155d96e51a8a508649bfa205`. Reviewed the README, Steam Workshop description and version-scoped in-game description against the tested standalone, SS, RoE, GYT and CE behavior. Verified source identity, reproducible staging build and legacy package bytes. No sprint stubs. Impl assessment approved adaptively under the user's request to complete the approved plan. Begin impl-test with exact-package runtime tests and automated check strategy.
+
+- 2026-12-24 — route Impl test entry 1 strategy: standard, dispatch HEAD 73e6d9a
+
+- 2026-12-24 — route Impl test entry 1 authoring: standard, dispatch HEAD c8992af
+
+- 2026-12-24 — route Impl test entry 1 suite: standard, dispatch HEAD c23aa8f
+- 2026-12-24 — impl-test: defects D-1 → impl test-fix (digest 2eef0954e2360c0793045fd6c97b7926968320da49bf2e1c0c85eadbf143d3f8)
