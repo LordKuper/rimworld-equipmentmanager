@@ -200,3 +200,4 @@
 {"op":"close","id":"asd-tester entry3 terminal evidence#1","kind":"dispatch","parent":"impl-test#3","start":"2026-12-24T17:57:04.646Z","end":"2026-12-24T18:00:05.097Z","outcome":"done","attrs":{"agent":"asd-tester","tier":"standard","model":"sol","context_bytes":55528}}
 {"op":"close","id":"Packaged 1.7.2.0 combat Steam matrix","kind":"suite","parent":"impl-test#3","start":"2026-12-24T17:35:41.416Z","end":"2026-12-24T18:00:05.097Z","outcome":"done","attrs":{"scope":"named"}}
 {"op":"close","id":"impl-test#3","kind":"phase","parent":null,"start":"2026-12-24T17:35:41.275Z","end":"2026-12-24T18:00:05.097Z","outcome":"done","attrs":{"entry":"3"}}
+{"op":"open","id":"impl-review#1","kind":"phase","parent":null,"start":"2026-12-24T18:00:05.506Z","attrs":{}}
