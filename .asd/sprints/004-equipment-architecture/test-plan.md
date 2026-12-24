@@ -118,6 +118,16 @@ The Task 2 control reached the live mining speed read and completed mining with 
 
 The early-build native benchmark replayed the pinned 40-colonist comparator save with the same warm-up and measured ticks. It recorded 897.15 TPS, 1.1848 ms game p99, and 0.00514 ms combined Equipment Manager map/work mean, with five work equips and seven tool returns in the measured window. The report is `measure-20261224-153326935.json` under `.asd/tmp/004-steam-runtime/bench-native-candidate/EquipmentBenchmark/`. Final acceptance depends on three matched repetitions and the work and custody fixtures on the exact completed build.
 
+All three foreground repetitions passed on Task 3 source `5557d0687f39b92d160e0bd9b89e0bd10d97d466`, installed DLL SHA-256 `d25bc450e945b0805ecc37da4c8d5863cf30c70fc8ba4d597accf99e2770531e`. The pinned starting save and active mods matched the comparator, with only Equipment Manager added. The probe counted real equipment operations and combined map and native callback time without nested double counting. Two preliminary reports were excluded because the diagnostic could not distinguish overloaded callback method names. The verified diagnostic assembly SHA-256 is `7630c5c22d5aae6368025e25c8c742afdadf3c584321a7d8dc8ae7b50a98eb2c`.
+
+| Candidate run | TPS | Game p99 ms/tick | EM mean ms/tick | Exact plant tool equips | Exact tool returns |
+|---|---:|---:|---:|---:|---:|
+| 1 | 895.61 | 1.2328 | 0.00515 | 3 | 5 |
+| 2 | 896.36 | 1.1914 | 0.00484 | 4 | 6 |
+| 3 | 896.19 | 1.2400 | 0.00504 | 4 | 6 |
+
+Each sample included 45,000 measured ticks and three assignment passes. Reports are `measure-20261224-154927895.json`, `measure-20261224-155050704.json` and `measure-20261224-155220861.json` under `.asd/tmp/004-steam-runtime/bench-native-candidate/EquipmentBenchmark/`. The large-colony samples observed plant tool switches in the measured interval. The targeted mining fixtures provide separate evidence for the mining tool and pick interval.
+
 #### RoE pre-implementation exact-item probe
 
 The pinned RoE package ran in a disposable Steam profile with Harmony and the official game content. Reloaded the same save for each run. Two distinct normal-quality machine pistols with the same definition were available to two eligible colonists. The ordinary RoE work giver chose `Gun_MachinePistol37645` for `Human283` and `Gun_MachinePistol37646` for `Human289`; both equipped those choices. Their same-tile jobs finished before the probe read the current job slot. For the exact-claim run, the probe used the same host Equip job and explicitly submitted the opposite targets after checking RoE wielding rules and host reachability and reservation. Both started jobs and final equipment matched the opposite IDs, with the original policy IDs and checked fields preserved. This qualifies the exact main-hand acquisition path in the tested scene. Work-to-combat handoff, off-hand and over-capacity cases, and CE ownership remain open.

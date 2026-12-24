@@ -52,7 +52,7 @@ Paths: native work usage under `Source/EquipmentManager/`, job/toil hooks, `Tool
 
 - [x] Resolve work context from the verified [RimWorld 1.7 host](../../../docs/architecture/tech-reference/rimworld-1.7.md) at the job or toil boundary at which stats are consumed. Cover the approved effect groups and extension contract, including an explicit unsupported outcome. Score the equipped and eligible carried items with the same rule weights as assignment, applying pawn baselines, limits, and positive and negative modifiers. A switch requires material benefit. AC-7, AC-8.
 - [x] Equip for the effect window and return through management when safe. Handle interruption, combat, player override, an originally empty slot, custody loss, and capacity-limited returns. Persist the minimum active and pending state with exact item references and revalidate on load; retain established save and import/export contracts. AC-2, AC-9, AC-10.
-- [ ] Bound reevaluation to meaningful changes and capture diagnostic reasons without inventory or stat scans every tick. Compare the active large-colony workload to the agreed native-work baseline. AC-8, AC-11, AC-12.
+- [x] Bound reevaluation to meaningful changes and capture diagnostic reasons without inventory or stat scans every tick. Compare the active large-colony workload to the agreed native-work baseline. AC-8, AC-11, AC-12.
 
 ### Task 4: Integrate Rules of Engagement after the handoff is proven
 Material risk: change: external weapon custody and CE ownership during handoff
