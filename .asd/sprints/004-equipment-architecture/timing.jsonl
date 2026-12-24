@@ -228,3 +228,13 @@
 {"op":"close","id":"Packaged 1.7.2.0 native review Steam matrix","kind":"suite","parent":"impl-test#4","start":"2026-12-24T18:18:40.002Z","end":"2026-12-24T18:46:43.486Z","outcome":"done","attrs":{"scope":"named"}}
 {"op":"close","id":"asd-tester entry4 exact Steam evidence#1","kind":"dispatch","parent":"impl-test#4","start":"2026-12-24T18:31:53.984Z","end":"2026-12-24T18:47:23.525Z","outcome":"done","attrs":{"agent":"asd-tester","tier":"standard","model":"sol"}}
 {"op":"close","id":"impl-test#4","kind":"phase","parent":null,"start":"2026-12-24T18:18:39.844Z","end":"2026-12-24T18:47:23.572Z","outcome":"done","attrs":{"entry":"4"}}
+{"op":"open","id":"wave-1/iter-02","kind":"review-iteration","parent":"impl-review#2","start":"2026-12-24T18:47:24.330Z","attrs":{}}
+{"op":"open","id":"impl-review#2","kind":"phase","parent":null,"start":"2026-12-24T18:47:31.162Z","attrs":{}}
+{"op":"open","id":"wave-1/iter-02/quality","kind":"dispatch","parent":"wave-1/iter-02","start":"2026-12-24T18:47:31.262Z","attrs":{"agent":"asd-reviewer-quality","tier":"standard","model":"sol","context_bytes":54599}}
+{"op":"open","id":"wave-1/iter-02/efficiency","kind":"dispatch","parent":"wave-1/iter-02","start":"2026-12-24T18:47:31.310Z","attrs":{"agent":"asd-reviewer-efficiency","tier":"standard","model":"sol","context_bytes":49723}}
+{"op":"close","id":"wave-1/iter-02/quality","kind":"dispatch","parent":"wave-1/iter-02","start":"2026-12-24T18:47:31.262Z","end":"2026-12-24T18:52:36.600Z","outcome":"done","attrs":{"agent":"asd-reviewer-quality","tier":"standard","model":"sol","context_bytes":54599}}
+{"op":"close","id":"wave-1/iter-02/efficiency","kind":"dispatch","parent":"wave-1/iter-02","start":"2026-12-24T18:47:31.310Z","end":"2026-12-24T18:52:36.702Z","outcome":"done","attrs":{"agent":"asd-reviewer-efficiency","tier":"standard","model":"sol","context_bytes":49723}}
+{"op":"close","id":"wave-1/iter-02","kind":"review-iteration","parent":"impl-review#2","start":"2026-12-24T18:47:24.330Z","end":"2026-12-24T18:52:36.756Z","outcome":"done","attrs":{}}
+{"op":"close","id":"impl-review#2","kind":"phase","parent":null,"start":"2026-12-24T18:47:31.162Z","end":"2026-12-24T18:52:50.406Z","outcome":"done","attrs":{}}
+{"op":"open","id":"impl#6","kind":"phase","parent":null,"start":"2026-12-24T18:52:50.453Z","attrs":{"mode":"review-fix"}}
+{"op":"open","id":"asd-dev wave-1 iter-02 fixes#1","kind":"dispatch","parent":"impl#6","start":"2026-12-24T18:52:50.619Z","attrs":{"agent":"asd-dev","tier":"standard","model":"sol","context_bytes":49809}}
