@@ -67,7 +67,7 @@ Material risk: change: provider restore and shared-slot ownership under draft an
 
 Paths: GYT adapter and owner binding under `Source/EquipmentManager/`, plus the applicable work and management handoff points.
 
-- [ ] Supply assigned tools while GYT owns work usage. Preserve GYT's equip and restore authority, honor player and combat precedence, and disable competing work paths through verified ownership and settings. AC-3, AC-6, AC-9.
+- [x] Supply assigned tools while GYT owns work usage. Preserve GYT's equip and restore authority, honor player and combat precedence, and disable competing work paths through verified ownership and settings. AC-3, AC-6, AC-9.
 - [ ] Verify GYT alone and alongside SS and RoE on the pinned [GYT package](../../../docs/architecture/tech-reference/grab-your-tool-1.7.0.md). Record the settings and observed boundaries for both overlaps, including draft transitions, interrupted work, and conflicting ownership. AC-4, AC-5, AC-6, AC-12.
 
 ### Task 6: Prepare and verify the RimWorld 1.7 release package

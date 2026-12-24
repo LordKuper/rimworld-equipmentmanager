@@ -71,3 +71,7 @@ Record decisions that outlive the sprint in an existing persistent home too: the
 - 2026-12-24 — route Task 5: standard, dispatch HEAD cf45fc5739fbd209278c02917d8e8a1ec8ac4a30; risk change: provider restore and shared-slot ownership under draft and combat
 
 - 2026-12-24 — Exact Task 4 DLL `5d4f46b2` passed work, draft, real paired-weapon selection and CE per-pawn loadout ownership with RoE stand-down enabled. With CE stand-down disabled, Equipment Manager deferred to the explicit CE kit while independent RoE jobs still competed. Preserve the tested configuration requirement in release materials. The live CE ammo-enabled scene retained weapon stats and reached the exact target quantities.
+
+- 2026-12-24 — Task 5 production source committed at `e71c96f`. Early production Steam runs verified exact stock acquisition and GYT-only equip and restore in all three supported topologies. The final candidate `429312e8` passed build, formatting and inspections. Complete the remaining game checks on the installed Task 5 candidate while preparing the versioned release package from committed source.
+
+- 2026-12-24 — route Task 6: standard, dispatch HEAD e71c96f6ce569dd5b493f9b93ce347812efd3185; risk artifact: version, dependencies, and shipped binary identity via Release build, SHA-256, legacy package comparison and per-version XML metadata.

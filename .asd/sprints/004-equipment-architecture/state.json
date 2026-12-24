@@ -137,6 +137,13 @@
       "reason": "risk:provider restore and shared-slot ownership under draft and combat",
       "raise_effort": false,
       "resolved_model": "sol"
+    },
+    "Task 6": {
+      "execution": "agent",
+      "tier": "standard",
+      "reason": "artifact-risk:version, dependencies, and shipped binary identity",
+      "raise_effort": false,
+      "resolved_model": "sol"
     }
   },
   "skipped_phases": [],
