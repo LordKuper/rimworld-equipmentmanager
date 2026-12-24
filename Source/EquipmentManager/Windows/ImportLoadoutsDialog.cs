@@ -193,7 +193,7 @@ internal class ImportLoadoutsDialog : Window
         LoadSavedGames();
     }
 
-    private void ReadComponentData(string savedGameFile, XmlReader xmlReader)
+    private void ReadComponentData(XmlReader xmlReader)
     {
         using var componentReader = xmlReader.ReadSubtree();
         while (componentReader.Read())
@@ -214,7 +214,7 @@ internal class ImportLoadoutsDialog : Window
                     ReadSectionData(componentReader, ReadRangedWeaponRuleData);
                     break;
                 case "Loadouts":
-                    ReadLoadoutsData(savedGameFile, componentReader);
+                    ReadSectionData(componentReader, ReadLoadoutData);
                     break;
             }
         }
@@ -453,15 +453,6 @@ internal class ImportLoadoutsDialog : Window
             statLimits, statWeights);
         loadout.RestorePawnTypes(filterPawnTypes, allowedPawnTypes, pawnCategories);
         _loadouts.Add(loadout);
-    }
-
-    private void ReadLoadoutsData(string savedGameFile, XmlReader xmlReader)
-    {
-        if (xmlReader.MoveToContent() is XmlNodeType.Element && xmlReader.Name == "Loadouts")
-        {
-            ReadSectionData(xmlReader, ReadLoadoutData);
-        }
-        else { Logger.LogError($"Could not find 'Loadouts' node in the save game file {savedGameFile}"); }
     }
 
     private void ReadMeleeWeaponRuleData(XmlReader xmlReader)
@@ -740,7 +731,7 @@ internal class ImportLoadoutsDialog : Window
                             {
                                 if (xmlReader.GetAttribute("Class") == typeof(EquipmentManagerGameComponent).FullName)
                                 {
-                                    ReadComponentData(savedGameFile, xmlReader);
+                                    ReadComponentData(xmlReader);
                                     return;
                                 }
                             } while (xmlReader.ReadToNextSibling("li"));
@@ -890,7 +881,7 @@ internal class ImportLoadoutsDialog : Window
         var statLimits = new List<StatLimit>();
         var whitelistedItemsDefNames = new HashSet<string>();
         var blacklistedItemsDefNames = new HashSet<string>();
-        var equipMode = ItemRule.ToolEquipMode.OneForEveryAssignedWorkType;
+        var equipMode = ItemRule.ToolEquipMode.OneForEveryWorkType;
         bool? ranged = null;
         while (true)
         {
