@@ -51,3 +51,5 @@ Record decisions that outlive the sprint in an existing persistent home too: the
 - 2026-12-24 — The user authorized both foreground repetitions and proceeding to native management on pass. Both repetitions passed on installed Task 1 DLL `7ff013d7`; see test-plan.md. The original SS parity gate is satisfied. Begin Task 2.
 
 - 2026-12-24 — route Task 2: standard, dispatch HEAD 8157a1a24e140951ad5579bbcbfeee724f910084; risk change: exact-item custody and precedence during native transfers
+
+- 2026-12-24 — Task 2 source committed at `2b71cdc`. The exact installed DLL `6b9e4a90` loaded without optional mods in Steam, passed the native custody and manual-order fixtures, and matched the original Simple Sidearms replay contract. Archived both diagnostic packages and left the verified Equipment Manager build installed. See test-plan.md for evidence and differences observed in the replay.

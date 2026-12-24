@@ -42,8 +42,8 @@ Material risk: change: exact-item custody and precedence during native transfers
 
 Paths: native management and ownership binding under `Source/EquipmentManager/`, the map component's management calls, and `About/About.xml` 1.7 dependency override.
 
-- [ ] Add host-backed equip, inventory, replacement, and removal operations. Validate exact identity, ownership, eligibility and carry limits at execution; preserve combat and manual actions. Authorize cleanup only for the existing intents and preferences. Keep vanilla combat usage in the standalone profile. AC-1, AC-2, AC-3, AC-9.
-- [ ] Enable the standalone profile and native fallback per operation. Report owner and capability failures with bounded diagnostics. Remove the SS requirement only from the 1.7 dependency override and check build and loading with Harmony and LordKuper.Common and without optional equipment mods. AC-2, AC-3, AC-10, AC-11.
+- [x] Add host-backed equip, inventory, replacement, and removal operations. Validate exact identity, ownership, eligibility and carry limits at execution; preserve combat and manual actions. Authorize cleanup only for the existing intents and preferences. Keep vanilla combat usage in the standalone profile. AC-1, AC-2, AC-3, AC-9.
+- [x] Enable the standalone profile and native fallback per operation. Report owner and capability failures with bounded diagnostics. Remove the SS requirement only from the 1.7 dependency override and check build and loading with Harmony and LordKuper.Common and without optional equipment mods. AC-2, AC-3, AC-10, AC-11.
 
 ### Task 3: Implement native work selection and the tool lifecycle
 Material risk: change: work stat read timing and persisted custody of equipped items

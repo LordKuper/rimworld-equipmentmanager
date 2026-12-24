@@ -102,6 +102,16 @@ The isolated Task 2 profile requires only RimWorld and installed DLC, Harmony an
 
 The probe ran on the installed Task 1 DLL with no optional provider and reached its acquisition checkpoint at tick 17,000. The loaded pawn did not acquire the three assigned items, and the unrelated item and forbidden copy remained where expected. This reproduces the missing standalone acquisition before Task 2. That run's output is `.asd/tmp/004-steam-runtime/task2-native-fixture/task1-reference.json`.
 
+The Task 2 Release build from `2b71cdcb0092894a326a1f9cf51798cf3dfaacdf` passed build, formatting and JetBrains inspections. The Steam game loaded the installed DLL with SHA-256 `6b9e4a90657244fc8949481a490078295fd6c06732742974566fb46bcf0e1ed2`. The smoke profile with the official content, Harmony, LordKuper.Common and Equipment Manager reached a colony without game errors. The host resolved the 1.7 dependencies to Harmony and LordKuper.Common. The installed files under `1.3`–`1.6` and `Common` match the original package byte for byte.
+
+| Steam fixture | Observed result |
+|---|---|
+| Pickup and role edit | The pawn took the exact primary, sidearm and tool by tick 415. The forbidden copy remained on the map. Disabling the primary role emptied that slot and preserved the old primary, the sidearm, the tool and the unrelated carried item. |
+| Forbidden in flight | After the job started, forbidding the reserved item left it intact on the map and preserved the previous primary. |
+| Manual order in flight | A manual Equip order equipped the chosen rifle. It was still equipped at the checkpoint, and the original native target remained on the map. |
+
+The reports are `.asd/tmp/004-steam-runtime/task2-standalone-smoke/smoke-6b9e4a906572.json` and `task2-6b9e4a906572-{pickup,forbid,manual}.json` under `.asd/tmp/004-steam-runtime/task2-native-fixture/`. A short original Simple Sidearms replay on the same DLL matched all 104 claims, 65 synchronous jobs, 118 total equipment job events and final per-pawn custody. One asynchronous final primary slot differed. The report is `candidate-20261224-151632137.json` under `.asd/tmp/004-steam-runtime/bench-ss/EquipmentParity/`. The standalone performance budget will be measured with the native work switches and restores from Task 3.
+
 #### RoE pre-implementation exact-item probe
 
 The pinned RoE package ran in a disposable Steam profile with Harmony and the official game content. Reloaded the same save for each run. Two distinct normal-quality machine pistols with the same definition were available to two eligible colonists. The ordinary RoE work giver chose `Gun_MachinePistol37645` for `Human283` and `Gun_MachinePistol37646` for `Human289`; both equipped those choices. Their same-tile jobs finished before the probe read the current job slot. For the exact-claim run, the probe used the same host Equip job and explicitly submitted the opposite targets after checking RoE wielding rules and host reachability and reservation. Both started jobs and final equipment matched the opposite IDs, with the original policy IDs and checked fields preserved. This qualifies the exact main-hand acquisition path in the tested scene. Work-to-combat handoff, off-hand and over-capacity cases, and CE ownership remain open.
