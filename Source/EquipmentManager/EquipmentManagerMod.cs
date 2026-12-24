@@ -15,9 +15,12 @@ public class EquipmentManagerMod : Mod
 {
     internal const string ModId = "LordKuper.EquipmentManager";
 
-    private static readonly Lazy<IEquipmentManagement?> Management = new(SimpleSidearmsManagement.Bind);
+    private static readonly Lazy<EquipmentProviders> Providers = new(EquipmentProviders.Resolve);
 
-    internal static IEquipmentManagement? EquipmentManagement => Management.Value;
+    internal static IEquipmentManagement? GetEquipmentManagement(EquipmentManagerGameComponent game)
+    {
+        return Providers.Value.ForGame(game);
+    }
 
     /// <summary>Initializes the mod: patches with Harmony and detects compatible mods.</summary>
     /// <param name="content">The mod content pack provided by RimWorld.</param>

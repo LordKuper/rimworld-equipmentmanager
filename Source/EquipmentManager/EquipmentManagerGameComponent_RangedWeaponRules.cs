@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using LordKuper.Common;
+using LordKuper.EquipmentManager.Equipment;
 using RimWorld;
 using Verse;
 
@@ -67,15 +68,13 @@ internal partial class EquipmentManagerGameComponent
         return newRangedWeaponRule;
     }
 
-    public void DeleteRangedWeaponRule(RangedWeaponRule rangedWeaponRule)
+    public void DeleteRangedWeaponRule(RangedWeaponRule rangedWeaponRule, bool authorizeRemoval = true)
     {
         foreach (var loadout in GetLoadouts())
         {
             if (loadout.PrimaryRangedWeaponRuleId == rangedWeaponRule.Id) { loadout.PrimaryRangedWeaponRuleId = null; }
-            if (loadout.RangedSidearmRules.Contains(rangedWeaponRule.Id))
-            {
-                _ = loadout.RangedSidearmRules.Remove(rangedWeaponRule.Id);
-            }
+            if (authorizeRemoval) { DeleteSidearmFromLoadout(loadout, EquipmentRole.RangedSidearm, rangedWeaponRule.Id); }
+            else { _ = loadout.RangedSidearmRules.Remove(rangedWeaponRule.Id); }
         }
         _ = GetRangedWeaponRules(); // ensure list is initialized
         _ = _rangedWeaponRules!.Remove(rangedWeaponRule);

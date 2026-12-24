@@ -4,6 +4,7 @@ using System.Linq;
 using LordKuper.Common;
 using LordKuper.Common.Filters;
 using LordKuper.Common.Filters.Limits;
+using LordKuper.EquipmentManager.Equipment;
 using RimWorld;
 using Verse;
 
@@ -16,6 +17,30 @@ internal partial class EquipmentManagerGameComponent
     private List<Loadout>? _loadouts;
     private List<PawnLoadout>? _pawnLoadouts;
     private bool _slaveLoadoutInitialized;
+
+    internal void SetPrimaryRuleType(Loadout loadout, Loadout.PrimaryWeaponType type)
+    {
+        if (type == Loadout.PrimaryWeaponType.None)
+        {
+            if (loadout.PrimaryRuleType == Loadout.PrimaryWeaponType.RangedWeapon &&
+                loadout.PrimaryRangedWeaponRuleId is { } ranged)
+            {
+                NativeGear?.AuthorizeRuleRemoval(loadout, EquipmentRole.PrimaryRanged, ranged);
+            }
+            if (loadout.PrimaryRuleType == Loadout.PrimaryWeaponType.MeleeWeapon &&
+                loadout.PrimaryMeleeWeaponRuleId is { } melee)
+            {
+                NativeGear?.AuthorizeRuleRemoval(loadout, EquipmentRole.PrimaryMelee, melee);
+            }
+        }
+        loadout.PrimaryRuleType = type;
+    }
+
+    internal void DeleteSidearmFromLoadout(Loadout loadout, EquipmentRole role, int id)
+    {
+        var rules = role == EquipmentRole.RangedSidearm ? loadout.RangedSidearmRules : loadout.MeleeSidearmRules;
+        if (rules.Remove(id) && !rules.Contains(id)) { NativeGear?.AuthorizeRuleRemoval(loadout, role, id); }
+    }
 
     public Loadout AddLoadout()
     {
@@ -199,6 +224,7 @@ internal partial class EquipmentManagerGameComponent
     public void SetPawnLoadout(Pawn pawn, Loadout? loadout, bool automatic)
     {
         ArgumentNullException.ThrowIfNull(pawn);
+        NativeGear?.Invalidate(pawn);
         _ = GetPawnLoadouts(); // ensure list is initialized
         var pawnLoadout = _pawnLoadouts!.FirstOrDefault(pl =>
             pl.Pawn != null && pl.Pawn.thingIDNumber == pawn.thingIDNumber);

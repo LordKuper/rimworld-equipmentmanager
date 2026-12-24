@@ -81,7 +81,9 @@ internal sealed partial class SimpleSidearmsManagement : IEquipmentManagement
     public IEnumerable<Thing> Reconcile(EquipmentTarget target, IReadOnlyList<Thing> carried,
         bool queueOnlyForWeaponJob)
     {
-        (var pawn, var item, var role) = target;
+        var pawn = target.Pawn;
+        var item = target.Item;
+        var role = target.Role;
         var primary = role is EquipmentRole.PrimaryMelee or EquipmentRole.PrimaryRanged;
         if (carried.Contains(item))
         {
@@ -107,7 +109,7 @@ internal sealed partial class SimpleSidearmsManagement : IEquipmentManagement
     }
 
     /// <inheritdoc />
-    public void RequestAmmo(Pawn pawn, Thing stack, int quantity)
+    public void RequestAmmo(Pawn pawn, Thing weapon, Thing stack, int quantity)
     {
         var job = JobMaker.MakeJob(JobDefOf.TakeCountToInventory, stack);
         job.count = quantity;

@@ -36,10 +36,13 @@ internal class EquipmentManagerMapComponent(Map map) : MapComponent(map)
         EquipmentManager.PruneDestroyedThingCaches();
         UpdatePawnCache();
         EquipmentAssignment.UpdateLoadouts(EquipmentManager, _pawnCache.Values);
-        if (EquipmentManagerMod.EquipmentManagement is { } management)
+        if (EquipmentManagerMod.GetEquipmentManagement(EquipmentManager) is { } management)
         {
+            var native = management as NativeEquipmentManagement;
+            native?.BeginPass(map, _pawnCache);
             new EquipmentAssignment(map, EquipmentManager, _pawnCache.Values, _updateTime,
                 management).Run();
+            native?.FinishPass(_pawnCache);
         }
     }
 

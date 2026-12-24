@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using JetBrains.Annotations;
+using LordKuper.EquipmentManager.Equipment;
 using Verse;
 
 namespace LordKuper.EquipmentManager;
@@ -10,6 +11,19 @@ internal partial class EquipmentManagerGameComponent : GameComponent
 {
     [SuppressMessage("Style", "IDE0060:Remove unused parameter", Justification = "Game API")]
     public EquipmentManagerGameComponent(Game game) { }
+
+    internal NativeEquipmentManagement? NativeGear { get; private set; }
+
+    internal NativeEquipmentManagement EnableNativeGear(bool canChangeEquipmentSlot)
+    {
+        if (NativeGear != null) { return NativeGear; }
+        NativeGear = new NativeEquipmentManagement(this, canChangeEquipmentSlot);
+        if (!NativeGear.PickupAvailable)
+        {
+            Logger.LogWarning("Equipment Manager's pickup job definition is unavailable. Native stock pickups are suspended.");
+        }
+        return NativeGear;
+    }
 
     public override void ExposeData()
     {

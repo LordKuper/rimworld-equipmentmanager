@@ -36,10 +36,7 @@ internal class PawnCache(Pawn pawn) : TimedCache(6f, true)
 
     public override bool Update(RimWorldTime time)
     {
-        var capable =
-            Pawn is { Dead: false, Downed: false, InMentalState: false, InContainerEnclosed: false, Drafted: false } &&
-            !IsInCombat(Pawn) &&
-            !HealthAIUtility.ShouldSeekMedicalRest(Pawn);
+        var capable = CanUpdateEquipment(Pawn);
         var pawnLoadout = EquipmentManager.GetPawnLoadout(Pawn);
         AutoLoadout = pawnLoadout.Automatic;
         AssignedLoadout = AutoLoadout ? null : EquipmentManager.GetLoadout(pawnLoadout.LoadoutId);
@@ -51,6 +48,13 @@ internal class PawnCache(Pawn pawn) : TimedCache(6f, true)
             if (loadout.IsAvailable(Pawn)) { AvailableLoadouts.Add(loadout, loadout.GetScore(Pawn)); }
         }
         return true;
+    }
+
+    internal static bool CanUpdateEquipment(Pawn pawn)
+    {
+        return pawn is { Dead: false, Downed: false, InMentalState: false, InContainerEnclosed: false, Drafted: false } &&
+            !IsInCombat(pawn) &&
+            !HealthAIUtility.ShouldSeekMedicalRest(pawn);
     }
 
     private static bool IsInCombat(Pawn pawn)

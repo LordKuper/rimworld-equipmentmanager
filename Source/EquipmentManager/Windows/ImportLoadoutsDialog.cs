@@ -142,15 +142,15 @@ internal class ImportLoadoutsDialog : Window
         foreach (var loadout in EquipmentManager.GetLoadouts().ToList()) { EquipmentManager.DeleteLoadout(loadout); }
         foreach (var rule in EquipmentManager.GetMeleeWeaponRules().ToList())
         {
-            EquipmentManager.DeleteMeleeWeaponRule(rule);
+            EquipmentManager.DeleteMeleeWeaponRule(rule, false);
         }
         foreach (var rule in _meleeWeaponRules) { EquipmentManager.AddMeleeWeaponRule(rule); }
         foreach (var rule in EquipmentManager.GetRangedWeaponRules().ToList())
         {
-            EquipmentManager.DeleteRangedWeaponRule(rule);
+            EquipmentManager.DeleteRangedWeaponRule(rule, false);
         }
         foreach (var rule in _rangedWeaponRules) { EquipmentManager.AddRangedWeaponRule(rule); }
-        foreach (var rule in EquipmentManager.GetToolRules().ToList()) { EquipmentManager.DeleteToolRule(rule); }
+        foreach (var rule in EquipmentManager.GetToolRules().ToList()) { EquipmentManager.DeleteToolRule(rule, false); }
         foreach (var rule in _toolRules) { EquipmentManager.AddToolRule(rule); }
         foreach (var rule in EquipmentManager.GetWorkTypeRules().ToList())
         {

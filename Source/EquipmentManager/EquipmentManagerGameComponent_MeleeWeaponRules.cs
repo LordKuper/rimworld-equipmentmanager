@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using LordKuper.Common;
+using LordKuper.EquipmentManager.Equipment;
 using RimWorld;
 using Verse;
 
@@ -67,15 +68,13 @@ internal partial class EquipmentManagerGameComponent
         return newMeleeWeaponRule;
     }
 
-    public void DeleteMeleeWeaponRule(MeleeWeaponRule meleeWeaponRule)
+    public void DeleteMeleeWeaponRule(MeleeWeaponRule meleeWeaponRule, bool authorizeRemoval = true)
     {
         foreach (var loadout in GetLoadouts())
         {
             if (loadout.PrimaryMeleeWeaponRuleId == meleeWeaponRule.Id) { loadout.PrimaryMeleeWeaponRuleId = null; }
-            if (loadout.MeleeSidearmRules.Contains(meleeWeaponRule.Id))
-            {
-                _ = loadout.MeleeSidearmRules.Remove(meleeWeaponRule.Id);
-            }
+            if (authorizeRemoval) { DeleteSidearmFromLoadout(loadout, EquipmentRole.MeleeSidearm, meleeWeaponRule.Id); }
+            else { _ = loadout.MeleeSidearmRules.Remove(meleeWeaponRule.Id); }
         }
         _ = GetMeleeWeaponRules(); // ensure list is initialized
         _ = _meleeWeaponRules!.Remove(meleeWeaponRule);

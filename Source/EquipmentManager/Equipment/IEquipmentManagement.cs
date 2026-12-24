@@ -13,7 +13,16 @@ internal enum EquipmentRole
     Tool
 }
 
-internal readonly record struct EquipmentTarget(Pawn Pawn, Thing Item, EquipmentRole Role);
+internal readonly record struct EquipmentTarget(
+    Pawn Pawn,
+    Thing Item,
+    EquipmentRole Role,
+    Loadout Loadout,
+    ItemRule Rule,
+    WorkTypeDef? WorkType)
+{
+    internal bool IsPrimary => Role is EquipmentRole.PrimaryRanged or EquipmentRole.PrimaryMelee;
+}
 
 internal interface IEquipmentManagement
 {
@@ -41,7 +50,7 @@ internal interface IEquipmentManagement
         bool queueOnlyForWeaponJob);
 
     /// <summary>Requests the claimed quantity from the given ammunition stack.</summary>
-    void RequestAmmo(Pawn pawn, Thing stack, int quantity);
+    void RequestAmmo(Pawn pawn, Thing weapon, Thing stack, int quantity);
 
     /// <summary>Applies the selected primary role independently of whether that role has an available item.</summary>
     void SetPrimaryMode(Pawn pawn, Loadout.PrimaryWeaponType mode);
