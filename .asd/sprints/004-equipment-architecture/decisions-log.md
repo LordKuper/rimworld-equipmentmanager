@@ -75,3 +75,7 @@ Record decisions that outlive the sprint in an existing persistent home too: the
 - 2026-12-24 — Task 5 production source committed at `e71c96f`. Early production Steam runs verified exact stock acquisition and GYT-only equip and restore in all three supported topologies. The final candidate `429312e8` passed build, formatting and inspections. Complete the remaining game checks on the installed Task 5 candidate while preparing the versioned release package from committed source.
 
 - 2026-12-24 — route Task 6: standard, dispatch HEAD e71c96f6ce569dd5b493f9b93ce347812efd3185; risk artifact: version, dependencies, and shipped binary identity via Release build, SHA-256, legacy package comparison and per-version XML metadata.
+
+- 2026-12-24 — Exact Task 5 candidate passed all tested GYT work, stocked identity, draft, hunting, supported combat selection and manual order scenarios. Packaged candidate passed both conflicting-settings stock guards and preserved player settings.
+
+- 2026-12-24 — Task 6 packaged version `1.7.2.0` at `b1c9417` with DLL SHA-256 `7d87ad8c114973b766d94cb762686bef99202126155d96e51a8a508649bfa205`. Reviewed the README, Steam Workshop description and version-scoped in-game description against the tested standalone, SS, RoE, GYT and CE behavior. Verified source identity, reproducible staging build and legacy package bytes. No sprint stubs. Impl assessment approved adaptively under the user's request to complete the approved plan. Begin impl-test with exact-package runtime tests and automated check strategy.

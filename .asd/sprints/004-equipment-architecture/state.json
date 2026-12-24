@@ -1,7 +1,7 @@
 {
   "sprint_id": "004-equipment-architecture",
   "branch": "sprint/004-equipment-architecture",
-  "phase": "impl",
+  "phase": "impl-test",
   "workflow": "standard",
   "workflow_revision": 2,
   "plan_accepted_commit": "1fc6620c91b02612d656b1c705c2af38670dc66b",
@@ -100,6 +100,13 @@
       "reason": "explicit approval of the complete plan",
       "evidence": "plan.md and decisions-log.md",
       "artifact_revision": "1fc6620c91b02612d656b1c705c2af38670dc66b"
+    },
+    {
+      "gate": "initial impl assessment",
+      "decision_actor": "orchestrator",
+      "reason": "user authorized completing the approved plan; all six implementation Tasks complete with green build and lint and no scope amendment",
+      "evidence": "plan.md, test-plan.md implementation evidence and decisions-log.md; release packaging and independent source mirror verification",
+      "artifact_revision": "b1c9417e8747e63ab647afa15cbad4f11f3065ad"
     }
   ],
   "task_routing": {
