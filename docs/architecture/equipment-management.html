@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<!--
+responsibility:
+  owns: equipment assignment and management boundaries, provider ownership and handoffs, native work tool lifecycle, and equipment save compatibility
+  excludes: player requirements, dependency versions, build commands, and test results
+  delegates_to: ../product/requirements.html, stack.html, ../../README.md, sprint evidence
+provenance: original
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="generator" content="ASD workflow">
+  <meta name="subsystem" content="project">
+  <meta name="status" content="approved">
+  <meta name="updated" content="2026-12-24">
+  <meta name="provenance" content="original">
+  <title>Equipment Manager — Equipment architecture</title>
+  <link rel="stylesheet" href="../ux/html-assets/tokens.css" data-asd-asset="tokens">
+  <link rel="stylesheet" href="../ux/html-assets/styles.css" data-asd-asset="styles">
+</head>
+<body>
+  <div class="layout">
+    <nav class="toc" aria-label="On this page">
+      <p class="toc-title">On this page</p>
+      <ol>
+        <li><a href="#boundaries">Equipment boundaries</a></li>
+        <li><a href="#ownership">Provider ownership</a></li>
+        <li><a href="#work-tools">Native work tools</a></li>
+        <li><a href="#compatibility">Saves and versions</a></li>
+        <li><a href="#verification">Release verification</a></li>
+      </ol>
+    </nav>
+    <div class="content">
+      <header>
+        <div class="badges"><span>Architecture</span><span class="status-approved">approved design</span></div>
+        <h1>Equipment Manager — Equipment architecture</h1>
+      </header>
+      <main>
+        <p>This is the approved design for the new RimWorld 1.7 implementation. The provider matrix describes release targets and conditions that need runtime evidence. See the <a href="../product/requirements.html">product requirements</a>, <a href="stack.html">technology stack</a>, and <a href="../../.asd/sprints/004-equipment-architecture/design/adr.html">reviewed sprint decisions</a>.</p>
+
+        <section id="boundaries">
+          <h2>Equipment boundaries</h2>
+          <ul>
+            <li><strong>Assignment</strong> decides the target gear by pawn and role. It preserves current manual and automatic loadouts, filters, scores, pass order and item claims. A unique item can serve one claim. Stack allocations can share its available count. A pass that finds no candidate conveys no removal authority.</li>
+            <li><strong>Management</strong> turns that target into verified pickup, placement, replacement and removal operations. It checks current ownership, custody, restrictions, reservations and pawn activity at execution. An explicit clear of an active rule may remove its still-held, previously assigned item when no other rule needs it. Carry that intent with the pawn, role, item, count and authorizing edit. Broader unassigned weapon cleanup follows the saved loadout option.</li>
+            <li><strong>Usage</strong> chooses among items already held for work or combat and requests a physical slot change through the responsible owner. It does not redefine the assignment or create a duplicate pickup request.</li>
+          </ul>
+          <p>Keep one EM assembly for 1.7. Bind exact members from the enabled provider’s loaded assembly, verify signatures and relevant settings, and keep provider types inside its adapter. Reuse existing RimWorld and EM representations. Native behavior fills genuinely unowned operations. If an active provider might still change the same slot, hold only the affected EM write and report the reason.</p>
+        </section>
+
+        <section id="ownership">
+          <h2>Provider ownership</h2>
+          <p>EM assigns equipment in every configuration. The table gives the intended ownership of operations that have passed their integration checks.</p>
+          <table>
+            <thead><tr><th scope="col">Configuration</th><th scope="col">Management</th><th scope="col">Combat</th><th scope="col">Work</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">EM</th><td>EM</td><td>Vanilla</td><td>EM</td></tr>
+              <tr><th scope="row">EM + Simple Sidearms (SS)</th><td>SS for verified operations, EM for unowned operations</td><td>SS where active</td><td>SS when its work switch is enabled</td></tr>
+              <tr><th scope="row">EM + Rules of Engagement (RoE)</th><td>RoE weapon policy and jobs, EM for available tool-stock operations</td><td>RoE where active</td><td>EM after RoE relinquishes work switching and its policy yields through the work window</td></tr>
+              <tr><th scope="row">EM + Grab Your Tool! (Continued) (GYT)</th><td>EM, with active work gear protected</td><td>Vanilla</td><td>GYT equips and restores</td></tr>
+              <tr><th scope="row">EM + SS + GYT</th><td>SS for verified operations, EM for unowned operations</td><td>SS where active</td><td>GYT equips and restores. The player disables SS tool switching before work toils are created.</td></tr>
+              <tr><th scope="row">EM + RoE + GYT</th><td>RoE weapons, EM for available tool-stock operations</td><td>RoE where active</td><td>GYT equips and restores after RoE work switching is disabled and the policy and combat handoffs are verified.</td></tr>
+            </tbody>
+          </table>
+          <p>Use a single executor for each overlapping write. Revalidate at job execution as well as scheduling. Manual equip invalidates affected pending automation for the whole current job, including resumed toils. Combat closes the work window. Verify each provider's restore and takeover path. Keep Combat Extended and Vanilla Expanded Framework behavior within their existing verified boundaries, and use actual CE and RoE settings to resolve overlapping loadout operations.</p>
+          <p>RoE coordination needs a differential probe before implementation. Compare its policy-only choice with an EM claim for a different but policy-equivalent item and verify queued target and actual custody. RoE's work switch setting leaves its separate policy writer active. GYT can restore a carried weapon during drafting, so the profile must establish a safe handoff. A failed probe goes back to the scope decision before reducing the matrix.</p>
+        </section>
+
+        <section id="work-tools">
+          <h2>Native work tools</h2>
+          <p>Resolve the work from the job and semantic toil stage. Use recipe, work giver, skill, target and pawn state to identify which proven outcomes apply and when the game reads them. Extend the effect definitions as new interactions are verified.</p>
+          <p>Compare the current primary or empty slot with eligible carried gear using read-only projections. Preserve saved rule weights, limits, item-condition preferences and filter precedence. Apply a candidate's effect at its observed calculation stage and respect pawn and target effects, caps, and rounding. An unsupported interaction keeps the current equipment and produces a bounded diagnostic. Equipping every candidate to compare scores would trigger real game mutations.</p>
+          <p>Physically equip the winner before the first relevant read and keep it through the last one. Pre-init can handle effects read when a toil starts. Earlier sampling, such as medical tend speed during toil setup, needs a verified live hook before that read. Reuse the current tool across adjacent work phases when appropriate. Reevaluate the affected pawn when relevant inputs change and avoid full scans per tick.</p>
+          <p>Track one native temporary exchange per pawn. Verify exact tool and previous primary custody at every move. Return the original item through management only while the expected tool is still equipped and ownership remains valid. If the original slot was empty, return that exact tool to a safe holder. Keep a temporarily blocked return pending until capacity changes. A player or higher-priority owner cancels stale automation.</p>
+        </section>
+
+        <section id="compatibility">
+          <h2>Saves and versions</h2>
+          <p>Keep existing save tags, rule IDs, pawn assignments, settings and the import/export format. Add an optional game-scoped record for active native swaps and pending returns. Scribe references identify existing objects. They do not duplicate gear or replay queued work. After load, an active swap must still match its job. A pending return can remain valid after that job ends if the owner, slot and exact item custody still match. Resume new automatic work only on a distinct eligible job if loaded ownership is uncertain.</p>
+          <p>The new build targets RimWorld 1.7. Keep the 1.3–1.6 artifacts and effective dependency declarations. The 1.7 dependency override retains Harmony and LordKuper.Common and makes the equipment providers optional. Steam Workshop Required Items applies to the whole listing, so its prompt is a separate publishing decision. See the <a href="stack.html">stack and package reference</a> for the current build state.</p>
+        </section>
+
+        <section id="verification">
+          <h2>Release verification</h2>
+          <p>Establish a playable original-SS baseline and isolated, version-pinned fixtures before behavior changes. Verify the six configurations and relevant CE and VEF overlays against the exact release artifact. Record game and mod versions, settings, operation ownership, item identities, and applicable localization and runtime evidence.</p>
+          <p>Before implementation, set performance thresholds from repeat baseline variation and a player-visible budget. Compare matched SS configurations and measure a separate large-colony standalone workload that actively selects, equips, and restores native tools. Capture EM work per game tick, upper-tail costs, overall throughput, and equipment job and switch counts. A headless launch demonstrates startup and can leave playable behavior unverified.</p>
+          <p>Keep the GitHub and Workshop descriptions aligned with the verified release. Prepare the player-facing Steam Workshop change note after the sprint PR is confirmed merged. <a href="../../.asd/project/custom-common-rules.md#player-facing-release-materials">Release material rules</a></p>
+        </section>
+      </main>
+      <footer>by ASD workflow | 2026-12-24 | sprint 004-equipment-architecture</footer>
+    </div>
+  </div>
+</body>
+</html>

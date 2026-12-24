@@ -74,3 +74,7 @@ Record decisions that outlive the sprint in an existing persistent home too: the
 - 2026-12-24 — Design review iter-04 CONCERNS. Findings 1–2 addressed: preserve manual overrides after reload, and return gear from an expired but still-owned work context.
 
 - 2026-12-24 — Design review iter-05 APPROVE. Prior findings were addressed, shared HTML assets rechecked, and Combined coverage validated. External review disabled in project config. Adaptive green handoff to design-promote.
+
+- 2026-12-24 — The user authorized docs/architecture/equipment-management.html as the permanent home for the approved equipment architecture. Product requirements and stack link to it.
+
+- 2026-12-24 — Promoted the reviewed design into docs/architecture/equipment-management.html and the player requirements. Linked the existing stack reference, kept its current-versus-target dependency distinction, and verified local HTML assets and links. Advance to plan.
