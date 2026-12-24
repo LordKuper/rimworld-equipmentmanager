@@ -41,6 +41,15 @@ internal sealed partial class SimpleSidearmsManagement : IEquipmentManagement
     }
 
     /// <inheritdoc />
+    public bool CanEquip(Pawn pawn, Thing item, EquipmentRole role)
+    {
+        if (!EquipmentUtility.CanEquip(item, pawn)) { return false; }
+        if (!item.Spawned) { return true; }
+        var area = pawn.playerSettings.EffectiveAreaRestrictionInPawnCurrentMap;
+        return area == null || area[item.Position];
+    }
+
+    /// <inheritdoc />
     public void CleanUpUnassignedWeapons(Pawn pawn, IReadOnlyDictionary<Thing, string> assignments,
         Action<string> log)
     {
@@ -85,12 +94,6 @@ internal sealed partial class SimpleSidearmsManagement : IEquipmentManagement
     }
 
     /// <inheritdoc />
-    public Func<Thing, bool> GetEquipEligibility(Pawn pawn, EquipmentRole role)
-    {
-        return item => CanEquip(pawn, item);
-    }
-
-    /// <inheritdoc />
     public Func<Thing, bool> GetRememberedPreference(Pawn pawn)
     {
         var memory = _getMemory(pawn, true);
@@ -118,7 +121,7 @@ internal sealed partial class SimpleSidearmsManagement : IEquipmentManagement
             }
             return [];
         }
-        if (item.Destroyed || !item.Spawned || item.Map != pawn.Map || !CanEquip(pawn, item))
+        if (item.Destroyed || !item.Spawned || item.Map != pawn.Map || !CanEquip(pawn, item, role))
         {
             return [];
         }
@@ -149,14 +152,6 @@ internal sealed partial class SimpleSidearmsManagement : IEquipmentManagement
             _primaryMode.SetValue(memory,
                 mode == Loadout.PrimaryWeaponType.RangedWeapon ? _rangedMode : _meleeMode);
         }
-    }
-
-    private static bool CanEquip(Pawn pawn, Thing item)
-    {
-        if (!EquipmentUtility.CanEquip(item, pawn)) { return false; }
-        if (!item.Spawned) { return true; }
-        var area = pawn.playerSettings.EffectiveAreaRestrictionInPawnCurrentMap;
-        return area == null || area[item.Position];
     }
 
     private IReadOnlyList<Thing> DropInferiorSidearms(Pawn pawn, Thing replacement,

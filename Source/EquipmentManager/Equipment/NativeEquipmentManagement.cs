@@ -41,12 +41,32 @@ internal sealed partial class NativeEquipmentManagement(
     }
 
     /// <inheritdoc />
+    public bool CanEquip(Pawn pawn, Thing item, EquipmentRole role)
+    {
+        return IsEquipment(item) && EquipmentUtility.CanEquip(item, pawn) &&
+            roe?.AllowsGear(pawn, item, role) != false &&
+            (role != EquipmentRole.Tool || (CanSupplyTool &&
+                (gyt == null || roe?.AllowsWorkTool(pawn, (ThingWithComps)item) != false))) &&
+            (!item.Spawned || (!NativeWorkUsage.IsCombatJob(pawn.CurJob?.def) &&
+                CanAccessStock(pawn, item, 1, MaxPickupPawns(item, false))));
+    }
+
+    /// <inheritdoc />
     public void DropAmmo(Pawn pawn, ThingDef definition, int quantity)
     {
         if (CanAct(pawn) && roe?.AllowsAmmo(pawn, definition) != false)
         {
             pawn.inventory.DropCount(definition, quantity, unforbid: true);
         }
+    }
+
+    /// <inheritdoc />
+    public void FilterPrimaryStock(Pawn pawn, List<Thing> candidates)
+    {
+        float? freeSpace = null;
+        candidates.RemoveAll(item => item.Spawned &&
+            ((freeSpace ??= MassUtility.FreeSpace(pawn)) < item.GetStatValue(StatDefOf.Mass) ||
+                !CanEquipPickup(pawn, item)));
     }
 
     /// <inheritdoc />
@@ -59,34 +79,6 @@ internal sealed partial class NativeEquipmentManagement(
         {
             var item = inventory[index];
             if (IsEquipment(item)) { yield return item; }
-        }
-    }
-
-    /// <inheritdoc />
-    public Func<Thing, bool> GetEquipEligibility(Pawn pawn, EquipmentRole role)
-    {
-        var isPrimary = role is EquipmentRole.PrimaryRanged or EquipmentRole.PrimaryMelee;
-        float? freeSpace = null;
-        return CanEquip;
-
-        bool CanEquip(Thing item)
-        {
-            if (!IsEquipment(item) || !EquipmentUtility.CanEquip(item, pawn) ||
-                roe?.AllowsGear(pawn, item, role) == false || (role == EquipmentRole.Tool &&
-                    (!CanSupplyTool || (gyt != null &&
-                        roe?.AllowsWorkTool(pawn, (ThingWithComps)item) == false))))
-            {
-                return false;
-            }
-            if (!item.Spawned) { return true; }
-            if (NativeWorkUsage.IsCombatJob(pawn.CurJob?.def) ||
-                !CanAccessStock(pawn, item, 1, MaxPickupPawns(item, false))) { return false; }
-            if (!isPrimary) { return true; }
-            if ((freeSpace ??= MassUtility.FreeSpace(pawn)) < item.GetStatValue(StatDefOf.Mass))
-            {
-                return false;
-            }
-            return CanEquipPickup(pawn, item);
         }
     }
 

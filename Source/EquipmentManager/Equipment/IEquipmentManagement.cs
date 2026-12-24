@@ -32,6 +32,9 @@ internal interface IEquipmentManagement
     /// <summary>Checks the active provider's inventory restrictions for the exact item.</summary>
     bool CanCarry(Pawn pawn, Thing item);
 
+    /// <summary>Checks ordinary equipment and area restrictions.</summary>
+    bool CanEquip(Pawn pawn, Thing item, EquipmentRole role);
+
     /// <summary>Executes the loadout's cleanup option against the pawn's current custody.</summary>
     void CleanUpUnassignedWeapons(Pawn pawn, IReadOnlyDictionary<Thing, string> assignments,
         Action<string> log);
@@ -39,11 +42,11 @@ internal interface IEquipmentManagement
     /// <summary>Drops the excess quantity of the given ammunition definition.</summary>
     void DropAmmo(Pawn pawn, ThingDef definition, int quantity);
 
+    /// <summary>Removes spawned primary candidates that fail additional pickup restrictions.</summary>
+    void FilterPrimaryStock(Pawn pawn, List<Thing> candidates) { }
+
     /// <summary>Returns the provider's ordered view of the pawn's carried and equipped gear.</summary>
     IEnumerable<Thing> GetCarriedEquipment(Pawn pawn);
-
-    /// <summary>Provides the equipment eligibility check for one candidate sweep.</summary>
-    Func<Thing, bool> GetEquipEligibility(Pawn pawn, EquipmentRole role);
 
     /// <summary>Provides the remembered preference used as a tie breaker.</summary>
     Func<Thing, bool> GetRememberedPreference(Pawn pawn);
