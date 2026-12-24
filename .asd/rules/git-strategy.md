@@ -11,10 +11,10 @@ Before creating: fast-forward local `git.base_branch` to `origin/<base_branch>` 
 ## Commits
 
 - Conventional Commits: `<type>(<scope>): <subject>`
-- Header (the whole first line) ≤ 50 chars, imperative mood, English; a templated header (e.g. `chore(sprint): rotate log for <phase>`) fits for the longest phase and slug
-- Body describes WHY, not WHAT
-- One commit per task when possible; small tasks may group by phase
-- A dispatched agent commits in the one-command form of "Commit before review"; an `asd-dev`/`asd-tester` commit carries one trailer line `ASD-Task: <id>` per id it covers, all in the message's final paragraph (after the last blank line) with any `Co-Authored-By:` line — `Task N`, a review finding id (its id in the reviewer's ledger `findings`, prefixed by its review file when another file of the iteration reuses it: `quality.md F-1`), `D-N`, `impl-test entry N` for impl-test's own commits, or `impl-review wave-<K>/iter-NN suite` (its iteration id, `sprint-lifecycle.md` "Review iteration counters") for impl-review step 9's in-place test fix; impl-review's in-place fix of minor test-only findings (`review-policy.md` "Minor test-only findings") uses the review finding id form; the orchestrator's cleanup removals (`sprint-lifecycle.md` "Cleanup phase") commit in that one-command form over named paths as `chore(cleanup): <what>`, with no `ASD-Task` trailer
+- Header (first line) ≤ 50 chars, imperative English. Templates fit the longest substitution.
+- Body explains the reason.
+- Prefer one commit per task. Small tasks may group by phase.
+- A dispatched agent commits in the one-command form of "Commit before review"; an `asd-dev`/`asd-tester` commit carries one trailer line `ASD-Task: <id>` per id it covers, all in the message's final paragraph (after the last blank line) with any `Co-Authored-By:` line — `Task N`, a review finding id (its id in the reviewer's ledger `findings`, prefixed by its review file when another file of the iteration reuses it: `quality.md F-1`), `D-N`, `test-design round N` for early test commits, `impl-test entry N` for impl-test's own commits, or `impl-review wave-<K>/iter-NN suite` (its iteration id, `sprint-lifecycle.md` "Review iteration counters") for impl-review step 9's in-place test fix; impl-review's in-place fix of minor test-only findings (`review-policy.md` "Minor test-only findings") uses the review finding id form; the orchestrator's cleanup removals (`sprint-lifecycle.md` "Cleanup phase") commit in that one-command form over named paths as `chore(cleanup): <what>`, with no `ASD-Task` trailer
 - With `git.ai_attribution: disabled`, `commit-check` rejects a Claude or Codex `Co-authored-by:` trailer, any key case
 - Before push, the main orchestrator alone squashes local WIP/fixup commits into task-level ones (`git reset --soft` + recommit, or non-interactive rebase), unpushed commits only (see Forbidden)
 
@@ -39,7 +39,7 @@ An accepted-debt entry whose review date has passed, is missing or is not a vali
 
 ## Commit before review
 
-`impl` in all modes and `impl-test` commit before `impl-review`, whose diff uses commits and requires a clean worktree (`sprint-lifecycle.md` "Impl-review clean-worktree precondition"). The Tester obligation is in "Impl-test commits its own output" there. In-place test fixes in `impl-review` also commit before the phase's `Suite run` records `HEAD` and before PR open-mode's `git diff --quiet` check.
+`test-design` commits any eligible early tests and its handoff before `impl` (`asd-phase-test-design.md`). `impl` in all modes and `impl-test` commit before `impl-review`, whose diff uses commits and requires a clean worktree (`sprint-lifecycle.md` "Impl-review clean-worktree precondition"). The Tester obligation is in "Impl-test commits its own output" there. In-place test fixes in `impl-review` also commit before the phase's `Suite run` records `HEAD` and before PR open-mode's `git diff --quiet` check.
 
 ### Author commits
 
@@ -61,16 +61,11 @@ At phase exit, commit bookkeeping (`state.json`, `decisions-log.md`, review file
 
 ## PR self-review checklist
 
-The main orchestrator confirms before opening PR:
-
-- Reviewed surrounding code and can explain every changed line against the requested scope
-- Commit messages explain why
-- Full test suite green, once, at the end of `impl-review` (per `test-plan.md` `Suite run`; `sprint-lifecycle.md` "Impacted test set")
-- Every reviewer `review-policy.md` "DoD per review phase" requires for the frozen workflow = APPROVE
+Before opening a PR the orchestrator reviews surrounding code, traces every changed line to scope and verifies commit rationale, the green terminal full suite (`test-plan.md` `Suite run`, `sprint-lifecycle.md` "Impacted test set") and every required APPROVE per `review-policy.md` "DoD per review phase".
 
 ## PR creation
 
-Triggered only after DoD met and the active `checkpoints.md` policy permits publication. In strict this needs user confirmation; adaptive publication needs recorded authority/evidence and any host permission.
+Publish after DoD and authorisation per `checkpoints.md` "Gate inventory".
 
 - PR title MUST follow Conventional Commits (`<type>(<scope>): <subject>`) — becomes the squash-merge commit subject
 - Push branch, then `gh pr create` with body from `t_pr-description.md`
@@ -80,7 +75,7 @@ Triggered only after DoD met and the active `checkpoints.md` policy permits publ
 
 Sole statement of who merges. A sprint has exactly one PR; its closure never opens another. The main orchestrator merges the sprint PR itself, in the run that opened it: no user gate, no further `/asd-sprint`. It runs `node .asd/runtime.js checks-wait --pr <n>` — a long-running command: host background, or a host timeout above its 30 min limit — then `gh pr merge <n> --squash` on `pass` or `none`. `checks-wait` allows 60 s for checks to register (`none` if none did) and 30 min for them to finish; a required check holds the merge at the host whatever the grace.
 
-The merge completes the sprint; no user gate follows it. It writes nothing on `git.base_branch`, so the sprint stays at its active path there, merged-unclosed, until the next sprint's scope archives it mechanically: terminal write and archive move as that branch's first commit (`sprint-lifecycle.md` "PR phase", "Closure write"). The self-hosting release follows the merge ("Versioning & Changelog (self-hosting only)").
+After merge run the release only in self-hosting ("Versioning & Changelog (self-hosting only)"). The next scope archives the merged sprint per `sprint-lifecycle.md` "PR phase", "Closure write". No post-merge gate or base-branch write.
 
 A scope-gate `merge` of an open PR (`asd-phase-scope.md` step 2a) uses the same form with `-R <project>` on every call (`checks-wait --pr <n> --repo <project>`, `gh pr merge <n> -R <project> --squash --match-head-commit <sha>`, the `MERGED` confirmation `gh pr view <n> -R <project> --json state`), `<project>` being `HOST/OWNER/REPO` and `<sha>` the `headRefOid` of the one `gh pr view` that supplied the gate's summary, so a head pushed after that read is never merged; `<n>` is a number the `<project>` open-PR list gave, never one in gh's default repo; run at the gate; a blocked merge, a head-commit mismatch included, is reported the same way and leaves the PR open.
 

@@ -16,7 +16,7 @@
 
 ## Translate at write time
 
-Agents may reason in `language.chat`. Render each write in its Matrix language.
+Render each write in its Matrix language.
 
 ## Quote translation
 
@@ -24,12 +24,10 @@ Translate artifact quotes inline to `language.chat` and cite the source path.
 
 ## User-decision options
 
-Translate at the call site to `language.chat`: choice `question` and `header`, every `label` and `description` including standard controls (`Lock in`, `Revise this section`, etc.), Problem/Options/Recommended/Consequences, and free-text approval prompts.
+Translate choice `question`, `header`, `label`, `description`, standard controls, decision sections and free-text prompts to `language.chat` at the call site.
 
-Keep internal signals (`COMPLETED`, `FAILED`, `QUESTION`, `ABORT`, `APPROVE`, `CONCERNS`, return-contract strings), JSON keys and return-object fields in English (`agent-protocol.md`).
-
-Follow `checkpoints.md` for gate class, exact authorization reuse and adaptive evidence. A required hard-gate decision needs its specified answer. A strict write-then-review-accept gate requires explicit `accept`. Revision feedback is free text.
+Keep signals, return-contract strings and JSON keys in English (`agent-protocol.md`). Gate and answer requirements follow `checkpoints.md`.
 
 ## Write-then-review-accept: chat-language self-sufficiency
 
-For write-then-review-accept, summarize what changed and why in `language.chat` so the user can give informed feedback from chat. Quote and translate key passages as needed. Keep the full body in the artifact (`checkpoints.md`).
+Summarize changes and rationale in `language.chat`, translating key passages as needed. Keep the full body in the artifact (`checkpoints.md`).

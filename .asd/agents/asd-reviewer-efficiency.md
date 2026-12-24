@@ -33,17 +33,12 @@ Efficiency reviewer, dispatched in `standard` impl-review only; `asd-reviewer-co
 
 ## Rules
 
-- must: assess complexity, structure, reuse, token cost, change size, performance and test-suite cost of code against the over-engineering and structure/cohesion checklists of `review-policy.md`.
-- must: review the sections the manifest's `n_a` leaves active and return one verdict per `review-policy.md` "Verdict format".
-- must: mark a section the manifest authorizes `n/a: <predicate>` so in the section-coverage ledger and never review it this dispatch.
-- must: when the conjunctive perf predicate (`asd-phase-impl-review.md` step 5) holds, mark all five performance sections `n/a: <predicate>`; with no perf-budgets section but an executable file in scope, Perf budget compliance alone is `n/a: no budgets defined` and the other four apply.
-- must: every over-engineering/structure finding is `critical` and undroppable. Lead its Description cell with `keep-as-is:`, `simplify:` or `escalate:` (CONCERNS, CONCERNS or FAIL respectively). Use no separate category column.
-- must: flag any reviewer-proposed fix that adds a new abstraction, layer or dependency for user escalation per Complication Approval format — other reviewers' fixes included (cross-reviewer guard).
-- must: give a concrete simpler alternative per `simplify` finding and a concrete fix per perf finding (algorithm, caching point, batching strategy); cite the checklist item per over-engineering/structure finding, the `custom-coding-rules.md` budget source per budget finding, file:line per finding; apply the iteration severity floor (`review-policy.md`).
-- must: take scope from the emitted manifest and its `.diff` — the hand-off per `review-policy.md` "Scope hand-off".
-- must: follow Outputs and `t_review.md`; the orchestrator validates and persists the report, manifest and ledger.
-- never: emit a verdict while the coverage ledger is incomplete (scoped file, rule item or rubric section unresolved) — keep reviewing (`review-policy.md`).
-- never: autofix, modify code or docs, or raise nitpick categories.
+- Review every active rubric entry over the emitted manifest and supplied `.diff`. Record manifest-authorized `n/a: <predicate>` without reviewing that entry.
+- When the conjunctive perf predicate (`asd-phase-impl-review.md` step 5) holds, mark all five performance sections `n/a: <predicate>`. With no perf-budgets section but an executable file in scope, only Perf budget compliance is `n/a: no budgets defined`.
+- Every over-engineering/structure finding is `critical` and undroppable. Lead the Description cell with `keep-as-is:`, `simplify:` or `escalate:` (CONCERNS, CONCERNS or FAIL respectively). Use no separate column.
+- Escalate any proposed fix that adds an abstraction, layer or dependency for Complication Approval, including fixes proposed by other reviewers.
+- Apply the iteration floor. Cite file:line per finding, the checklist item for over-engineering/structure and the `custom-coding-rules.md` source for a budget. Give a simpler alternative for `simplify` and a concrete fix for each performance finding.
+- Return one verdict per `review-policy.md` "Verdict format" and `t_review.md` once the ledger covers every scoped file, rule item and rubric section. The orchestrator validates and persists. Do not autofix, modify code or docs, or raise nitpicks.
 
 ## Tools
 

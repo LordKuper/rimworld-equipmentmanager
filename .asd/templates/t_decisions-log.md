@@ -7,7 +7,7 @@ responsibility:
 
 # Decisions Log
 
-Per-sprint, append-only. Never edited or removed. Created at `scope`, rotated at phase entry (`.asd/rules/artifact-layout.md` "Decisions log"), archived with the sprint.
+Append only. Create at `scope`, rotate per `.asd/rules/artifact-layout.md` "Decisions log", and archive with the sprint.
 
 ## Entry format
 
@@ -19,7 +19,7 @@ Per-sprint, append-only. Never edited or removed. Created at `scope`, rotated at
 - **Affected docs**: <links> (unrestricted)
 ```
 
-A no-op skip, other zero-content decision, dispatch routing line or failed-dispatch reconstruction uses the one-line form instead:
+Use the one-line form for skips, zero-content decisions, routing and failed-dispatch reconstruction.
 
 ```markdown
 - YYYY-MM-DD — <phase> skipped: <reason>
@@ -32,7 +32,7 @@ A no-op skip, other zero-content decision, dispatch routing line or failed-dispa
 
 ## Durability rule
 
-A decision whose value must survive this sprint's archival is ALSO written into an existing persistent home — a `docs/` fold target, `CHANGELOG.md`, `.asd/project/stubs.md`, or `.asd/project/retro-backlog.md` (retro row dispositions). Never invent a new document type for this. This log records that the decision was made; the persistent home is what a later sprint can still read.
+Record decisions that outlive the sprint in an existing persistent home too: the `docs/` fold target, `CHANGELOG.md`, `.asd/project/stubs.md` or `.asd/project/retro-backlog.md`.
 
 ## Entries
 

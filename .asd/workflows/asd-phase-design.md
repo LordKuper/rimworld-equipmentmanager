@@ -16,15 +16,15 @@ Owner: inline orchestrator; runs `asd-design-system`; dispatches `asd-researcher
 
 ## Steps
 
-1. Read frozen `documents.prd`, `documents.ux_spec`, `documents.design_system`, `documents.adr`, `documents.c4` (already effective), and the effective mockup format (`sprint-lifecycle.md` "Mockup format", including its legacy fallback).
+1. Read frozen `documents.prd`, `documents.ux_spec`, `documents.design_system`, `documents.adr`, `documents.c4` and the effective mockup format (`sprint-lifecycle.md` "Mockup format", including legacy fallback).
 2. **Collapsed no-op path** — the audit exit normally collapses first (`sprint-lifecycle.md` "Design/design-review/design-promote collapse"). If all five design documents are disabled and the effective mockup format is `none`, set `phase="design-promote"`, append `["design", "design-review", "design-promote"]` to `state.json.skipped_phases`, and append one decisions-log line "design/design-review/design-promote skipped (no documents enabled)" in a single mechanical write. Emit phase COMPLETED with `NEXT: plan`; skip the remaining steps.
 3. Read `.asd/project/config.yaml`, `<sprint>/sprint.md`, `audit.md` (if it exists).
-4. List existing drafts in `<sprint>/design/` (from audit, with `provenance` flag).
+4. List existing `<sprint>/design/` drafts with `provenance` from audit.
 5. Write `state.json` (phase=design) inline (mechanical, no gate).
-6. **Step PRD** — only if `prd` enabled (else downstream steps read `sprint.md` instead of `prd.html`): author the sprint PRD draft covering all scope as User stories + Acceptance criteria (plus optional one-line Problem) — Goals/Non-goals omitted entirely, deferred to design-promote's persistent-doc fold — to `<sprint>/design/prd.html` (`t_prd.html`), per "Authoring" in `## Rules` [GATE write-then-review-accept: PRD].
+6. **Step PRD** — if `prd` is enabled, draft `<sprint>/design/prd.html` (`t_prd.html`) per "Authoring" in `## Rules` [GATE write-then-review-accept: PRD]. Cover scope with User stories and Acceptance criteria, plus optional one-line Problem. Reserve Goals/Non-goals for design-promote. If disabled, downstream uses `sprint.md`.
 7. **Step Design-system gate** — only if `design_system` enabled (Windows: run command `designmd-install` once per session first), after step 6: search repo for existence of all three: `docs/ux/DESIGN.md`, `docs/ux/design-system.html`, `docs/ux/accessibility.html`
    - if ANY missing → run skill `asd-design-system`; halt until COMPLETED; on FAILED/aborted → escalation consult, relay + halt phase
-   - on `asd-design-system` COMPLETED → append decisions-log entry inline, one combined entry naming all three accepted paths ("`docs/ux/DESIGN.md`, `docs/ux/design-system.html`, `docs/ux/accessibility.html` accepted")
+   - on `asd-design-system` COMPLETED, log one entry: "`docs/ux/DESIGN.md`, `docs/ux/design-system.html`, `docs/ux/accessibility.html` accepted"
    - **token gate** [GATE adaptive: design token] — propose missing, new or changed tokens per `design-system.md` §12 "Token decisions" for affected UI, including during step 8. Append each approved entry to `<sprint>/design/design-md-delta.yaml` (create on first entry per `t_design-md-delta.yaml`) before use. Separate from the UX-spec accept (`checkpoints.md` "Gate mechanics").
 8. **Step Mockups and UX-spec** — independent outputs after any applicable step 7 gate:
    - Mockups: when the effective format is other than `none`, read the applicable `providers.md` "Conditional grants" and author in `<sprint>/design/mockups/` per `design-system.md` §12 "Mockups". Include the drafts in the design-review handoff.
@@ -36,13 +36,13 @@ Owner: inline orchestrator; runs `asd-design-system`; dispatches `asd-researcher
     - if `documents.c4` disabled (`diagram_tool: none`, or `subsystem_decomposition: disabled`) → `c4-full/` omitted
 11. On all enabled steps done → write `state.json` (drafts ready) inline; post a non-blocking chat note listing drafts produced and skipped — mechanical, no gate.
 12. Exit per `## Exit`.
-13. A failure halting the phase (the skill's FAILED) → escalation consult, then relay, halt.
+13. On `FAILED`, consult on escalation, relay and halt.
 
 ## Rules
 
-- Drafts cover the whole sprint scope in `<sprint>/design/`, one artifact per enabled document only — a disabled document produces no draft, no gate, no dependency on it.
+- Cover sprint scope in `<sprint>/design/`, one draft per enabled document. Disabled documents carry no draft, gate or dependency.
 - Read `research.md` first and delegate residual research and solution design per `design-principles.md` §11 before drafting the affected sections.
-- Integrate an existing draft, preserving `provenance` + `source` when present, and write the draft in `language.docs`.
+- Preserve existing draft `provenance` and `source`. Write in `language.docs`.
 - Prepare, bind and check authored HTML and refresh its shared snapshot for approved deltas per `artifact-layout.md` "HTML shell wrapping" before showing it. After snapshot changes, check all linked sprint pages.
 - **Authoring** (`core.md` "Incremental writing"; steps 6, 8, 9): write the template's skeleton to the draft path, then per section draft → write → delta summary in `language.chat` (`language-policy.md` "Write-then-review-accept: chat-language self-sufficiency") → `Lock in` or `Revise this section`, on `Lock in` appending the decisions-log line "`<draft path>` § `<section>` locked"; after the last section, one artifact-level `accept`, on which append a decisions-log entry ("`<draft path>` accepted") and a `gate_decisions` entry (`gate: <document> accept`, `decision_actor: user`). Re-entry: a section is locked in only with its lock line, never re-asked; a section holding content and no `{{` placeholder but no lock line resumes at its pending `Lock in` or `Revise this section`; a draft with every section locked in and no `gate_decisions` entry resumes at the accept.
 - Acceptance criteria are atomic, one assertion each; every story cross-references its ACs and every AC its story, none without a story. A requirement dropped, or two sources in conflict, is a user decision before the draft carries either.

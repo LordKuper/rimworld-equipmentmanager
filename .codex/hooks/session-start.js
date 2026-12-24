@@ -1,4 +1,4 @@
-// ASD generated. Edit .asd/hooks/session-start.js. source_digest=sha256:553745d4ca9c651687d524730b61cb94eead940a31c31696579fc05a16d1fcb3 content_digest=sha256:553745d4ca9c651687d524730b61cb94eead940a31c31696579fc05a16d1fcb3 asd_version=14.14.1 schema=1
+// ASD generated. Edit .asd/hooks/session-start.js. source_digest=sha256:0ca6ffa9ab8256bc9bcf11d69c3a395b2bd7358c896aef1647c2e3179be33a85 content_digest=sha256:0ca6ffa9ab8256bc9bcf11d69c3a395b2bd7358c896aef1647c2e3179be33a85 asd_version=14.15.0 schema=1
 // ASD SessionStart hook (canonical, provider-agnostic).
 // No shebang: this file is never executed directly (`./session-start.js`),
 // always invoked as `node <path> --provider ...`, and every generated
@@ -22,29 +22,14 @@
 const fs = require('fs');
 const path = require('path');
 
-const WORKFLOW_NAME_RE = /^[a-z]+$/;
-
-// Loads `<root>/.asd/workflows/<name>.json` and returns its `phases` array,
-// or null on any missing/malformed/unknown definition (or invalid name) -
-// the hook degrades silently: no chain info, never throws.
-function loadWorkflowPhases(repoRoot, name) {
-  if (typeof name !== 'string' || !WORKFLOW_NAME_RE.test(name)) return null;
-  const filePath = path.join(repoRoot, '.asd', 'workflows', `${name}.json`);
+// Routing failures omit the chain hint and leave the sprint summary usable.
+function workflowForState(repoRoot, state) {
   try {
-    const def = JSON.parse(fs.readFileSync(filePath, 'utf8'));
-    if (!def || typeof def !== 'object' || !Array.isArray(def.phases) || !def.phases.every(p => typeof p === 'string')) {
-      return null;
-    }
-    return def.phases;
+    const { resolveWorkflow } = require(path.join(repoRoot, '.asd', 'runtime.js'));
+    return resolveWorkflow(state);
   } catch (_) {
     return null;
   }
-}
-
-// `state.workflow` absent reads as `standard` (`sprint-lifecycle.md` "Workflows").
-function phasesForState(repoRoot, state) {
-  const name = state && typeof state.workflow === 'string' ? state.workflow : 'standard';
-  return loadWorkflowPhases(repoRoot, name);
 }
 
 function findUp(startDir) {
@@ -100,8 +85,8 @@ function findActiveSprints(repoRoot) {
       const state = JSON.parse(fs.readFileSync(statePath, 'utf8'));
       if (!state || typeof state !== 'object' || Array.isArray(state)) return;
       if (archived) {
-        const phases = phasesForState(repoRoot, state);
-        if ((phases && !phases.includes(state.phase)) || state.phase === 'done') return;
+        const workflow = workflowForState(repoRoot, state);
+        if ((workflow && !workflow.phases.includes(state.phase)) || state.phase === 'done') return;
       }
       active.push({ folder, state, mergedUnclosed: isMergedUnclosed(state, branch) });
     } catch (_) {
@@ -124,12 +109,6 @@ function findActiveSprints(repoRoot) {
     addState(entry.name, statePath, true);
   }
   return active;
-}
-
-function nextPhase(phases, current) {
-  const idx = phases.indexOf(current);
-  if (idx < 0 || idx >= phases.length - 1) return 'done';
-  return phases[idx + 1];
 }
 
 // Design-block collapse test (sprint-lifecycle.md): every frozen design document is false (an absent `design_system` takes the `ux_spec` value).
@@ -218,11 +197,14 @@ function summary(active, provider, repoRoot) {
   const iter = reviewNode && reviewNode.iteration != null ? reviewNode.iteration : 0;
   const branch = state.branch || 'unknown';
   const verdict = lastReviewVerdict(reviewNode);
-  const phases = phasesForState(repoRoot, state);
-  const next = phase === 'pr' ? (mergedUnclosed ? 'done' : 'await-merge')
-    : !phases ? null
-    : (phase === 'audit' && phases.includes('design') && isDesignCollapsed(state.documents)) ? 'plan'
-    : nextPhase(phases, phase);
+  const workflow = workflowForState(repoRoot, state);
+  const targets = workflow?.next[phase];
+  let next = targets?.[0] ?? null;
+  if (phase === 'pr') {
+    const exit = mergedUnclosed ? 'done' : 'await-merge';
+    next = targets?.includes(exit) ? exit : null;
+  }
+  if (phase === 'audit' && targets?.includes('plan') && workflow.phases.includes('design') && isDesignCollapsed(state.documents)) next = 'plan';
   const implInfo = phase === 'impl-review' ? normalizeImplReviews(state.reviews) : null;
   const iterPart = !phase.endsWith('-review') ? ''
     : (implInfo && implInfo.total > 1) ? ` (wave ${implInfo.wave}/${implInfo.total}, iter ${iter})`

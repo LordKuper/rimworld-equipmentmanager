@@ -2,12 +2,12 @@
 
 ## Severity levels
 
-| Level | Definition | Example |
-|---|---|---|
-| critical | breaks build, security hole, data loss, contract violation | unhandled secret leak, broken migration |
-| high | wrong behavior, missing acceptance criterion, test gap on core path | AC-3 not implemented |
-| medium | bad pattern with concrete risk, weak edge-case coverage | shared mutable state, no test for empty input |
-| low | style, minor clarity, micro-inefficiency | naming inconsistency |
+| Level | Definition |
+|---|---|
+| critical | breaks build, security hole, data loss, contract violation |
+| high | wrong behavior, missing acceptance criterion, test gap on core path |
+| medium | bad pattern with concrete risk, weak edge-case coverage |
+| low | style, minor clarity, micro-inefficiency |
 
 ## Iteration severity floor
 
@@ -15,15 +15,7 @@ Config sets `iterations_<severity>` (default: low=1, medium=1, high=2, critical=
 
 `N` is the **phase-local** counter — `reviews.design.iteration`, or in impl-review the current review wave's counter (`sprint-lifecycle.md` "Review iteration counters") minus that wave's amendment base `A` from a `floor_base=wave-<K>/<A>` record (`sprint-lifecycle.md` "Scope amendment"). Each review phase computes its floor and cap from its own `N`; each wave has its own floor and cap.
 
-Cumulative budgets with defaults:
-
-- low: cum 1 → iter 1 → floor=low (all)
-- medium: cum 2 → iter 2 → floor=medium (drop low)
-- high: cum 4 → iters 3-4 → floor=high (drop low, medium)
-- critical: cum 14 → iters 5-14 → floor=critical (drop low, medium, high)
-- iter ≥ 15 → stop, escalate to user
-
-User may override the cap (per wave in impl-review). On override the counter keeps incrementing (not reset); floor stays pinned at `critical` until a later scope amendment rebases `N` (above), so extra rounds do not re-admit lower-severity findings.
+Past the cumulative cap, stop for the user's decision (per wave in impl-review). On override keep incrementing the counter and hold the floor at `critical` until a scope amendment rebases `N`.
 
 ## Clean-context review iteration
 
@@ -51,6 +43,7 @@ Review the iteration diff or draft set. Out-of-surface findings qualify only for
 
 - A finding asking for a test, or more tests, names the failure mode it catches and the existing tests checked against it; without both it is invalid and never routed to a fix round.
 - A suppression or weakened check (a disabled, skipped or downgraded lint rule, type check, test or validator; an inline suppression) the reviewed diff adds with no recorded user decision is a `high` finding. Ban and exception: `code-style.md` §5; the decision is the quality-waiver gate (`checkpoints.md` "Gate policy").
+- Review changed assertions, matchers and snapshots as behavior changes when their expected result or risk coverage changes. Cite the accepted source and inspect the assertion or snapshot diff. Require surviving evidence for each distinct risk lost by a removal or replacement, or recorded authority retiring that risk (`code-style.md` §17). A green run alone cannot settle an oracle conflict.
 
 ## Over-engineering checklist (critical, undroppable)
 
@@ -72,13 +65,7 @@ Efficiency reviewer flags any of these as `critical`:
 
 ## Structure / cohesion checklist (critical, undroppable)
 
-Efficiency reviewer flags as `critical` — the under-design counterpart to over-engineering:
-
-- God / sprawling type: one type (class/module) carrying ≥2 unrelated responsibilities, i.e. ≥2 independent reasons to change (e.g. parsing + persistence + transport in one type)
-
-Detection is responsibility-based (SRP), not size-based: evidence = name the distinct responsibility clusters the type mixes. Size alone never flags.
-
-Fix = split along responsibility seams into cohesive types → category `simplify` (decomposition, not new abstraction). Escalate only when split changes ADR-declared subsystem boundaries.
+Efficiency flags a type with ≥2 unrelated responsibilities as `critical`. Name the responsibility clusters as evidence. Size alone is insufficient. A cohesive split is `simplify`. Escalate a change to ADR-declared subsystem boundaries.
 
 ## Autofix vs escalation
 
@@ -90,7 +77,7 @@ Re-read cited source at current `HEAD`. False premise → no edit, report mismat
 
 **Consumer search.** A review-fix that changes a rule other files consume searches for every consumer of that rule's home, updates them in the same commit, and lists them in its completion signal.
 
-**Deduplication.** Before fix routing, findings from different reviewers that name the same target and the same claim merge into one fix item carrying every source finding id and the highest severity.
+**Deduplication.** Before routing, merge same-target, same-claim findings across reviewers. Keep all source IDs and the highest severity.
 
 **Reach findings.** A finding about a rule's reach is fixed in one pass at every branch of its site: each branch states its own reach, never inheriting it from a section or step header.
 
@@ -111,9 +98,9 @@ Re-read cited source at current `HEAD`. False premise → no edit, report mismat
 
 ### Minor test-only findings
 
-Both workflows, impl-review only. Fires when the current wave iteration has no `FAIL` verdict short of satisfied (`sprint-lifecycle.md` "State recovery" "User-resolved findings") and every unresolved finding at or above floor, External Review's included, has severity `low` or `medium` — or is an over-engineering/structure checklist finding the orchestrator judges behaviour-neutral, whatever its severity — and a location whose every path is a test file (`.asd/runtime.js` `isTest`), `test-plan.md` or one of its segments — read from each reviewer's `persist-review` findings JSON ("Coverage ledger" Persistence); a location with no parseable path does not qualify. Otherwise the iteration routes to review-fix.
+Both workflows, impl-review only. Fires when the current wave iteration has no `FAIL` verdict short of satisfied (`sprint-lifecycle.md` "State recovery" "User-resolved findings") and every unresolved finding at or above floor, External Review's included, has severity `low` or `medium` — or is an over-engineering/structure checklist finding the orchestrator judges behaviour-neutral, whatever its severity — and a location whose every path is a test file (`.asd/runtime.js` `isTest`), `test-plan.md` or one of its segments — read from each reviewer's `persist-review` findings JSON ("Coverage ledger" Persistence); a location with no parseable path does not qualify. Otherwise the iteration routes to review-fix. A fix that changes an expected result or distinct risk coverage also routes to review-fix so the changed oracle or coverage is reviewed.
 
-When it fires, impl-review dispatches a fresh `asd-tester` with those findings to fix them in place, committing with one `ASD-Task: <finding id>` trailer per finding (`git-strategy.md` "Commits"). The orchestrator appends `resolved: <finding id, …> — test-fix, <YYYY-MM-DD>` to each affected review file (`sprint-lifecycle.md` "State recovery" "User-resolved findings"), naming only findings the tester reports fixed; any other routes the iteration to review-fix. Once every finding is resolved, the wave's roster is met: the next wave starts, or after the last wave the terminal full suite runs. The fix is not re-reviewed; the terminal full suite checks it.
+When it fires, impl-review dispatches a fresh `asd-tester` with those findings to fix them in place, committing with one `ASD-Task: <finding id>` trailer per finding (`git-strategy.md` "Commits"). The orchestrator appends `resolved: <finding id, …> — test-fix, <YYYY-MM-DD>` to each affected review file (`sprint-lifecycle.md` "State recovery" "User-resolved findings"), naming only findings the tester reports fixed after the early-verification check in `asd-phase-impl-review.md` step 9; any other routes the iteration to review-fix. Once every finding is resolved, the wave's roster is met: the next wave starts, or after the last wave the terminal full suite runs. The fix is not re-reviewed; the terminal full suite checks it.
 
 ## Nitpick drop list (reviewers must NOT raise)
 
@@ -125,7 +112,7 @@ When it fires, impl-review dispatches a fresh `asd-tester` with those findings t
 
 ## Coverage ledger (mandatory — blocks verdict)
 
-Applies to every internal reviewer (NOT External Review — same list and diff, "Scope hand-off", but no rubric and no ledger). Before any verdict, the reviewer MUST emit a coverage ledger proving exhaustive review. Reviewer MUST NOT emit a final verdict while its ledger is incomplete.
+Internal verdicts require complete coverage ledgers. External Review uses "Scope hand-off" without a rubric or ledger.
 
 Emit each ordered manifest with `node .asd/runtime.js emit-manifest --reviewer <name> --phase <design-review|impl-review> --files <scope file list> --out <review dir> [--custom-rules <path,...>] [--test-plan <path,...>] [--checklist <path>] [--base-ref <ref>] [--base <sha> --head <sha> [--full-files <path> --full-base <sha>]] [--snapshot <previous iteration dir>] [--self-hosting]`. Use `--self-hosting` when enabled. Never hand-assemble. The manifest lists its files, rules, sections, matching checklist IDs (`CL-N`, `checklist: [{id, check, severity}]`; cite the ID in a finding's Description) and allowed `n/a` predicates per ID. Classifiers and text come only from `.asd/runtime.js` (`NA_TARGETS`, `isUiSurface`, `isExecutable`, `isTemplated`, `NA_PREDICATES`).
 
@@ -135,11 +122,11 @@ Emit each ordered manifest with `node .asd/runtime.js emit-manifest --reviewer <
 
 **Pure-rename row.** `--base/--head` apply to impl-review only. With them, `emit-manifest` also writes the manifest's `.diff` ("Scope hand-off") and authorizes `NA_PREDICATES.pureRename` in `n_a.files` for each listed file the range renames with identical content and mode. That file's row is then the compact `n/a` row. The runtime proves the class; a reviewer asserting it anywhere else is an unauthorized `n/a`. The rename is neutral for the file, not for its referrers — the Change-surface exception covers those.
 
-**Manifest `vocabulary`** — the row vocabulary travels inside the manifest, so a reviewer reads it off its own input instead of recalling prose:
+**Manifest `vocabulary`**:
 
 `"vocabulary": {"files": [...], "rules": [...], "sections": [...], "p": "<the single status that carries p>", "f": "<the single status that carries f>"}`
 
-Per-row-type status list plus the placement rule: `p` is required on the one status named by `p` and forbidden on every other, likewise `f`. This rule fixes the shape only; values come from `.asd/runtime.js`'s one exported vocabulary constant, shared by emitter and validator so published and enforced vocabulary cannot drift. Two more published constants travel beside it on those same seams: one filled row, built from the same constant, `"row_example": {"i": "<manifest id>", "s": "<the single status that carries p>", "p": "<allowed n/a predicate>"}`; and the shape `n_a` is keyed by — row type, then manifest id, then its allowed predicate list — `"n_a_shape": {"<files|rules|sections>": {"<manifest id>": ["<allowed n/a predicate>"]}}`. Each published constant is **required** in every emitted manifest and **optional** to `validate-ledger`: absent → validated as before; present → must equal the validator's own constant, mismatch rejected. Digest-covered like every other manifest field save the `ledger` skeleton: the compact ledger below, `manifest_digest` pre-filled and one row per manifest id awaiting its status, which the reviewer completes and returns.
+`p` and `f` are required for their named statuses and forbidden elsewhere. The emitter and validator share these constants in `.asd/runtime.js`, along with `"row_example": {"i": "<manifest id>", "s": "<the single status that carries p>", "p": "<allowed n/a predicate>"}` and `"n_a_shape": {"<files|rules|sections>": {"<manifest id>": ["<allowed n/a predicate>"]}}`. Every emitted manifest includes them in its digest. `validate-ledger` accepts absent constants for compatibility and rejects mismatches. The excluded `ledger` skeleton supplies `manifest_digest` and one unfinished row per ID.
 
 The reviewer returns one compact JSON ledger with `manifest_digest`, exact `findings` IDs, and `files`/`rules`/`sections` row arrays. Each row is `{i:<manifest id>,s:<status>,p?:<allowed n/a predicate>,f?:<finding id>}` per manifest `vocabulary` and `row_example`.
 
@@ -188,13 +175,13 @@ The dispatching phase workflow persists the verdict token, findings, and the val
 
 ## Interrupted dispatch
 
-Applies to every internal reviewer, except where a branch states its own reach (**Late duplicate return**, below, holds for any replaced dispatch, External Review included). What External Review may return at all — its permitted outcomes, its unavailability path, and the disposal of anything else, which imports **Interrupted dispatch** below — is `external-review.md` "Outcome contract". `<id>` below is the iteration id (`sprint-lifecycle.md` "Review iteration counters").
+Applies to internal reviewers. External Review follows `external-review.md` "Outcome contract", which invokes this retry path where applicable. "Late duplicate return" applies to any replaced dispatch. `<id>` is the iteration ID (`sprint-lifecycle.md` "Review iteration counters").
 
-**Interrupted dispatch.** A dispatch returning no verdict token or no ledger (cut short mid-turn, or stopped as stalled — `sprint-lifecycle.md` "Agent liveness") is not a verdict: no `verdicts["iter-NN"]` entry, no latch. The same reviewer is re-dispatched fresh in the same iteration — identical handling to a rejected ledger, never the transcription branch, which has no returned ledger to re-encode ("Coverage ledger" enforcement). The attempt is recorded so the loss is visible rather than silent: the workflow appends `<reviewer> interrupted attempt <count> in <id> (<cause>)` to `decisions-log.md` **at the moment of the interruption** — never deferred to the verdict parse, which an interrupted dispatch never reaches. That log is the durable record; the count is per-iteration working state, never a `state.json` field, and a resume rebuilds it from those entries for the current iteration, in the live log (`artifact-layout.md` "Decisions log"). The review file finally written for that reviewer additionally carries `Interrupted attempts: <count> (<cause>)`.
+**Interrupted dispatch.** A missing token or ledger leaves no verdict or latch. Re-dispatch that reviewer fresh in the same iteration without transcription. At interruption append `<reviewer> interrupted attempt <count> in <id> (<cause>)` to `decisions-log.md`. Recover the current iteration count from the live log on resume. Keep it out of `state.json`. The final review file carries `Interrupted attempts: <count> (<cause>)`.
 
 **Escalation.** A second consecutive interruption of the same reviewer on the same manifest digest within one iteration requests a user decision: retry fresh or abort. The manifest is never split or narrowed; each further consecutive interruption asks again.
 
-**Correlated interruption.** One cause taking every dispatch in flight in an iteration (session-wide limit, host outage) is one iteration-level event, never N per-reviewer attempts. The phase workflow classifies it — it alone sees all dispatches — as: same cause, same moment, every dispatch then in flight; anything narrower stays per-reviewer. It appends `iteration <id> interrupted (<cause>), all dispatches` to `decisions-log.md` once, raises no reviewer's attempt count (so one event never arms the escalation above), leaves it off every review file's `Interrupted attempts:` line, and re-dispatches every reviewer fresh. A re-dispatch afterwards interrupted on its own is that reviewer's attempt 1.
+**Correlated interruption.** The phase workflow treats the same cause stopping all in-flight dispatches at the same moment as one iteration event. Append `iteration <id> interrupted (<cause>), all dispatches` once. Retry each reviewer fresh without incrementing individual counts or reporting the event in `Interrupted attempts:`. An isolated interruption follows the per-reviewer path.
 
 ### Late duplicate return
 

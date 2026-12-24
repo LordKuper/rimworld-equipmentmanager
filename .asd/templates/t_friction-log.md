@@ -8,10 +8,7 @@ responsibility:
 # Friction log — sprint {{SPRINT_ID}}
 
 <!--
-Lifecycle, what qualifies, what never does, the F-N id scheme and who appends:
-.asd/rules/sprint-lifecycle.md "Friction log" — not restated here.
-Entry content is language.docs.
-Consumed by the retro phase (.asd/workflows/asd-phase-retro.md).
+Write in language.docs per .asd/rules/sprint-lifecycle.md "Friction log". Consumed by asd-phase-retro.md.
 -->
 
 ## Summary

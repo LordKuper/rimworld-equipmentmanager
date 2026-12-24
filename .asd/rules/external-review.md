@@ -1,18 +1,18 @@
 # External Review
 
-External Review runs a separate CLI alongside the internal reviewers during `design-review` and `impl-review`, merging findings into the common issue pool.
+External Review contributes a separate CLI verdict in `design-review` and `impl-review`.
 
 ## Enablement
 
-`review.external_review` controls the review. `disabled` produces no call or log entry. When enabled, Claude Code runs Codex; Codex runs Claude CLI with an empty `review.codex_profile` or a separate `codex exec` with the named local profile when set. The primary Codex session keeps its own provider and model. An unavailable selected profile produces an explicit availability skip for that route.
+`review.external_review: disabled` means no call or log. Otherwise Claude Code wraps Codex. Codex wraps Claude CLI when `review.codex_profile` is empty, or a separate `codex exec` using the selected local profile. Keep the primary session provider and model. An unavailable selected profile produces an availability skip.
 
 ## OS-specific invocation
 
 Select the invocation row with `external-preflight`'s wrapper `host` and Node `platform`. Claude Code uses POSIX Bash, including Git Bash on Windows. Codex uses PowerShell on `win32`.
 
-The rendered prompt alone reaches the wrapped CLI's stdin: under Codex by **here-string/heredoc, never written to disk**; under Claude Code from one scratch file, `<scratch-dir>/<NNN-slug>-external-<phase>-<iteration id, "/" as "-">.prompt.md` (`<scratch-dir>`: the directory of `payload.inputs.context`, `artifact-layout.md` "Scratch directory"), written with the file-write operation, redirected into stdin and deleted after the run, pass or fail. That file is the sole filesystem write of the invocation. The scope manifest travels by path, never in the prompt — the prompt names the review output dir's `external.scope.json`, which `emit-manifest` already wrote ("Phase-scoped payload"). The wrapped CLI's own stdout is captured directly as its final message (the text verdict) — no `-o <out-file>`.
+Send only the rendered prompt to stdin. Codex uses a here-string/heredoc without disk writes. For Claude Code, write `<scratch-dir>/<NNN-slug>-external-<phase>-<iteration id, "/" as "-">.prompt.md` next to `payload.inputs.context` with the file-write operation. Redirect it to stdin and delete it on either outcome. This is the invocation's only permitted filesystem write.
 
-Use `preflight.route.command` as the executable and splat `preflight.route.args` as literal arguments for a named profile. The named-profile invocation forces `-c features.apps=false` to omit connected apps from the review subprocess. Use the agent file's rendered `wraps_invoke_args` for the default route. Both forms specify the model, effort and read-only boundary. The table shows the default argument tail as a placeholder.
+Use `preflight.route.command` and literal `preflight.route.args` for a named profile, forced with `-c features.apps=false`. Default routes use the agent's rendered `wraps_invoke_args`. Both specify model, effort and read-only bounds.
 
 `--allowedTools` alone is not a read-only boundary.
 
@@ -22,7 +22,7 @@ Use `preflight.route.command` as the executable and splat `preflight.route.args`
 | Claude Code, any | runtime helper with direct arguments (fixed PowerShell shim allowed on `win32`) | `<resolved-command> <wraps_invoke_args> < <prompt file>`, then delete the file |
 | Codex, any other (`linux`, `darwin`) | runtime helper with direct arguments | `<resolved-command> <wraps_invoke_args> <<'EOF'` / `<rendered prompt>` / `EOF` (heredoc piped to stdin) |
 
-All forms read the rendered prompt from stdin; the wrapped CLI's own read-only filesystem tools read `external.scope.json` first, then resolve `files[]` and `diff` content from the repo (never from the manifest bytes) — the command's own stdout is the final message text verdict. No `-o <out-file>` for either CLI.
+Capture the wrapped CLI's stdout as the verdict without `-o <out-file>`. Scope reads follow "Phase-scoped payload".
 
 The selected CLI's nonempty `system.tools.codex_command` or `system.tools.claude_command` overrides its default lookup for both probe and review.
 
@@ -48,7 +48,7 @@ Run the read-only wrapped CLI once over all `files[]` with at most one retry. Ne
 
 ## Phase-scoped payload
 
-External Review gets the hand-off every reviewer gets — list, diff file, whole files as context (`review-policy.md` "Scope hand-off", not restated here); this section holds only its External-specific form. The wrapper's dispatch payload is the reviewer payload object (`review-policy.md` "Clean-context review iteration"), `manifest` naming `external.scope.json`. `node .asd/runtime.js emit-manifest --reviewer external --iteration <N> [--wave <K>]` (impl-review: `--wave` and a range required) writes `external.scope.json` per `external-review/t_review-scope.json` plus its diff file into the review output dir — no rubric, no ledger. The prompt names the manifest by path; the wrapped CLI reads it first, then `files[]` and the `diff` file from the repo with its own read-only tools, never content from the manifest bytes, and never computes a diff itself.
+Use the reviewer payload per `review-policy.md` "Clean-context review iteration". `node .asd/runtime.js emit-manifest --reviewer external --iteration <N> [--wave <K>]` writes `external.scope.json` per `external-review/t_review-scope.json` and its diff to the review output dir. Impl-review requires `--wave` and a range. No rubric or ledger. Supply the path in payload `manifest`. The prompt names only that path, never the manifest bytes. The wrapped CLI reads the manifest first, then reads `files[]` and the `diff` file from the repo using read-only tools. It never computes a diff.
 
 Manifest fields: `phase`; `iteration`; `wave` (impl-review only); `files[]`; `diff` — the diff file's path, `null` at design-review iteration 1. The diff file sits under `<sprint>/reviews/`, outside every scope below, so the prompt names it as readable context — never a finding location.
 
@@ -64,7 +64,7 @@ Cross-phase reference material (concept, custom rules, accessibility baseline, p
 
 **Generated output is always excluded.** `**/dist/**` (likec4 build), `design-system.html` — both derived from a source the reviewer already sees (`*.c4`, `DESIGN.md`). Review the source, not the build.
 
-Both impl-review rows start from the whole repo and subtract the exclusions, never an allow-list — so any real source added later (CI configs, root-level configs, anything else) is in scope automatically, with no manifest or rule edit. Agent memory's status in both modes: `artifact-layout.md` "Agent memory".
+Impl-review scope is repo-wide minus exclusions. For memory use `artifact-layout.md` "Agent memory".
 
 ## Iteration semantics
 
@@ -72,7 +72,7 @@ Both impl-review rows start from the whole repo and subtract the exclusions, nev
 
 **Unreviewed files.** An availability skip's `external.md` records the entire `files[]` in its `Unreviewed files` line (`t_review-report.md`). The next iteration adds these paths to its scope with `--full-files`. In impl-review, serialize the array as JSON on that line and decode it into a NUL-delimited scratch list. Accept older reports in their recorded format. Carry paths only within the same wave and pass `--full-base <base_branch>` to diff them over `<base_branch>...HEAD`. In design-review, read the carried drafts whole.
 
-Agent dispatched fresh each iteration (`review-policy.md` clean-context). Incremental manifest narrows *input*, not context.
+Dispatch fresh each iteration per `review-policy.md` "Clean-context review iteration".
 
 ## Output mapping
 
@@ -85,7 +85,7 @@ Wrapped-CLI severity terms in the captured stdout mapped to ASD severity:
 | minor | medium |
 | info, suggestion | low |
 
-Findings rendered to the review output dir supplied by the dispatching phase skill (`reviews/design/iter-NN/external.md` or `reviews/impl/wave-<K>/iter-NN/external.md`), using verdict format from `review-policy.md`. The agent drops nitpicks and returns every other finding at any severity; the severity floor is applied by `persist-review --floor <payload floor>` ("Persistence", `review-policy.md`), which drops each below-floor row, records `dropped: <n>` and rewrites a CONCERNS or FAIL whose rows all dropped to APPROVE, a stalemate FAIL excepted. Dropped findings (below floor, nitpick) are never rendered as per-finding rows — only a count, per `t_review-report.md`; nothing downstream reads a dropped finding's detail.
+The wrapper returns every non-nitpick finding regardless of severity. The dispatching workflow writes `reviews/design/iter-NN/external.md` or `reviews/impl/wave-<K>/iter-NN/external.md` with `persist-review --floor <payload floor>`. It drops below-floor rows, counts them as `dropped: <n>` and changes CONCERNS or FAIL to APPROVE when all rows dropped, except stalemate FAIL. Report dropped items as counts only per `t_review-report.md`.
 
 ## Stalemate detection
 

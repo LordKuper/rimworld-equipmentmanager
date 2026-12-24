@@ -183,6 +183,10 @@ function loadWorkflow(name) {
   } catch (error) {
     malformed(error.message);
   }
+  return validateWorkflow(definition, name, malformed);
+}
+
+function validateWorkflow(definition, name, malformed) {
   const isMap = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
   const distinct = (value, what, allowed, empty) => {
     if (!Array.isArray(value) || (!empty && value.length === 0) || new Set(value).size !== value.length || value.some((item) => typeof item !== 'string' || !allowed(item))) malformed(`${what} must be a list of distinct valid names`);
@@ -203,6 +207,20 @@ function loadWorkflow(name) {
     distinct(definition.rollback_reset[node], `rollback_reset.${node}`, (phase) => phases.includes(phase), true);
   });
   return definition;
+}
+
+/** Resolves the frozen sprint route. Revision 1 predates test-design. */
+function resolveWorkflow(state) {
+  if (!state || typeof state !== 'object' || Array.isArray(state)) fail('workflow state must be an object');
+  const { workflow, workflow_revision: revision = 1 } = state;
+  if (revision !== 1 && revision !== 2) fail(`unknown workflow revision: ${JSON.stringify(revision)}`);
+  const definition = loadWorkflow(workflow ?? 'standard');
+  if (revision === 2) return definition;
+  definition.phases = definition.phases.filter((phase) => phase !== 'test-design');
+  delete definition.next['test-design'];
+  definition.next.plan = ['impl'];
+  definition.rollback_reset.impl = definition.rollback_reset.impl.filter((phase) => phase !== 'test-design');
+  return validateWorkflow(definition, definition.name, (what) => fail(`workflow ${definition.name} revision 1 malformed: ${what}`));
 }
 
 /** The name of every workflow definition. */
@@ -1725,7 +1743,7 @@ function verdictNode(file, reviews, phase) {
 function reviewStateCheck(flags) {
   if (typeof flags.state !== 'string') fail('--state <path> required');
   const { state } = readVerdictState(flags.state);
-  const { reviewers } = loadWorkflow(state.workflow ?? 'standard');
+  const { reviewers } = resolveWorkflow(state);
   const phases = REVIEW_NODES.filter((phase) => reviewers[phase].length > 0);
   phases.forEach((phase) => verdictNode(flags.state, state.reviews, phase));
   return { phases };
@@ -2138,22 +2156,17 @@ function timingLookups(ledger) {
       return routed && { agent, tier: routed.tier, model: routed.resolved_model };
     },
     agentAttrs: (agent) => {
-      const { VARIANT_SUFFIXES, CODEX_QUOTA_SUFFIX, codexQuotaFallback, loadReleaseManifest, resolveModelFamily, parseCanonicalFrontmatter, normalizeText } = require('./sync.js');
+      const { VARIANT_SUFFIXES, parseCanonicalFrontmatter, normalizeText } = require('./sync.js');
       const host = process.env.CLAUDECODE === '1' ? 'claude' : 'codex';
-      const quota = host === 'codex' && agent.endsWith(CODEX_QUOTA_SUFFIX);
-      const role = quota ? agent.slice(0, -CODEX_QUOTA_SUFFIX.length) : agent;
-      const suffix = VARIANT_SUFFIXES.find((candidate) => role.endsWith(`-${candidate}`));
-      const base = suffix === undefined ? role : role.slice(0, -(suffix.length + 1));
+      const suffix = VARIANT_SUFFIXES.find((candidate) => agent.endsWith(`-${candidate}`));
+      const base = suffix === undefined ? agent : agent.slice(0, -(suffix.length + 1));
       const file = path.join(__dirname, 'agents', `${base}.md`);
       if (!/^[a-z0-9-]+$/.test(base) || !fs.existsSync(file)) return undefined;
       const { meta } = parseCanonicalFrontmatter(normalizeText(fs.readFileSync(file, 'utf8')));
       const variant = suffix === undefined ? undefined : (meta.variants || {})[suffix];
       const model = [variant, meta].map((source) => source && source[host] && source[host].model).find((value) => value !== undefined);
       const tier = suffix === undefined ? 'standard' : suffix;
-      if (!quota) return { tier, model };
-      const manifest = loadReleaseManifest(path.dirname(__dirname));
-      const fallback = codexQuotaFallback({ model }, manifest);
-      return { tier, model: fallback ? resolveModelFamily(manifest, host, fallback.model) : undefined };
+      return { tier, model };
     },
   };
 }
@@ -2433,9 +2446,8 @@ function grantRows(tableText) {
 /** The refs the grant table in `tableText` (providers.md) gives `role` in `phase`: every row of the role — a tier variant reads as its base agent — whose phase is `phase` or `*`, in table order, a repeated ref keeping its first occurrence. Tier-variant suffixes are owned by sync.js, required lazily so role-free commands never load it. */
 function contextRefs(tableText, role, phase) {
   const rows = grantRows(tableText);
-  const { CODEX_QUOTA_SUFFIX, VARIANT_SUFFIXES } = require('./sync.js');
-  const primary = role.endsWith(CODEX_QUOTA_SUFFIX) ? role.slice(0, -CODEX_QUOTA_SUFFIX.length) : role;
-  const base = primary.replace(new RegExp(`-(${VARIANT_SUFFIXES.join('|')})$`), '');
+  const { VARIANT_SUFFIXES } = require('./sync.js');
+  const base = role.replace(new RegExp(`-(${VARIANT_SUFFIXES.join('|')})$`), '');
   const matched = rows.filter((row) => row.role === base && (row.phase === '*' || row.phase === phase));
   if (matched.length === 0) fail(`no grant row for role "${role}" in phase "${phase}"`);
   return [...new Set(matched.flatMap((row) => stringArray(row.refs, `refs of ${row.role} ${row.phase}`)))];
@@ -2637,24 +2649,33 @@ function planSection(lines, name, refuse = fail) {
   return { start: starts[0], end: next === -1 ? lines.length : next };
 }
 
-/** Fails unless the test plan's `lines` (named `source` in messages) hold an `Added tests` section whose every table, a run of lines from a line opening with a pipe to the next blank line, has a header and a well-formed separator, no line without a leading pipe, no row whose cell count differs from the header's, and, when it has a data row, a `Gap proof` column that is non-empty and opens with no `{{` template placeholder in every row; text outside a table is free. */
-function checkGapProof(lines, source, refuse) {
-  const section = planSection(lines, 'Added tests', refuse);
-  if (section === null) refuse(`${source} has no ## Added tests section`);
+/** Requires admission proof for each added test, including early RED rows when that optional section exists. */
+function checkGapProof(lines, source, refuse, name = 'Added tests') {
+  const section = planSection(lines, name, refuse);
+  const early = name === 'Early test evidence';
+  if (section === null) {
+    if (!early) refuse(`${source} has no ## ${name} section`);
+    return;
+  }
+  const label = `${source} ${name}`;
   lines.slice(section.start, section.end).join('\n').split(/\n[ \t]*\n/).forEach((paragraph) => {
     const paragraphLines = paragraph.trim().split('\n');
     const start = paragraphLines.findIndex((line) => line.trim().startsWith('|'));
     if (start === -1) return;
     const run = paragraphLines.slice(start);
-    if (run.some((line) => !line.trim().startsWith('|'))) refuse(`${source} Added tests table row lacks a leading pipe`);
+    if (run.some((line) => !line.trim().startsWith('|'))) refuse(`${label} table row lacks a leading pipe`);
     const [header, separator, ...rows] = run.map(tableCells);
-    if (separator === undefined || separator.length !== header.length || !separator.every((cell) => /^:?-+:?$/.test(cell))) refuse(`${source} Added tests table separator malformed`);
-    if (rows.some((cells) => cells.length !== header.length)) refuse(`${source} Added tests row cell count differs from the header's ${header.length}`);
+    if (separator === undefined || separator.length !== header.length || !separator.every((cell) => /^:?-+:?$/.test(cell))) refuse(`${label} table separator malformed`);
+    if (rows.some((cells) => cells.length !== header.length)) refuse(`${label} row cell count differs from the header's ${header.length}`);
     if (rows.length === 0) return;
+    const disposition = header.indexOf('Disposition');
+    if (early && rows.some((cells) => !['keep', 'red', 'deferred'].includes(cells[disposition]))) refuse(`${label} row must have a Disposition of keep, red or deferred`);
+    const additions = early ? rows.filter((cells) => cells[disposition] === 'red') : rows;
+    if (additions.length === 0) return;
     const column = header.indexOf('Gap proof');
-    if (column === -1) refuse(`${source} Added tests table has rows and no Gap proof column`);
-    if (rows.some((cells) => !cells[column])) refuse(`${source} Added tests row has an empty Gap proof cell`);
-    if (rows.some((cells) => cells[column].startsWith('{{'))) refuse(`${source} Added tests row has an unresolved {{…}} Gap proof placeholder`);
+    if (column === -1) refuse(`${label} table has rows and no Gap proof column`);
+    if (additions.some((cells) => !cells[column])) refuse(`${label} row has an empty Gap proof cell`);
+    if (additions.some((cells) => cells[column].startsWith('{{'))) refuse(`${label} row has an unresolved {{…}} Gap proof placeholder`);
   });
 }
 
@@ -2737,6 +2758,7 @@ function implTestClose(flags, now = new Date()) {
   const text = fs.readFileSync(file, 'utf8');
   const lines = fillHeadAnalysed(text.split(/\r?\n/), flags.entry, head, closeRefusal(file, 'Entry log'));
   checkGapProof(lines, path.basename(file), closeRefusal(file, 'Added tests'));
+  checkGapProof(lines, path.basename(file), closeRefusal(file, 'Early test evidence'), 'Early test evidence');
   if (Number(flags.entry) > 1) {
     const segment = `${file.replace(/\.md$/, '')}.entry-${String(Number(flags.entry) - 1).padStart(2, '0')}.md`;
     let previous;
@@ -2957,6 +2979,7 @@ const COMMAND_FLAGS = {
   'retro-candidates': ['sprints', 'backlog', 'self-hosting'],
   'scratch-dir': [],
   'rotate-decisions': ['sprint', 'to'],
+  'workflow-route': ['state'],
   'review-state-check': ['state'],
   'record-verdicts': ['state', 'phase', 'iteration', 'verdict'],
   'latch-refresh': ['state', 'sprint-dir'],
@@ -3111,6 +3134,12 @@ async function main(argv) {
     process.stdout.write(JSON.stringify(rotateDecisions(flags)) + '\n');
     return 0;
   }
+  if (command === 'workflow-route') {
+    if (typeof flags.state !== 'string') fail('--state <path> required');
+    const state = JSON.parse(fs.readFileSync(flags.state, 'utf8'));
+    process.stdout.write(JSON.stringify(resolveWorkflow(state)) + '\n');
+    return 0;
+  }
   if (command === 'review-state-check') {
     process.stdout.write(JSON.stringify(reviewStateCheck(flags)) + '\n');
     return 0;
@@ -3160,11 +3189,11 @@ async function main(argv) {
     process.stdout.write(JSON.stringify({ checks }) + '\n');
     return checks === 'pass' || checks === 'none' ? 0 : 1;
   }
-  fail('usage: emit-manifest, manifest-digest, validate-ledger, persist-review, external-preflight, external-record-failure, route-task, defect-stalemate, memory-check, commit-check, attribution-check, impl-test-close, test-delta, stubs-due, config-check, design-tokens, html-assets, draft-snapshot, review-waves, wave-files, retro-candidates, scratch-dir, rotate-decisions, review-state-check, record-verdicts, latch-refresh, checklist-hits, section, context, context-check, agent-liveness, timing, timing-recover, timing-summary, suite-git-check, or checks-wait');
+  fail('usage: emit-manifest, manifest-digest, validate-ledger, persist-review, external-preflight, external-record-failure, route-task, defect-stalemate, memory-check, commit-check, attribution-check, impl-test-close, test-delta, stubs-due, config-check, design-tokens, html-assets, draft-snapshot, review-waves, wave-files, retro-candidates, scratch-dir, rotate-decisions, workflow-route, review-state-check, record-verdicts, latch-refresh, checklist-hits, section, context, context-check, agent-liveness, timing, timing-recover, timing-summary, suite-git-check, or checks-wait');
 }
 
 if (require.main === module) {
   main(process.argv).then((code) => { process.exitCode = code; }, (error) => { process.stderr.write(`${error.message}\n`); process.exitCode = 2; });
 }
 
-module.exports = { AUDIT_BATCH_THRESHOLD_FILES, CAP_STANDALONE_SKILLS_BYTES, CHECKS_GRACE_MS, CHECKS_LIMIT_MS, CHECKS_POLL_MS, COMBINED_REVIEWER, EXTERNAL_REVIEWER, INTERNAL_REVIEWERS, LARGE_WAVE_FILES, LEDGER_NA_SHAPE, LEDGER_ROW_EXAMPLE, LEDGER_VOCABULARY, MAX_REVIEW_WAVES, NA_PREDICATES, SLOW_MINUTES, SLOW_TOP_N, WAVE_THRESHOLD_BYTES, WAVE_THRESHOLD_FILES, WAVE_THRESHOLD_LINES, agentLiveness, backlogRows, buildInvocation, configEntries, contextBundle, contextRefs, coverageManifestDigest, defectStalemate, draftSnapshot, emitCoverageManifest, externalPreflight, checklistHits, isDocumentation, isTest, latchRefresh, loadWorkflow, markdownSection, numstatLines, persistReview, projectConfigStat, recordExternalFailure, retroCandidates, readChecks, retroRows, reviewFindings, reviewWaveCount, reviewerFiles, reviewerKeys, routeTask, standaloneSkillBytes, standaloneSkillFiles, timingAppend, timingRecover, timingSummary, triggerMatches, validateCoverageLedger, validateWaveDivision, waitForChecks, waveFiles, fingerprint };
+module.exports = { AUDIT_BATCH_THRESHOLD_FILES, CAP_STANDALONE_SKILLS_BYTES, CHECKS_GRACE_MS, CHECKS_LIMIT_MS, CHECKS_POLL_MS, COMBINED_REVIEWER, EXTERNAL_REVIEWER, INTERNAL_REVIEWERS, LARGE_WAVE_FILES, LEDGER_NA_SHAPE, LEDGER_ROW_EXAMPLE, LEDGER_VOCABULARY, MAX_REVIEW_WAVES, NA_PREDICATES, SLOW_MINUTES, SLOW_TOP_N, WAVE_THRESHOLD_BYTES, WAVE_THRESHOLD_FILES, WAVE_THRESHOLD_LINES, agentLiveness, backlogRows, buildInvocation, configEntries, contextBundle, contextRefs, coverageManifestDigest, defectStalemate, draftSnapshot, emitCoverageManifest, externalPreflight, checklistHits, isDocumentation, isTest, latchRefresh, loadWorkflow, markdownSection, numstatLines, persistReview, projectConfigStat, recordExternalFailure, resolveWorkflow, retroCandidates, readChecks, retroRows, reviewFindings, reviewWaveCount, reviewerFiles, reviewerKeys, routeTask, standaloneSkillBytes, standaloneSkillFiles, timingAppend, timingRecover, timingSummary, triggerMatches, validateCoverageLedger, validateWaveDivision, waitForChecks, waveFiles, fingerprint };

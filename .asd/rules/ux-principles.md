@@ -4,15 +4,13 @@ Apply to UX-spec and mockup authoring. Verify under UI conformance with `asd-rev
 
 ## 1. Readability over Decoration
 
-Interface MAY be atmospheric, MUST NOT block user from reading critical data. Decor never reduce contrast, fragment panel shape, or obscure key state.
-
-Use accents, icons, motion and containers where they guide attention, group information or provide feedback. Prefer headings and spacing when they give the same structure. Keep visual choices consistent with the project design system.
+Keep critical data legible and key states visible. Use design-system decoration only where it supports attention, grouping or feedback. Preserve contrast and panel integrity.
 
 Reuse named text styles where the project defines them. Give sustained prose a line length and line spacing suited to the script and reading context. Check rendered line length, spacing and wrapping with representative content at supported widths.
 
 ## 2. Visual Hierarchy follow Importance
 
-Most prominent ≠ most pretty. Most prominent = most decision-critical. Order:
+Rank prominence by decision urgency:
 
 1. Critical alerts (irreversible, immediate action)
 2. Resource/state shortages blocking user goals
@@ -24,7 +22,7 @@ Most prominent ≠ most pretty. Most prominent = most decision-critical. Order:
 
 Show accurate status when it helps users interpret state, compare items or decide what to do. Tie status motion to real activity or feedback.
 
-Make the visual hierarchy, key actions and states clear without hue. Use visible cues such as labels, icons or shapes to convey meaning. Try grayscale when hierarchy or meaning appears to depend on hue.
+Make hierarchy, key actions and states clear without hue.
 
 ## 3. Progressive Disclosure
 
@@ -34,11 +32,11 @@ Name actions, outcomes and relevant constraints in the user's terms. Remove redu
 
 ## 4. Cross-Theme Consistency
 
-User MUST NOT relearn UI after theme/mode/variant switch. Theme may restyle surface; theme may NOT relocate HUD elements, change hit targets, change interaction patterns, or remap status colors. Enforced by `design-system.md` §9.
+Preserve HUD locations, hit targets, interaction patterns and status colors across theme, mode and variant switches (`design-system.md` §9).
 
 ## 5. Minimal HUD
 
-Persistent HUD show only what user need always-on or urgently. Do NOT put: detailed tables, long descriptions, secondary settings, rare actions. Push those into panels/menus.
+Reserve persistent HUD for urgent or always-needed information and actions. Put details and secondary controls in panels or menus.
 
 ## See also
 

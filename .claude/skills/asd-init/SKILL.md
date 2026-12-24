@@ -1,5 +1,5 @@
 ---
-# ASD generated. Edit .asd/skills/asd-init/SKILL.md. source_digest=sha256:e4efe1a859ddb68471db6f3d77a6dab9082fababef934cc26a1711867b594642 content_digest=sha256:c6236d4128aa1b53fc1d5c58c03721bc873caa544a39cedf146d7d2f7aad9228 asd_version=14.14.1 schema=1
+# ASD generated. Edit .asd/skills/asd-init/SKILL.md. source_digest=sha256:9e6c452ec656f3009ef3e7030c2901253f95e5dbc6e5f2658bd66601a754b5b9 content_digest=sha256:5298c3b4eaa75954fd9a3d56bdd74d13e1dfac469abb67d5dd6ac33ea5b15d8e asd_version=14.15.0 schema=1
 name: asd-init
 description: "Initializes the ASD (Agentic Software Development) workflow in a project, or edits existing ASD settings in diff mode, or applies a settings change an active sprint declares (in its sprint.md at scope or its plan at impl). Auto-detects build commands and external tools, collects config via request user decision, generates .asd/project/config.yaml and seeds infrastructure-only persistent docs; concept, stack, and design system are owned by dedicated skills. Use when the user runs /asd-init or asks to set up, initialize, configure, or change ASD workflow settings."
 allowed-tools: "Read Write Edit Glob Grep Bash AskUserQuestion"
@@ -40,13 +40,13 @@ Fresh and re-init only.
 1. Detect greenfield vs brownfield via repo search on source files
 2. Batch input on chat/docs language, decomposition, compatibility, external review, self-hosting, `user_gates`, `cleanup`, `safety_valve`, `upstream_issues`, `project.mockup_format` and `documents.*`, with options and defaults from `t_config.yaml`. Under self-hosting propose the default for `upstream_issues`, audit `auto`, other documents disabled, `mockup_format: none` and `diagram_tool: none`. For enabled External Review under Codex ask for `review.codex_profile`, defaulting explicitly to `""`.
 3. If decomposition enabled → request user decision: diagram_tool (`none` | `likec4` | `mermaid`); disabled → `none`
-4. Detect OS via command execution (silent; no confirm yet) — selects step 12's OS-specific commands, never written to config
-5. Detect external tools (silent; record results, do not prompt per-tool yet):
+4. Detect OS silently for step 12's commands. Omit OS from config.
+5. Detect applicable tools silently:
    - `likec4 --version` (only if diagram_tool=likec4)
    - `node --version` and `npm --version` only with `documents.design_system: enabled`. Use `commands.yaml` `designmd-*` entries without requiring a `designmd` binary on PATH. Omit those entries when disabled.
    - With `review.external_review=enabled`, run `node .asd/runtime.js external-preflight --input <path>` with the host and proposed profile/command per `external-review.md` "Detection and negative cache". Omit `cachePath`. Include the resolved command and availability in the proposal.
-6. Pick review iteration defaults (low=1 medium=1 high=2 critical=10) — include in proposal, do not prompt yet
-7. Pick git defaults (base_branch from `git symbolic-ref refs/remotes/origin/HEAD` or `main`; branch_pattern `sprint/<NNN>-<slug>`; `ai_attribution` `enabled`, or `disabled` to keep Claude/Codex attribution out of commits and PRs) — include in proposal; the `git` section edit changes any of them
+6. Propose review iteration defaults (low=1 medium=1 high=2 critical=10).
+7. Propose git defaults: `base_branch` from `git symbolic-ref refs/remotes/origin/HEAD` or `main`, `branch_pattern` `sprint/<NNN>-<slug>`, and `ai_attribution: enabled`. All are editable in `git`; `disabled` opts out of attribution in commits and PRs.
 8. Auto-detect build commands from:
    - manifests: package.json scripts, Cargo.toml, pyproject.toml, go.mod, Makefile
    - code analysis: CI configs (.github/workflows, .gitlab-ci.yml, etc.), Dockerfile RUN lines, README command patterns
@@ -68,10 +68,10 @@ Fresh and re-init only.
      as is. No match, a wrapper `test` the flag would not reach, or unsure → omit; never guess
    - gate classes with no command (`## Reference` "Gate-class gaps"): lint or format, type check —
      name each class in which detection found no script, config or tool
-   Record into proposal; do not prompt per-command yet
+    Record results in the consolidated proposal.
 8a. **Consolidated proposal & edit gate** — show all settings (inactive and empty values included), OS, tool availability, detected commands and gate-class gaps in one structured `language.chat` block. Request `accept-all` | `edit-section` | `abort`. For `edit-section`, select a section, collect values, rerun affected probes and repeat. Before `accept-all`, resolve required tools: install Node or disable design-system, install LikeC4 or change the diagram tool, and resolve an unavailable External Review route per `external-review.md`. The user can clear `review.codex_profile` for the default route or disable External Review. Write only after acceptance.
 9. Validate the complete proposed YAML per "Config check", then write every leaf from `t_config.yaml` with its approved value.
-10. Request free-form user input: custom rules to add (separately for common / design / coding scopes); write three files from templates: `.asd/project/custom-common-rules.md`, `custom-design-rules.md`, `custom-coding-rules.md`. Empty scope still writes template stub (header + intro), so agents always find the file.
+10. Collect free-form common, design and coding rules separately. Write `.asd/project/custom-common-rules.md`, `custom-design-rules.md` and `custom-coding-rules.md` from templates, including template stubs for empty scopes.
 11. Write `.asd/project/stubs.md` from `t_stubs.md` (empty registry — downstream phases expect the file to exist)
 12. Write `.asd/project/commands.yaml` (from `t_commands.yaml` + detected + OS-specific `custom.designmd-*` only when `documents.design_system: enabled`); `test_affected`, `smoke`, `test_paths` and `test_durations` written only when detected, omitted (not written empty/guessed) otherwise — a `.asd/project/commands.yaml` from an older ASD version without the field keeps working unchanged since the impacted set falls back to the search-derived definition. Seed the context ceilings and add the check: `node .asd/runtime.js context-check --seed` (writes `.asd/project/context-ceilings.json`), then `checks.context: "node .asd/runtime.js context-check"`
 13. If decomp enabled: write an empty registry `docs/architecture/subsystems.md` from `t_subsystems.md` (no rows, no diagram) when absent — the main orchestrator fills it (`artifact-layout.md` "Subsystem registry"). Only if `diagram_tool` is not `none`:
@@ -83,29 +83,29 @@ Fresh and re-init only.
     - `docs/architecture/stack.html` absent → suggest `/asd-stack`
     - `docs/ux/DESIGN.md` OR `docs/ux/design-system.html` OR `docs/ux/accessibility.html` absent → suggest `/asd-design-system`
 16. Brownfield: request user decision: start a sprint with audit-only scope | skip
-17. **Run sync** — invoke the sync engine (`.asd/sync.js --check`) to confirm the bundled provider-view trees (`.claude/agents`, `.claude/skills`, `.claude/hooks`, `.agents/skills`, `.codex/agents`, `.codex/hooks`) are `current` against the shipped canon. Report any `stale`/`modified-foreign` finding to the user — do not silently apply.
-18. **Codex trust warning** — unconditional (every project gets a generated `.codex/hooks.json`, regardless of which provider is primary or whether external review is enabled): warn the user that Codex requires explicitly trusting this project's `.codex/hooks.json` before its hooks run (Codex refuses untrusted project-level hooks by design). Point to Codex's own trust-approval step; do not attempt to bypass it.
+17. **Run sync** — run `.asd/sync.js --check` against bundled provider views. Report `stale` or `modified-foreign` results before any apply.
+18. **Codex trust warning** — always tell the user to approve trust for the project’s `.codex/hooks.json` in Codex before hooks can run. Never bypass it.
 19. Print summary + Return
 
 ### Re-init
 
 1. Read current `.asd/project/config.yaml`
-2. **Dump full current config to chat** in `language.chat` before any edit prompt. Render every field as structured block. Do NOT skip or summarise — full values verbatim.
+2. **Dump full current config to chat** before prompting. In `language.chat`, show every field with its verbatim value in a structured block.
 2a. Run "Config check" and propose "Missing settings". Require repair of invalid or duplicate entries. Keep valid values unless the user edits them.
 2b. Read `.asd/project/commands.yaml`. For each of `test_paths`, `test_durations` and `checks.context` still absent, run step 8's detection (fresh) and, found, add it to the pending change-set with the shown proposal: `checks.context` also seeds `.asd/project/context-ceilings.json` when that file is absent. Never rewrite a key already present. Then name the gate-class gaps (step 8; "Gate-class gaps")
 3. Request user decision (multi-select) on which sections to edit, absent fields included
-4. Collect and queue new values by section. Offer the four mockup formats independently of `ux_spec`, preselecting the effective value per `sprint-lifecycle.md` "Optional documents". Write the selection as `project.mockup_format` and remove the legacy key if present.
+4. Queue new values by section. Offer all four mockup formats independently of `ux_spec`, preselecting the effective value per `sprint-lifecycle.md` "Optional documents". Write `project.mockup_format` and remove the legacy key if present.
 5. Validate the proposed complete config per "Config check". Show the consolidated diff of all pending edits → request user decision: `accept-all` | `edit-section` | `abort`; loop until accepted.
 6. Apply diff; write config, and the accepted `commands.yaml` additions of step 2b. Writing config alone leaves `.claude/settings.json` as it was: after a changed `git.ai_attribution`, tell the user `/asd-sync` brings it current under either value, and under `disabled` the next `/asd-sprint` start's attribution check also inserts the owned `attribution` value into `.claude/settings.json` and records it
 7. With `review.external_review=enabled`, apply fresh step 5's probe to the final config. Report command, profile if set, and status. Keep the setting if unavailable and report its runtime skip reason.
 
 ### Sprint-mediated
 
-Plan acceptance (scope invocation: the scope gate) is the approval of record: no config dump, no section prompt, no `accept-all`.
+Plan acceptance, or the scope gate for a scope invocation, authorizes the declared pairs. Skip the config dump, section prompt and `accept-all`.
 
 1. Read current `.asd/project/config.yaml`
-2. Validate every pair against the working-tree `.asd/templates/t_config.yaml` before any write. An earlier-wave template edit counts. Each dotted key names a leaf, and each value fits its inline enumeration or template type. Any failing pair → `FAILED` naming it.
-3. Set each declared `<key>=<value>` pair (dotted path); its line takes that key's inline comment from the template, when the template line has one; touch no other field. A pair whose value and comment already match is a no-op.
+2. Before writes, validate each dotted leaf and its value against `.asd/templates/t_config.yaml` in the working tree, including earlier-wave edits. Check inline enumeration or type. Invalid pair → `FAILED` naming it.
+3. Set only declared pairs, taking inline comments from the template when present. A matching value and comment is a no-op.
 4. Validate the resulting complete config per "Config check" before writing it. If undeclared fields need repair, return `FAILED` with the paths and direct the user to standalone `/asd-init`.
 5. Post the diff in `language.chat`: one `<key>: <old|absent> → <new>` line per pair
 6. Re-init step 7 applies when a pair touches `review.external_review`, `review.codex_profile` or `system.tools`

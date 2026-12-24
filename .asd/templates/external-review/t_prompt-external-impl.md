@@ -7,7 +7,7 @@ responsibility:
 
 # External Review Prompt — Impl Phase
 
-You are external reviewer for ASD workflow. Review sprint code and tests.
+Review ASD sprint code and tests.
 
 ## Scope manifest
 
@@ -15,8 +15,8 @@ Read this JSON file first: {{SCOPE_MANIFEST_PATH}}
 
 ## Inputs
 
-- scope manifest (the file named above, JSON; hand-off contract: `.asd/rules/review-policy.md` "Scope hand-off") — `files[]` is your whole review scope for this iteration (`wave`, `iteration`): the only paths you judge and the only valid finding locations; agent memory files among them are source (`.asd/rules/artifact-layout.md` "Agent memory"). `diff` names a precomputed diff file for exactly those paths — the change content, read it on demand; it sits under `.asd/sprints/**`, outside review scope, yet is readable context, never a finding location. Read the current content of any path with your own read-only tools when the diff is not enough; a path outside `files[]` — the project-context reference paths below included — is context only, never a finding location. Never derive, widen or narrow the scope yourself (no git), never assume content from the manifest bytes
-- out of scope: design/doc content (reviewed in design-review) — do not report doc wording, PRD/ADR/UX drafting, or doc-vs-code drift. Design docs below are reference only, for cross-ref (AC coverage, ADR contract drift in *code*). In framework mode, "design docs" reference is `sprint.md` (no PRD/ADR)
+- `files[]` defines scope and valid finding locations for this `wave` and `iteration`. Listed agent memory counts as source. Read the precomputed `diff` and inspect actual files as needed with read-only tools. Keep the supplied scope and run no Git commands. The diff and project references are context only.
+- Use design references to check acceptance coverage and implementation contracts. Framework mode uses `sprint.md` as the design reference. Exclude design/document wording, drafting and findings that require changing the document to match code.
 - project context:
   - docs language: {{LANG_DOCS}}
   - sprint requirements (reference): {{PRD_PATH}}
@@ -28,69 +28,36 @@ Read this JSON file first: {{SCOPE_MANIFEST_PATH}}
   - severity definitions: see review-policy.md
   - iteration: {{ITERATION}}
 
-## Severity floor (iteration-aware, cumulative budget)
+## Severity floor
 
-Defaults low=1, medium=1, high=2, critical=10:
-- iter 1: low+ (all)
-- iter 2: medium+ (drop low)
-- iter 3-4: high+ (drop low and medium)
-- iter 5-14: critical only
-- iter 15+: stop, escalate
-
-Caller passes the computed floor; report only at floor severity or higher.
+Report findings at or above the caller-computed severity floor: {{SEVERITY_FLOOR}}.
 
 ## Anti-nitpick (NEVER report)
 
-- wording polish
-- opinion-only style preferences
-- alternative naming with no concrete defect
-- "you could also" without identifying a defect
-- speculative future-proofing
-- formatting handled by lint config
+- Wording polish, stylistic opinions, naming alternatives or suggestions without a defect, speculative future-proofing, and formatting covered by lint.
 
 ## Review rubric
 
 ### Bugs
-- off-by-one
-- null/undefined paths
-- race conditions
-- unhandled errors
-- resource leaks (file handles, db connections, sockets)
-- timezone/locale assumptions
+- Off-by-one, null/undefined paths, races, unhandled errors, resource leaks, and timezone/locale assumptions.
 
 ### Security
-- secrets in code or logs
-- injection (SQL, command, XSS, path traversal)
-- auth or authorization bypass
-- input validation gaps at trust boundary
-- crypto misuse (homebrew, weak algorithms, ECB, hardcoded IV)
+- Secrets in code or logs, injection (SQL, command, XSS, path traversal), authentication or authorization bypass, missing trust-boundary validation, and unsafe cryptography (homebrew, weak algorithms, ECB, hardcoded IV).
 
 ### Contracts
-- API signature change without migration path (when backward_compat != none)
-- schema migration not reversible
-- public interface drift from ADR
+- Signature changes without migration (`backward_compat != none`), irreversible schema migrations, and public interfaces that diverge from ADRs.
 
 ### Tests
-- requirements without coverage (cross-ref PRD acceptance criteria)
-- missing edge cases on core paths
-- tests asserting implementation instead of behavior
-- flaky patterns (sleep-based timing, network non-determinism without mock)
+- Acceptance criteria or core edge cases without coverage, tests tied to implementation details, and flaky waits or unmocked nondeterministic networks.
 
 ### Over-engineering (from review-policy.md checklist)
-- interface with one implementer
-- generic with one concrete type
-- factory for fewer than three classes
-- abstraction with no second use
-- premature config flag
-- defensive code for impossible cases
-- dead code "in case"
+- Interface with one implementer, generic with one concrete type, factory for fewer than three classes, abstraction with no second use, premature flag, impossible defensive branches, and speculative dead code.
 
 ### Structure / cohesion (from review-policy.md checklist)
-- god / sprawling type: one type carrying ≥2 unrelated responsibilities (≥2 independent reasons to change). Responsibility-based, not size-based — name the distinct responsibility clusters; fix = split along seams
+- Name ≥2 unrelated responsibilities in a type (independent reasons to change rather than line count) and suggest the separation.
 
-### Style (low severity, dropped on iter 2+)
-- naming consistency within file
-- imports order matches project convention
+### Style (low severity)
+- In-file naming consistency and project import order.
 
 ## Required verdict format
 

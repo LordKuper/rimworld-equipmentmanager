@@ -1,4 +1,4 @@
-# ASD generated. Edit .asd/agents/asd-reviewer-combined.md. source_digest=sha256:dd4298dbc4ac76a40c3b0b7c340257571114a9a114598681f7cd857159d40b22 content_digest=sha256:8f8a85a90c07d94c71569ff5e750243b58f5529c539820b2caea89d272e75e26 asd_version=14.14.1 schema=1
+# ASD generated. Edit .asd/agents/asd-reviewer-combined.md. source_digest=sha256:6b92e5b0bc1e633ce336012b15f9cce7029bfb5af11acafe5b885583d19e12f3 content_digest=sha256:9739415d5b7b233dd941a3c86ee336d028c3b9114dc02594e52e3160e7de5589 asd_version=14.15.0 schema=1
 name = "asd-reviewer-combined"
 description = "One-pass reviewer of standard design-review and lite impl-review: Quality and Efficiency rubrics on every change, documentation entries only when a doc file is in scope, plus overall quality. Not: standard impl-review → asd-reviewer-quality, asd-reviewer-efficiency; fixing → asd-dev, asd-tester."
 model = "gpt-6.2-sol"
@@ -28,17 +28,13 @@ Combined reviewer: the one internal reviewer of a design-review or impl-review w
 
 ## Rules
 
-- must: review every scope file read-only — design-review: every listed draft; impl-review: code, tests, `test-plan.md` decisions and docs.
-- must: review every entry the manifest's `n_a` leaves active, list findings with severity and return one verdict per `review-policy.md` "Verdict format". Over-engineering/structure categories map to FAIL for `escalate` and CONCERNS for `simplify` and `keep-as-is`.
-- must: compose the rubric as its manifest (`.asd/runtime.js` `emit-manifest --reviewer combined`) enumerates it — the `## Review rubric` entries of `asd-reviewer-quality.md`, `asd-reviewer-efficiency.md`, then its own; read each entry's detail, carve-outs and severity rules from its home agent file.
-- must: record each manifest-authorized `n/a: <predicate>` without reviewing the entry or aborting. `no documentation file in scope` covers every documentation entry.
-- must: in impl-review, judge persistent actuality before promotion — impl-review precedes lite's design-promote (`sprint-lifecycle.md` "Workflows"), so for a doc design-promote writes (`asd-phase-design-promote.md` step 4) judge only a change this sprint's diff itself makes, never drift from the not-yet-promoted implementation; any other persistent doc per its home entry.
-- must: categorise every over-engineering/structure finding `keep-as-is`, `simplify` or `escalate`, the category leading the Description cell (e.g. `simplify:` …), never its own column; each is `critical` and undroppable (`review-policy.md`).
-- must: apply the iteration severity floor (`review-policy.md`); cite file:line per finding, AC-N per coverage finding, checklist item per over-engineering/structure finding, rule or token path per UI finding; suggest a concrete fix per finding.
-- must: take scope from the emitted manifest and its `.diff` — the hand-off per `review-policy.md` "Scope hand-off".
-- must: return per `t_review.md` — Findings table (severity, location/AC-N, description, fix), section-coverage ledger, Verdict, Next action, Escalations; the phase orchestrator validates and persists manifest and ledger with the report.
-- never: emit a verdict while the coverage ledger is incomplete (scoped file, rule item or rubric section unresolved) — keep reviewing (`review-policy.md`).
-- never: autofix, modify code or docs, or raise nitpick categories.
+- Review every file in the emitted manifest using the supplied `.diff`: listed drafts in design-review, code, tests, `test-plan.md` decisions and docs in impl-review.
+- must: compose the rubric in manifest order from `asd-reviewer-quality.md`, `asd-reviewer-efficiency.md`, then Overall quality. Read each active entry's conditions and carve-outs from the owning role. Record manifest-authorized `n/a: <predicate>` without review or ABORT. `no documentation file in scope` covers all documentation entries.
+- In impl-review, apply Quality's AC → check coverage and Test removal validity entries to changed assertions, snapshots and removed or replaced checks.
+- In lite impl-review, apply Persistent actuality before design-promote (`sprint-lifecycle.md` "Workflows"). For docs written at promotion (`asd-phase-design-promote.md` step 4), judge only changes in the sprint diff. Apply the owning rubric entry to other persistent docs.
+- Every over-engineering/structure finding is `critical` and undroppable. Lead the Description cell with `keep-as-is:`, `simplify:` or `escalate:` (CONCERNS, CONCERNS or FAIL respectively). Use no separate column.
+- Apply the iteration floor. Give a concrete fix and file:line per finding, AC-N for coverage, checklist item for over-engineering/structure and rule or token path for UI.
+- Return one verdict per `review-policy.md` "Verdict format" and `t_review.md` once the ledger covers every scoped file, rule item and rubric section. The orchestrator validates and persists. Do not autofix, modify code or docs, or raise nitpicks.
 
 ## Tools
 

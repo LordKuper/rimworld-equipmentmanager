@@ -1,6 +1,6 @@
 # Design System Rules
 
-Binding for the main orchestrator (author) and the UI conformance verifier — the Quality rubric's UI conformance section, applied by `asd-reviewer-quality` (standard impl-review) or `asd-reviewer-combined` (standard design-review, lite impl-review). Applies whenever `DESIGN.md`, `design-system.html`, or UI code touched.
+Applies to the orchestrator and UI conformance reviewer when changing `DESIGN.md`, `design-system.html` or UI code. Reviewer assignment follows `review-policy.md` "Reviewer responsibility".
 
 ## Design system and mockup baseline
 
@@ -10,43 +10,24 @@ Binding for the main orchestrator (author) and the UI conformance verifier — t
 
 ### 2. Token Layers
 
-Four layers, build UI on the upper layers:
-
-- **primitive** — raw values (`stone-900`, `spacing-sm`). Not used direct in UI. Feed semantic layer.
-- **semantic** — purpose tokens (`text-primary`, `surface-raised`, `danger`). Most UI build on these.
-- **state semantic** — domain/app state tokens (`status-critical`, `mode-locked`). Used when state drive user decision.
-- **component** — per-component tokens (`button-primary`, `panel-default`). Used when component repeat across screens.
+- **primitive** — raw values for semantic tokens, never direct UI use.
+- **semantic** — UI purpose.
+- **state semantic** — app or domain state that informs decisions.
+- **component** — reusable component across screens.
 
 ### 3. Token Naming
 
-Name describe purpose, not look. Good: `button-danger`, `surface-panel`, `text-muted`. Bad: `red-button`, `nice-brown`, `dark-thing`, `big-padding`.
-
-Test: rename underlying color → token name still true? If `red-button` cannot turn yellow without absurd, name bad. Use `button-danger`.
+Name purpose so a visual value change preserves the name.
 
 **Subsystem prefix** (`project.subsystem_decomposition: enabled`): a token only one subsystem uses is named `<subsystem>-<purpose>` inside the spec's existing groups (`colors.billing-status-due`), never a new top-level group, which the spec leaves undefined. A token two or more subsystems use stays unprefixed.
 
 ### 4. Token Usage Comment
 
-Every token MUST carry inline YAML comment: where + when used. One line. No essay.
-
-```yaml
-button-danger: "#c0392b"   # primary destructive actions (delete, discard, irreversible ops)
-surface-raised: "#2a2a2a"  # elevated panels, modals, popovers
-```
-
-Comment absent → reviewer CONCERNS. Comment that only restates name (`button-danger: # danger button`) → reviewer CONCERNS.
+Give every token a one-line inline YAML usage comment stating where and when to use it. Missing comments or name restatements → CONCERNS.
 
 ### 5. Token Add Checklist
 
-Add token only if ALL true:
-
-- used >1 place OR express important state OR vary by theme
-- has clear semantic role
-- no existing token cover it
-- name describe purpose, survive color/theme change
-- has usage comment (rule 4)
-
-Reject if: one-off decoration, experimental, near-duplicate of existing, illustration-only, no UX impact.
+Add a token only for reuse, important state or theme variance that no existing token covers. Require a clear semantic role, purpose-based name and usage comment. Reject one-off decoration, experiments, near-duplicates, illustration-only values and tokens with no UX impact.
 
 ### 6. No Hardcoded Values
 
@@ -60,11 +41,11 @@ Nest `typography` under `components` → `button` in DESIGN.md and set its value
 
 Every interactive component declare: `default`, `hover`/`focus`, `pressed`, `disabled`. Add `selected` if applicable, `danger` if destructive.
 
-Disabled state MUST show reason ("Need 5 X, have 2"). Plain grey button with no explanation = reviewer CONCERNS.
+Show why a control is disabled. Missing reason → CONCERNS.
 
 ### 8. Notification Levels
 
-Four levels: `info`, `positive`, `warning`, `critical`. Critical rare — if everything critical, user ignore all. Reserve `critical` for irreversible / immediate-action events.
+Four levels: `info`, `positive`, `warning`, `critical`. Reserve `critical` for irreversible or immediate-action events.
 
 ### 9. Theme / Variant Rules
 
@@ -74,17 +55,17 @@ Theme MUST NOT change: grid, component size, hit targets, base spacing, notifica
 
 ### 10. Process for Add or Edit
 
-1. Find existing token/component fitting need.
-2. If none, run checklist (rule 5).
-3. Add to DESIGN.md with usage comment (rule 4).
-4. Regen `design-system.html` once per sprint, at `design-promote`, and only if `DESIGN.md` was actually touched this sprint — never per individual token edit, never left unconditional.
+1. Reuse an applicable token/component.
+2. Otherwise apply §5.
+3. Add the token and §4 comment to DESIGN.md.
+4. Regenerate `design-system.html` once at `design-promote` if `DESIGN.md` changed this sprint.
 5. Run `designmd-lint`.
 6. Bind affected consumer components to the new or edited token.
 7. Verify accessibility (`accessibility.html`) with the changed token applied. Measure applicable contrast on rendered foreground and background pairs across affected surfaces, themes and states.
 
 ### 11. Linter Pass Criteria
 
-`designmd-lint` result with ≥1 **error** OR ≥1 **warning** (not in exclusion list) = not clean → fixes required, re-lint. Clean pass = zero errors + zero un-excluded warnings.
+`designmd-lint` passes with zero errors and zero unexcluded warnings. Fix failures and rerun.
 
 Errors never excludable. Each **warning** exclusion MUST be user-approved (request user decision) and the decision + short rationale recorded in DESIGN.md (lint-exclusions block). The UI conformance verifier raises CONCERNS if an excluded warning lacks recorded rationale.
 

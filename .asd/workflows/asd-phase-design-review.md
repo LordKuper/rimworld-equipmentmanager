@@ -19,7 +19,7 @@ Owner: inline orchestrator; dispatches reviewers (combined, External Review), a 
 1. Read frozen documents and the effective mockup format (`sprint-lifecycle.md` "Mockup format", including its legacy fallback). For `figma`, read the applicable `providers.md` "Conditional grants", reconcile verified entries in `design/mockups/index.md` and pause while required recovery is pending. List existing drafts for enabled documents. When the effective format is other than `none`, include every file under `<sprint>/design/mockups/` at any depth, including mockup-only scope.
 2. **No-op path** — a design-block collapse (`sprint-lifecycle.md` "Design/design-review/design-promote collapse") never reaches this phase; this defensive fallback covers an empty intersected scope on a direct re-dispatch: write inline (mechanical, no gate, `sprint-lifecycle.md` "No-op phase rule"): set `phase=design-review`, append `"design-review"` to `state.json.skipped_phases`, append decisions-log "design-review skipped (no in-scope drafts)"; emit phase COMPLETED; skip remaining steps.
 3. Read `.asd/project/config.yaml`; `self_hosting: enabled` adds `--self-hosting` to step 7's `emit-manifest`.
-3a. When `review.external_review=enabled`, run `node .asd/runtime.js external-preflight --input <path>` before External Review dispatch or diff assembly. Supply the host, profile, command overrides and cache path per `external-review.md` "Detection and negative cache". Pass the ready result to the wrapper unchanged. On non-ready, use step 7's scope-only `files[]` for the availability skip. Record provider failures with `external-record-failure` per that rule.
+3a. When `review.external_review=enabled`, read the External Review sections per `providers.md` "Conditional grants". Run `node .asd/runtime.js external-preflight --input <path>` before External Review dispatch or diff assembly. Supply the host, profile, command overrides and cache path per `external-review.md` "Detection and negative cache". Pass the ready result to the wrapper unchanged. On non-ready, use step 7's scope-only `files[]` for the availability skip. Record provider failures with `external-record-failure` per that rule.
 4. **Inline** — Refresh the in-scope draft list using step 1's procedure. Include all files of the shared snapshot whenever authored HTML in the list links it, including with mockups disabled. Validate linked drafts after every shared-asset or page edit per `artifact-layout.md` "HTML shell wrapping". Once recovery and enumeration are complete, set phase and increment the review iteration.
 5. Compute severity floor for current iteration per `review-policy.md` cumulative-budget algorithm (uses `reviews.design.iteration`).
 6. Create folder `<sprint>/reviews/design/iter-NN/` if absent.
@@ -45,7 +45,7 @@ Owner: inline orchestrator; dispatches reviewers (combined, External Review), a 
      - External Review's stalemate FAIL (`Stalemate:` block, `external-review.md` "Stalemate detection") → escalation consult, then request user decision; options and routing per that section, instead of the accept/override bullets below
      - on override → record that finding resolved (`sprint-lifecycle.md` "User-resolved findings"), continue
      - on accept → apply exactly the approved changes to the drafts inline; loop step 4 (increment iteration)
-   - **Only CONCERNS** (no FAIL) → autofix loop; the route of an ambiguous finding is the orchestrator's, `asd-advisor` consulted (`review-policy.md` "Verdict format"):
+   - **Only CONCERNS** (no FAIL) → orchestrator routes ambiguous findings with `asd-advisor` (`review-policy.md` "Verdict format"):
      - fix every finding in the drafts inline per `review-policy.md` "Autofix vs escalation"
      - loop step 4
 10. Iteration cap reached (no severity tier has remaining budget for next iter) [GATE hard: review-cap override]:
@@ -57,8 +57,8 @@ Owner: inline orchestrator; dispatches reviewers (combined, External Review), a 
 
 ## Rules
 
-- Reviewer: return findings + complete coverage ledger (file, rule, and section) + verdict as final text per `t_review.md` (External Review: `external-review/t_review-report.md`), first-line verdict token `[REVIEW-design-<reviewer>]: ...`; an internal reviewer also writes it verbatim to its return file `.asd/tmp/<NNN-slug>-design-iter-NN-<reviewer>.return.md` (`review-policy.md` "Review persistence"). A reviewer never writes `<reviewer>.md` itself.
-- Reviewer: cover every id in the manifest, `n/a` authorizations included; impl-only rubric sections never fire against drafts — the manifest's `n_a` carries that phase gate.
+- Reviewer: return findings, complete file/rule/section coverage ledger and verdict as final text per `t_review.md` (External Review: `external-review/t_review-report.md`). Start with `[REVIEW-design-<reviewer>]: ...`. Internal reviewers also write it verbatim to `.asd/tmp/<NNN-slug>-design-iter-NN-<reviewer>.return.md`. The orchestrator writes `<reviewer>.md` (`review-policy.md` "Review persistence").
+- Reviewer: cover every manifest id, including authorized `n/a`. The manifest’s `n_a` excludes impl-only sections from draft review.
 - `asd-reviewer-combined` judges every draft. Its UI conformance entry is `n/a: outside phase gate` only when no UX-spec, design-system or standalone mockup draft is in scope.
 - A reviewer never returns a bare `QUESTION`: its question rides the verdict `question:` carrier (`review-policy.md` "Gate Verdict Format").
 

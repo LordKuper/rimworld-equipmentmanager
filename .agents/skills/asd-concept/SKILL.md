@@ -1,5 +1,5 @@
 ---
-# ASD generated. Edit .asd/skills/asd-concept/SKILL.md. source_digest=sha256:ec474cb4eb658ce7ac2c12a7b1e866a5951ba5dc2d4021bb9ee008de5ac1b200 content_digest=sha256:ce239abaf84d56312bb30a992bdf415fd08c67382fe55fd3803720debddf79c5 asd_version=14.14.1 schema=1
+# ASD generated. Edit .asd/skills/asd-concept/SKILL.md. source_digest=sha256:f9241703ad4399cc29f96e1a73f2320d6f7d2379f755cc215b73b475fd04d76c content_digest=sha256:1df942418621e091882bbdeba3bbacf5e0e52b458830f79ca433e10ec8ee80ce asd_version=14.15.0 schema=1
 name: asd-concept
 description: "Forms or edits the project concept document inline, branching by silent detection into one of four flows (no idea / vague idea / clear vision / brownfield extraction) and converging through a per-section lock-in loop. Use when the user runs $asd-concept, when asd-init detects a missing concept.html and suggests this skill, or when the user asks to define, draft, refine, edit, rewrite, or reverse-engineer the project concept, vision, target users, or value proposition."
 ---
@@ -62,16 +62,16 @@ Request user decision, four options (a brownfield candidate defaults D; the user
 
 ### Phase 4 — convergence (universal across variants)
 
-- Create mode only (`docs/product/concept.html` absent): write a skeleton per `t_concept.html` with placeholder sections first. Edit mode enters the loop against the existing file.
+- In create mode, write the `t_concept.html` skeleton with placeholders. In edit mode, use the existing file.
 - Prepare, bind and check the page per `artifact-layout.md` "HTML shell wrapping" before showing it.
-- Per section, per `core.md` "Incremental writing": draft, translate to `language.docs`, write it to disk, post the path and a short delta summary in `language.chat` (never the body, `language-policy.md`).
-  - Apply `checkpoints.md`: lock in automatically only when adaptive authority/evidence covers this routine section; otherwise request **Lock in / Revise this section / Skip**.
-  - Revise: collect feedback, rewrite in place, re-post. Skip: remove the section (heading and placeholder) from the file.
+- Draft each section per `core.md` "Incremental writing". Write in `language.docs`, then share its path and delta summary in `language.chat` per `language-policy.md`.
+  - Apply `checkpoints.md`. Lock in adaptively only with authority and evidence for the routine section. Otherwise ask **Lock in / Revise this section / Skip**.
+  - Revise in place and re-post. Skip removes the section heading and placeholder.
   - Next section per `t_concept.html` order (required first, then per-optional inclusion choice).
 
 ### Phase 5 — final artifact-level gate
 
-- The file already holds every locked-in section. Write-then-review-accept per `checkpoints.md`: post the path and a combined delta summary (never the body); `accept` advances, feedback revises in place (a feedback naming a section may re-enter Phase 4 for it)
+- Post the path and combined delta summary per `checkpoints.md` write-then-review-accept. Require `accept`. Revise in place on feedback, re-entering Phase 4 for affected sections as needed.
 - emit COMPLETED
 
 ### Phase 6 — handoff
@@ -80,7 +80,7 @@ Request user decision, four options (a brownfield candidate defaults D; the user
 
 ### Edit mode (Phase 1 routed here)
 
-- Show the existing concept summary; request user decision: multi-select sections to edit (per template) or add optional ones
+- Summarize the existing concept and ask which sections to edit or add per `t_concept.html`.
 - Per chosen section enter Phase 4; Phases 5-6 as usual
 
 ## Rules
