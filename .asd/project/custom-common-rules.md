@@ -26,6 +26,13 @@ EquipmentManager is a RimWorld mod that automatically assigns weapons, tools, an
 - The mod version uses `<X.Y>.<A>.<B>`. `<X.Y>` always matches the current supported RimWorld version (for example, `1.7` for RimWorld 1.7); `<A>` is the mod's major version and `<B>` its minor version.
 - Every sprint changes the mod version. Increment the mod's major version when the sprint adds or removes user-facing features. If the sprint only fixes bugs or makes small changes without changing the feature set, increment the mod's minor version.
 
+## Player-facing release materials
+
+- Keep `WORKSHOP_DESCRIPTION.txt` at the repository root as the English, ready-to-paste Steam Workshop description. Use [Steam's supported BBCode](https://steamcommunity.com/comment/Guide/formattinghelp).
+- Keep an equivalent English player-facing description at the top of `README.md` in GitHub Markdown. Both descriptions cover what the mod does, how to get started, supported RimWorld versions, required mods, and relevant compatibility limits. Keep contributor instructions below the player-facing sections.
+- Before opening the PR for every sprint, review both descriptions against the release's actual behavior and update both wherever player-facing facts changed. Keep their claims aligned and record the review in the sprint decisions log, including when both descriptions are already current.
+- After GitHub confirms the sprint PR is merged, prepare an English Steam Workshop change note from the merged changes and the actual mod version. Use Steam BBCode and summarize player-visible additions, changes, fixes, and any required upgrade or compatibility steps. Save ready-to-paste text to `.asd/tmp/workshop-changelog-<mod-version>.txt` and return its path in the sprint handoff. Publishing to Steam requires separate user authorization.
+
 ## Upstream dependency
 
 - `LordKuper.Common` is an upstream integration contract, not editable from here. Consume its public surface; do not fork or reimplement what it already provides. Common is resolved at compile time from `$(LordKuperCommonDir)\1.6\Assemblies` (defaults to `..\..\rimworld-common`, overridable via `LORDKUPER_COMMON_DIR`).

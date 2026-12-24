@@ -1,0 +1,30 @@
+Equipment Manager automatically assigns weapons and work tools to your RimWorld colonists. Set up loadouts for different jobs and combat roles, then let your rules choose the best available equipment for each pawn.
+
+[h1]What it does[/h1]
+[list]
+[*][b]Loadouts[/b] — Combine primary weapons, sidearms, and tools. Assign a loadout manually, let the mod choose based on traits, skills, passions, capacities, and stats, or opt a pawn out.
+[*][b]Weapon rules[/b] — Rank ranged and melee weapons using stat weights, limits, and item allowlists or blocklists.
+[*][b]Work tools[/b] — Assign tools to match a pawn's work and prioritize the stats that matter for each work type. Choose how many matching tools to carry.
+[*][b]Equipment cleanup and sharing[/b] — Choose whether to remove unassigned weapons and export or import loadouts between saves.
+[/list]
+
+[h2]Colony slaves (RimWorld 1.7 with Ideology)[/h2]
+Use the [b]Pawn Types[/b] filter to choose which loadouts apply automatically to free colonists, colony slaves, or both. Ordinary loadouts default to free colonists.
+
+The standard [b]Slave[/b] loadout starts with priority 5 and is eligible for colony slaves only. It starts with a rule for tools suited to assigned work, empty primary weapon and sidearm rules, and automatic weapon removal turned off. You can edit, assign, or delete it like any other loadout.
+
+Set a loadout's priority to 0 to exclude it from automatic selection. You can still assign it manually.
+
+[h1]Installation and compatibility[/h1]
+Equipment Manager supports [b]RimWorld 1.3–1.7[/b]. Subscribe to this item, enable it, and load its required mods first.
+[list]
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077]Harmony[/url]
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=927155256]Simple Sidearms[/url]
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3531352422]LordKuper.Common[/url] for RimWorld 1.6 and 1.7
+[/list]
+
+For manual installation, copy the mod folder into RimWorld's Mods/ directory and use the same load order. In game, open [b]Manage loadouts[/b] from the [b]Assign[/b] tab to get started.
+
+[b]Combat Extended[/b] is optional. Equipment Manager can manage ammunition targets when CE's ammo system is enabled. Other mods that manage the same pawn's loadout can conflict.
+
+[url=https://github.com/LordKuper/rimworld-equipmentmanager]GitHub repository and README[/url]
