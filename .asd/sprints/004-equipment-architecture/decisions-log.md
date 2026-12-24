@@ -69,3 +69,5 @@ Record decisions that outlive the sprint in an existing persistent home too: the
 - 2026-12-24 — Task 5 provider qualification isolated the SS idle writer, demonstrated an exact-item veto scoped outside combat, and verified GYT's own restore on normal work, draft and a manual equip. The GYT + RoE fixture preserved both the main work tool and off-hand while deferring independent policy callbacks, then returned the previous weapon on normal work end and on draft. Proceed with provider binding while Task 4 tests continue against its isolated installed DLL.
 
 - 2026-12-24 — route Task 5: standard, dispatch HEAD cf45fc5739fbd209278c02917d8e8a1ec8ac4a30; risk change: provider restore and shared-slot ownership under draft and combat
+
+- 2026-12-24 — Exact Task 4 DLL `5d4f46b2` passed work, draft, real paired-weapon selection and CE per-pawn loadout ownership with RoE stand-down enabled. With CE stand-down disabled, Equipment Manager deferred to the explicit CE kit while independent RoE jobs still competed. Preserve the tested configuration requirement in release materials. The live CE ammo-enabled scene retained weapon stats and reached the exact target quantities.
