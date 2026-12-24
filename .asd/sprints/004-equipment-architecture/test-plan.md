@@ -178,7 +178,7 @@ Version `1.7.2.0` was committed at `b1c9417e8747e63ab647afa15cbad4f11f3065ad`. T
 |---|---|---|
 | 1 | 817ac920 | full change surface |
 | 2 | 23480eb6 | delta since entry 1 |
-| 3 | | delta since entry 2 |
+| 3 | 61e753b6 | delta since entry 2 |
 
 ## Risk → check decisions
 
@@ -224,6 +224,7 @@ Version `1.7.2.0` was committed at `b1c9417e8747e63ab647afa15cbad4f11f3065ad`. T
 > - Lint / build: pass — `dotnet build Source/EquipmentManager.slnx -c Release --no-incremental` exit 0, zero warnings and errors, and `dotnet format Source/EquipmentManager.slnx --verify-no-changes` exit 0 on a byte-for-byte scratch mirror. `jb inspectcode Source/EquipmentManager.slnx -o=D:/Projects/rimworld-equipmentmanager/.asd/tmp/004-impl-test-gate/jb-inspect-committed.sarif --no-build --toolset-path="C:\Program Files\dotnet\sdk\10.0.405\MSBuild.dll"` exited 0 with zero warning/error SARIF items. All used the test run's RimWorld and Common settings.
 > - Formatter verification: `jb cleanupcode` exited 0 on a disposable mirror and rewrote formatting in pre-existing source and test files. The follow-on `dotnet format --verify-no-changes` rejected ten whitespace locations in that formatted copy. The mirror was restored and hash-checked before the revision-bound build, lint and inspection above, and remained byte-identical after those checks.
 > - HEAD: c23aa8f43862e04dffc28d1382d379bfab70ff7c
+- Line delta: tests +0/−0 (net 0); other +4789/−813 (net 3976)
 
 ## Defects
 

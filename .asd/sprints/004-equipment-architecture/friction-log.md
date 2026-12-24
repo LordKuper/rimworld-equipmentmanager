@@ -16,6 +16,7 @@ responsibility:
 | F-3 | scope | The due-stub helper errors when a project has no stub registry. | — |
 | F-4 | impl-test | A timed-out Steam scenario left RimWorld running and prevented the rest of the matrix from starting. | — |
 | F-5 | impl-test | Whole-game throughput depended on foreground coverage during the Steam benchmark. | CL-1 |
+| F-6 | test-design | A named reconfirmation fell outside the recorded interval of its owning phase. | — |
 
 ## F-1 — Missing legacy snapshot digest
 
@@ -55,3 +56,10 @@ responsibility:
 - **What happened**: An uncontrolled release run measured 693.94 TPS. The launch alone did not establish that the game window held focus throughout the sample. The first monitored attempt did not capture the full interval because its observer used unsupported C# syntax for Windows PowerShell.
 - **Impact**: Changed the fixture observer to record process focus independently through the entire measured interval and retained the unqualified measurements for comparison.
 - **Refs**: CL-1
+## F-6 — Reconfirmation recorded outside the phase interval
+
+- **Phase**: test-design
+- **Surface**: workflow timing ledger
+- **What happened**: `timing-summary` identifies `test-design SS reference reconfirm` as outside the time range of its owning phase.
+- **Impact**: The named regression and its result remain recorded. The timing summary cannot attribute that repetition to the phase.
+- **Refs**: —
