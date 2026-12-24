@@ -111,3 +111,5 @@ Record decisions that outlive the sprint in an existing persistent home too: the
 - 2026-12-24 — impl-test: entry 4 green with 42 passed and 6 existing skips. Exact package 259c10bbf254 passed 17 release matrix checks, all 11 equipment lifecycle checks, all 16 projected stats, the native capacity/stack/flee regressions and six foreground benchmark runs.
 
 - 2026-12-24 — wave-1/iter-02 quality APPROVE and efficiency CONCERNS. Route efficiency F-1 and F-2 together through review-fix. Keep the two existing combat guards and use one current free-space sample for the native primary candidate sweep with live revalidation at pickup. The approved performance thresholds passed on 259c10bbf254. The new finding concerns the repeated scan inside assignment.
+
+- 2026-12-24 — Review-fix 8aab15e for wave-1/iter-02 reuses the host free-space calculation during the primary candidate sweep and removes the unreachable GYT guard branch. Live pickup revalidation remains. Clean repeat build, format and full-solution InspectCode passed for package 6b1077b with SHA-256 c1543274f63366b100781178d2c1d54c7dcb86dd7df535e60d9e1851c7c9022f.
