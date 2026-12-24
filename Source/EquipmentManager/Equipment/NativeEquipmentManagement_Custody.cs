@@ -7,12 +7,14 @@ namespace LordKuper.EquipmentManager.Equipment;
 
 internal sealed partial class NativeEquipmentManagement
 {
+    private bool AllowsGearCleanup => canChangeEquipmentSlot && roe == null;
+
     /// <inheritdoc />
     public void CleanUpUnassignedWeapons(Pawn pawn, IReadOnlyDictionary<Thing, string> assignments,
         Action<string> log)
     {
         var loadout = game.GetLoadout(pawn);
-        if (!canChangeEquipmentSlot || loadout?.DropUnassignedWeapons != true || !CanAct(pawn))
+        if (!AllowsGearCleanup || loadout?.DropUnassignedWeapons != true || !CanAct(pawn))
         {
             return;
         }
@@ -77,7 +79,7 @@ internal sealed partial class NativeEquipmentManagement
         var holder = NativeGearTransfer.GetHolder(pawn, actual);
         if (holder == null || (target.IsPrimary && pawn.equipment.Primary != actual)) { return; }
         var applied = new HeldAssignment(target with { Item = actual }, holder, actual.stackCount);
-        if (canChangeEquipmentSlot)
+        if (AllowsGearCleanup)
         {
             foreach (var old in state.Applied.Values.Where(old =>
                          old.Item != actual && SameRole(old.Target, target)))

@@ -26,6 +26,7 @@ internal sealed partial class NativeEquipmentManagement
         if (!Live(driver)) { return; }
         var known = WorkToolCatalog.IsKnown(driver) ||
             driver.job.def.GetModExtension<WorkToolContextExtension>() != null;
+        var providerAllowsWork = !known || roe?.AllowsWork(pawn) != false;
         _work.TryGetValue(pawn, out var state);
         if (state != null && state.MapId != pawn.Map.uniqueID)
         {
@@ -36,12 +37,13 @@ internal sealed partial class NativeEquipmentManagement
         if (state != null)
         {
             state.SuppressedJobs.RemoveAll(id => !HasLiveJob(pawn, id));
-            if (IsCombat(pawn) || !known)
+            if (IsCombat(pawn) || !known || !providerAllowsWork)
             {
                 EndWorkWindow(state);
                 if (state.Tool == null && state.SuppressedJobs.Count == 0) { UntrackWork(state); }
             }
         }
+        if (!providerAllowsWork) { return; }
         if (!known)
         {
             if (driver.job.workGiverDef != null)
@@ -105,7 +107,8 @@ internal sealed partial class NativeEquipmentManagement
         if (state.ReturnPending || pawn.CurJob?.loadID != state.JobId || IsCombat(pawn) ||
             pawn.Downed || pawn.InMentalState || pawn.IsFormingCaravan() ||
             (pawn.IsHashIntervalTick(WorkStatusInterval) &&
-                pawn.stances.curStance is not Stance_Busy && !CanAct(pawn)))
+                (roe?.AllowsWork(pawn) == false ||
+                    (pawn.stances.curStance is not Stance_Busy && !CanAct(pawn)))))
         {
             EndWorkWindow(state);
             if (state.Tool == null && pawn.CurJob == null && state.SuppressedJobs.Count == 0)
@@ -141,9 +144,14 @@ internal sealed partial class NativeEquipmentManagement
         if (state.Moving || state.Tool == null || state.Pawn is not { } pawn) { return; }
         if (!state.HasCustody || !pawn.Spawned || pawn.Map.uniqueID != state.MapId || pawn.Dead ||
             pawn.Downed || pawn.InContainerEnclosed || pawn.InMentalState ||
-            !pawn.IsColonistPlayerControlled)
+            !pawn.IsColonistPlayerControlled || roe?.CeOwnsKit(pawn) == true)
         {
             ForgetWorkTool(state);
+            return;
+        }
+        if (roe?.PlayerHoldsSlot(pawn) == true)
+        {
+            ObserveWorkCustodyLoss(state);
             return;
         }
         if (pawn.CurJob is { playerForced: true, def: var def } && def == JobDefOf.Equip)
@@ -158,7 +166,8 @@ internal sealed partial class NativeEquipmentManagement
         state.ReturnPending = true;
         if (pawn.stances.curStance is Stance_Busy || (HasPlayerOrder(pawn) && !IsCombat(pawn)) ||
             !pawn.health.capacities.CapableOf(PawnCapacityDefOf.Manipulation)) { return; }
-        if (state.Previous is { } previous && !EquipmentUtility.CanEquip(previous, pawn))
+        if (state.Previous is { } previous && (!EquipmentUtility.CanEquip(previous, pawn) ||
+                roe?.AllowsWorkTool(pawn, previous) == false))
         {
             ForgetWorkTool(state);
             return;
@@ -185,7 +194,7 @@ internal sealed partial class NativeEquipmentManagement
         }
         var job = driver.job;
         if (!CanAct(pawn) || IsCombat(pawn) || pawn.IsFormingCaravan() ||
-            state?.SuppressedJobs.Contains(job.loadID) == true)
+            roe?.AllowsWork(pawn) == false || state?.SuppressedJobs.Contains(job.loadID) == true)
         {
             if (state != null) { EndWorkWindow(state); }
             return;
@@ -221,7 +230,8 @@ internal sealed partial class NativeEquipmentManagement
         var primary = pawn.equipment.Primary;
         if (primary == pawn.equipment.bondedWeapon && primary != null) { return; }
         var winner = WorkToolSelection.Select(context, rule, effects, state.Tool != null,
-            state.Previous, out var keepTemporary, out var reason);
+            state.Previous, out var keepTemporary, out var reason,
+            roe == null ? null : item => roe.AllowsWorkTool(pawn, item));
         WorkMessage(job.def, stage, reason);
         if (winner == null)
         {
@@ -261,14 +271,14 @@ internal sealed partial class NativeEquipmentManagement
         state.ForgetTool();
     }
 
-    private static bool IsCombat(Pawn pawn)
+    private bool IsCombat(Pawn pawn)
     {
         var def = pawn.CurJob?.def;
-        return pawn.Drafted || (def != null && (def == JobDefOf.Hunt ||
-            def == JobDefOf.AttackStatic || def == JobDefOf.AttackMelee ||
-            def == JobDefOf.Wait_Combat || def == JobDefOf.UseVerbOnThing ||
-            def == JobDefOf.UseVerbOnThingStatic || def == JobDefOf.Flee ||
-            def == JobDefOf.FleeAndCower || def == JobDefOf.FleeAndCowerShort));
+        return pawn.Drafted || roe?.HasCombatDemand(pawn) == true || (def != null &&
+            (def == JobDefOf.Hunt || def == JobDefOf.AttackStatic || def == JobDefOf.AttackMelee ||
+                def == JobDefOf.Wait_Combat || def == JobDefOf.UseVerbOnThing ||
+                def == JobDefOf.UseVerbOnThingStatic || def == JobDefOf.Flee ||
+                def == JobDefOf.FleeAndCower || def == JobDefOf.FleeAndCowerShort));
     }
 
     private static bool Live(JobDriver driver)
@@ -304,7 +314,7 @@ internal sealed partial class NativeEquipmentManagement
         {
             return pawn.Spawned && pawn.Map.uniqueID == state.MapId && !pawn.Dead && !pawn.Downed &&
                 !pawn.InMentalState && pawn.CurJob == job && pawn.jobs.curDriver == driver &&
-                (!forWork || CanAct(pawn));
+                (!forWork || (CanAct(pawn) && roe?.AllowsWork(pawn) != false));
         }
     }
 

@@ -6,24 +6,33 @@ namespace LordKuper.EquipmentManager.Equipment;
 internal sealed record EquipmentProviders(
     IEquipmentManagement? Provider,
     bool Native,
-    bool MayChangeSlot)
+    bool MayChangeSlot,
+    RulesOfEngagement? Roe = null)
 {
     internal IEquipmentManagement? ForGame(EquipmentManagerGameComponent game)
     {
-        return Native ? game.EnableNativeGear(MayChangeSlot) : Provider;
+        return Native ? game.EnableNativeGear(MayChangeSlot, Roe) : Provider;
     }
 
     internal static EquipmentProviders Resolve()
     {
         var mods = LoadedModManager.RunningModsListForReading;
-        if (Enabled("asunib.RulesOfEngagement"))
-        {
-            Logger.LogWarning(
-                "Rules of Engagement is enabled. Equipment changes are suspended until its loadout ownership can be established.");
-            return new EquipmentProviders(null, false, false);
-        }
         var gyt = Enabled("Mlie.GrabYourTool");
-        if (Enabled("PeteTimesSix.SimpleSidearms"))
+        var sidearms = Enabled("PeteTimesSix.SimpleSidearms");
+        if (mods.FirstOrDefault(mod => RulesOfEngagement.PackageId.Equals(mod.PackageId,
+                StringComparison.OrdinalIgnoreCase)) is { } roe)
+        {
+            if (sidearms || gyt)
+            {
+                Logger.LogWarning(
+                    "Rules of Engagement is enabled with another equipment switching provider. Equipment Manager changes are suspended pending a verified handoff.");
+                return new EquipmentProviders(null, false, false);
+            }
+            return RulesOfEngagement.Bind(roe) is { } integration
+                ? new EquipmentProviders(null, true, true, integration)
+                : new EquipmentProviders(null, false, false);
+        }
+        if (sidearms)
         {
             if (gyt)
             {

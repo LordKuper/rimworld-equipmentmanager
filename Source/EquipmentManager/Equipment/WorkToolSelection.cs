@@ -22,7 +22,8 @@ internal static class WorkToolSelection
 
     internal static ThingWithComps? Select(WorkToolContext context, ToolRule rule,
         IReadOnlyList<WorkToolCatalog.Effect> effects, bool temporaryPrimary,
-        ThingWithComps? previous, out bool keepTemporary, out string reason)
+        ThingWithComps? previous, out bool keepTemporary, out string reason,
+        Predicate<ThingWithComps>? providerAllows = null)
     {
         var pawn = context.Pawn;
         var primary = pawn.equipment.Primary;
@@ -35,9 +36,9 @@ internal static class WorkToolSelection
         IReadOnlyCollection<WorkTypeDef> workTypes = context.WorkType is { } type ? [type] : [];
         var time = RimWorldTime.GetMapTime(pawn.Map);
         var stats = effects.Select(effect => effect.Stat).Distinct().ToList();
-        var candidates = pawn.inventory.innerContainer.OfType<ThingWithComps>()
-            .Where(item =>
-                CanUse(pawn, item) && rule.IsAvailableForWork(item, workTypes, stats, time))
+        var candidates = pawn.inventory.innerContainer.OfType<ThingWithComps>().Where(item =>
+                CanUse(pawn, item) && providerAllows?.Invoke(item) != false &&
+                rule.IsAvailableForWork(item, workTypes, stats, time))
             .OrderBy(item => item.thingIDNumber).ToList();
         if (candidates.Count == 0 && !temporaryPrimary)
         {
@@ -110,6 +111,7 @@ internal static class WorkToolSelection
         // outcome gain. The current item remains a valid baseline even if no rule would buy it.
         keepTemporary = temporaryPrimary && primary != null && keepGain > 0f &&
             !Mathf.Approximately(keepGain, 0f) && CanUse(pawn, primary) &&
+            providerAllows?.Invoke(primary) != false &&
             rule.IsAvailableForWork(primary, workTypes, stats, time);
         rule.ObserveWorkPreferences(primary, workTypes, time, currentDeviations.Keys);
         foreach (var candidate in scores)

@@ -10,7 +10,8 @@ namespace LordKuper.EquipmentManager.Equipment;
 
 internal sealed partial class NativeEquipmentManagement(
     EquipmentManagerGameComponent game,
-    bool canChangeEquipmentSlot) : IEquipmentManagement
+    bool canChangeEquipmentSlot,
+    RulesOfEngagement? roe = null) : IEquipmentManagement
 {
     private readonly Dictionary<Pawn, PawnGear> _pawns = new();
 
@@ -27,22 +28,27 @@ internal sealed partial class NativeEquipmentManagement(
     }
 
     /// <inheritdoc />
-    public bool CanEquip(Pawn pawn, Thing item)
+    public bool CanEquip(Pawn pawn, Thing item, EquipmentRole role)
     {
         return IsEquipment(item) && EquipmentUtility.CanEquip(item, pawn) &&
+            roe?.AllowsGear(pawn, item, role) != false &&
             (!item.Spawned || CanAccessStock(pawn, item, 1, 1));
     }
 
     /// <inheritdoc />
     public void DropAmmo(Pawn pawn, ThingDef definition, int quantity)
     {
-        if (CanAct(pawn)) { pawn.inventory.DropCount(definition, quantity, unforbid: true); }
+        if (CanAct(pawn) && roe?.AllowsAmmo(pawn, definition) != false)
+        {
+            pawn.inventory.DropCount(definition, quantity, unforbid: true);
+        }
     }
 
     /// <inheritdoc />
     public IEnumerable<Thing> GetCarriedEquipment(Pawn pawn)
     {
         if (pawn.equipment.Primary is { } primary) { yield return primary; }
+        if (roe?.OffHand(pawn) is { } offHand) { yield return offHand; }
         var inventory = pawn.inventory.innerContainer;
         for (var index = inventory.Count - 1; index >= 0; index--)
         {
@@ -84,7 +90,10 @@ internal sealed partial class NativeEquipmentManagement(
     {
         if (_pawns.TryGetValue(pawn, out var state) &&
             state.Targets.TryGetValue(weapon, out var target) && CanAct(pawn) &&
-            IsCurrentSelection(state)) { RequestPickup(state, stack, quantity, target, true); }
+            IsCurrentSelection(state) && roe?.AllowsAmmo(pawn, stack.def) != false)
+        {
+            RequestPickup(state, stack, quantity, target, true);
+        }
     }
 
     /// <inheritdoc />
@@ -99,6 +108,7 @@ internal sealed partial class NativeEquipmentManagement(
                 target is { IsPrimary: true });
             if (moved == null) { return false; }
             if (target is { } gear) { RememberApplied(state, gear, moved); }
+            roe?.RecordStockTransfer(state.Pawn, moved, target?.Role);
             return true;
         }
         finally
@@ -110,7 +120,7 @@ internal sealed partial class NativeEquipmentManagement(
 
     internal void AuthorizeRuleRemoval(Loadout loadout, EquipmentRole role, int ruleId)
     {
-        if (!canChangeEquipmentSlot) { return; }
+        if (!AllowsGearCleanup) { return; }
         foreach (var state in _pawns.Values.Where(state =>
                      state.Loadout == loadout && IsCurrentSelection(state, true)))
         {
@@ -151,18 +161,35 @@ internal sealed partial class NativeEquipmentManagement(
                 PathEndMode.ClosestTouch, Danger.Some, maxPawns, quantity);
     }
 
-    private static bool CanAct(Pawn pawn)
+    private bool CanAct(Pawn pawn)
     {
         return pawn.Spawned && pawn.IsColonistPlayerControlled && !pawn.IsQuestLodger() &&
             pawn.health.capacities.CapableOf(PawnCapacityDefOf.Manipulation) &&
-            PawnCache.CanUpdateEquipment(pawn) && !HasPlayerOrder(pawn);
+            PawnCache.CanUpdateEquipment(pawn) && !HasPlayerOrder(pawn) &&
+            roe?.BlocksGearChanges(pawn) != true;
     }
 
     internal bool CanRunPickup(Pawn pawn, Job job)
     {
-        return !pawn.Drafted && !HasPlayerOrder(pawn) &&
+        return !pawn.Drafted && !HasPlayerOrder(pawn) && roe?.HasCombatDemand(pawn) != true &&
             TryGetRequest(pawn, job, out var state, out var request) &&
             RequestIsCurrent(state, request);
+    }
+
+    internal bool DeferRoePolicy(Pawn pawn)
+    {
+        if (roe == null || !pawn.Spawned || IsCombat(pawn) || HasPlayerOrder(pawn))
+        {
+            return false;
+        }
+        if (_work.TryGetValue(pawn, out var work) && work.HasCustody && roe.AllowsWork(pawn))
+        {
+            return true;
+        }
+        return _pawns.TryGetValue(pawn, out var state) && state.Pickups.Any(request =>
+            !request.Ammo && request.Target.IsPrimary && RequestIsCurrent(state, request) &&
+            HasLiveJob(pawn, request.Id) && IsCurrentSelection(state) && CanAct(pawn) &&
+            IsEligible(request.Target));
     }
 
     internal void FinishPass(IReadOnlyDictionary<Pawn, PawnCache> roster)
@@ -229,6 +256,7 @@ internal sealed partial class NativeEquipmentManagement(
         var pawn = target.Pawn;
         var item = target.Item;
         if (item.Destroyed || !RuleIsActive(target) || !EquipmentUtility.CanEquip(item, pawn) ||
+            roe?.AllowsGear(pawn, item, target.Role) == false ||
             (target.Role != EquipmentRole.Tool && pawn.WorkTagIsDisabled(WorkTags.Violent)))
         {
             return false;
@@ -314,6 +342,7 @@ internal sealed partial class NativeEquipmentManagement(
         state.Pickups.Add(new Pickup(job.loadID, item, quantity, target, ammo,
             state.PrimaryRevision));
         pawn.jobs.jobQueue.EnqueueLast(job);
+        roe?.RecordStockRequest(pawn, item, ammo ? null : target.Role);
     }
 
     private bool RuleIsActive(EquipmentTarget target)
@@ -346,6 +375,7 @@ internal sealed partial class NativeEquipmentManagement(
         if (request.Ammo)
         {
             if (!CombatExtendedHelper.EnableAmmoSystem ||
+                roe?.AllowsAmmo(pawn, request.Item.def) == false ||
                 NativeGearTransfer.GetHolder(pawn, target.Item) == null) { return false; }
             var cache = game.GetRangedWeaponCache(target.Item, RimWorldTime.GetMapTime(pawn.Map));
             if (!cache.AmmoTypes.Contains(request.Item.def)) { return false; }

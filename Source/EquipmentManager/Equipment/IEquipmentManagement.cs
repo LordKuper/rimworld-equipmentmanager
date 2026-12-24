@@ -30,7 +30,7 @@ internal interface IEquipmentManagement
     bool CanCarry(Pawn pawn, Thing item);
 
     /// <summary>Checks ordinary equipment and area restrictions.</summary>
-    bool CanEquip(Pawn pawn, Thing item);
+    bool CanEquip(Pawn pawn, Thing item, EquipmentRole role);
 
     /// <summary>Executes the loadout's cleanup option against the pawn's current custody.</summary>
     void CleanUpUnassignedWeapons(Pawn pawn, IReadOnlyDictionary<Thing, string> assignments,

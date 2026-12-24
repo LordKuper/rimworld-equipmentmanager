@@ -19,7 +19,7 @@ internal sealed partial class SimpleSidearmsManagement : IEquipmentManagement
     }
 
     /// <inheritdoc />
-    public bool CanEquip(Pawn pawn, Thing item)
+    public bool CanEquip(Pawn pawn, Thing item, EquipmentRole role)
     {
         if (!EquipmentUtility.CanEquip(item, pawn)) { return false; }
         if (!item.Spawned) { return true; }
@@ -94,7 +94,7 @@ internal sealed partial class SimpleSidearmsManagement : IEquipmentManagement
             }
             return [];
         }
-        if (item.Destroyed || !item.Spawned || item.Map != pawn.Map || !CanEquip(pawn, item))
+        if (item.Destroyed || !item.Spawned || item.Map != pawn.Map || !CanEquip(pawn, item, role))
         {
             return [];
         }
