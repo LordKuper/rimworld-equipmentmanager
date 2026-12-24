@@ -176,3 +176,54 @@ Version `1.7.2.0` was committed at `b1c9417e8747e63ab647afa15cbad4f11f3065ad`. T
 
 | Entry | HEAD analysed | Scope |
 |---|---|---|
+| 1 | | full change surface |
+
+## Risk → check decisions
+
+| Change | Material risk | Chosen check | Decision | Reason |
+|---|---|---|---|---|
+| Assignment extraction and original SS binding (AC-1, AC-3, AC-4) | Reordering changes which pawn or role claims an exact instance, or removes a manual selection. | Unit loadout cases and paired SS game replay. | keep | `SlaveLoadoutTests` verifies eligibility, priority and manual selection retention. The replay in [Original SS assignment replay](#original-ss-assignment-replay) compares 104 exact claims, 65 synchronous jobs and end custody with the original build. Asynchronous events and final primary variations are reported separately because the baseline itself exhibits them. |
+| Standalone transfers and custody checks (AC-1, AC-2, AC-3, AC-9) | A queued job equips a stale target, bypasses restrictions or drops protected equipment. | Real-host native transfer and interruption fixtures. | keep | [Standalone equipment fixture](#standalone-equipment-fixture) verifies exact pickup, role removal, a target forbidden in flight and a manual override. Exercise reserved item loss/substitution and blocked capacity through the live job/holder boundary. A test of a mocked holder would miss reservation, tracker and custody writes. |
+| SS/RoE/GYT binding and slot guards (AC-3–AC-6, AC-9, AC-11) | Two providers can claim the same operation or a late work restore can undo player or combat control. | Production adapters in each live profile, including pinned conflicting settings. | keep | [RoE](#roe-pre-implementation-exact-item-probe) and [GYT](#grab-your-tool-production-fixtures) trace actual queue and holder decisions, policy/off-hand preservation, ordinary restoration, draft and manual precedence. The two release conflict fixtures verify one diagnostic, unchanged settings and no contested transfer. Actual patched callbacks decide this contract. |
+| Work context extension precedence (AC-7.3–AC-7.4) | A vanilla driver with an extension that declines a stage can fall through to vanilla effects and offer a tool where the extension declared the effect unsupported. | Isolated component check of `WorkToolCatalog.Resolve` on a known mining driver, with no extension as the vanilla control and a registered extension that declines its built-in stage. | add | [PRD AC-7.3–AC-7.4](design/prd.html#AC-7.3) and [ADR-3](design/adr.html#adr-3-decision) cover explicit extension outcomes and unsupported contexts. `rg -n 'WorkToolCatalog\|WorkToolContextExtension\|JobDriver_Mine' Source/EquipmentManager.Tests` found no check of precedence. The existing game probe registers a custom job and compares it with an unregistered custom driver, which has no built-in effect to fall through to. Use real definitions and mutate only the catalog's fallthrough behavior for fail-first proof. |
+| Native outcome catalog and work scoring (AC-7, AC-8, AC-11) | A candidate misses the host read, an unsupported effect is assumed, or a cap, mixed modifier or tie causes a pointless swap. | Catalog-to-host contract review, retained work-type/range tests and projection-versus-equipped game observations. | keep | `WorkTypeThingRuleTests` and `StatRangesTests` cover rule input and normalization. [Native work fixture](#native-work-fixture) observes mining time, extension and unknown drivers. The large-colony samples observe plant-tool transitions. These cover specific outcomes. Check other effect groups against the pinned host read points and use real-pawn paired probes for materially different timing or formulas, including a capped/no-gain case and a negative modifier with a pawn-specific baseline. Pure math assertions would miss the host projection and slot timing. |
+| Native return, persistence and existing data (AC-9, AC-10.1–AC-10.2) | Reload or an interrupted return can lose custody, overwrite a manual item or change original saved rules. | Retained save/import tests and real save/reload/transfer fixtures. | keep | `SlaveLoadoutTests` covers legacy pawn types, assignments and import settings. [Native work fixture](#native-work-fixture) observes active reload, empty slot, draft and manual replacement. A pending return after capacity is blocked, resumed custody after that constraint changes, and original export/re-export still need distinct observations. Inspect rare lifecycle stops against their common cleanup path and test distinct custody outcomes with the live tracker. |
+| CE ammo and RoE stand-down (AC-5.6, AC-10.3) | CE ammo/stat semantics change or EM replaces gear for a pawn with a CE kit. | Gating unit test and pinned CE-on, CE-off and RoE/CE game fixtures. | keep | `RangedWeaponRule_AmmoCount_GatedByCombatExtendedHelper` covers setting gating. The [CE fixtures](#combat-extended-17-qualification) distinguish target stack, drop count, weapon stats and per-pawn explicit-kit deferral in game. |
+| VEF shield filter (AC-10.3, AC-12.2) | VEF loads but compatible and incompatible melee items are filtered or equipped incorrectly after extraction. | Paired shield-rule game check with compatible and incompatible stock and VEF present/absent. | keep | The [early VEF row](#test-design-round-1) defines observed candidate and equipped result. The SS replay with VEF active establishes co-loading and the tested assignment behavior. A shield-specific result needs the rule toggled and exact chosen item observed. |
+| Dependency, packaging and public description (AC-10.4–AC-10.6, AC-12) | Packaging reintroduces the SS reference, changes an old package or displays incorrect setup instructions. | Assembly contract, legacy tree and XML comparison, release profile verification and description review. | keep | The SS assembly contract ran and passed. Metadata inspection of the shipped DLL confirmed version `1.7.2.0` and no SS reference. The legacy directories and `Common` matched `9362b9a`; parsed package ID, supported versions, base and 1.6 dependency declarations, base load order and legacy description were identical. The 1.7 dependency override declares Harmony and Common. Check host resolution where the legacy hosts are available and confirm the version-scoped text in the release mod manager. |
+| Large-colony runtime cost (AC-11, AC-12, CL-1) | Unequal workloads or inactive work conceal a slowdown or switching loop. | Paired Steam replay on the agreed budgets, plus exact item transition telemetry. | keep | The [baseline](#large-colony-baseline-measurements) sets three equal 45,000-tick windows per workload and per-run thresholds. Exact release native runs passed all three with 895.405–896.072 TPS, 1.1965–1.2516 ms game p99, 0.00514–0.00533 ms EM mean, 2–5 actual equips and 4–6 exact returns. Raw reports are `measure-20261224-{162240572,162401634,162524460}.json` under `.asd/tmp/004-steam-runtime/bench-native-candidate/EquipmentBenchmark/`. Final SS samples are evaluated separately against the SS budgets. |
+| Remaining changes to documentation, descriptions and artifact evidence (AC-12.4–AC-12.6) | Players see stale requirements or a build under test differs from the published payload. | Read the player descriptions and resolve metadata against the release. | none | The package check covers the parsed XML. The release description comparison and post-merge Steam handoff supply the distinct editorial and publication checks. |
+
+### Removed mechanism search
+
+The retired 1.7 Simple Sidearms reference, `SimpleSidearmsDir`, `SIMPLE_SIDEARMS_DIR`, and the old hard-dependency wording have no current source/build consumer. Repository-wide search including hidden paths found historical evidence and outdated text in `.asd/project/custom-common-rules.md` and the old `design/architecture/` tree. Existing dependency records for legacy game versions remain applicable. There were no matches in agent memory under `.claude/` or `.codex/`.
+
+## Removed tests
+
+| Test | Reason | In change scope |
+|---|---|---|
+
+## Added tests
+
+| Test | Gap proof | Regression proof |
+|---|---|---|
+
+## Suite run
+
+- Command: `dotnet test Source/EquipmentManager.slnx -p:OutDir=D:/Projects/rimworld-equipmentmanager/.asd/tmp/004-impl-test-entry1/out/ --results-directory D:/Projects/rimworld-equipmentmanager/.asd/tmp/004-impl-test-entry1/results --logger "trx;LogFileName=entry1.trx"` with `RIMWORLD_DIR=D:/Games/Steam/steamapps/common/RimWorld` and `LORDKUPER_COMMON_DIR=D:/Projects/rimworld-common`.
+- Scope: full
+- Scope evidence: Pre-strategy run of the single configured solution suite, unfiltered because assignment, provider setup, work rules and persistence affect tests across the solution. Source and `1.7/` match packaged revision `b1c9417`. HEAD and clean source, test, package and stub paths were confirmed before and after the run. The test command rebuilds source into scratch. Installed-package behavior is tracked separately against the shipped DLL hash.
+- Result: pass — exit 0, 40 passed, 0 failed, 6 existing game-context skips, 46 total. Report `.asd/tmp/004-impl-test-entry1/results/entry1.trx`. Timing ledger operation `suite impl-test#1`.
+- Lint / build: pass — [packaged release build and lint](#packaged-release-candidate).
+- HEAD: 73e6d9af77d303dbef46d6950d6a9a8ddf81cdcd
+
+## Defects
+
+| ID | Entry | Location | Symptom | Failing test | Status | Fix commit |
+|---|---|---|---|---|---|---|
+
+## Manual verification
+
+| AC | Steps | Expected observation |
+|---|---|---|
+| AC-12.2, AC-12.5 / CL-2 | In Steam RimWorld 1.7, open the active mod's description, then open the Assign tab and Manage loadouts in a colony. Inspect the changed player-facing strings in the intended language. | The mod manager renders the 1.7 setup text with Harmony and Common, optional SS, and the documented provider settings. The loadout entry point and any changed player-facing labels render legibly with no missing translation keys. |
