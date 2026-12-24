@@ -37,3 +37,5 @@ Record decisions that outlive the sprint in an existing persistent home too: the
 ## Entries
 
 <!-- entries appended below this line -->
+
+- 2026-12-24 — The user configured the installed Steam game and directed the sprint to use its current configuration and replace the local Equipment Manager package in the Steam game folder for runtime tests and the final candidate. Backed up the existing package and used a copy of the active game configuration and caches for test saves. The locally loaded release DLL matches the tracked baseline. The current Steam profile reached a playable colony; numeric performance baselines and approval remain pending.
