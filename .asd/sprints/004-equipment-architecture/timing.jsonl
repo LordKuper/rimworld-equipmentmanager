@@ -201,3 +201,10 @@
 {"op":"close","id":"Packaged 1.7.2.0 combat Steam matrix","kind":"suite","parent":"impl-test#3","start":"2026-12-24T17:35:41.416Z","end":"2026-12-24T18:00:05.097Z","outcome":"done","attrs":{"scope":"named"}}
 {"op":"close","id":"impl-test#3","kind":"phase","parent":null,"start":"2026-12-24T17:35:41.275Z","end":"2026-12-24T18:00:05.097Z","outcome":"done","attrs":{"entry":"3"}}
 {"op":"open","id":"impl-review#1","kind":"phase","parent":null,"start":"2026-12-24T18:00:05.506Z","attrs":{}}
+{"op":"open","id":"wave-1/iter-01","kind":"review-iteration","parent":"impl-review#1","start":"2026-12-24T18:00:06.371Z","attrs":{}}
+{"op":"open","id":"wave-1/iter-01/quality","kind":"dispatch","parent":"wave-1/iter-01","start":"2026-12-24T18:00:06.633Z","attrs":{"agent":"asd-reviewer-quality","tier":"standard","model":"sol","context_bytes":55281}}
+{"op":"open","id":"wave-1/iter-01/efficiency","kind":"dispatch","parent":"wave-1/iter-01","start":"2026-12-24T18:00:06.899Z","attrs":{"agent":"asd-reviewer-efficiency","tier":"standard","model":"sol","context_bytes":50405}}
+{"op":"close","id":"wave-1/iter-01/quality","kind":"dispatch","parent":"wave-1/iter-01","start":"2026-12-24T18:00:06.633Z","end":"2026-12-24T18:07:41.429Z","outcome":"continued","attrs":{"agent":"asd-reviewer-quality","tier":"standard","model":"sol","context_bytes":55281}}
+{"op":"close","id":"wave-1/iter-01/efficiency","kind":"dispatch","parent":"wave-1/iter-01","start":"2026-12-24T18:00:06.899Z","end":"2026-12-24T18:07:41.429Z","outcome":"continued","attrs":{"agent":"asd-reviewer-efficiency","tier":"standard","model":"sol","context_bytes":50405}}
+{"op":"close","id":"wave-1/iter-01","kind":"review-iteration","parent":"impl-review#1","start":"2026-12-24T18:00:06.371Z","end":"2026-12-24T18:07:41.429Z","outcome":"continued","attrs":{}}
+{"op":"close","id":"impl-review#1","kind":"phase","parent":null,"start":"2026-12-24T18:00:05.506Z","end":"2026-12-24T18:07:41.429Z","outcome":"continued","attrs":{}}
