@@ -51,6 +51,17 @@
 		<li>OskarPotocki.VanillaFactionsExpanded.Core</li>
 		<li>CETeam.CombatExtended</li>
 	</loadAfter>
+	<loadAfterByVersion>
+		<v1.7>
+			<li>brrainz.harmony</li>
+			<li>petetimessix.simplesidearms</li>
+			<li>LordKuper.Common</li>
+			<li>OskarPotocki.VanillaFactionsExpanded.Core</li>
+			<li>CETeam.CombatExtended</li>
+			<li>asunib.RulesOfEngagement</li>
+			<li>Mlie.GrabYourTool</li>
+		</v1.7>
+	</loadAfterByVersion>
 	<description>Automatically assigns weapons, tools, and loadouts to your colonists based on configurable scoring rules.
 
 KEY FEATURES:
@@ -69,4 +80,21 @@ REQUIRED MODS:
 
 OPTIONAL MODS:
 - Combat Extended — detected at runtime; no hard dependency</description>
+	<descriptionsByVersion>
+		<v1.7>Equipment Manager automatically assigns weapons and work tools to your colonists. Create loadouts for jobs and combat roles, assign them manually, or let your rules choose the best available equipment for each pawn.
+
+Open Manage loadouts in the Assign tab to get started. Set equipment preferences using stat weights, limits, and item filters. With Ideology, choose whether each loadout applies automatically to free colonists, colony slaves, or both. For supported work, Equipment Manager can temporarily equip a useful carried tool and restore the previous equipment when the task ends. This works with just the required mods.
+
+RIMWORLD VERSIONS AND REQUIRED MODS
+- RimWorld 1.7 requires Harmony and LordKuper.Common.
+- RimWorld 1.3–1.5 require Harmony and Simple Sidearms. RimWorld 1.6 also requires LordKuper.Common.
+Steam's Required Items prompt applies to the whole listing. You can leave Simple Sidearms disabled on RimWorld 1.7.
+
+OPTIONAL INTEGRATIONS ON RIMWORLD 1.7
+Load optional equipment providers before Equipment Manager.
+- Original Simple Sidearms (tested original 1.6 build) handles sidearm and combat switches and uses its own work-tool switching setting.
+- Grab Your Tool! (Continued) 1.7.0 equips and restores work tools supplied by Equipment Manager. With original Simple Sidearms also active, turn off Tool use autoswitch in Simple Sidearms and restart RimWorld.
+- Rules of Engagement (tested 1.7 Workshop build) handles combat switching and weapon policies. Turn off Tool switching in Rules of Engagement so Equipment Manager, or Grab Your Tool! when active, can switch work tools. Choose either Simple Sidearms or Rules of Engagement if you add a combat provider.
+- Combat Extended allows Equipment Manager to manage ammunition targets for pawns whose gear it manages when the CE ammo system is enabled. With Rules of Engagement and CE, enable the RoE CE stand-down setting so CE can manage pawns with explicit CE loadouts. This combination was tested with the pinned Combat Extended 17.0 test build.</v1.7>
+	</descriptionsByVersion>
 </ModMetaData>

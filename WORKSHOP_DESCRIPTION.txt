@@ -1,10 +1,10 @@
 Equipment Manager automatically assigns weapons and work tools to your RimWorld colonists. Set up loadouts for different jobs and combat roles, then let your rules choose the best available equipment for each pawn.
 
-[h1]What it does[/h1]
+[h2]What it does[/h2]
 [list]
 [*][b]Loadouts[/b] — Combine primary weapons, sidearms, and tools. Assign a loadout manually, let the mod choose based on traits, skills, passions, capacities, and stats, or opt a pawn out.
 [*][b]Weapon rules[/b] — Rank ranged and melee weapons using stat weights, limits, and item allowlists or blocklists.
-[*][b]Work tools[/b] — Assign tools to match a pawn's work and prioritize the stats that matter for each work type. Choose how many matching tools to carry.
+[*][b]Work tools[/b] — Assign tools to match a pawn's work and prioritize the stats that matter for each work type. Choose how many matching tools to carry. In RimWorld 1.7, Equipment Manager can temporarily equip a useful carried tool for a supported task and restore the previous equipment when the task ends. This works with just the required mods.
 [*][b]Equipment cleanup and sharing[/b] — Choose whether to remove unassigned weapons and export or import loadouts between saves.
 [/list]
 
@@ -15,16 +15,24 @@ The standard [b]Slave[/b] loadout starts with priority 5 and is eligible for col
 
 Set a loadout's priority to 0 to exclude it from automatic selection. You can still assign it manually.
 
-[h1]Installation and compatibility[/h1]
-Equipment Manager supports [b]RimWorld 1.3–1.7[/b]. Subscribe to this item, enable it, and load its required mods first.
+[h2]Installation and compatibility[/h2]
+Equipment Manager supports [b]RimWorld 1.3–1.7[/b]. Subscribe to this item, enable it, and load the required mods before Equipment Manager.
 [list]
-[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077]Harmony[/url]
-[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=927155256]Simple Sidearms[/url]
-[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3531352422]LordKuper.Common[/url] for RimWorld 1.6 and 1.7
+[*][b]RimWorld 1.7[/b] requires [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077]Harmony[/url] and [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3531352422]LordKuper.Common[/url].
+[*][b]RimWorld 1.3–1.5[/b] require [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077]Harmony[/url] and [url=https://steamcommunity.com/sharedfiles/filedetails/?id=927155256]Simple Sidearms[/url]. [b]RimWorld 1.6[/b] also requires [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3531352422]LordKuper.Common[/url].
 [/list]
+
+Steam's Required Items prompt applies to the whole listing. You can leave Simple Sidearms disabled on RimWorld 1.7.
 
 For manual installation, copy the mod folder into RimWorld's Mods/ directory and use the same load order. In game, open [b]Manage loadouts[/b] from the [b]Assign[/b] tab to get started.
 
-[b]Combat Extended[/b] is optional. Equipment Manager can manage ammunition targets when CE's ammo system is enabled. Other mods that manage the same pawn's loadout can conflict.
+[h2]Optional integrations on RimWorld 1.7[/h2]
+Load any optional equipment providers you use before Equipment Manager.
+[list]
+[*][b]Original Simple Sidearms[/b] handles sidearm and combat switches and uses its own work-tool switching setting. [url=https://github.com/LordKuper/rimworld-equipmentmanager/blob/main/docs/architecture/tech-reference/simple-sidearms-1.6.md]Tested original 1.6 build[/url]
+[*][b]Grab Your Tool! (Continued)[/b] equips and restores work tools supplied by Equipment Manager. If you also use original Simple Sidearms, turn off [b]Tool use autoswitch[/b] in Simple Sidearms and restart RimWorld. [url=https://github.com/emipa606/GrabYourTool/releases/tag/1.7.0]Tested 1.7.0 release[/url]
+[*][b]Rules of Engagement[/b] handles combat switching and weapon policies. Turn off [b]Tool switching[/b] in Rules of Engagement so Equipment Manager, or Grab Your Tool! when active, can switch work tools. Choose either Simple Sidearms or Rules of Engagement if you add a combat provider. [url=https://github.com/LordKuper/rimworld-equipmentmanager/blob/main/docs/architecture/tech-reference/rules-of-engagement-1.7.md]Tested 1.7 Workshop build[/url]
+[*][b]Combat Extended[/b] is optional. Equipment Manager can manage ammunition targets for pawns whose gear it manages when CE's ammo system is enabled. When using Rules of Engagement with CE, enable its CE stand-down setting so CE can manage pawns with explicit CE loadouts. This combination was tested with the pinned Combat Extended 17.0 test build. [url=https://github.com/CombatExtended-Continued/CombatExtended/actions/runs/40142605897]Tested build[/url]
+[/list]
 
 [url=https://github.com/LordKuper/rimworld-equipmentmanager]GitHub repository and README[/url]
