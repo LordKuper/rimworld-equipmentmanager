@@ -45,3 +45,5 @@ Record decisions that outlive the sprint in an existing persistent home too: the
 - 2026-12-24 — The user accepted the performance budgets recorded in test-plan.md and authorized implementation. Original SS: TPS ≥840, game p99 ≤2.00 ms/tick, EM mean ≤0.016 ms/tick, and EM assignment pass ≤400 ms. Native standalone: TPS ≥850, game p99 ≤1.60 ms/tick, and EM mean ≤0.040 ms/tick with real tool switches and restores. Apply to each of three matched runs.
 
 - 2026-12-24 — route Task 1: standard, dispatch HEAD 68331eefc52e81aee34854e575044a1b31ba14ad; risk change: original SS behavior and existing assignment priority
+
+- 2026-12-24 — Task 1 source committed at `41fe31a`. The installed candidate matched the original SS replay and passed the build, static, and named dependency checks. The first matched performance repetition passed. Focus interrupted the second; the separate background control on the original release reached 610.95 TPS against the accepted 840 TPS floor, so Task 1 remains gated on two further matching foreground repetitions.
