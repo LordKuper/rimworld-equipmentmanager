@@ -1,11 +1,14 @@
 {
   "sprint_id": "004-equipment-architecture",
   "branch": "sprint/004-equipment-architecture",
-  "phase": "plan",
+  "phase": "test-design",
   "workflow": "standard",
   "workflow_revision": 2,
-  "plan_accepted_commit": null,
-  "test_design": null,
+  "plan_accepted_commit": "1fc6620c91b02612d656b1c705c2af38670dc66b",
+  "test_design": {
+    "round": 1,
+    "plan": "1fc6620c91b02612d656b1c705c2af38670dc66b"
+  },
   "documents": {
     "audit": true,
     "prd": true,
@@ -89,6 +92,14 @@
       "reason": "explicit choice of a dedicated project-level architecture page",
       "evidence": "docs/architecture/equipment-management.html; accepted ADR-1–ADR-4",
       "artifact_revision": "c99a1cd"
+    },
+    {
+      "gate": "plan accept",
+      "decision": "accepted",
+      "decision_actor": "user",
+      "reason": "explicit approval of the complete plan",
+      "evidence": "plan.md and decisions-log.md",
+      "artifact_revision": "1fc6620c91b02612d656b1c705c2af38670dc66b"
     }
   ],
   "task_routing": {},
