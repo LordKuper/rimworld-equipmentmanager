@@ -1,7 +1,7 @@
 {
   "sprint_id": "004-equipment-architecture",
   "branch": "sprint/004-equipment-architecture",
-  "phase": "impl-review",
+  "phase": "impl",
   "workflow": "standard",
   "workflow_revision": 2,
   "plan_accepted_commit": "1fc6620c91b02612d656b1c705c2af38670dc66b",
@@ -151,6 +151,83 @@
       "reason": "artifact-risk:version, dependencies, and shipped binary identity",
       "raise_effort": false,
       "resolved_model": "sol"
+    },
+    "quality.md F-1": {
+      "reason": "risk:native custody and saved equipment compatibility",
+      "execution": "agent",
+      "resolved_model": "sol",
+      "raise_effort": false,
+      "tier": "standard"
+    },
+    "quality.md F-2": {
+      "reason": "risk:native custody and saved equipment compatibility",
+      "execution": "agent",
+      "resolved_model": "sol",
+      "raise_effort": false,
+      "tier": "standard"
+    },
+    "quality.md F-3": {
+      "reason": "risk:native custody and saved equipment compatibility",
+      "execution": "agent",
+      "resolved_model": "sol",
+      "raise_effort": false,
+      "tier": "standard"
+    },
+    "quality.md F-4": {
+      "reason": "risk:cross-domain",
+      "execution": "agent",
+      "resolved_model": "sol",
+      "raise_effort": false,
+      "tier": "escalated"
+    },
+    "quality.md F-5": {
+      "reason": "risk:native custody and saved equipment compatibility",
+      "execution": "agent",
+      "resolved_model": "sol",
+      "raise_effort": false,
+      "tier": "standard"
+    },
+    "quality.md F-8": {
+      "reason": "risk:native custody and saved equipment compatibility",
+      "execution": "agent",
+      "resolved_model": "sol",
+      "raise_effort": false,
+      "tier": "standard"
+    },
+    "efficiency.md F-1": {
+      "reason": "risk:native custody and saved equipment compatibility",
+      "execution": "agent",
+      "resolved_model": "sol",
+      "raise_effort": false,
+      "tier": "standard"
+    },
+    "efficiency.md F-2": {
+      "reason": "risk:cross-domain",
+      "execution": "agent",
+      "resolved_model": "sol",
+      "raise_effort": false,
+      "tier": "escalated"
+    },
+    "efficiency.md F-3": {
+      "reason": "risk:native custody and saved equipment compatibility",
+      "execution": "agent",
+      "resolved_model": "sol",
+      "raise_effort": false,
+      "tier": "standard"
+    },
+    "efficiency.md F-4": {
+      "reason": "risk:native custody and saved equipment compatibility",
+      "execution": "agent",
+      "resolved_model": "sol",
+      "raise_effort": false,
+      "tier": "standard"
+    },
+    "efficiency.md F-5": {
+      "reason": "risk:native custody and saved equipment compatibility",
+      "execution": "agent",
+      "resolved_model": "sol",
+      "raise_effort": false,
+      "tier": "standard"
     }
   },
   "skipped_phases": [],
@@ -179,20 +256,33 @@
       }
     },
     "impl": {
-      "wave": 1,
       "waves": [
         {
-          "iteration": 0,
+          "latched": {},
+          "verdicts": {
+            "iter-01": {
+              "quality": "CONCERNS",
+              "efficiency": "CONCERNS"
+            }
+          },
+          "iteration_heads": {
+            "iter-01": "3bbda0b77bd54f645008d026a5e85d6195e9cfe2"
+          },
+          "iteration": 1
+        },
+        {
+          "latched": {},
           "verdicts": {},
           "iteration_heads": {},
-          "latched": {}
+          "iteration": 0
         }
-      ]
+      ],
+      "wave": 1
     }
   },
   "created_at": "2026-12-24T08:01:50Z",
   "updated_at": "2026-12-24T10:00:13Z",
-  "review_fixes_pending": null,
+  "review_fixes_pending": "wave-1/iter-01",
   "test_defects_pending": null,
   "pr": null,
   "archived_at": null

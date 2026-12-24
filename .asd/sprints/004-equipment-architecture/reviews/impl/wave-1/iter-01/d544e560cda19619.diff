@@ -1,0 +1,3038 @@
+diff --git a/1.7/Assemblies/LordKuper.EquipmentManager.dll b/1.7/Assemblies/LordKuper.EquipmentManager.dll
+index d481e7b..62e256b 100644
+Binary files a/1.7/Assemblies/LordKuper.EquipmentManager.dll and b/1.7/Assemblies/LordKuper.EquipmentManager.dll differ
+diff --git a/1.7/Assemblies/LordKuper.EquipmentManager.xml b/1.7/Assemblies/LordKuper.EquipmentManager.xml
+index d6d537a..3b28f5e 100644
+--- a/1.7/Assemblies/LordKuper.EquipmentManager.xml
++++ b/1.7/Assemblies/LordKuper.EquipmentManager.xml
+@@ -37,6 +37,152 @@
+             <summary>Initializes the mod: patches with Harmony and detects compatible mods.</summary>
+             <param name="content">The mod content pack provided by RimWorld.</param>
+         </member>
++        <member name="M:LordKuper.EquipmentManager.Equipment.IEquipmentManagement.CanCarry(Verse.Pawn,Verse.Thing)">
++            <summary>Checks the active provider's inventory restrictions for the exact item.</summary>
++        </member>
++        <member name="M:LordKuper.EquipmentManager.Equipment.IEquipmentManagement.CanEquip(Verse.Pawn,Verse.Thing,LordKuper.EquipmentManager.Equipment.EquipmentRole)">
++            <summary>Checks ordinary equipment and area restrictions.</summary>
++        </member>
++        <member name="M:LordKuper.EquipmentManager.Equipment.IEquipmentManagement.CleanUpUnassignedWeapons(Verse.Pawn,System.Collections.Generic.IReadOnlyDictionary{Verse.Thing,System.String},System.Action{System.String})">
++            <summary>Executes the loadout's cleanup option against the pawn's current custody.</summary>
++        </member>
++        <member name="M:LordKuper.EquipmentManager.Equipment.IEquipmentManagement.DropAmmo(Verse.Pawn,Verse.ThingDef,System.Int32)">
++            <summary>Drops the excess quantity of the given ammunition definition.</summary>
++        </member>
++        <member name="M:LordKuper.EquipmentManager.Equipment.IEquipmentManagement.GetCarriedEquipment(Verse.Pawn)">
++            <summary>Returns the provider's ordered view of the pawn's carried and equipped gear.</summary>
++        </member>
++        <member name="M:LordKuper.EquipmentManager.Equipment.IEquipmentManagement.GetRememberedPreference(Verse.Pawn)">
++            <summary>Provides the remembered preference used as a tie breaker.</summary>
++        </member>
++        <member name="M:LordKuper.EquipmentManager.Equipment.IEquipmentManagement.Reconcile(LordKuper.EquipmentManager.Equipment.EquipmentTarget,System.Collections.Generic.IReadOnlyList{Verse.Thing},System.Boolean)">
++            <summary>Handles the exact target and returns any former items to exclude from the current role pass.</summary>
++        </member>
++        <member name="M:LordKuper.EquipmentManager.Equipment.IEquipmentManagement.RequestAmmo(Verse.Pawn,Verse.Thing,Verse.Thing,System.Int32)">
++            <summary>Requests the claimed quantity from the given ammunition stack.</summary>
++        </member>
++        <member name="M:LordKuper.EquipmentManager.Equipment.IEquipmentManagement.SetPrimaryMode(Verse.Pawn,LordKuper.EquipmentManager.Loadout.PrimaryWeaponType)">
++            <summary>Applies the selected primary role independently of whether that role has an available item.</summary>
++        </member>
++        <member name="M:LordKuper.EquipmentManager.Equipment.NativeEquipmentManagement.CanCarry(Verse.Pawn,Verse.Thing)">
++            <inheritdoc />
++        </member>
++        <member name="M:LordKuper.EquipmentManager.Equipment.NativeEquipmentManagement.CanEquip(Verse.Pawn,Verse.Thing,LordKuper.EquipmentManager.Equipment.EquipmentRole)">
++            <inheritdoc />
++        </member>
++        <member name="M:LordKuper.EquipmentManager.Equipment.NativeEquipmentManagement.DropAmmo(Verse.Pawn,Verse.ThingDef,System.Int32)">
++            <inheritdoc />
++        </member>
++        <member name="M:LordKuper.EquipmentManager.Equipment.NativeEquipmentManagement.GetCarriedEquipment(Verse.Pawn)">
++            <inheritdoc />
++        </member>
++        <member name="M:LordKuper.EquipmentManager.Equipment.NativeEquipmentManagement.GetRememberedPreference(Verse.Pawn)">
++            <inheritdoc />
++        </member>
++        <member name="M:LordKuper.EquipmentManager.Equipment.NativeEquipmentManagement.Reconcile(LordKuper.EquipmentManager.Equipment.EquipmentTarget,System.Collections.Generic.IReadOnlyList{Verse.Thing},System.Boolean)">
++            <inheritdoc />
++        </member>
++        <member name="M:LordKuper.EquipmentManager.Equipment.NativeEquipmentManagement.RequestAmmo(Verse.Pawn,Verse.Thing,Verse.Thing,System.Int32)">
++            <inheritdoc />
++        </member>
++        <member name="M:LordKuper.EquipmentManager.Equipment.NativeEquipmentManagement.SetPrimaryMode(Verse.Pawn,LordKuper.EquipmentManager.Loadout.PrimaryWeaponType)">
++            <inheritdoc />
++        </member>
++        <member name="M:LordKuper.EquipmentManager.Equipment.NativeEquipmentManagement.CleanUpUnassignedWeapons(Verse.Pawn,System.Collections.Generic.IReadOnlyDictionary{Verse.Thing,System.String},System.Action{System.String})">
++            <inheritdoc />
++        </member>
++        <member name="M:LordKuper.EquipmentManager.Equipment.SimpleSidearmsManagement.CanCarry(Verse.Pawn,Verse.Thing)">
++            <inheritdoc />
++        </member>
++        <member name="M:LordKuper.EquipmentManager.Equipment.SimpleSidearmsManagement.CanEquip(Verse.Pawn,Verse.Thing,LordKuper.EquipmentManager.Equipment.EquipmentRole)">
++            <inheritdoc />
++        </member>
++        <member name="M:LordKuper.EquipmentManager.Equipment.SimpleSidearmsManagement.CleanUpUnassignedWeapons(Verse.Pawn,System.Collections.Generic.IReadOnlyDictionary{Verse.Thing,System.String},System.Action{System.String})">
++            <inheritdoc />
++        </member>
++        <member name="M:LordKuper.EquipmentManager.Equipment.SimpleSidearmsManagement.DropAmmo(Verse.Pawn,Verse.ThingDef,System.Int32)">
++            <inheritdoc />
++        </member>
++        <member name="M:LordKuper.EquipmentManager.Equipment.SimpleSidearmsManagement.GetCarriedEquipment(Verse.Pawn)">
++            <inheritdoc />
++        </member>
++        <member name="M:LordKuper.EquipmentManager.Equipment.SimpleSidearmsManagement.GetRememberedPreference(Verse.Pawn)">
++            <inheritdoc />
++        </member>
++        <member name="M:LordKuper.EquipmentManager.Equipment.SimpleSidearmsManagement.Reconcile(LordKuper.EquipmentManager.Equipment.EquipmentTarget,System.Collections.Generic.IReadOnlyList{Verse.Thing},System.Boolean)">
++            <inheritdoc />
++        </member>
++        <member name="M:LordKuper.EquipmentManager.Equipment.SimpleSidearmsManagement.RequestAmmo(Verse.Pawn,Verse.Thing,Verse.Thing,System.Int32)">
++            <inheritdoc />
++        </member>
++        <member name="M:LordKuper.EquipmentManager.Equipment.SimpleSidearmsManagement.SetPrimaryMode(Verse.Pawn,LordKuper.EquipmentManager.Loadout.PrimaryWeaponType)">
++            <inheritdoc />
++        </member>
++        <member name="T:LordKuper.EquipmentManager.Equipment.WorkToolContext">
++            <summary>Read-only inputs for resolving a job's equipment-sensitive work outcomes.</summary>
++        </member>
++        <member name="M:LordKuper.EquipmentManager.Equipment.WorkToolContext.#ctor(Verse.AI.JobDriver,System.String,RimWorld.SkillDef)">
++            <summary>Read-only inputs for resolving a job's equipment-sensitive work outcomes.</summary>
++        </member>
++        <member name="P:LordKuper.EquipmentManager.Equipment.WorkToolContext.Job">
++            <summary>The active job and its targets.</summary>
++        </member>
++        <member name="P:LordKuper.EquipmentManager.Equipment.WorkToolContext.Pawn">
++            <summary>The pawn performing the work.</summary>
++        </member>
++        <member name="P:LordKuper.EquipmentManager.Equipment.WorkToolContext.Recipe">
++            <summary>The recipe when the job has one.</summary>
++        </member>
++        <member name="P:LordKuper.EquipmentManager.Equipment.WorkToolContext.WorkGiver">
++            <summary>The work giver when the job has one.</summary>
++        </member>
++        <member name="P:LordKuper.EquipmentManager.Equipment.WorkToolContext.WorkType">
++            <summary>The work type, when supplied by the giver or this activity's definition.</summary>
++        </member>
++        <member name="T:LordKuper.EquipmentManager.Equipment.WorkToolContextExtension">
++            <summary>
++                Opts a JobDef into contextual tool use. Use exact Toil debug names for execution stages and
++                the SetupStage name only for effects read by the live driver during toil construction.
++            </summary>
++        </member>
++        <member name="F:LordKuper.EquipmentManager.Equipment.WorkToolContextExtension.SetupStage">
++            <summary>The stage immediately before the host constructs the live job's toils.</summary>
++        </member>
++        <member name="F:LordKuper.EquipmentManager.Equipment.WorkToolContextExtension.stages">
++            <summary>Outcomes applicable by semantic stage.</summary>
++        </member>
++        <member name="F:LordKuper.EquipmentManager.Equipment.WorkToolContextExtension.workType">
++            <summary>Optional work type when the job has no work giver.</summary>
++        </member>
++        <member name="M:LordKuper.EquipmentManager.Equipment.WorkToolContextExtension.Resolve(LordKuper.EquipmentManager.Equipment.WorkToolContext)">
++            <summary>Returns verified outcomes, or null when the stage is unsupported.</summary>
++        </member>
++        <member name="T:LordKuper.EquipmentManager.Equipment.WorkToolStage">
++            <summary>Def entry for a named stage and its verified outcomes.</summary>
++        </member>
++        <member name="F:LordKuper.EquipmentManager.Equipment.WorkToolStage.effects">
++            <summary>Outcomes sampled within the stage.</summary>
++        </member>
++        <member name="F:LordKuper.EquipmentManager.Equipment.WorkToolStage.toil">
++            <summary>The exact name passed to the host's ToilMaker, or SetupStage.</summary>
++        </member>
++        <member name="T:LordKuper.EquipmentManager.Equipment.WorkToolEffect">
++            <summary>A verified gameplay outcome expressed on a saved rule stat's scale.</summary>
++        </member>
++        <member name="F:LordKuper.EquipmentManager.Equipment.WorkToolEffect.lowerIsBetter">
++            <summary>Whether decreasing the outcome is beneficial.</summary>
++        </member>
++        <member name="F:LordKuper.EquipmentManager.Equipment.WorkToolEffect.stat">
++            <summary>The associated pawn stat and scoring scale.</summary>
++        </member>
++        <member name="M:LordKuper.EquipmentManager.Equipment.WorkToolEffect.Estimate(LordKuper.EquipmentManager.Equipment.WorkToolContext,Verse.Thing,System.Nullable{System.Single})">
++            <summary>
++                Estimates the outcome with a proposed primary item. The default uses the verified
++                pawn-stat projection. An override may provide a stat-scale estimate when that projection
++                is unavailable. Return null if the outcome cannot be established. Implementations must
++                leave equipment, pawn state, caches, and the random stream unchanged.
++            </summary>
++        </member>
+         <member name="M:LordKuper.EquipmentManager.ItemRule.GetDefaultStatWeights">
+             <summary>
+                 Returns the base set of default stat weights applied to all item rules.
+diff --git a/1.7/Defs/JobDefs/Jobs_EquipmentManager.xml b/1.7/Defs/JobDefs/Jobs_EquipmentManager.xml
+new file mode 100644
+index 0000000..2e0921a
+--- /dev/null
++++ b/1.7/Defs/JobDefs/Jobs_EquipmentManager.xml
+@@ -0,0 +1,8 @@
++<?xml version="1.0" encoding="utf-8"?>
++<Defs>
++  <JobDef>
++    <defName>LordKuper_EMAcquireGear</defName>
++    <driverClass>LordKuper.EquipmentManager.Equipment.JobDriverAcquireGear</driverClass>
++    <reportString>Collecting TargetA.</reportString>
++  </JobDef>
++</Defs>
+diff --git a/About/About.xml b/About/About.xml
+index c8407d8..adb8ca6 100644
+--- a/About/About.xml
++++ b/About/About.xml
+@@ -37,11 +37,6 @@
+ 				<displayName>Harmony</displayName>
+ 				<steamWorkshopUrl>steam://url/CommunityFilePage/2009463077</steamWorkshopUrl>
+ 			</li>
+-			<li>
+-				<packageId>petetimessix.simplesidearms</packageId>
+-				<displayName>Simple sidearms</displayName>
+-				<steamWorkshopUrl>steam://url/CommunityFilePage/927155256</steamWorkshopUrl>
+-			</li>
+ 			<li>
+ 				<packageId>LordKuper.Common</packageId>
+ 				<displayName>LordKuper.Common</displayName>
+@@ -56,6 +51,17 @@
+ 		<li>OskarPotocki.VanillaFactionsExpanded.Core</li>
+ 		<li>CETeam.CombatExtended</li>
+ 	</loadAfter>
++	<loadAfterByVersion>
++		<v1.7>
++			<li>brrainz.harmony</li>
++			<li>petetimessix.simplesidearms</li>
++			<li>LordKuper.Common</li>
++			<li>OskarPotocki.VanillaFactionsExpanded.Core</li>
++			<li>CETeam.CombatExtended</li>
++			<li>asunib.RulesOfEngagement</li>
++			<li>Mlie.GrabYourTool</li>
++		</v1.7>
++	</loadAfterByVersion>
+ 	<description>Automatically assigns weapons, tools, and loadouts to your colonists based on configurable scoring rules.
+ 
+ KEY FEATURES:
+@@ -74,4 +80,21 @@ REQUIRED MODS:
+ 
+ OPTIONAL MODS:
+ - Combat Extended — detected at runtime; no hard dependency</description>
++	<descriptionsByVersion>
++		<v1.7>Equipment Manager automatically assigns weapons and work tools to your colonists. Create loadouts for jobs and combat roles, assign them manually, or let your rules choose the best available equipment for each pawn.
++
++Open Manage loadouts in the Assign tab to get started. Set equipment preferences using stat weights, limits, and item filters. With Ideology, choose whether each loadout applies automatically to free colonists, colony slaves, or both. For supported work, Equipment Manager can temporarily equip a useful carried tool and restore the previous equipment when the task ends. This works with just the required mods.
++
++RIMWORLD VERSIONS AND REQUIRED MODS
++- RimWorld 1.7 requires Harmony and LordKuper.Common.
++- RimWorld 1.3–1.5 require Harmony and Simple Sidearms. RimWorld 1.6 also requires LordKuper.Common.
++Steam's Required Items prompt applies to the whole listing. You can leave Simple Sidearms disabled on RimWorld 1.7.
++
++OPTIONAL INTEGRATIONS ON RIMWORLD 1.7
++Load optional equipment providers before Equipment Manager.
++- Original Simple Sidearms (tested original 1.6 build) handles sidearm and combat switches and uses its own work-tool switching setting.
++- Grab Your Tool! (Continued) 1.7.0 equips and restores work tools supplied by Equipment Manager. With original Simple Sidearms also active, turn off Tool use autoswitch in Simple Sidearms and restart RimWorld.
++- Rules of Engagement (tested 1.7 Workshop build) handles combat switching and weapon policies. Turn off Tool switching in Rules of Engagement so Equipment Manager, or Grab Your Tool! when active, can switch work tools. Choose either Simple Sidearms or Rules of Engagement if you add a combat provider.
++- Combat Extended allows Equipment Manager to manage ammunition targets for pawns whose gear it manages when the CE ammo system is enabled. With Rules of Engagement and CE, enable the RoE CE stand-down setting so CE can manage pawns with explicit CE loadouts. This combination was tested with the pinned Combat Extended 17.0 test build.</v1.7>
++	</descriptionsByVersion>
+ </ModMetaData>
+diff --git a/README.md b/README.md
+index 98f1586..3eb270d 100644
+--- a/README.md
++++ b/README.md
+@@ -1,46 +1,46 @@
+ # Equipment Manager
+ 
+ ![RimWorld 1.3–1.7](https://img.shields.io/badge/RimWorld-1.3%E2%80%931.7-blue)
+-![Steam Workshop](https://img.shields.io/badge/Steam-Workshop-blue?logo=steam)
++[![Steam Workshop](https://img.shields.io/badge/Steam-Workshop-blue?logo=steam)](https://steamcommunity.com/sharedfiles/filedetails/?id=2790435986)
+ 
+-Automatically assigns weapons, tools, and loadouts to colonists based on configurable scoring rules. Supports ranged weapons, melee weapons, multi-tool assignments, work-type scoring, and sidearm management via Simple Sidearms.
+-
+-Current [requirements](docs/product/requirements.html) and [technology stack](docs/architecture/stack.html) describe the 1.7 implementation.
++Equipment Manager automatically assigns weapons and work tools to your RimWorld colonists. Set up loadouts for different jobs and combat roles, then let your rules choose the best available equipment for each pawn.
+ 
+ ## What it does
+ 
+-- **Loadouts** — define named equipment sets (primary weapon, sidearms, tools) and auto-assign them to colonists by trait, skill, passion, work capacity, or stat thresholds.
+-- **Ranged / melee weapon rules** — score weapons by stat weights and limits; auto-equip the best available weapon per colonist.
+-- **Tool rules** — assign work-type tools per work type (e.g. a mining pick for Miners, a chef's knife for Cooks), with equip-mode control.
+-- **Work-type rules** — configure per-work-type stat weights that drive tool scoring.
+-- **Simple Sidearms integration** — assign sidearms alongside primary weapons using the same rule system.
+-- **Combat Extended integration** — optional reflective integration; ammo count targets work when CE is loaded.
++- **Loadouts** — combine primary weapons, sidearms, and tools. Assign a loadout manually, let the mod choose based on traits, skills, passions, capacities, and stats, or opt a pawn out.
++- **Weapon rules** — rank ranged and melee weapons using stat weights, limits, and item allowlists or blocklists.
++- **Work tools** — assign tools to match a pawn's work and prioritize the stats that matter for each work type. Choose how many matching tools to carry. In RimWorld 1.7, Equipment Manager can temporarily equip a useful carried tool for a supported task and restore the previous equipment when the task ends. This works with just the required mods.
++- **Equipment cleanup and sharing** — choose whether to remove unassigned weapons and export or import loadouts between saves.
+ 
+ ### Colony slaves (RimWorld 1.7 with Ideology)
+ 
+-Each loadout has a Pawn Types filter for automatic selection. Enable it and select free colonists and/or colony slaves under your control; disabling it permits both eligible types. Ordinary loadouts default to free colonists.
++Use the **Pawn Types** filter to choose which loadouts apply automatically to free colonists, colony slaves, or both. Ordinary loadouts default to free colonists.
+ 
+ The standard **Slave** loadout starts with priority 5 and is eligible for colony slaves only. It starts with a rule for tools suited to assigned work, empty primary weapon and sidearm rules, and automatic weapon removal turned off. You can edit, assign, or delete it like any other loadout.
+ 
+-Slaves use the usual automatic selection when set to Auto. Set a loadout's priority to 0 to exclude it from automatic selection. Manual assignment uses the usual controls.
++Set a loadout's priority to 0 to exclude it from automatic selection. You can still assign it manually.
++
++## Installation and compatibility
++
++Equipment Manager supports **RimWorld 1.3–1.7**. Subscribe to [Equipment Manager on Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=2790435986), enable it, and load the required mods before Equipment Manager.
++
++- **RimWorld 1.7** requires [Harmony](https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077) and [LordKuper.Common](https://steamcommunity.com/sharedfiles/filedetails/?id=3531352422).
++- **RimWorld 1.3–1.5** require [Harmony](https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077) and [Simple Sidearms](https://steamcommunity.com/sharedfiles/filedetails/?id=927155256). **RimWorld 1.6** also requires [LordKuper.Common](https://steamcommunity.com/sharedfiles/filedetails/?id=3531352422).
+ 
+-## Dependencies
++Steam's Required Items prompt applies to the whole listing. You can leave Simple Sidearms disabled on RimWorld 1.7.
+ 
+-| Dependency | Required | Notes |
+-|---|---|---|
+-| **RimWorld** | Yes | Version 1.3–1.7 (game host) |
+-| **Harmony** (`brrainz.harmony`) | Yes | Hard runtime dependency; load before this mod |
+-| **Simple Sidearms** (`petetimessix.simplesidearms`) | Yes | Hard runtime dependency; sidearm assignment requires it |
+-| **LordKuper.Common** (`LordKuper.Common`) | Yes (1.6 and 1.7) | Shared stat/filter/UI library; 1.7 currently requires the local installation described below |
+-| **Combat Extended** | No | Optional soft integration via reflection; load before Equipment Manager if used |
++For manual installation, copy the mod folder into RimWorld's `Mods/` directory and use the same load order. In game, open **Manage loadouts** from the **Assign** tab to get started.
+ 
+-## Installing
++### Optional integrations on RimWorld 1.7
+ 
+-For versions through 1.6, install via the [Steam Workshop](https://steamcommunity.com/workshop/) and subscribe to the required dependencies (Harmony, Simple Sidearms, LordKuper.Common).
++Load any optional equipment providers you use before Equipment Manager.
+ 
+-For 1.7, the [Common Workshop item](https://steamcommunity.com/sharedfiles/filedetails/?id=3531352422) currently lists support only through 1.6. Until its 1.7 update is published, install Common separately from the [tested source revision](https://github.com/LordKuper/rimworld-common/tree/e972a9f7e52d57b2b9716fb2320239dbfb6017e8): copy its `About/` and `1.7/` directories into a `LordKuper.Common` directory under RimWorld's `Mods/`, and load it before Equipment Manager. Avoid enabling a second Common copy. The tested Common DLL is version 1.7.0.0, SHA-256 `8FFF38F920B7CE2349C22DC080C13AEC7A57813500988D8082D70AD254D623C5`. Confirm the Workshop item supplies the 1.7 build before publishing this mod's 1.7 release.
++- **Original Simple Sidearms** handles sidearm and combat switches and uses its own work-tool switching setting. [Tested original 1.6 build](docs/architecture/tech-reference/simple-sidearms-1.6.md)
++- **Grab Your Tool! (Continued)** equips and restores work tools supplied by Equipment Manager. If you also use original Simple Sidearms, turn off **Tool use autoswitch** in Simple Sidearms and restart RimWorld. [Tested 1.7.0 release](https://github.com/emipa606/GrabYourTool/releases/tag/1.7.0)
++- **Rules of Engagement** handles combat switching and weapon policies. Turn off **Tool switching** in Rules of Engagement so Equipment Manager, or Grab Your Tool! when active, can switch work tools. Choose either Simple Sidearms or Rules of Engagement if you add a combat provider. [Tested 1.7 Workshop build](docs/architecture/tech-reference/rules-of-engagement-1.7.md)
++- **Combat Extended** is optional. Equipment Manager can manage ammunition targets for pawns whose gear it manages when CE's ammo system is enabled. When using Rules of Engagement with CE, enable its CE stand-down setting so CE can manage pawns with explicit CE loadouts. This combination was tested with the pinned Combat Extended 17.0 test build. [Tested build](docs/architecture/tech-reference/combat-extended-1.7-test.md)
+ 
+-For manual installation, copy the mod folder into your RimWorld `Mods/` directory and ensure all required dependencies are also installed and load-ordered before Equipment Manager.
++The [Workshop description](WORKSHOP_DESCRIPTION.txt) is also maintained in this repository. For contributor details, see the [product requirements](docs/product/requirements.html) and [technology stack](docs/architecture/stack.html).
+ 
+ ## Building from source
+ 
+@@ -49,7 +49,6 @@ For manual installation, copy the mod folder into your RimWorld `Mods/` director
+ - .NET SDK 10.x (`dotnet` on PATH)
+ - RimWorld 1.7 installed; set `RIMWORLD_DIR` to the game installation directory containing `Assembly-CSharp.dll`
+ - `rimworld-common` sibling checkout at `..\rimworld-common` (or set `LORDKUPER_COMMON_DIR`)
+-- Simple Sidearms DLL; set `SIMPLE_SIDEARMS_DIR` to the folder containing `SimpleSidearms.dll`
+ 
+ ### Build
+ 
+@@ -77,7 +76,7 @@ dotnet format Source/EquipmentManager.slnx
+ 
+ ## Version
+ 
+-Current 1.7 assembly version: `1.7.1.1`. Earlier game versions retain their existing builds.
++Current 1.7 assembly version is `1.7.2.0`.
+ 
+ ## License
+ 
+diff --git a/Source/Directory.Build.props b/Source/Directory.Build.props
+index e1d805c..c3d8249 100644
+--- a/Source/Directory.Build.props
++++ b/Source/Directory.Build.props
+@@ -12,8 +12,4 @@
+ 		<LordKuperCommonDir Condition="'$(LordKuperCommonDir)' == ''">$(MSBuildThisFileDirectory)..\..\rimworld-common</LordKuperCommonDir>
+ 		<LordKuperCommonAssembliesDir>$(LordKuperCommonDir)\1.7\Assemblies</LordKuperCommonAssembliesDir>
+ 	</PropertyGroup>
+-	<PropertyGroup>
+-		<SimpleSidearmsDir Condition="'$(SimpleSidearmsDir)' == '' AND '$(SIMPLE_SIDEARMS_DIR)' != ''">$(SIMPLE_SIDEARMS_DIR)</SimpleSidearmsDir>
+-		<SimpleSidearmsDir Condition="'$(SimpleSidearmsDir)' == ''">$(RimWorldDir)\..\..\workshop\content\294100\927155256\v1.6\Assemblies</SimpleSidearmsDir>
+-	</PropertyGroup>
+ </Project>
+diff --git a/Source/EquipmentManager.Tests/OptionalProviderDependencyTests.cs b/Source/EquipmentManager.Tests/OptionalProviderDependencyTests.cs
+new file mode 100644
+index 0000000..7f69b67
+--- /dev/null
++++ b/Source/EquipmentManager.Tests/OptionalProviderDependencyTests.cs
+@@ -0,0 +1,15 @@
++using LordKuper.EquipmentManager;
++
++namespace EquipmentManager.Tests;
++
++[TestFixture]
++public class OptionalProviderDependencyTests
++{
++    [Test]
++    public void EquipmentAssemblyHasNoSimpleSidearmsReference()
++    {
++        var references = typeof(EquipmentManagerGameComponent).Assembly.GetReferencedAssemblies();
++
++        references.Should().NotContain(reference => reference.Name == "SimpleSidearms");
++    }
++}
+diff --git a/Source/EquipmentManager.Tests/SlaveLoadoutTests.cs b/Source/EquipmentManager.Tests/SlaveLoadoutTests.cs
+index cff0de9..a10a1b8 100644
+--- a/Source/EquipmentManager.Tests/SlaveLoadoutTests.cs
++++ b/Source/EquipmentManager.Tests/SlaveLoadoutTests.cs
+@@ -237,6 +237,58 @@ public sealed class SlaveLoadoutTests : StateIsolationTestBase
+         imported[3].PawnTypes.AllowedPawnTypes.Should().Equal(PawnType.Slave);
+     }
+ 
++    [Test]
++    public void ImportReadsSavedToolRuleAndLoadoutAfterNullWorkTypeRules()
++    {
++        const int toolRuleId = 21;
++        const string toolRuleLabel = "Mining tools";
++        const string loadoutLabel = "Miners";
++        var dialog = new ImportLoadoutsDialog();
++        var dialogType = typeof(ImportLoadoutsDialog);
++        const BindingFlags members = BindingFlags.Instance | BindingFlags.NonPublic;
++        var savePath = Path.GetTempFileName();
++        var verified = false;
++
++        try
++        {
++            File.WriteAllText(savePath, $"""
++                <savegame>
++                    <game>
++                        <components>
++                            <li Class="{typeof(EquipmentManagerGameComponent).FullName}">
++                                <WorkTypeRules IsNull="True" />
++                                <ToolRules><li><Id>{toolRuleId}</Id><Label>{toolRuleLabel}</Label></li></ToolRules>
++                                <MeleeWeaponRules><li><Id>1</Id></li></MeleeWeaponRules>
++                                <RangedWeaponRules><li><Id>2</Id></li></RangedWeaponRules>
++                                <Loadouts>
++                                    <li><Label>{loadoutLabel}</Label><ToolRuleId>{toolRuleId}</ToolRuleId></li>
++                                </Loadouts>
++                            </li>
++                        </components>
++                    </game>
++                </savegame>
++                """);
++
++            dialogType.GetMethod("ReadSaveGameData", members)!.Invoke(dialog, [savePath]);
++
++            var toolRules = (List<ToolRule>)dialogType.GetField("_toolRules", members)!.GetValue(dialog)!;
++            toolRules.Should().ContainSingle(rule => rule.Id == toolRuleId && rule.Label == toolRuleLabel);
++            var loadouts = (List<Loadout>)dialogType.GetField("_loadouts", members)!.GetValue(dialog)!;
++            loadouts.Should().ContainSingle(loadout => loadout.Label == loadoutLabel &&
++                loadout.ToolRuleId == toolRuleId);
++            verified = true;
++        }
++        finally
++        {
++            try { File.Delete(savePath); }
++            catch (IOException) when (!verified)
++            {
++                // A failed import can leak its reader. Preserve the import failure for diagnosis.
++                TestContext.WriteLine($"The failed import left the fixture locked: {savePath}");
++            }
++        }
++    }
++
+     private static bool IsSlaveOnly(Loadout loadout)
+     {
+         return !loadout.MatchesPawnCategory(false) && loadout.MatchesPawnCategory(true);
+diff --git a/Source/EquipmentManager/Equipment/EquipmentAssignment.cs b/Source/EquipmentManager/Equipment/EquipmentAssignment.cs
+new file mode 100644
+index 0000000..a39e39b
+--- /dev/null
++++ b/Source/EquipmentManager/Equipment/EquipmentAssignment.cs
+@@ -0,0 +1,412 @@
++using System;
++using System.Collections.Generic;
++using System.Linq;
++using LordKuper.Common;
++using RimWorld;
++using Verse;
++using Verse.AI;
++
++namespace LordKuper.EquipmentManager.Equipment;
++
++internal sealed class EquipmentAssignment(
++    Map map,
++    EquipmentManagerGameComponent equipmentManager,
++    IEnumerable<PawnCache> pawns,
++    RimWorldTime time,
++    IEquipmentManagement management,
++    NativeEquipmentManagement? toolStock = null)
++{
++    private IEquipmentManagement ToolManagement => toolStock as IEquipmentManagement ?? management;
++
++    private Thing? AssignPrimary(PawnCache pawn, HashSet<Thing> claims, EquipmentRole role,
++        ItemRule rule, IEnumerable<Thing> stock, Func<Thing, bool> eligible,
++        Func<Thing, float> score)
++    {
++        var available = stock.ToList();
++        var carried = management.GetCarriedEquipment(pawn.Pawn).Where(eligible).ToList();
++        available.AddRange(carried);
++        available.RemoveAll(item =>
++            claims.Contains(item) || !management.CanEquip(pawn.Pawn, item, role));
++        var scores = role == EquipmentRole.PrimaryRanged
++            ? available.ToDictionary(item => item, score)
++            : null;
++        var preferred = management.GetRememberedPreference(pawn.Pawn);
++        var best = Rank(available, item => scores == null ? score(item) : scores[item], preferred,
++            carried).FirstOrDefault();
++        if (best != null) { Claim(pawn, claims, best, role, rule, "primary", carried); }
++        return best;
++    }
++
++    private void AssignPrimaryMelee(PawnCache pawn, HashSet<Thing> claims)
++    {
++        management.SetPrimaryMode(pawn.Pawn, Loadout.PrimaryWeaponType.MeleeWeapon);
++        if (pawn.AssignedLoadout!.PrimaryMeleeWeaponRuleId is not { } id) { return; }
++        var rule = equipmentManager.GetMeleeWeaponRule(id);
++        if (rule == null) { return; }
++        AssignPrimary(pawn, claims, EquipmentRole.PrimaryMelee, rule,
++            rule.GetCurrentlyAvailableItems(map, time), item => rule.IsAvailable(item, time),
++            item => rule.GetThingScore(item, time));
++    }
++
++    private void AssignPrimaryRanged(PawnCache pawn, HashSet<Thing> claims)
++    {
++        management.SetPrimaryMode(pawn.Pawn, Loadout.PrimaryWeaponType.RangedWeapon);
++        if (pawn.AssignedLoadout!.PrimaryRangedWeaponRuleId is not { } id) { return; }
++        var rule = equipmentManager.GetRangedWeaponRule(id);
++        if (rule == null) { return; }
++        var weapon = AssignPrimary(pawn, claims, EquipmentRole.PrimaryRanged, rule,
++            rule.GetCurrentlyAvailableItems(map, time), item => rule.IsAvailable(item, time),
++            item => rule.GetThingScore(item, time));
++        if (weapon != null) { UpdateAmmo(pawn, weapon, rule); }
++    }
++
++    private void AssignSidearms(PawnCache pawn, HashSet<Thing> claims, EquipmentRole role,
++        string label, ItemRule rule, ItemRule.WeaponEquipMode mode, IEnumerable<Thing> stock,
++        Func<Thing, bool> eligible, Func<Thing, float> score, Action<Thing>? updateAmmo = null,
++        Func<Thing, bool>? meleePreference = null)
++    {
++        var preferred = meleePreference ?? management.GetRememberedPreference(pawn.Pawn);
++        var available = stock.ToList();
++        if (role == EquipmentRole.MeleeSidearm)
++        {
++            available.RemoveAll(item => !management.CanCarry(pawn.Pawn, item));
++        }
++        var carried = management.GetCarriedEquipment(pawn.Pawn).Where(eligible).ToList();
++        available.AddRange(carried);
++        available.RemoveAll(item =>
++            claims.Contains(item) || !management.CanEquip(pawn.Pawn, item, role));
++        switch (mode)
++        {
++            case ItemRule.WeaponEquipMode.BestOne:
++                var best = Rank(available.Where(item => CanSelectSidearm(pawn, item, carried)),
++                    score, preferred, carried).FirstOrDefault();
++                if (best == null || HasAssignedDefinition(pawn, best)) { return; }
++                Claim(pawn, claims, best, role, rule, label, carried);
++                updateAmmo?.Invoke(best);
++                break;
++            case ItemRule.WeaponEquipMode.AllAvailable:
++                var candidates = available.Where(item =>
++                    !HasAssignedDefinition(pawn, item) && CanSelectSidearm(pawn, item, carried));
++                if (role == EquipmentRole.RangedSidearm)
++                {
++                    candidates = candidates.OrderByDescending(score);
++                }
++                foreach (var item in candidates)
++                {
++                    Claim(pawn, claims, item, role, rule, label, carried,
++                        role == EquipmentRole.MeleeSidearm);
++                    updateAmmo?.Invoke(item);
++                }
++                break;
++            default:
++                throw new ArgumentOutOfRangeException();
++        }
++    }
++
++    private void AssignTools(PawnCache pawn, HashSet<Thing> claims, ToolRule rule,
++        IReadOnlyCollection<WorkTypeDef> workTypes)
++    {
++        var bestOne = rule.EquipMode == ItemRule.ToolEquipMode.BestOne;
++        var preferred = bestOne ? ToolManagement.GetRememberedPreference(pawn.Pawn) : null;
++        (var available, var carried) = GetToolCandidates(pawn, claims, rule, workTypes, false);
++        if (bestOne)
++        {
++            var best = Rank(available.Where(item => CanSelectTool(pawn, item, carried)),
++                    item => rule.GetThingScore(item, workTypes, time), preferred!, carried)
++                .FirstOrDefault();
++            if (best != null && !HasAssignedDefinition(pawn, best))
++            {
++                Claim(pawn, claims, best, EquipmentRole.Tool, rule, "tool", carried);
++            }
++            return;
++        }
++        foreach (var item in available.Where(item =>
++                     !HasAssignedDefinition(pawn, item) && CanSelectTool(pawn, item, carried)))
++        {
++            Claim(pawn, claims, item, EquipmentRole.Tool, rule, "tool", carried);
++        }
++    }
++
++    private void AssignToolsForWorkTypes(PawnCache pawn, HashSet<Thing> claims, ToolRule rule,
++        IReadOnlyCollection<WorkTypeDef> workTypes)
++    {
++        var preferred = ToolManagement.GetRememberedPreference(pawn.Pawn);
++        (var available, var carried) = GetToolCandidates(pawn, claims, rule, workTypes, true);
++        foreach (var workType in workTypes)
++        {
++            var candidates = available.Where(item => CanSelectTool(pawn, item, carried)).ToList();
++            var best = Rank(candidates, item => rule.GetThingScore(item, [workType], time),
++                preferred, carried).FirstOrDefault();
++            if (best == null || HasAssignedDefinition(pawn, best)) { continue; }
++            Claim(pawn, claims, best, EquipmentRole.Tool, rule, $"tool_{workType.labelShort}",
++                carried, workType: workType);
++        }
++    }
++
++    private bool CanSelectSidearm(PawnCache pawn, Thing item, List<Thing> carried)
++    {
++        return carried.Contains(item) || management.CanCarry(pawn.Pawn, item);
++    }
++
++    private bool CanSelectTool(PawnCache pawn, Thing item, List<Thing> carried)
++    {
++        return carried.Contains(item) || ToolManagement.CanCarry(pawn.Pawn, item);
++    }
++
++    private void Claim(PawnCache pawn, HashSet<Thing> claims, Thing item, EquipmentRole role,
++        ItemRule rule, string label, IReadOnlyList<Thing> carried,
++        bool queueOnlyForWeaponJob = false, WorkTypeDef? workType = null)
++    {
++        pawn.AssignedWeapons.Add(item, label);
++        claims.Add(item);
++        var owner = role == EquipmentRole.Tool ? ToolManagement : management;
++        claims.UnionWith(owner.Reconcile(
++            new EquipmentTarget(pawn.Pawn, item, role, pawn.AssignedLoadout!, rule, workType),
++            carried, queueOnlyForWeaponJob));
++    }
++
++    private IEnumerable<PawnCache> EligiblePawns()
++    {
++        return pawns.Where(pc => pc.ShouldUpdateEquipment && pc.AssignedLoadout != null);
++    }
++
++    private HashSet<Thing> GetExistingClaims()
++    {
++        return new HashSet<Thing>(pawns.SelectMany(pc => pc.AssignedWeapons.Keys));
++    }
++
++    private (List<Thing> Available, List<Thing> Carried) GetToolCandidates(PawnCache pawn,
++        HashSet<Thing> claims, ToolRule rule, IReadOnlyCollection<WorkTypeDef> workTypes,
++        bool checkStockCarry)
++    {
++        var available = rule.GetCurrentlyAvailableItems(map, workTypes, time).ToList();
++        available.RemoveAll(claims.Contains);
++        if (checkStockCarry)
++        {
++            available.RemoveAll(item => !ToolManagement.CanCarry(pawn.Pawn, item));
++        }
++        var carried = ToolManagement.GetCarriedEquipment(pawn.Pawn)
++            .Where(item => rule.IsAvailable(item, workTypes, time)).ToList();
++        available.AddRange(carried);
++        var brawler = pawn.Pawn.story.traits.HasTrait(TraitDefOf.Brawler);
++        available.RemoveAll(item =>
++            (brawler && item.def.IsRangedWeapon) ||
++            !ToolManagement.CanEquip(pawn.Pawn, item, EquipmentRole.Tool));
++        return (available, carried);
++    }
++
++    private static bool HasAssignedDefinition(PawnCache pawn, Thing item)
++    {
++        return pawn.AssignedWeapons.Keys.Any(assigned => assigned.def == item.def);
++    }
++
++    private static IOrderedEnumerable<Thing> Rank(IEnumerable<Thing> candidates,
++        Func<Thing, float> score, Func<Thing, bool> preferred, List<Thing> carried)
++    {
++        return candidates.OrderByDescending(score).ThenByDescending(preferred)
++            .ThenByDescending(carried.Contains).ThenBy(item => item.GetHashCode());
++    }
++
++    internal void Run()
++    {
++        UpdatePrimaryWeapons();
++        UpdateRangedSidearms();
++        UpdateMeleeSidearms();
++        UpdateTools();
++        foreach (var pawn in pawns.Where(pc => pc.AssignedWeapons.Any()))
++        {
++            equipmentManager.LogMessage(
++                $"Assigned weapons for {pawn.Pawn.LabelShortCap} = {string.Join(", ", pawn.AssignedWeapons.Select(pair => $"{pair.Key.LabelCap} ({pair.Value})"))}");
++        }
++        foreach (var pawn in EligiblePawns().Where(pc => pc.AssignedLoadout!.DropUnassignedWeapons))
++        {
++            management.CleanUpUnassignedWeapons(pawn.Pawn, pawn.AssignedWeapons,
++                equipmentManager.LogMessage);
++        }
++    }
++
++    private void UpdateAmmo(PawnCache pawn, Thing weapon, RangedWeaponRule rule)
++    {
++        if (!CombatExtendedHelper.EnableAmmoSystem) { return; }
++        var weaponCache = equipmentManager.GetRangedWeaponCache(weapon, time);
++        var ammoDefs = weaponCache.AmmoTypes.ToList();
++        var pawnAmmo = pawn.Pawn.inventory.innerContainer.InnerListForReading
++            .Where(thing => ammoDefs.Contains(thing.def)).ToList();
++        var mapAmmo = ammoDefs.SelectMany(def => map.listerThings.ThingsOfDef(def)).ToList();
++        var currentAmmo = pawnAmmo.Sum(thing => thing.stackCount) + pawn.AssignedAmmo
++            .Where(pair => ammoDefs.Contains(pair.Key.def)).Sum(pair => pair.Value);
++        equipmentManager.LogMessage(
++            $"{pawn.Pawn.LabelShortCap}'s ammo count for {weapon.LabelCapNoCount} = {currentAmmo}");
++        var targetAmmoCount = weaponCache.IsAmmo ? 5 : rule.AmmoCount;
++        if (currentAmmo < targetAmmoCount)
++        {
++            foreach (var ammoDef in ammoDefs.OrderByDescending(def => def.BaseMarketValue))
++            {
++                foreach (var ammoStack in mapAmmo.Where(thing => thing.def == ammoDef))
++                {
++                    if (ammoStack.IsForbidden(pawn.Pawn)) { continue; }
++                    var assignedCount = pawns.Sum(pc => pc.AssignedAmmo.TryGetValue(ammoStack));
++                    if (assignedCount >= ammoStack.stackCount) { continue; }
++                    var countToPickup = Math.Min(ammoStack.stackCount - assignedCount,
++                        targetAmmoCount - currentAmmo);
++                    if (countToPickup <= 0 || !pawn.Pawn.CanReserve(ammoStack, 10, countToPickup))
++                    {
++                        continue;
++                    }
++                    pawn.AssignedAmmo[ammoStack] = pawn.AssignedAmmo.GetValueOrDefault(ammoStack) +
++                        countToPickup;
++                    currentAmmo += countToPickup;
++                    equipmentManager.LogMessage(
++                        $"Assigning {countToPickup} of {ammoStack.LabelShortCap} to {pawn.Pawn.LabelShortCap} (ammo count = {currentAmmo})");
++                    management.RequestAmmo(pawn.Pawn, weapon, ammoStack, countToPickup);
++                }
++            }
++        }
++        else
++        {
++            while (currentAmmo > targetAmmoCount)
++            {
++                var ammoStack = pawnAmmo.Where(t => t.stackCount > 0).OrderBy(t => t.MarketValue)
++                    .FirstOrDefault();
++                if (ammoStack == null) { break; }
++                var countToDrop = Math.Min(ammoStack.stackCount, currentAmmo - targetAmmoCount);
++                if (countToDrop <= 0) { break; }
++                management.DropAmmo(pawn.Pawn, ammoStack.def, countToDrop);
++                currentAmmo -= countToDrop;
++                equipmentManager.LogMessage(
++                    $"Dropping {countToDrop} of {ammoStack.LabelShortCap} from {pawn.Pawn.LabelShortCap}'s inventory (ammo count = {currentAmmo})");
++                if (ammoStack.stackCount <= 0) { _ = pawnAmmo.Remove(ammoStack); }
++            }
++        }
++    }
++
++    internal static void UpdateLoadouts(EquipmentManagerGameComponent equipmentManager,
++        IReadOnlyCollection<PawnCache> pawns)
++    {
++        foreach (var loadout in equipmentManager.GetLoadouts()
++                     .Where(loadout => loadout.Priority > 0).OrderByDescending(loadout =>
++                         loadout.PassionLimits.Count + loadout.PawnCapacityLimits.Count +
++                         loadout.PawnCapacityWeights.Count + loadout.PawnTraits.Count +
++                         loadout.PawnWorkCapacities.Count + loadout.SkillLimits.Count +
++                         loadout.SkillWeights.Count + loadout.StatLimits.Count +
++                         loadout.StatWeights.Count).ThenByDescending(loadout => loadout.Priority))
++        {
++            var availablePawns = pawns.Where(pc => pc.IsAvailable(loadout)).ToList();
++            if (availablePawns.Count == 0) { continue; }
++            var totalPriority = availablePawns.SelectMany(pc => pc.AvailableLoadouts.Keys)
++                .Distinct().Sum(l => l.Priority);
++            if (totalPriority == 0) { continue; }
++            var priorityShare = (float)loadout.Priority / totalPriority;
++            var targetCount = (int)Math.Ceiling(availablePawns.Count * priorityShare);
++            var assignedPawnsCount = availablePawns.Count(pc => pc.AssignedLoadout == loadout);
++            while (assignedPawnsCount < targetCount)
++            {
++                var pawn = availablePawns.Where(pc => pc.AssignedLoadout == null && pc.AutoLoadout)
++                    .OrderByDescending(pc => pc.AvailableLoadouts[loadout])
++                    .ThenBy(pc => pc.Pawn.GetHashCode()).FirstOrDefault();
++                if (pawn == null) { break; }
++                pawn.AssignedLoadout = loadout;
++                assignedPawnsCount++;
++            }
++        }
++        foreach (var pawn in pawns)
++        {
++            if (pawn.AutoLoadout && pawn.ShouldUpdateEquipment)
++            {
++                equipmentManager.RememberAutomaticLoadout(pawn.Pawn, pawn.AssignedLoadout);
++            }
++            pawn.AssignedWeapons.Clear();
++            pawn.AssignedAmmo.Clear();
++        }
++        equipmentManager.LogMessage(
++            $"Loadouts: {string.Join(", ", pawns.Where(pc => pc.AssignedLoadout != null).Select(pc => $"{pc.Pawn.LabelShortCap} = {pc.AssignedLoadout!.Label}"))}");
++    }
++
++    private void UpdateMeleeSidearms()
++    {
++        var claims = GetExistingClaims();
++        foreach (var pawn in EligiblePawns())
++        {
++            var preferred = management.GetRememberedPreference(pawn.Pawn);
++            foreach (var id in pawn.AssignedLoadout!.MeleeSidearmRules)
++            {
++                var rule = equipmentManager.GetMeleeWeaponRule(id);
++                if (rule == null) { continue; }
++                AssignSidearms(pawn, claims, EquipmentRole.MeleeSidearm, "melee sidearm", rule,
++                    rule.EquipMode, rule.GetCurrentlyAvailableItems(map, time),
++                    item => rule.IsAvailable(item, time), item => rule.GetThingScore(item, time),
++                    meleePreference: preferred);
++            }
++        }
++    }
++
++    private void UpdatePrimaryWeapons()
++    {
++        var claims = GetExistingClaims();
++        foreach (var pawn in EligiblePawns())
++        {
++            var loadout = pawn.AssignedLoadout!;
++            switch (loadout.PrimaryRuleType)
++            {
++                case Loadout.PrimaryWeaponType.None:
++                    break;
++                case Loadout.PrimaryWeaponType.RangedWeapon:
++                    AssignPrimaryRanged(pawn, claims);
++                    break;
++                case Loadout.PrimaryWeaponType.MeleeWeapon:
++                    AssignPrimaryMelee(pawn, claims);
++                    break;
++                default:
++                    throw new ArgumentOutOfRangeException();
++            }
++        }
++    }
++
++    private void UpdateRangedSidearms()
++    {
++        var claims = GetExistingClaims();
++        foreach (var pawn in EligiblePawns())
++        {
++            foreach (var id in pawn.AssignedLoadout!.RangedSidearmRules)
++            {
++                var rule = equipmentManager.GetRangedWeaponRule(id);
++                if (rule == null) { continue; }
++                AssignSidearms(pawn, claims, EquipmentRole.RangedSidearm, "ranged sidearm", rule,
++                    rule.EquipMode, rule.GetCurrentlyAvailableItems(map, time),
++                    item => rule.IsAvailable(item, time), item => rule.GetThingScore(item, time),
++                    item => UpdateAmmo(pawn, item, rule));
++            }
++        }
++    }
++
++    private void UpdateTools()
++    {
++        var claims = GetExistingClaims();
++        foreach (var pawn in EligiblePawns())
++        {
++            if (pawn.AssignedLoadout!.ToolRuleId is not { } id ||
++                equipmentManager.GetToolRule(id) is not { } rule) { continue; }
++            var workTypes = WorkTypeDefsUtility.WorkTypeDefsInPriorityOrder;
++            switch (rule.EquipMode)
++            {
++                case ItemRule.ToolEquipMode.OneForEveryWorkType:
++                    AssignToolsForWorkTypes(pawn, claims, rule,
++                        workTypes.Where(wt => wt.visible && !pawn.Pawn.WorkTypeIsDisabled(wt))
++                            .ToList());
++                    break;
++                case ItemRule.ToolEquipMode.OneForEveryAssignedWorkType:
++                    AssignToolsForWorkTypes(pawn, claims, rule,
++                        workTypes.Where(wt => wt.visible && pawn.Pawn.workSettings.WorkIsActive(wt))
++                            .ToList());
++                    break;
++                case ItemRule.ToolEquipMode.BestOne:
++                case ItemRule.ToolEquipMode.AllAvailable:
++                    AssignTools(pawn, claims, rule,
++                        workTypes.Where(wt => !pawn.Pawn.WorkTypeIsDisabled(wt)).ToList());
++                    break;
++                default:
++                    throw new ArgumentOutOfRangeException();
++            }
++        }
++    }
++}
+\ No newline at end of file
+diff --git a/Source/EquipmentManager/Equipment/IEquipmentManagement.cs b/Source/EquipmentManager/Equipment/IEquipmentManagement.cs
+new file mode 100644
+index 0000000..1cfd780
+--- /dev/null
++++ b/Source/EquipmentManager/Equipment/IEquipmentManagement.cs
+@@ -0,0 +1,57 @@
++using System;
++using System.Collections.Generic;
++using Verse;
++
++namespace LordKuper.EquipmentManager.Equipment;
++
++internal enum EquipmentRole
++{
++    PrimaryRanged,
++    PrimaryMelee,
++    RangedSidearm,
++    MeleeSidearm,
++    Tool
++}
++
++internal readonly record struct EquipmentTarget(
++    Pawn Pawn,
++    Thing Item,
++    EquipmentRole Role,
++    Loadout Loadout,
++    ItemRule Rule,
++    WorkTypeDef? WorkType)
++{
++    internal bool IsPrimary => Role is EquipmentRole.PrimaryRanged or EquipmentRole.PrimaryMelee;
++}
++
++internal interface IEquipmentManagement
++{
++    /// <summary>Checks the active provider's inventory restrictions for the exact item.</summary>
++    bool CanCarry(Pawn pawn, Thing item);
++
++    /// <summary>Checks ordinary equipment and area restrictions.</summary>
++    bool CanEquip(Pawn pawn, Thing item, EquipmentRole role);
++
++    /// <summary>Executes the loadout's cleanup option against the pawn's current custody.</summary>
++    void CleanUpUnassignedWeapons(Pawn pawn, IReadOnlyDictionary<Thing, string> assignments,
++        Action<string> log);
++
++    /// <summary>Drops the excess quantity of the given ammunition definition.</summary>
++    void DropAmmo(Pawn pawn, ThingDef definition, int quantity);
++
++    /// <summary>Returns the provider's ordered view of the pawn's carried and equipped gear.</summary>
++    IEnumerable<Thing> GetCarriedEquipment(Pawn pawn);
++
++    /// <summary>Provides the remembered preference used as a tie breaker.</summary>
++    Func<Thing, bool> GetRememberedPreference(Pawn pawn);
++
++    /// <summary>Handles the exact target and returns any former items to exclude from the current role pass.</summary>
++    IEnumerable<Thing> Reconcile(EquipmentTarget target, IReadOnlyList<Thing> carried,
++        bool queueOnlyForWeaponJob);
++
++    /// <summary>Requests the claimed quantity from the given ammunition stack.</summary>
++    void RequestAmmo(Pawn pawn, Thing weapon, Thing stack, int quantity);
++
++    /// <summary>Applies the selected primary role independently of whether that role has an available item.</summary>
++    void SetPrimaryMode(Pawn pawn, Loadout.PrimaryWeaponType mode);
++}
+\ No newline at end of file
+diff --git a/Source/EquipmentManager/Equipment/JobDriverAcquireGear.cs b/Source/EquipmentManager/Equipment/JobDriverAcquireGear.cs
+new file mode 100644
+index 0000000..19cb843
+--- /dev/null
++++ b/Source/EquipmentManager/Equipment/JobDriverAcquireGear.cs
+@@ -0,0 +1,34 @@
++using System.Collections.Generic;
++using JetBrains.Annotations;
++using Verse;
++using Verse.AI;
++
++namespace LordKuper.EquipmentManager.Equipment;
++
++[UsedImplicitly]
++internal sealed class JobDriverAcquireGear : JobDriver
++{
++    private static NativeEquipmentManagement? Management =>
++        Current.Game?.GetComponent<EquipmentManagerGameComponent>().NativeGear;
++
++    protected override IEnumerable<Toil> MakeNewToils()
++    {
++        this.FailOn(() => Management?.CanRunPickup(pawn, job) != true);
++        var id = job.loadID;
++        AddFinishAction(_ => Management?.FinishPickup(pawn, id));
++        yield return Toils_Goto.GotoThing(TargetIndex.A, PathEndMode.ClosestTouch)
++            .FailOnDespawnedNullOrForbidden(TargetIndex.A);
++        yield return Toils_General.Do(() =>
++        {
++            if (Management?.TryCompletePickup(pawn, job) != true)
++            {
++                EndJobWith(JobCondition.Incompletable);
++            }
++        });
++    }
++
++    public override bool TryMakePreToilReservations(bool errorOnFailed)
++    {
++        return Management?.CanRunPickup(pawn, job) == true && pawn.HasReserved(job.targetA, job);
++    }
++}
+\ No newline at end of file
+diff --git a/Source/EquipmentManager/Equipment/NativeEquipmentManagement.cs b/Source/EquipmentManager/Equipment/NativeEquipmentManagement.cs
+new file mode 100644
+index 0000000..04d24f1
+--- /dev/null
++++ b/Source/EquipmentManager/Equipment/NativeEquipmentManagement.cs
+@@ -0,0 +1,444 @@
++using System;
++using System.Collections.Generic;
++using System.Linq;
++using LordKuper.Common;
++using RimWorld;
++using Verse;
++using Verse.AI;
++
++namespace LordKuper.EquipmentManager.Equipment;
++
++internal sealed partial class NativeEquipmentManagement(
++    EquipmentManagerGameComponent game,
++    bool canChangeEquipmentSlot,
++    RulesOfEngagement? roe = null,
++    GrabYourTool? gyt = null,
++    SimpleSidearmsManagement? sidearms = null) : IEquipmentManagement
++{
++    private readonly Dictionary<Pawn, PawnGear> _pawns = new();
++
++    private readonly JobDef? _pickupJob =
++        DefDatabase<JobDef>.GetNamedSilentFail("LordKuper_EMAcquireGear");
++    private bool _reportedSidearmsIdle;
++
++    private bool CanChangeManagedPrimary =>
++        canChangeEquipmentSlot && (gyt == null || roe?.AllowsGytHandoff != false);
++
++    private bool CanSupplyTool =>
++        sidearms?.GytHandoffAvailable != false && (gyt == null || roe?.AllowsGytHandoff != false);
++
++    internal bool PickupAvailable => _pickupJob != null;
++
++    /// <inheritdoc />
++    public bool CanCarry(Pawn pawn, Thing item)
++    {
++        return pawn.inventory.innerContainer.CanAcceptAnyOf(item, false) &&
++            !MassUtility.WillBeOverEncumberedAfterPickingUp(pawn, item, 1) &&
++            sidearms?.CanCarry(pawn, item) != false;
++    }
++
++    /// <inheritdoc />
++    public bool CanEquip(Pawn pawn, Thing item, EquipmentRole role)
++    {
++        return IsEquipment(item) && EquipmentUtility.CanEquip(item, pawn) &&
++            roe?.AllowsGear(pawn, item, role) != false &&
++            (role != EquipmentRole.Tool || (CanSupplyTool &&
++                (gyt == null || roe?.AllowsWorkTool(pawn, (ThingWithComps)item) != false))) &&
++            (!item.Spawned || CanAccessStock(pawn, item, 1, 1));
++    }
++
++    /// <inheritdoc />
++    public void DropAmmo(Pawn pawn, ThingDef definition, int quantity)
++    {
++        if (CanAct(pawn) && roe?.AllowsAmmo(pawn, definition) != false)
++        {
++            pawn.inventory.DropCount(definition, quantity, unforbid: true);
++        }
++    }
++
++    /// <inheritdoc />
++    public IEnumerable<Thing> GetCarriedEquipment(Pawn pawn)
++    {
++        if (pawn.equipment.Primary is { } primary) { yield return primary; }
++        if (roe?.OffHand(pawn) is { } offHand) { yield return offHand; }
++        var inventory = pawn.inventory.innerContainer;
++        for (var index = inventory.Count - 1; index >= 0; index--)
++        {
++            var item = inventory[index];
++            if (IsEquipment(item)) { yield return item; }
++        }
++    }
++
++    /// <inheritdoc />
++    public Func<Thing, bool> GetRememberedPreference(Pawn pawn)
++    {
++        return static _ => false;
++    }
++
++    /// <inheritdoc />
++    public IEnumerable<Thing> Reconcile(EquipmentTarget target, IReadOnlyList<Thing> carried,
++        bool queueOnlyForWeaponJob)
++    {
++        var pawn = target.Pawn;
++        var state = GetOrCreateState(pawn, target.Loadout);
++        state.Targets[target.Item] = target;
++        if ((target.IsPrimary && (!CanChangeManagedPrimary || WorkOwnsSlot(pawn))) ||
++            !CanAct(pawn) || !IsCurrentSelection(state)) { return []; }
++        if (!IsEligible(target)) { return []; }
++        if (NativeGearTransfer.GetHolder(pawn, target.Item) != null)
++        {
++            if (target.IsPrimary && pawn.equipment.Primary != target.Item)
++            {
++                ApplyTransfer(state, target.Item, 1, target);
++            }
++            else { RememberApplied(state, target, target.Item); }
++        }
++        else if (target.Item.Spawned) { RequestPickup(state, target.Item, 1, target); }
++        return [];
++    }
++
++    /// <inheritdoc />
++    public void RequestAmmo(Pawn pawn, Thing weapon, Thing stack, int quantity)
++    {
++        if (_pawns.TryGetValue(pawn, out var state) &&
++            state.Targets.TryGetValue(weapon, out var target) && CanAct(pawn) &&
++            IsCurrentSelection(state) && roe?.AllowsAmmo(pawn, stack.def) != false)
++        {
++            RequestPickup(state, stack, quantity, target, true);
++        }
++    }
++
++    /// <inheritdoc />
++    public void SetPrimaryMode(Pawn pawn, Loadout.PrimaryWeaponType mode) { }
++
++    private bool ApplyTransfer(PawnGear state, Thing item, int quantity, EquipmentTarget? target)
++    {
++        state.Moving = true;
++        try
++        {
++            var moved = NativeGearTransfer.TryMoveToPawn(state.Pawn, item, quantity,
++                target is { IsPrimary: true });
++            if (moved == null) { return false; }
++            if (target is { } gear) { RememberApplied(state, gear, moved); }
++            roe?.RecordStockTransfer(state.Pawn, moved, target?.Role);
++            return true;
++        }
++        finally
++        {
++            state.Moving = false;
++            state.ObserveOwnedChange();
++        }
++    }
++
++    internal void AuthorizeRuleRemoval(Loadout loadout, EquipmentRole role, int ruleId)
++    {
++        if (!AllowsGearCleanup) { return; }
++        foreach (var state in _pawns.Values.Where(state =>
++                     state.Loadout == loadout && IsCurrentSelection(state, true)))
++        {
++            foreach (var held in state.Applied.Values.Where(held =>
++                         held.Target.Role == role && held.Target.Rule.Id == ruleId && held.IsHeld))
++            {
++                if (!state.Removals.Any(removal => removal.Previous == held))
++                {
++                    state.Removals.Add(new Removal(held, null));
++                }
++            }
++        }
++    }
++
++    internal void BeginPass(Map map, IReadOnlyDictionary<Pawn, PawnCache> roster)
++    {
++        foreach (var state in _pawns.Values.ToList())
++        {
++            var pawn = state.Pawn;
++            if (pawn.Destroyed || pawn.Dead || pawn.Map != state.Map || (state.Map == map &&
++                    (!roster.TryGetValue(pawn, out var cache) ||
++                        ((cache.ShouldUpdateEquipment || !cache.AutoLoadout) &&
++                            cache.AssignedLoadout != state.Loadout)))) { Invalidate(pawn); }
++            else if (state.Map == map)
++            {
++                state.Targets.Clear();
++                state.Pickups.RemoveAll(request => !HasLiveJob(pawn, request.Id));
++            }
++        }
++    }
++
++    private static bool CanAccessStock(Pawn pawn, Thing item, int quantity, int maxPawns)
++    {
++        var area = pawn.playerSettings.EffectiveAreaRestrictionInPawnCurrentMap;
++        return quantity > 0 && item.Spawned && item.Map == pawn.Map &&
++            item.stackCount >= quantity && !item.IsForbidden(pawn) && !item.IsBurning() &&
++            (area == null || area[item.Position]) && pawn.CanReserveAndReach(item,
++                PathEndMode.ClosestTouch, Danger.Some, maxPawns, quantity);
++    }
++
++    private bool CanAct(Pawn pawn)
++    {
++        return pawn.Spawned && pawn.IsColonistPlayerControlled && !pawn.IsQuestLodger() &&
++            pawn.health.capacities.CapableOf(PawnCapacityDefOf.Manipulation) &&
++            PawnCache.CanUpdateEquipment(pawn) && !HasPlayerOrder(pawn) &&
++            roe?.BlocksGearChanges(pawn) != true && !BlocksGytGearChanges(pawn);
++    }
++
++    internal bool CanRunPickup(Pawn pawn, Job job)
++    {
++        return !pawn.Drafted && !HasPlayerOrder(pawn) && roe?.HasCombatDemand(pawn) != true &&
++            !BlocksGytGearChanges(pawn) &&
++            TryGetRequest(pawn, job, out var state, out var request) &&
++            RequestIsCurrent(state, request);
++    }
++
++    private bool BlocksGytGearChanges(Pawn pawn)
++    {
++        return gyt != null && (IsCombatJob(pawn.CurJob?.def) ||
++            pawn.mindState?.enemyTarget != null);
++    }
++
++    internal bool DeferRoePolicy(Pawn pawn)
++    {
++        if (roe == null || !pawn.Spawned || IsCombat(pawn)) { return false; }
++        if (gyt?.OwnsSlot(pawn) == true && roe.AllowsGytHandoff)
++        {
++            return pawn.CurJob?.def != JobDefOf.Equip;
++        }
++        if (HasPlayerOrder(pawn)) { return false; }
++        if (_work.TryGetValue(pawn, out var work) && work.HasCustody && roe.AllowsWork(pawn))
++        {
++            return true;
++        }
++        return _pawns.TryGetValue(pawn, out var state) && state.Pickups.Any(request =>
++            !request.Ammo && request.Target.IsPrimary && RequestIsCurrent(state, request) &&
++            HasLiveJob(pawn, request.Id) && IsCurrentSelection(state) && CanAct(pawn) &&
++            IsEligible(request.Target));
++    }
++
++    internal bool DeferSidearmsIdle(Pawn pawn, Thing? item)
++    {
++        if (sidearms?.GytHandoffAvailable != true) { return false; }
++        var defer = gyt?.OwnsSlot(pawn) == true || (item is { Destroyed: false } &&
++            pawn.inventory?.innerContainer.Contains(item) == true &&
++            _pawns.TryGetValue(pawn, out var state) && pawn.Map == state.Map &&
++            IsCurrentSelection(state) && state.Targets.TryGetValue(item, out var target) &&
++            target.Role == EquipmentRole.Tool && RuleIsActive(target));
++        if (defer && !_reportedSidearmsIdle)
++        {
++            _reportedSidearmsIdle = true;
++            Logger.LogMessage(
++                "Simple Sidearms idle weapon switches yield to Grab Your Tool! work equipment.");
++        }
++        return defer;
++    }
++
++    internal void FinishPass(IReadOnlyDictionary<Pawn, PawnCache> roster)
++    {
++        foreach (var cache in roster.Values)
++        {
++            if (!_pawns.TryGetValue(cache.Pawn, out var state)) { continue; }
++            state.Pawn.jobs.jobQueue.RemoveAll(state.Pawn,
++                job => job.def == _pickupJob &&
++                    (!TryGetRequest(state.Pawn, job, out _, out var request) ||
++                        !RequestIsCurrent(state, request)));
++            if (state.Removals.Count == 0 || !cache.ShouldUpdateEquipment ||
++                !IsCurrentSelection(state, true)) { continue; }
++            var canDrop = CanAct(state.Pawn);
++            for (var index = state.Removals.Count - 1; index >= 0; index--)
++            {
++                var removal = state.Removals[index];
++                if (WorkProtects(state.Pawn, removal.Previous.Item) || (WorkOwnsSlot(state.Pawn) &&
++                        state.Pawn.equipment.Primary == removal.Previous.Item)) { continue; }
++                if (!CanRemove(state, removal) || (canDrop && DropHeld(state, removal.Previous)))
++                {
++                    state.Removals.RemoveAt(index);
++                }
++            }
++        }
++    }
++
++    internal void FinishPickup(Pawn pawn, int jobId)
++    {
++        if (_pawns.TryGetValue(pawn, out var state))
++        {
++            state.Pickups.RemoveAll(request => request.Id == jobId);
++        }
++    }
++
++    private static bool HasLiveJob(Pawn pawn, int jobId)
++    {
++        return pawn.CurJob?.loadID == jobId ||
++            pawn.jobs.jobQueue.Any(entry => entry.job.loadID == jobId);
++    }
++
++    private static bool HasPlayerOrder(Pawn pawn)
++    {
++        return pawn.CurJob?.playerForced == true || pawn.jobs.jobQueue.AnyPlayerForced;
++    }
++
++    internal void Invalidate(Pawn pawn)
++    {
++        WorkSettingsChanged(pawn);
++        if (!_pawns.Remove(pawn, out var state)) { return; }
++        state.Detach();
++        pawn.jobs?.jobQueue.RemoveAll(pawn, job => job.def == _pickupJob);
++    }
++
++    private bool IsCurrentSelection(PawnGear state, bool verifyAutomatic = false)
++    {
++        var selection = game.GetPawnLoadout(state.Pawn);
++        return game.GetDisplayedLoadout(selection) == state.Loadout && (!verifyAutomatic ||
++            !selection.Automatic || state.Loadout.IsAvailable(state.Pawn));
++    }
++
++    private bool IsEligible(EquipmentTarget target)
++    {
++        var pawn = target.Pawn;
++        var item = target.Item;
++        if (item.Destroyed || !RuleIsActive(target) || !EquipmentUtility.CanEquip(item, pawn) ||
++            roe?.AllowsGear(pawn, item, target.Role) == false ||
++            (target.Role != EquipmentRole.Tool && pawn.WorkTagIsDisabled(WorkTags.Violent)))
++        {
++            return false;
++        }
++        var time = RimWorldTime.GetMapTime(pawn.Map);
++        return target.Rule switch
++        {
++            RangedWeaponRule ranged => ranged.IsAvailable(item, time),
++            MeleeWeaponRule melee => melee.IsAvailable(item, time),
++            ToolRule tool => CanSupplyTool && IsEligibleTool(target, tool, time) &&
++                (gyt == null || (item is ThingWithComps weapon &&
++                    roe?.AllowsWorkTool(pawn, weapon) != false)) &&
++                (!item.Spawned || sidearms?.CanCarry(pawn, item) != false),
++            _ => false
++        };
++    }
++
++    private static bool IsEligibleTool(EquipmentTarget target, ToolRule rule, RimWorldTime time)
++    {
++        var pawn = target.Pawn;
++        if (target.Item.def.IsRangedWeapon && pawn.story.traits.HasTrait(TraitDefOf.Brawler))
++        {
++            return false;
++        }
++        var workTypes = WorkTypeDefsUtility.WorkTypeDefsInPriorityOrder.Where(wt =>
++            rule.EquipMode switch
++            {
++                ItemRule.ToolEquipMode.OneForEveryAssignedWorkType => wt.visible &&
++                    pawn.workSettings.WorkIsActive(wt),
++                ItemRule.ToolEquipMode.OneForEveryWorkType => wt.visible &&
++                    !pawn.WorkTypeIsDisabled(wt),
++                _ => !pawn.WorkTypeIsDisabled(wt)
++            }).ToList();
++        return (target.WorkType == null || workTypes.Contains(target.WorkType)) &&
++            rule.IsAvailable(target.Item, workTypes, time);
++    }
++
++    private static bool IsEquipment(Thing item)
++    {
++        return item is ThingWithComps weapon && item.def.IsWeapon &&
++            weapon.GetComp<CompEquippable>() != null;
++    }
++
++    private static bool IsRoleEnabled(EquipmentTarget target)
++    {
++        var loadout = target.Loadout;
++        var id = target.Rule.Id;
++        return target.Role switch
++        {
++            EquipmentRole.PrimaryRanged => loadout.PrimaryRuleType ==
++                Loadout.PrimaryWeaponType.RangedWeapon && loadout.PrimaryRangedWeaponRuleId == id,
++            EquipmentRole.PrimaryMelee => loadout.PrimaryRuleType ==
++                Loadout.PrimaryWeaponType.MeleeWeapon && loadout.PrimaryMeleeWeaponRuleId == id,
++            EquipmentRole.RangedSidearm => loadout.RangedSidearmRules.Contains(id),
++            EquipmentRole.MeleeSidearm => loadout.MeleeSidearmRules.Contains(id),
++            EquipmentRole.Tool => loadout.ToolRuleId == id,
++            _ => false
++        };
++    }
++
++    private bool RequestIsCurrent(PawnGear state, Pickup request)
++    {
++        return state.Targets.TryGetValue(request.Target.Item, out var current) &&
++            current == request.Target &&
++            (!current.IsPrimary || request.PrimaryRevision == state.PrimaryRevision) &&
++            (current.Role != EquipmentRole.Tool || CanSupplyTool) && (request.Ammo ||
++                !current.IsPrimary || (CanChangeManagedPrimary && !WorkOwnsSlot(state.Pawn)));
++    }
++
++    private void RequestPickup(PawnGear state, Thing item, int quantity, EquipmentTarget target,
++        bool ammo = false)
++    {
++        var pawn = state.Pawn;
++        var maxPawns = ammo ? 10 : 1;
++        if (_pickupJob == null ||
++            state.Pickups.Any(request => request.Item == item && HasLiveJob(pawn, request.Id)) ||
++            !CanAccessStock(pawn, item, quantity, maxPawns) ||
++            MassUtility.WillBeOverEncumberedAfterPickingUp(pawn, item, quantity)) { return; }
++        var job = JobMaker.MakeJob(_pickupJob, item);
++        job.count = quantity;
++        if (!pawn.Reserve(item, job, maxPawns, quantity, errorOnFailed: false))
++        {
++            JobMaker.ReturnToPool(job);
++            return;
++        }
++        state.Pickups.Add(new Pickup(job.loadID, item, quantity, target, ammo,
++            state.PrimaryRevision));
++        pawn.jobs.jobQueue.EnqueueLast(job);
++        roe?.RecordStockRequest(pawn, item, ammo ? null : target.Role);
++    }
++
++    private bool RuleIsActive(EquipmentTarget target)
++    {
++        return IsRoleEnabled(target) && target.Role switch
++        {
++            EquipmentRole.PrimaryRanged or EquipmentRole.RangedSidearm =>
++                game.GetRangedWeaponRule(target.Rule.Id) == target.Rule,
++            EquipmentRole.PrimaryMelee or EquipmentRole.MeleeSidearm =>
++                game.GetMeleeWeaponRule(target.Rule.Id) == target.Rule,
++            EquipmentRole.Tool => game.GetToolRule(target.Rule.Id) == target.Rule,
++            _ => false
++        };
++    }
++
++    internal bool TryCompletePickup(Pawn pawn, Job job)
++    {
++        if (!TryGetRequest(pawn, job, out var state, out var request) || !CanAct(pawn) ||
++            !RequestIsCurrent(state, request) || !IsCurrentSelection(state, true) ||
++            (pawn.Position != request.Item.Position &&
++                !pawn.Position.AdjacentTo(request.Item.Position)) ||
++            !CanAccessStock(pawn, request.Item, request.Quantity, request.Ammo ? 10 : 1) ||
++            !pawn.HasReserved(request.Item, job) ||
++            MassUtility.WillBeOverEncumberedAfterPickingUp(pawn, request.Item, request.Quantity))
++        {
++            return false;
++        }
++        var target = request.Target;
++        if (!IsEligible(target)) { return false; }
++        if (request.Ammo)
++        {
++            if (!CombatExtendedHelper.EnableAmmoSystem ||
++                roe?.AllowsAmmo(pawn, request.Item.def) == false ||
++                NativeGearTransfer.GetHolder(pawn, target.Item) == null) { return false; }
++            var cache = game.GetRangedWeaponCache(target.Item, RimWorldTime.GetMapTime(pawn.Map));
++            if (!cache.AmmoTypes.Contains(request.Item.def)) { return false; }
++        }
++        return ApplyTransfer(state, request.Item, request.Quantity, request.Ammo ? null : target);
++    }
++
++    private bool TryGetRequest(Pawn pawn, Job job, out PawnGear state, out Pickup request)
++    {
++        if (_pawns.TryGetValue(pawn, out state!) && pawn.Map == state.Map)
++        {
++            foreach (var pending in state.Pickups)
++            {
++                if (pending.Id == job.loadID && pending.Item == job.targetA.Thing &&
++                    pending.Quantity == job.count)
++                {
++                    request = pending;
++                    return true;
++                }
++            }
++        }
++        request = default;
++        return false;
++    }
++}
+diff --git a/Source/EquipmentManager/Equipment/NativeEquipmentManagement_Custody.cs b/Source/EquipmentManager/Equipment/NativeEquipmentManagement_Custody.cs
+new file mode 100644
+index 0000000..2ef9468
+--- /dev/null
++++ b/Source/EquipmentManager/Equipment/NativeEquipmentManagement_Custody.cs
+@@ -0,0 +1,192 @@
++using System;
++using System.Collections.Generic;
++using System.Linq;
++using Verse;
++
++namespace LordKuper.EquipmentManager.Equipment;
++
++internal sealed partial class NativeEquipmentManagement
++{
++    private bool AllowsGearCleanup => canChangeEquipmentSlot && roe == null;
++
++    /// <inheritdoc />
++    public void CleanUpUnassignedWeapons(Pawn pawn, IReadOnlyDictionary<Thing, string> assignments,
++        Action<string> log)
++    {
++        var loadout = game.GetLoadout(pawn);
++        if (!AllowsGearCleanup || loadout?.DropUnassignedWeapons != true || !CanAct(pawn))
++        {
++            return;
++        }
++        var state = GetOrCreateState(pawn, loadout);
++        var protectsPrimary = state.Targets.Values.Any(target => target.IsPrimary);
++        foreach (var item in GetCarriedEquipment(pawn).ToList())
++        {
++            if (assignments.ContainsKey(item) || WorkProtects(pawn, item) ||
++                (WorkOwnsSlot(pawn) && pawn.equipment.Primary == item) ||
++                (state.Applied.TryGetValue(item, out var previous) &&
++                    IsRoleEnabled(previous.Target)) ||
++                state.Removals.Any(removal => removal.Previous.Item == item) ||
++                (protectsPrimary && pawn.equipment.Primary == item) ||
++                NativeGearTransfer.GetHolder(pawn, item) is not { } holder) { continue; }
++            if (NativeGearTransfer.TryDrop(pawn, holder, item, item.stackCount))
++            {
++                log($"Dropped {item.LabelCapNoCount} from {pawn.LabelShortCap}'s gear");
++            }
++        }
++    }
++
++    private static bool CanRemove(PawnGear state, Removal removal)
++    {
++        var old = removal.Previous;
++        if (!old.IsHeld || state.Targets.ContainsKey(old.Item)) { return false; }
++        return removal.Replacement is { } replacement
++            ? replacement.IsHeld
++            : !IsRoleEnabled(old.Target);
++    }
++
++    private static bool DropHeld(PawnGear state, HeldAssignment gear)
++    {
++        state.Moving = true;
++        try
++        {
++            if (!gear.IsHeld ||
++                !NativeGearTransfer.TryDrop(state.Pawn, gear.Holder, gear.Item, gear.Quantity))
++            {
++                return false;
++            }
++            state.Applied.Remove(gear.Item);
++            return true;
++        }
++        finally
++        {
++            state.Moving = false;
++            state.ObserveOwnedChange();
++        }
++    }
++
++    private PawnGear GetOrCreateState(Pawn pawn, Loadout loadout)
++    {
++        if (_pawns.TryGetValue(pawn, out var state)) { return state; }
++        state = new PawnGear(pawn, loadout);
++        _pawns.Add(pawn, state);
++        return state;
++    }
++
++    private void RememberApplied(PawnGear state, EquipmentTarget target, Thing actual)
++    {
++        var pawn = target.Pawn;
++        var holder = NativeGearTransfer.GetHolder(pawn, actual);
++        if (holder == null || (target.IsPrimary && pawn.equipment.Primary != actual)) { return; }
++        var applied = new HeldAssignment(target with { Item = actual }, holder, actual.stackCount);
++        if (AllowsGearCleanup)
++        {
++            foreach (var old in state.Applied.Values.Where(old =>
++                         old.Item != actual && SameRole(old.Target, target)))
++            {
++                var oldHolder = NativeGearTransfer.GetHolder(pawn, old.Item);
++                if (oldHolder == null || old.Item.stackCount != old.Quantity ||
++                    state.Removals.Any(removal => removal.Previous.Item == old.Item)) { continue; }
++                state.Removals.Add(new Removal(old with { Holder = oldHolder }, applied));
++            }
++        }
++        state.Applied[actual] = applied;
++        if (sidearms != null && target.Role == EquipmentRole.Tool)
++        {
++            // A transfer can split a stack, so retain the claim for the tool that was carried.
++            state.Targets[actual] = applied.Target;
++        }
++    }
++
++    private static bool SameRole(EquipmentTarget left, EquipmentTarget right)
++    {
++        return (left.IsPrimary && right.IsPrimary) || (left.Role == right.Role &&
++            left.Rule == right.Rule && left.WorkType == right.WorkType);
++    }
++
++    private readonly record struct HeldAssignment(
++        EquipmentTarget Target,
++        ThingOwner Holder,
++        int Quantity)
++    {
++        internal bool IsHeld =>
++            !Item.Destroyed && Item.stackCount == Quantity && Holder.Contains(Item);
++
++        internal Thing Item => Target.Item;
++    }
++
++    private sealed class PawnGear
++    {
++        private readonly ThingOwner _equipment;
++        private readonly ThingOwner _inventory;
++        private Thing? _observedPrimary;
++
++        internal PawnGear(Pawn pawn, Loadout loadout)
++        {
++            Pawn = pawn;
++            Loadout = loadout;
++            Map = pawn.Map;
++            _equipment = pawn.equipment.GetDirectlyHeldThings();
++            _inventory = pawn.inventory.innerContainer;
++            _observedPrimary = pawn.equipment.Primary;
++            _equipment.OnContentsChanged += ObserveExternalChange;
++            _inventory.OnContentsChanged += ObserveExternalChange;
++        }
++
++        internal Dictionary<Thing, HeldAssignment> Applied { get; } = new();
++        internal Loadout Loadout { get; }
++        internal Map Map { get; }
++        internal bool Moving { get; set; }
++
++        internal Pawn Pawn { get; }
++        internal List<Pickup> Pickups { get; } = [];
++        internal int PrimaryRevision { get; private set; }
++        internal List<Removal> Removals { get; } = [];
++        internal Dictionary<Thing, EquipmentTarget> Targets { get; } = new();
++
++        internal void Detach()
++        {
++            _equipment.OnContentsChanged -= ObserveExternalChange;
++            _inventory.OnContentsChanged -= ObserveExternalChange;
++        }
++
++        private void ObserveExternalChange()
++        {
++            if (Moving) { return; }
++            if (_observedPrimary != Pawn.equipment.Primary)
++            {
++                _observedPrimary = Pawn.equipment.Primary;
++                PrimaryRevision++;
++                Removals.Clear();
++            }
++            PruneCustody();
++            Removals.RemoveAll(removal => !removal.Previous.IsHeld ||
++                removal.Replacement is { IsHeld: false });
++        }
++
++        internal void ObserveOwnedChange()
++        {
++            _observedPrimary = Pawn.equipment.Primary;
++            PruneCustody();
++        }
++
++        private void PruneCustody()
++        {
++            if (Applied.Values.Any(gear => !gear.IsHeld))
++            {
++                foreach (var item in Applied.Values.Where(gear => !gear.IsHeld)
++                             .Select(gear => gear.Item).ToList()) { Applied.Remove(item); }
++            }
++        }
++    }
++
++    private readonly record struct Pickup(
++        int Id,
++        Thing Item,
++        int Quantity,
++        EquipmentTarget Target,
++        bool Ammo,
++        int PrimaryRevision);
++
++    private readonly record struct Removal(HeldAssignment Previous, HeldAssignment? Replacement);
++}
+diff --git a/Source/EquipmentManager/Equipment/NativeGearTransfer.cs b/Source/EquipmentManager/Equipment/NativeGearTransfer.cs
+new file mode 100644
+index 0000000..73c9386
+--- /dev/null
++++ b/Source/EquipmentManager/Equipment/NativeGearTransfer.cs
+@@ -0,0 +1,108 @@
++using System;
++using RimWorld;
++using Verse;
++
++namespace LordKuper.EquipmentManager.Equipment;
++
++internal static class NativeGearTransfer
++{
++    internal static ThingOwner? GetHolder(Pawn pawn, Thing item)
++    {
++        if (pawn.equipment.Primary == item) { return pawn.equipment.GetDirectlyHeldThings(); }
++        var inventory = pawn.inventory.innerContainer;
++        return inventory.Contains(item) ? inventory : null;
++    }
++
++    internal static bool TryChangeHeldPrimary(Pawn pawn, ThingWithComps? expected,
++        ThingWithComps? desired, Func<bool> canContinue)
++    {
++        var equipment = pawn.equipment;
++        var inventory = pawn.inventory.innerContainer;
++        if (!ReferenceEquals(equipment.Primary, expected) || ReferenceEquals(expected, desired) ||
++            expected is { Destroyed: true } or { stackCount: not 1 } ||
++            (desired != null && (desired.Destroyed || desired.stackCount != 1 ||
++                !inventory.Contains(desired))) || !canContinue() ||
++            MassUtility.IsOverEncumbered(pawn)) { return false; }
++        if (desired != null && !inventory.Remove(desired)) { return false; }
++        try
++        {
++            if (!canContinue() || !ReferenceEquals(equipment.Primary, expected)) { return false; }
++            if (expected != null && (!equipment.GetDirectlyHeldThings()
++                        .TryTransferToContainer(expected, inventory, false) ||
++                    !inventory.Contains(expected))) { return false; }
++            if (!canContinue() || equipment.Primary != null) { return false; }
++            if (desired is { Destroyed: false, holdingOwner: null })
++            {
++                equipment.AddEquipment(desired);
++            }
++            return equipment.Primary == desired &&
++                (expected == null || inventory.Contains(expected));
++        }
++        finally
++        {
++            if (equipment.Primary == null && desired != null && canContinue() && expected != null &&
++                inventory.Remove(expected)) { equipment.AddEquipment(expected); }
++            if (desired is { Destroyed: false, holdingOwner: null } && !desired.Spawned)
++            {
++                _ = inventory.TryAdd(desired, false);
++            }
++        }
++    }
++
++    internal static bool TryDrop(Pawn pawn, ThingOwner holder, Thing item, int quantity)
++    {
++        var map = pawn.Map;
++        var area = pawn.playerSettings.EffectiveAreaRestrictionInPawnCurrentMap;
++        if (!holder.TryDrop(item, pawn.Position, map, ThingPlaceMode.Near, quantity,
++                out var dropped, nearPlaceValidator: SafeCell)) { return false; }
++        dropped?.SetForbidden(false, false);
++        return true;
++
++        bool SafeCell(IntVec3 cell)
++        {
++            return cell.Standable(map) && (area == null || area[cell]) && !cell.GetThingList(map)
++                .Any(existing => existing.def == item.def || existing.def == ThingDefOf.Fire);
++        }
++    }
++
++    internal static Thing? TryMoveToPawn(Pawn pawn, Thing item, int quantity, bool equip)
++    {
++        var source = GetHolder(pawn, item);
++        if (item.Destroyed || item.stackCount < quantity || (source == null && !item.Spawned))
++        {
++            return null;
++        }
++        var inventory = pawn.inventory.innerContainer;
++        var equipment = pawn.equipment;
++        var previous = equipment.Primary;
++        if (equip)
++        {
++            if (item is not ThingWithComps || item.def.equipmentType != EquipmentType.Primary)
++            {
++                return null;
++            }
++            if (previous == item) { return item; }
++            if (previous != null && !equipment.GetDirectlyHeldThings()
++                    .TryTransferToContainer(previous, inventory, false)) { return null; }
++        }
++        else if (!inventory.CanAcceptAnyOf(item, false)) { return null; }
++        var origin = item.PositionHeld;
++        var map = item.MapHeld;
++        var moving = item.SplitOff(quantity);
++        if (equip)
++        {
++            equipment.AddEquipment((ThingWithComps)moving);
++            if (equipment.Primary == moving) { return moving; }
++        }
++        else if (inventory.TryAdd(moving, false)) { return moving; }
++        if (moving.holdingOwner == null && source?.TryAdd(moving, false) != true)
++        {
++            GenSpawn.Spawn(moving, origin, map ?? pawn.Map);
++        }
++        if (equip && previous != null && equipment.Primary == null && inventory.Remove(previous))
++        {
++            equipment.AddEquipment(previous);
++        }
++        return null;
++    }
++}
+diff --git a/Source/EquipmentManager/EquipmentManager.csproj b/Source/EquipmentManager/EquipmentManager.csproj
+index 6a6d0af..0c27c83 100644
+--- a/Source/EquipmentManager/EquipmentManager.csproj
++++ b/Source/EquipmentManager/EquipmentManager.csproj
+@@ -10,7 +10,7 @@
+     <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+     <OutputPath>..\..\1.7\Assemblies\</OutputPath>
+     <GenerateDependencyFile>false</GenerateDependencyFile>
+-    <Version>1.7.1.1</Version>
++    <Version>1.7.2.0</Version>
+     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+     <Company>LordKuper</Company>
+     <Product>EquipmentManager</Product>
+@@ -62,10 +62,6 @@
+       <HintPath>$(LordKuperCommonAssembliesDir)\LordKuper.Common.dll</HintPath>
+       <Private>False</Private>
+     </Reference>
+-    <Reference Include="SimpleSidearms">
+-      <HintPath>$(SimpleSidearmsDir)\SimpleSidearms.dll</HintPath>
+-      <Private>False</Private>
+-    </Reference>
+   </ItemGroup>
+ 
+ </Project>
+diff --git a/Source/EquipmentManager/EquipmentManagerGameComponent.cs b/Source/EquipmentManager/EquipmentManagerGameComponent.cs
+index efc3720..229ecac 100644
+--- a/Source/EquipmentManager/EquipmentManagerGameComponent.cs
++++ b/Source/EquipmentManager/EquipmentManagerGameComponent.cs
+@@ -1,6 +1,7 @@
+ ﻿using System.Collections.Generic;
+ using System.Diagnostics.CodeAnalysis;
+ using JetBrains.Annotations;
++using LordKuper.EquipmentManager.Equipment;
+ using Verse;
+ 
+ namespace LordKuper.EquipmentManager;
+@@ -8,9 +9,32 @@ namespace LordKuper.EquipmentManager;
+ [UsedImplicitly]
+ internal partial class EquipmentManagerGameComponent : GameComponent
+ {
++    private List<NativeEquipmentManagement.WorkState>? _loadedWork;
++
+     [SuppressMessage("Style", "IDE0060:Remove unused parameter", Justification = "Game API")]
+     public EquipmentManagerGameComponent(Game game) { }
+ 
++    internal NativeEquipmentManagement? NativeGear { get; private set; }
++
++    internal NativeEquipmentManagement EnableNativeGear(bool canChangeEquipmentSlot,
++        RulesOfEngagement? roe, GrabYourTool? gyt, SimpleSidearmsManagement? sidearms)
++    {
++        if (NativeGear != null) { return NativeGear; }
++        NativeGear = new NativeEquipmentManagement(this, canChangeEquipmentSlot, roe, gyt,
++            sidearms);
++        if (_loadedWork != null && Scribe.mode == LoadSaveMode.Inactive)
++        {
++            NativeGear.ResumeWork(_loadedWork);
++            _loadedWork = null;
++        }
++        if (!NativeGear.PickupAvailable)
++        {
++            Logger.LogWarning(
++                "Equipment Manager's pickup job definition is unavailable. Native stock pickups are suspended.");
++        }
++        return NativeGear;
++    }
++
+     public override void ExposeData()
+     {
+         base.ExposeData();
+@@ -19,6 +43,12 @@ internal partial class EquipmentManagerGameComponent : GameComponent
+         ExposeData_MeleeWeaponRules();
+         ExposeData_RangedWeaponRules();
+         ExposeData_Loadouts();
++        if (Scribe.mode == LoadSaveMode.Saving)
++        {
++            var work = NativeGear?.SavedWork() ?? _loadedWork;
++            Scribe_Collections.Look(ref work, "nativeWork", LookMode.Deep);
++        }
++        else { Scribe_Collections.Look(ref _loadedWork, "nativeWork", LookMode.Deep); }
+     }
+ 
+     public override void FinalizeInit()
+@@ -39,6 +69,32 @@ internal partial class EquipmentManagerGameComponent : GameComponent
+         foreach (var rule in GetToolRules()) { rule.UpdateGloballyAvailableItems(); }
+     }
+ 
++    public override void GameComponentTick()
++    {
++        if (Scribe.mode != LoadSaveMode.Inactive) { return; }
++        InitializeLoadedWork();
++        NativeGear?.CheckWork();
++    }
++
++    private void InitializeLoadedWork()
++    {
++        if (_loadedWork != null)
++        {
++            _ = EquipmentManagerMod.GetEquipmentManagement(this);
++            if (_loadedWork != null)
++            {
++                NativeGear?.ResumeWork(_loadedWork);
++                _loadedWork = null;
++            }
++        }
++    }
++
++    public override void LoadedGame()
++    {
++        base.LoadedGame();
++        if (Scribe.mode == LoadSaveMode.Inactive) { InitializeLoadedWork(); }
++    }
++
+     /// <summary>
+     ///     Removes per-Thing cache entries whose <see cref="Thing" /> key has been destroyed or
+     ///     discarded. Called once per assignment pass to prevent unbounded dictionary growth over a
+diff --git a/Source/EquipmentManager/EquipmentManagerGameComponent_Loadouts.cs b/Source/EquipmentManager/EquipmentManagerGameComponent_Loadouts.cs
+index 9893a57..e5c5c0b 100644
+--- a/Source/EquipmentManager/EquipmentManagerGameComponent_Loadouts.cs
++++ b/Source/EquipmentManager/EquipmentManagerGameComponent_Loadouts.cs
+@@ -4,6 +4,7 @@ using System.Linq;
+ using LordKuper.Common;
+ using LordKuper.Common.Filters;
+ using LordKuper.Common.Filters.Limits;
++using LordKuper.EquipmentManager.Equipment;
+ using RimWorld;
+ using Verse;
+ 
+@@ -17,6 +18,30 @@ internal partial class EquipmentManagerGameComponent
+     private List<PawnLoadout>? _pawnLoadouts;
+     private bool _slaveLoadoutInitialized;
+ 
++    internal void SetPrimaryRuleType(Loadout loadout, Loadout.PrimaryWeaponType type)
++    {
++        if (type == Loadout.PrimaryWeaponType.None)
++        {
++            if (loadout.PrimaryRuleType == Loadout.PrimaryWeaponType.RangedWeapon &&
++                loadout.PrimaryRangedWeaponRuleId is { } ranged)
++            {
++                NativeGear?.AuthorizeRuleRemoval(loadout, EquipmentRole.PrimaryRanged, ranged);
++            }
++            if (loadout.PrimaryRuleType == Loadout.PrimaryWeaponType.MeleeWeapon &&
++                loadout.PrimaryMeleeWeaponRuleId is { } melee)
++            {
++                NativeGear?.AuthorizeRuleRemoval(loadout, EquipmentRole.PrimaryMelee, melee);
++            }
++        }
++        loadout.PrimaryRuleType = type;
++    }
++
++    internal void DeleteSidearmFromLoadout(Loadout loadout, EquipmentRole role, int id)
++    {
++        var rules = role == EquipmentRole.RangedSidearm ? loadout.RangedSidearmRules : loadout.MeleeSidearmRules;
++        if (rules.Remove(id) && !rules.Contains(id)) { NativeGear?.AuthorizeRuleRemoval(loadout, role, id); }
++    }
++
+     public Loadout AddLoadout()
+     {
+         _ = GetLoadouts(); // ensure list is initialized
+@@ -199,6 +224,7 @@ internal partial class EquipmentManagerGameComponent
+     public void SetPawnLoadout(Pawn pawn, Loadout? loadout, bool automatic)
+     {
+         ArgumentNullException.ThrowIfNull(pawn);
++        NativeGear?.Invalidate(pawn);
+         _ = GetPawnLoadouts(); // ensure list is initialized
+         var pawnLoadout = _pawnLoadouts!.FirstOrDefault(pl =>
+             pl.Pawn != null && pl.Pawn.thingIDNumber == pawn.thingIDNumber);
+diff --git a/Source/EquipmentManager/EquipmentManagerGameComponent_MeleeWeaponRules.cs b/Source/EquipmentManager/EquipmentManagerGameComponent_MeleeWeaponRules.cs
+index 991447b..434ccc2 100644
+--- a/Source/EquipmentManager/EquipmentManagerGameComponent_MeleeWeaponRules.cs
++++ b/Source/EquipmentManager/EquipmentManagerGameComponent_MeleeWeaponRules.cs
+@@ -1,6 +1,7 @@
+ using System.Collections.Generic;
+ using System.Linq;
+ using LordKuper.Common;
++using LordKuper.EquipmentManager.Equipment;
+ using RimWorld;
+ using Verse;
+ 
+@@ -67,15 +68,13 @@ internal partial class EquipmentManagerGameComponent
+         return newMeleeWeaponRule;
+     }
+ 
+-    public void DeleteMeleeWeaponRule(MeleeWeaponRule meleeWeaponRule)
++    public void DeleteMeleeWeaponRule(MeleeWeaponRule meleeWeaponRule, bool authorizeRemoval = true)
+     {
+         foreach (var loadout in GetLoadouts())
+         {
+             if (loadout.PrimaryMeleeWeaponRuleId == meleeWeaponRule.Id) { loadout.PrimaryMeleeWeaponRuleId = null; }
+-            if (loadout.MeleeSidearmRules.Contains(meleeWeaponRule.Id))
+-            {
+-                _ = loadout.MeleeSidearmRules.Remove(meleeWeaponRule.Id);
+-            }
++            if (authorizeRemoval) { DeleteSidearmFromLoadout(loadout, EquipmentRole.MeleeSidearm, meleeWeaponRule.Id); }
++            else { _ = loadout.MeleeSidearmRules.Remove(meleeWeaponRule.Id); }
+         }
+         _ = GetMeleeWeaponRules(); // ensure list is initialized
+         _ = _meleeWeaponRules!.Remove(meleeWeaponRule);
+diff --git a/Source/EquipmentManager/EquipmentManagerGameComponent_RangedWeaponRules.cs b/Source/EquipmentManager/EquipmentManagerGameComponent_RangedWeaponRules.cs
+index b82f90a..4b9cd99 100644
+--- a/Source/EquipmentManager/EquipmentManagerGameComponent_RangedWeaponRules.cs
++++ b/Source/EquipmentManager/EquipmentManagerGameComponent_RangedWeaponRules.cs
+@@ -1,6 +1,7 @@
+ using System.Collections.Generic;
+ using System.Linq;
+ using LordKuper.Common;
++using LordKuper.EquipmentManager.Equipment;
+ using RimWorld;
+ using Verse;
+ 
+@@ -67,15 +68,13 @@ internal partial class EquipmentManagerGameComponent
+         return newRangedWeaponRule;
+     }
+ 
+-    public void DeleteRangedWeaponRule(RangedWeaponRule rangedWeaponRule)
++    public void DeleteRangedWeaponRule(RangedWeaponRule rangedWeaponRule, bool authorizeRemoval = true)
+     {
+         foreach (var loadout in GetLoadouts())
+         {
+             if (loadout.PrimaryRangedWeaponRuleId == rangedWeaponRule.Id) { loadout.PrimaryRangedWeaponRuleId = null; }
+-            if (loadout.RangedSidearmRules.Contains(rangedWeaponRule.Id))
+-            {
+-                _ = loadout.RangedSidearmRules.Remove(rangedWeaponRule.Id);
+-            }
++            if (authorizeRemoval) { DeleteSidearmFromLoadout(loadout, EquipmentRole.RangedSidearm, rangedWeaponRule.Id); }
++            else { _ = loadout.RangedSidearmRules.Remove(rangedWeaponRule.Id); }
+         }
+         _ = GetRangedWeaponRules(); // ensure list is initialized
+         _ = _rangedWeaponRules!.Remove(rangedWeaponRule);
+diff --git a/Source/EquipmentManager/EquipmentManagerGameComponent_ToolRules.cs b/Source/EquipmentManager/EquipmentManagerGameComponent_ToolRules.cs
+index a00f295..7ce6132 100644
+--- a/Source/EquipmentManager/EquipmentManagerGameComponent_ToolRules.cs
++++ b/Source/EquipmentManager/EquipmentManagerGameComponent_ToolRules.cs
+@@ -1,6 +1,7 @@
+ using System.Collections.Generic;
+ using System.Linq;
+ using LordKuper.Common;
++using LordKuper.EquipmentManager.Equipment;
+ using RimWorld;
+ using Verse;
+ 
+@@ -66,11 +67,13 @@ internal partial class EquipmentManagerGameComponent
+         return newToolRule;
+     }
+ 
+-    public void DeleteToolRule(ToolRule toolRule)
++    public void DeleteToolRule(ToolRule toolRule, bool authorizeRemoval = true)
+     {
+         foreach (var loadout in GetLoadouts())
+         {
+-            if (loadout.ToolRuleId == toolRule.Id) { loadout.ToolRuleId = null; }
++            if (loadout.ToolRuleId != toolRule.Id) { continue; }
++            if (authorizeRemoval) { NativeGear?.AuthorizeRuleRemoval(loadout, EquipmentRole.Tool, toolRule.Id); }
++            loadout.ToolRuleId = null;
+         }
+         _ = GetToolRules(); // ensure list is initialized
+         _ = _toolRules!.Remove(toolRule);
+diff --git a/Source/EquipmentManager/EquipmentManagerMapComponent.cs b/Source/EquipmentManager/EquipmentManagerMapComponent.cs
+index fc91d2f..b90c097 100644
+--- a/Source/EquipmentManager/EquipmentManagerMapComponent.cs
++++ b/Source/EquipmentManager/EquipmentManagerMapComponent.cs
+@@ -1,15 +1,10 @@
+-using System;
+ using System.Collections.Generic;
+ using System.Linq;
+ using JetBrains.Annotations;
+ using LordKuper.Common;
+-using PeteTimesSix.SimpleSidearms.Utilities;
++using LordKuper.EquipmentManager.Equipment;
+ using RimWorld;
+-using SimpleSidearms.rimworld;
+ using Verse;
+-using Verse.AI;
+-// The legacy Contains(Rect, ...) extension needs UnityEngine.CoreModule during overload resolution.
+-using SidearmExtensions = PeteTimesSix.SimpleSidearms.Extensions;
+ 
+ namespace LordKuper.EquipmentManager;
+ 
+@@ -25,239 +20,12 @@ internal class EquipmentManagerMapComponent(Map map) : MapComponent(map)
+     private EquipmentManagerGameComponent EquipmentManager =>
+         _equipmentManager ??= Current.Game.GetComponent<EquipmentManagerGameComponent>();
+ 
+-    private void AssignAllTools(PawnCache pawn, ToolRule rule, HashSet<Thing> assignedByOthers)
+-    {
+-        var workTypes = WorkTypeDefsUtility.WorkTypeDefsInPriorityOrder.Where(wt => !pawn.Pawn.WorkTypeIsDisabled(wt))
+-            .ToList();
+-        var availableWeapons = rule.GetCurrentlyAvailableItems(map, workTypes, _updateTime).ToList();
+-        _ = availableWeapons.RemoveAll(assignedByOthers.Contains);
+-        var carriedWeapons = SidearmExtensions.GetCarriedWeapons(pawn.Pawn, true, true)
+-            .Where(thing => rule.IsAvailable(thing, workTypes, _updateTime)).ToList();
+-        availableWeapons.AddRange(carriedWeapons);
+-        _ = availableWeapons.RemoveAll(thing => !EquipmentUtility.CanEquip(thing, pawn.Pawn) || (thing.Spawned &&
+-            pawn.Pawn.playerSettings.EffectiveAreaRestrictionInPawnCurrentMap != null &&
+-            !pawn.Pawn.playerSettings.EffectiveAreaRestrictionInPawnCurrentMap[thing.Position]));
+-        if (pawn.Pawn.story.traits.HasTrait(TraitDefOf.Brawler))
+-        {
+-            _ = availableWeapons.RemoveAll(thing => thing.def.IsRangedWeapon);
+-        }
+-        foreach (var weapon in availableWeapons.Where(weapon =>
+-                     pawn.AssignedWeapons.Keys.All(thing => thing.def != weapon.def) &&
+-                     (carriedWeapons.Contains(weapon) ||
+-                         StatCalculator.CanPickupSidearmInstance((ThingWithComps)weapon, pawn.Pawn, out _))))
+-        {
+-            pawn.AssignedWeapons.Add(weapon, "tool");
+-            _ = assignedByOthers.Add(weapon);
+-            if (carriedWeapons.Contains(weapon))
+-            {
+-                var sidearmMemory = CompSidearmMemory.GetMemoryCompForPawn(pawn.Pawn);
+-                if (!sidearmMemory.RememberedWeapons.Contains(SidearmExtensions.toThingDefStuffDefPair(weapon)))
+-                {
+-                    sidearmMemory.InformOfAddedSidearm(weapon);
+-                }
+-            }
+-            else
+-            {
+-                var defPair = SidearmExtensions.toThingDefStuffDefPair(weapon);
+-                var inferiorCarried = carriedWeapons.Where(w => SidearmExtensions.toThingDefStuffDefPair(w) == defPair).ToList();
+-                foreach (var inferior in inferiorCarried)
+-                {
+-                    WeaponAssingment.DropSidearm(pawn.Pawn, (ThingWithComps)inferior, true, true);
+-                    if (inferior.Spawned) { inferior.SetForbidden(false, false); }
+-                    _ = assignedByOthers.Add(inferior);
+-                }
+-                _ = pawn.Pawn.jobs.TryTakeOrderedJob(
+-                    JobMaker.MakeJob(SidearmsDefOf.EquipSecondary, (LocalTargetInfo)weapon),
+-                    requestQueueing: ShouldRequestQueueing(pawn));
+-            }
+-        }
+-    }
+-
+-    private void AssignBestTool(PawnCache pawn, ToolRule rule, HashSet<Thing> assignedByOthers)
+-    {
+-        var sidearmMemory = CompSidearmMemory.GetMemoryCompForPawn(pawn.Pawn);
+-        var workTypes = WorkTypeDefsUtility.WorkTypeDefsInPriorityOrder.Where(wt => !pawn.Pawn.WorkTypeIsDisabled(wt))
+-            .ToList();
+-        var availableWeapons = rule.GetCurrentlyAvailableItems(map, workTypes, _updateTime).ToList();
+-        _ = availableWeapons.RemoveAll(assignedByOthers.Contains);
+-        var carriedWeapons = SidearmExtensions.GetCarriedWeapons(pawn.Pawn, true, true)
+-            .Where(thing => rule.IsAvailable(thing, workTypes, _updateTime)).ToList();
+-        availableWeapons.AddRange(carriedWeapons);
+-        if (pawn.Pawn.story.traits.HasTrait(TraitDefOf.Brawler))
+-        {
+-            _ = availableWeapons.RemoveAll(thing => thing.def.IsRangedWeapon);
+-        }
+-        _ = availableWeapons.RemoveAll(thing => !EquipmentUtility.CanEquip(thing, pawn.Pawn) || (thing.Spawned &&
+-            pawn.Pawn.playerSettings.EffectiveAreaRestrictionInPawnCurrentMap != null &&
+-            !pawn.Pawn.playerSettings.EffectiveAreaRestrictionInPawnCurrentMap[thing.Position]));
+-        var bestWeapon = availableWeapons
+-            .Where(thing => carriedWeapons.Contains(thing) ||
+-                StatCalculator.CanPickupSidearmInstance((ThingWithComps)thing, pawn.Pawn, out _))
+-            .OrderByDescending(thing => rule.GetThingScore(thing, workTypes, _updateTime))
+-            .ThenByDescending(thing => sidearmMemory.RememberedWeapons.Contains(SidearmExtensions.toThingDefStuffDefPair(thing)))
+-            .ThenByDescending(carriedWeapons.Contains).ThenBy(thing => thing.GetHashCode()).FirstOrDefault();
+-        if (bestWeapon == null) { return; }
+-        if (pawn.AssignedWeapons.Keys.Any(thing => thing.def == bestWeapon.def)) { return; }
+-        pawn.AssignedWeapons.Add(bestWeapon, "tool");
+-        _ = assignedByOthers.Add(bestWeapon);
+-        if (carriedWeapons.Contains(bestWeapon))
+-        {
+-            if (!sidearmMemory.RememberedWeapons.Contains(SidearmExtensions.toThingDefStuffDefPair(bestWeapon)))
+-            {
+-                sidearmMemory.InformOfAddedSidearm(bestWeapon);
+-            }
+-        }
+-        else
+-        {
+-            var defPair = SidearmExtensions.toThingDefStuffDefPair(bestWeapon);
+-            var inferiorCarried = carriedWeapons.Where(w => SidearmExtensions.toThingDefStuffDefPair(w) == defPair).ToList();
+-            foreach (var inferior in inferiorCarried)
+-            {
+-                WeaponAssingment.DropSidearm(pawn.Pawn, (ThingWithComps)inferior, true, true);
+-                if (inferior.Spawned) { inferior.SetForbidden(false, false); }
+-                _ = assignedByOthers.Add(inferior);
+-            }
+-            _ = pawn.Pawn.jobs.TryTakeOrderedJob(
+-                JobMaker.MakeJob(SidearmsDefOf.EquipSecondary, (LocalTargetInfo)bestWeapon),
+-                requestQueueing: ShouldRequestQueueing(pawn));
+-        }
+-    }
+-
+-    private void AssignPrimaryMeleeWeapon(PawnCache pawn, HashSet<Thing> assignedByOthers)
+-    {
+-        var sidearmMemory = CompSidearmMemory.GetMemoryCompForPawn(pawn.Pawn);
+-        sidearmMemory.primaryWeaponMode = Enums.PrimaryWeaponMode.Melee;
+-        if (pawn.AssignedLoadout!.PrimaryMeleeWeaponRuleId == null) { return; }
+-        var rule = EquipmentManager.GetMeleeWeaponRule((int)pawn.AssignedLoadout.PrimaryMeleeWeaponRuleId);
+-        if (rule == null) { return; }
+-        var availableWeapons = rule.GetCurrentlyAvailableItems(map, _updateTime).ToList();
+-        var carriedWeapons = SidearmExtensions.GetCarriedWeapons(pawn.Pawn, true, true)
+-            .Where(weapon => rule.IsAvailable(weapon, _updateTime)).ToList();
+-        availableWeapons.AddRange(carriedWeapons);
+-        _ = availableWeapons.RemoveAll(assignedByOthers.Contains);
+-        _ = availableWeapons.RemoveAll(thing => !EquipmentUtility.CanEquip(thing, pawn.Pawn) || (thing.Spawned &&
+-            pawn.Pawn.playerSettings.EffectiveAreaRestrictionInPawnCurrentMap != null &&
+-            !pawn.Pawn.playerSettings.EffectiveAreaRestrictionInPawnCurrentMap[thing.Position]));
+-        var bestWeapon = availableWeapons.OrderByDescending(thing => rule.GetThingScore(thing, _updateTime))
+-            .ThenByDescending(thing => sidearmMemory.RememberedWeapons.Contains(SidearmExtensions.toThingDefStuffDefPair(thing)))
+-            .ThenByDescending(carriedWeapons.Contains).ThenBy(thing => thing.GetHashCode()).FirstOrDefault();
+-        if (bestWeapon == null) { return; }
+-        pawn.AssignedWeapons.Add(bestWeapon, "primary");
+-        _ = assignedByOthers.Add(bestWeapon);
+-        if (carriedWeapons.Contains(bestWeapon))
+-        {
+-            var defPair = SidearmExtensions.toThingDefStuffDefPair(bestWeapon);
+-            if (sidearmMemory.RememberedWeapons.Contains(defPair))
+-            {
+-                sidearmMemory.SetMeleeWeaponTypeAsPreferred(defPair);
+-            }
+-            else { sidearmMemory.InformOfAddedPrimary(bestWeapon); }
+-        }
+-        else
+-        {
+-            _ = pawn.Pawn.jobs.TryTakeOrderedJob(JobMaker.MakeJob(JobDefOf.Equip, (LocalTargetInfo)bestWeapon),
+-                requestQueueing: ShouldRequestQueueing(pawn));
+-        }
+-    }
+-
+-    private void AssignPrimaryRangedWeapon(PawnCache pawn, HashSet<Thing> assignedByOthers)
+-    {
+-        var sidearmMemory = CompSidearmMemory.GetMemoryCompForPawn(pawn.Pawn);
+-        sidearmMemory.primaryWeaponMode = Enums.PrimaryWeaponMode.Ranged;
+-        if (pawn.AssignedLoadout!.PrimaryRangedWeaponRuleId == null) { return; }
+-        var rule = EquipmentManager.GetRangedWeaponRule((int)pawn.AssignedLoadout.PrimaryRangedWeaponRuleId);
+-        if (rule == null) { return; }
+-        var availableWeapons = rule.GetCurrentlyAvailableItems(map, _updateTime).ToList();
+-        var carriedWeapons = SidearmExtensions.GetCarriedWeapons(pawn.Pawn, true, true)
+-            .Where(weapon => rule.IsAvailable(weapon, _updateTime)).ToList();
+-        availableWeapons.AddRange(carriedWeapons);
+-        _ = availableWeapons.RemoveAll(assignedByOthers.Contains);
+-        _ = availableWeapons.RemoveAll(thing => !EquipmentUtility.CanEquip(thing, pawn.Pawn) || (thing.Spawned &&
+-            pawn.Pawn.playerSettings.EffectiveAreaRestrictionInPawnCurrentMap != null &&
+-            !pawn.Pawn.playerSettings.EffectiveAreaRestrictionInPawnCurrentMap[thing.Position]));
+-        var weaponScores = availableWeapons.ToDictionary(thing => thing,
+-            thing => rule.GetThingScore(thing, _updateTime));
+-        var bestWeapon = availableWeapons.OrderByDescending(thing => weaponScores[thing])
+-            .ThenByDescending(thing => sidearmMemory.RememberedWeapons.Contains(SidearmExtensions.toThingDefStuffDefPair(thing)))
+-            .ThenByDescending(carriedWeapons.Contains).ThenBy(thing => thing.GetHashCode()).FirstOrDefault();
+-        if (bestWeapon == null) { return; }
+-        pawn.AssignedWeapons.Add(bestWeapon, "primary");
+-        _ = assignedByOthers.Add(bestWeapon);
+-        if (carriedWeapons.Contains(bestWeapon))
+-        {
+-            var defPair = SidearmExtensions.toThingDefStuffDefPair(bestWeapon);
+-            if (sidearmMemory.RememberedWeapons.Contains(defPair))
+-            {
+-                sidearmMemory.SetRangedWeaponTypeAsDefault(defPair);
+-            }
+-            else { sidearmMemory.InformOfAddedPrimary(bestWeapon); }
+-        }
+-        else
+-        {
+-            _ = pawn.Pawn.jobs.TryTakeOrderedJob(JobMaker.MakeJob(JobDefOf.Equip, (LocalTargetInfo)bestWeapon),
+-                requestQueueing: ShouldRequestQueueing(pawn));
+-        }
+-        UpdateAmmo(pawn, bestWeapon, rule);
+-    }
+-
+-    private void AssignToolsForWorkTypes(PawnCache pawn, ToolRule rule, List<WorkTypeDef> workTypes,
+-        HashSet<Thing> assignedByOthers)
+-    {
+-        var sidearmMemory = CompSidearmMemory.GetMemoryCompForPawn(pawn.Pawn);
+-        var availableWeapons = rule.GetCurrentlyAvailableItems(map, workTypes, _updateTime).ToList();
+-        _ = availableWeapons.RemoveAll(assignedByOthers.Contains);
+-        _ = availableWeapons.RemoveAll(thing =>
+-            !StatCalculator.CanPickupSidearmInstance((ThingWithComps)thing, pawn.Pawn, out _));
+-        var carriedWeapons = SidearmExtensions.GetCarriedWeapons(pawn.Pawn, true, true)
+-            .Where(thing => rule.IsAvailable(thing, workTypes, _updateTime)).ToList();
+-        availableWeapons.AddRange(carriedWeapons);
+-        if (pawn.Pawn.story.traits.HasTrait(TraitDefOf.Brawler))
+-        {
+-            _ = availableWeapons.RemoveAll(thing => thing.def.IsRangedWeapon);
+-        }
+-        _ = availableWeapons.RemoveAll(thing => !EquipmentUtility.CanEquip(thing, pawn.Pawn) || (thing.Spawned &&
+-            pawn.Pawn.playerSettings.EffectiveAreaRestrictionInPawnCurrentMap != null &&
+-            !pawn.Pawn.playerSettings.EffectiveAreaRestrictionInPawnCurrentMap[thing.Position]));
+-        foreach (var workType in workTypes)
+-        {
+-            var things = availableWeapons.Where(thing => carriedWeapons.Contains(thing) ||
+-                StatCalculator.CanPickupSidearmInstance((ThingWithComps)thing, pawn.Pawn, out _)).ToList();
+-            var bestWeapon = things.OrderByDescending(thing => rule.GetThingScore(thing, [workType], _updateTime))
+-                .ThenByDescending(thing => sidearmMemory.RememberedWeapons.Contains(SidearmExtensions.toThingDefStuffDefPair(thing)))
+-                .ThenByDescending(carriedWeapons.Contains).ThenBy(thing => thing.GetHashCode()).FirstOrDefault();
+-            if (bestWeapon == null) { continue; }
+-            if (pawn.AssignedWeapons.Keys.Any(thing => thing.def == bestWeapon.def)) { continue; }
+-            pawn.AssignedWeapons.Add(bestWeapon, $"tool_{workType.labelShort}");
+-            _ = assignedByOthers.Add(bestWeapon);
+-            if (carriedWeapons.Contains(bestWeapon))
+-            {
+-                if (!sidearmMemory.RememberedWeapons.Contains(SidearmExtensions.toThingDefStuffDefPair(bestWeapon)))
+-                {
+-                    sidearmMemory.InformOfAddedSidearm(bestWeapon);
+-                }
+-            }
+-            else
+-            {
+-                var defPair = SidearmExtensions.toThingDefStuffDefPair(bestWeapon);
+-                var inferiorCarried = carriedWeapons.Where(w => SidearmExtensions.toThingDefStuffDefPair(w) == defPair).ToList();
+-                foreach (var inferior in inferiorCarried)
+-                {
+-                    WeaponAssingment.DropSidearm(pawn.Pawn, (ThingWithComps)inferior, true, true);
+-                    if (inferior.Spawned) { inferior.SetForbidden(false, false); }
+-                    _ = assignedByOthers.Add(inferior);
+-                }
+-                _ = pawn.Pawn.jobs.TryTakeOrderedJob(
+-                    JobMaker.MakeJob(SidearmsDefOf.EquipSecondary, (LocalTargetInfo)bestWeapon),
+-                    requestQueueing: ShouldRequestQueueing(pawn));
+-            }
+-        }
+-    }
+-
+     public override void MapComponentTick()
+     {
+         base.MapComponentTick();
+         if (!map.IsPlayerHome) { return; }
+-        if (Find.TickManager.CurTimeSpeed == TimeSpeed.Paused || Find.TickManager.TicksGame % 60 != 0) { return; }
++        if (Find.TickManager.CurTimeSpeed == TimeSpeed.Paused ||
++            Find.TickManager.TicksGame % 60 != 0) { return; }
+         var mapTime = RimWorldTime.GetMapTime(map);
+         var hoursPassed = _hasUpdateTime ? mapTime - _updateTime : float.MaxValue;
+         if (hoursPassed < 6f) { return; }
+@@ -267,244 +35,14 @@ internal class EquipmentManagerMapComponent(Map map) : MapComponent(map)
+             $"Updating equipment at year={_updateTime.Year}, day={_updateTime.Day}, hour={_updateTime.Hour:N1} ====================");
+         EquipmentManager.PruneDestroyedThingCaches();
+         UpdatePawnCache();
+-        UpdateLoadouts();
+-        UpdatePrimaryWeapons();
+-        UpdateRangedSidearms();
+-        UpdateMeleeSidearms();
+-        UpdateTools();
+-        foreach (var pawn in _pawnCache.Values.Where(pc => pc.AssignedWeapons.Any()))
++        EquipmentAssignment.UpdateLoadouts(EquipmentManager, _pawnCache.Values);
++        if (EquipmentManagerMod.GetEquipmentManagement(EquipmentManager) is { } management)
+         {
+-            EquipmentManager.LogMessage(
+-                $"Assigned weapons for {pawn.Pawn.LabelShortCap} = {string.Join(", ", pawn.AssignedWeapons.Select(pair => $"{pair.Key.LabelCap} ({pair.Value})"))}");
+-        }
+-        RemoveUnassignedWeapons();
+-    }
+-
+-    private void RemoveUnassignedWeapons()
+-    {
+-        foreach (var pawn in _pawnCache.Values.Where(pc =>
+-                     pc.ShouldUpdateEquipment && (pc.AssignedLoadout?.DropUnassignedWeapons ?? false)))
+-        {
+-            var unassignedWeapons = SidearmExtensions.GetCarriedWeapons(pawn.Pawn, true, true)
+-                .Where(weapon => !pawn.AssignedWeapons.ContainsKey(weapon)).ToList();
+-            if (unassignedWeapons.Any())
+-            {
+-                EquipmentManager.LogMessage(
+-                    $"Dropping {string.Join(", ", unassignedWeapons.Select(thing => thing.LabelCapNoCount))} from {pawn.Pawn.LabelShortCap}'s inventory");
+-            }
+-            foreach (var weapon in unassignedWeapons)
+-            {
+-                WeaponAssingment.DropSidearm(pawn.Pawn, weapon, true, true);
+-                if (weapon.Spawned) { weapon.SetForbidden(false, false); }
+-            }
+-            var sidearmMemory = CompSidearmMemory.GetMemoryCompForPawn(pawn.Pawn);
+-            foreach (var weapon in sidearmMemory.RememberedWeapons.Where(weapon =>
+-                         pawn.AssignedWeapons.Keys.All(thing => SidearmExtensions.toThingDefStuffDefPair(thing) != weapon)).ToList())
+-            {
+-                EquipmentManager.LogMessage($"Forgetting {weapon.thing.LabelCap} for {pawn.Pawn.LabelShortCap}");
+-                sidearmMemory.ForgetSidearmMemory(weapon);
+-            }
+-            foreach (var rememberedWeapon in sidearmMemory.RememberedWeapons.Distinct().ToList())
+-            {
+-                while (sidearmMemory.RememberedWeapons.Count(w => w == rememberedWeapon) > 1)
+-                {
+-                    sidearmMemory.ForgetSidearmMemory(rememberedWeapon);
+-                }
+-            }
+-        }
+-    }
+-
+-    private static bool ShouldRequestQueueing(PawnCache pawn)
+-    {
+-        return pawn.Pawn.CurJob != null;
+-    }
+-
+-    private void UpdateAmmo(PawnCache pawn, Thing weapon, RangedWeaponRule rule)
+-    {
+-        if (!CombatExtendedHelper.EnableAmmoSystem) { return; }
+-        var weaponCache = EquipmentManager.GetRangedWeaponCache(weapon, _updateTime);
+-        var ammoDefs = weaponCache.AmmoTypes.ToList();
+-        var pawnAmmo = pawn.Pawn.inventory.innerContainer.InnerListForReading
+-            .Where(thing => ammoDefs.Contains(thing.def)).ToList();
+-        var mapAmmo = ammoDefs.SelectMany(def => map.listerThings.ThingsOfDef(def)).ToList();
+-        var currentAmmo = pawnAmmo.Sum(thing => thing.stackCount) + pawn.AssignedAmmo
+-            .Where(pair => ammoDefs.Contains(pair.Key.def)).Sum(pair => pair.Value);
+-        EquipmentManager.LogMessage(
+-            $"{pawn.Pawn.LabelShortCap}'s ammo count for {weapon.LabelCapNoCount} = {currentAmmo}");
+-        var targetAmmoCount = weaponCache.IsAmmo ? 5 : rule.AmmoCount;
+-        if (currentAmmo < targetAmmoCount)
+-        {
+-            foreach (var ammoDef in ammoDefs.OrderByDescending(def => def.BaseMarketValue))
+-            {
+-                foreach (var ammoStack in mapAmmo.Where(thing => thing.def == ammoDef))
+-                {
+-                    if (ammoStack.IsForbidden(pawn.Pawn)) { continue; }
+-                    var assignedCount = _pawnCache.Values.Sum(pc => pc.AssignedAmmo.TryGetValue(ammoStack));
+-                    if (assignedCount >= ammoStack.stackCount) { continue; }
+-                    var countToPickup = Math.Min(ammoStack.stackCount - assignedCount, targetAmmoCount - currentAmmo);
+-                    if (countToPickup <= 0 || !pawn.Pawn.CanReserve(ammoStack, 10, countToPickup)) { continue; }
+-                    pawn.AssignedAmmo[ammoStack] = pawn.AssignedAmmo.GetValueOrDefault(ammoStack) + countToPickup;
+-                    currentAmmo += countToPickup;
+-                    EquipmentManager.LogMessage(
+-                        $"Assigning {countToPickup} of {ammoStack.LabelShortCap} to {pawn.Pawn.LabelShortCap} (ammo count = {currentAmmo})");
+-                    var job = JobMaker.MakeJob(JobDefOf.TakeCountToInventory, ammoStack);
+-                    job.count = countToPickup;
+-                    _ = pawn.Pawn.jobs.TryTakeOrderedJob(job, requestQueueing: ShouldRequestQueueing(pawn));
+-                }
+-            }
+-        }
+-        else
+-        {
+-            while (currentAmmo > targetAmmoCount)
+-            {
+-                var ammoStack = pawnAmmo.Where(t => t.stackCount > 0).OrderBy(t => t.MarketValue).FirstOrDefault();
+-                if (ammoStack == null) { break; }
+-                var countToDrop = Math.Min(ammoStack.stackCount, currentAmmo - targetAmmoCount);
+-                if (countToDrop <= 0) { break; }
+-                pawn.Pawn.inventory.DropCount(ammoStack.def, countToDrop, unforbid: true);
+-                currentAmmo -= countToDrop;
+-                EquipmentManager.LogMessage(
+-                    $"Dropping {countToDrop} of {ammoStack.LabelShortCap} from {pawn.Pawn.LabelShortCap}'s inventory (ammo count = {currentAmmo})");
+-                if (ammoStack.stackCount <= 0) { _ = pawnAmmo.Remove(ammoStack); }
+-            }
+-        }
+-    }
+-
+-    private void UpdateLoadouts()
+-    {
+-        foreach (var loadout in EquipmentManager.GetLoadouts().Where(loadout => loadout.Priority > 0)
+-                     .OrderByDescending(loadout => loadout.PassionLimits.Count + loadout.PawnCapacityLimits.Count +
+-                         loadout.PawnCapacityWeights.Count + loadout.PawnTraits.Count +
+-                         loadout.PawnWorkCapacities.Count + loadout.SkillLimits.Count + loadout.SkillWeights.Count +
+-                         loadout.StatLimits.Count + loadout.StatWeights.Count)
+-                     .ThenByDescending(loadout => loadout.Priority))
+-        {
+-            var availablePawns = _pawnCache.Values.Where(pc => pc.IsAvailable(loadout)).ToList();
+-            if (availablePawns.Count == 0) { continue; }
+-            var totalPriority = availablePawns.SelectMany(pc => pc.AvailableLoadouts.Keys).Distinct()
+-                .Sum(l => l.Priority);
+-            if (totalPriority == 0) { continue; }
+-            var priorityShare = (float)loadout.Priority / totalPriority;
+-            var targetCount = (int)Math.Ceiling(availablePawns.Count * priorityShare);
+-            var assignedPawnsCount = availablePawns.Count(pc => pc.AssignedLoadout == loadout);
+-            while (assignedPawnsCount < targetCount)
+-            {
+-                var pawn = availablePawns.Where(pc => pc.AssignedLoadout == null && pc.AutoLoadout)
+-                    .OrderByDescending(pc => pc.AvailableLoadouts[loadout]).ThenBy(pc => pc.Pawn.GetHashCode())
+-                    .FirstOrDefault();
+-                if (pawn == null) { break; }
+-                pawn.AssignedLoadout = loadout;
+-                assignedPawnsCount++;
+-            }
+-        }
+-        foreach (var pawn in _pawnCache.Values)
+-        {
+-            if (pawn.AutoLoadout && pawn.ShouldUpdateEquipment)
+-            {
+-                EquipmentManager.RememberAutomaticLoadout(pawn.Pawn, pawn.AssignedLoadout);
+-            }
+-            pawn.AssignedWeapons.Clear();
+-            pawn.AssignedAmmo.Clear();
+-        }
+-        EquipmentManager.LogMessage(
+-            $"Loadouts: {string.Join(", ", _pawnCache.Values.Where(pc => pc.AssignedLoadout != null).Select(pc => $"{pc.Pawn.LabelShortCap} = {pc.AssignedLoadout!.Label}"))}");
+-    }
+-
+-    private void UpdateMeleeSidearms()
+-    {
+-        var assignedByOthers = new HashSet<Thing>(_pawnCache.Values.SelectMany(pc => pc.AssignedWeapons.Keys));
+-        foreach (var pawn in _pawnCache.Values.Where(pc => pc.ShouldUpdateEquipment && pc.AssignedLoadout != null))
+-        {
+-            var sidearmMemory = CompSidearmMemory.GetMemoryCompForPawn(pawn.Pawn);
+-            foreach (var rule in pawn.AssignedLoadout!.MeleeSidearmRules.Select(EquipmentManager.GetMeleeWeaponRule)
+-                         .Where(rule => rule != null))
+-            {
+-                var availableWeapons = rule!.GetCurrentlyAvailableItems(map, _updateTime).ToList();
+-                _ = availableWeapons.RemoveAll(thing =>
+-                    !StatCalculator.CanPickupSidearmInstance((ThingWithComps)thing, pawn.Pawn, out _));
+-                var carriedWeapons = SidearmExtensions.GetCarriedWeapons(pawn.Pawn, true, true)
+-                    .Where(weapon => rule.IsAvailable(weapon, _updateTime)).ToList();
+-                availableWeapons.AddRange(carriedWeapons);
+-                _ = availableWeapons.RemoveAll(assignedByOthers.Contains);
+-                _ = availableWeapons.RemoveAll(thing => !EquipmentUtility.CanEquip(thing, pawn.Pawn) ||
+-                    (thing.Spawned && pawn.Pawn.playerSettings.EffectiveAreaRestrictionInPawnCurrentMap != null &&
+-                        !pawn.Pawn.playerSettings.EffectiveAreaRestrictionInPawnCurrentMap[thing.Position]));
+-                switch (rule.EquipMode)
+-                {
+-                    case ItemRule.WeaponEquipMode.BestOne:
+-                        var bestWeapon = availableWeapons
+-                            .Where(thing => carriedWeapons.Contains(thing) ||
+-                                StatCalculator.CanPickupSidearmInstance((ThingWithComps)thing, pawn.Pawn, out _))
+-                            .OrderByDescending(thing => rule.GetThingScore(thing, _updateTime))
+-                            .ThenByDescending(thing =>
+-                                sidearmMemory.RememberedWeapons.Contains(SidearmExtensions.toThingDefStuffDefPair(thing)))
+-                            .ThenByDescending(carriedWeapons.Contains).ThenBy(thing => thing.GetHashCode())
+-                            .FirstOrDefault();
+-                        if (bestWeapon == null) { continue; }
+-                        if (pawn.AssignedWeapons.Keys.Any(thing => thing.def == bestWeapon.def)) { continue; }
+-                        pawn.AssignedWeapons.Add(bestWeapon, "melee sidearm");
+-                        assignedByOthers.Add(bestWeapon);
+-                        if (carriedWeapons.Contains(bestWeapon))
+-                        {
+-                            if (!sidearmMemory.RememberedWeapons.Contains(SidearmExtensions.toThingDefStuffDefPair(bestWeapon)))
+-                            {
+-                                sidearmMemory.InformOfAddedSidearm(bestWeapon);
+-                            }
+-                        }
+-                        else
+-                        {
+-                            var meleeBestDefPair = SidearmExtensions.toThingDefStuffDefPair(bestWeapon);
+-                            var meleeInferiorCarried = carriedWeapons
+-                                .Where(w => SidearmExtensions.toThingDefStuffDefPair(w) == meleeBestDefPair).ToList();
+-                            foreach (var inferior in meleeInferiorCarried)
+-                            {
+-                                WeaponAssingment.DropSidearm(pawn.Pawn, (ThingWithComps)inferior, true, true);
+-                                if (inferior.Spawned) { inferior.SetForbidden(false, false); }
+-                                _ = assignedByOthers.Add(inferior);
+-                            }
+-                            _ = pawn.Pawn.jobs.TryTakeOrderedJob(
+-                                JobMaker.MakeJob(SidearmsDefOf.EquipSecondary, (LocalTargetInfo)bestWeapon),
+-                                requestQueueing: ShouldRequestQueueing(pawn));
+-                        }
+-                        break;
+-                    case ItemRule.WeaponEquipMode.AllAvailable:
+-                        foreach (var weapon in availableWeapons.Where(weapon =>
+-                                     pawn.AssignedWeapons.Keys.All(thing => thing.def != weapon.def) &&
+-                                     (carriedWeapons.Contains(weapon) ||
+-                                         StatCalculator.CanPickupSidearmInstance((ThingWithComps)weapon, pawn.Pawn,
+-                                             out _))))
+-                        {
+-                            pawn.AssignedWeapons.Add(weapon, "melee sidearm");
+-                            assignedByOthers.Add(weapon);
+-                            if (carriedWeapons.Contains(weapon))
+-                            {
+-                                if (!sidearmMemory.RememberedWeapons.Contains(SidearmExtensions.toThingDefStuffDefPair(weapon)))
+-                                {
+-                                    sidearmMemory.InformOfAddedSidearm(weapon);
+-                                }
+-                            }
+-                            else
+-                            {
+-                                var meleeAllDefPair = SidearmExtensions.toThingDefStuffDefPair(weapon);
+-                                var meleeAllInferiorCarried = carriedWeapons
+-                                    .Where(w => SidearmExtensions.toThingDefStuffDefPair(w) == meleeAllDefPair).ToList();
+-                                foreach (var inferior in meleeAllInferiorCarried)
+-                                {
+-                                    WeaponAssingment.DropSidearm(pawn.Pawn, (ThingWithComps)inferior, true, true);
+-                                    if (inferior.Spawned) { inferior.SetForbidden(false, false); }
+-                                    _ = assignedByOthers.Add(inferior);
+-                                }
+-                                _ = pawn.Pawn.jobs.TryTakeOrderedJob(
+-                                    JobMaker.MakeJob(SidearmsDefOf.EquipSecondary, (LocalTargetInfo)weapon),
+-                                    requestQueueing: new[] { JobDefOf.Equip, SidearmsDefOf.EquipSecondary }.Contains(
+-                                        pawn.Pawn.CurJob?.def));
+-                            }
+-                        }
+-                        break;
+-                    default:
+-                        throw new ArgumentOutOfRangeException();
+-                }
+-            }
++            var native = EquipmentManager.NativeGear;
++            native?.BeginPass(map, _pawnCache);
++            new EquipmentAssignment(map, EquipmentManager, _pawnCache.Values, _updateTime,
++                management, native).Run();
++            native?.FinishPass(_pawnCache);
+         }
+     }
+ 
+@@ -512,8 +50,8 @@ internal class EquipmentManagerMapComponent(Map map) : MapComponent(map)
+     {
+         _allPawns.Clear();
+         _allPawns.AddRange(map.mapPawns.FreeColonistsSpawned.Where(pawn =>
+-            pawn.Faction == Faction.OfPlayer && !pawn.HasExtraHomeFaction() && !pawn.HasExtraMiniFaction() &&
+-            pawn.GuestStatus == null && !pawn.IsSlave));
++            pawn.Faction == Faction.OfPlayer && !pawn.HasExtraHomeFaction() &&
++            !pawn.HasExtraMiniFaction() && pawn.GuestStatus == null && !pawn.IsSlave));
+         _allPawns.AddRange(EquipmentManagerGameComponent.GetEligibleColonySlaves(map));
+         foreach (var pawn in _pawnCache.Keys.Where(p => !_allPawns.Contains(p)).ToList())
+         {
+@@ -531,157 +69,4 @@ internal class EquipmentManagerMapComponent(Map map) : MapComponent(map)
+         EquipmentManager.LogMessage(
+             $"Pawns: {string.Join("; ", _pawnCache.Values.Select(pc => $"{pc.Pawn.LabelShortCap} ({pc.AssignedLoadout?.Label ?? "None"}, {(pc.AutoLoadout ? "auto" : "manual")}) [{(pc.ShouldUpdateEquipment ? "updating" : "not updating")}]"))}");
+     }
+-
+-    private void UpdatePrimaryWeapons()
+-    {
+-        var assignedByOthers = new HashSet<Thing>(_pawnCache.Values.SelectMany(pc => pc.AssignedWeapons.Keys));
+-        foreach (var pawn in _pawnCache.Values.Where(pc => pc.ShouldUpdateEquipment && pc.AssignedLoadout != null))
+-        {
+-            switch (pawn.AssignedLoadout!.PrimaryRuleType)
+-            {
+-                case Loadout.PrimaryWeaponType.None:
+-                    break;
+-                case Loadout.PrimaryWeaponType.RangedWeapon:
+-                    AssignPrimaryRangedWeapon(pawn, assignedByOthers);
+-                    break;
+-                case Loadout.PrimaryWeaponType.MeleeWeapon:
+-                    AssignPrimaryMeleeWeapon(pawn, assignedByOthers);
+-                    break;
+-                default:
+-                    throw new ArgumentOutOfRangeException();
+-            }
+-        }
+-    }
+-
+-    private void UpdateRangedSidearms()
+-    {
+-        var assignedByOthers = new HashSet<Thing>(_pawnCache.Values.SelectMany(pc => pc.AssignedWeapons.Keys));
+-        foreach (var pawn in _pawnCache.Values.Where(pc => pc.ShouldUpdateEquipment && pc.AssignedLoadout != null))
+-        {
+-            foreach (var rule in pawn.AssignedLoadout!.RangedSidearmRules.Select(EquipmentManager.GetRangedWeaponRule)
+-                         .Where(rule => rule != null))
+-            {
+-                var sidearmMemory = CompSidearmMemory.GetMemoryCompForPawn(pawn.Pawn);
+-                var availableWeapons = rule!.GetCurrentlyAvailableItems(map, _updateTime).ToList();
+-                var carriedWeapons = SidearmExtensions.GetCarriedWeapons(pawn.Pawn, true, true)
+-                    .Where(weapon => rule.IsAvailable(weapon, _updateTime)).ToList();
+-                availableWeapons.AddRange(carriedWeapons);
+-                _ = availableWeapons.RemoveAll(assignedByOthers.Contains);
+-                _ = availableWeapons.RemoveAll(thing => !EquipmentUtility.CanEquip(thing, pawn.Pawn) ||
+-                    (thing.Spawned && pawn.Pawn.playerSettings.EffectiveAreaRestrictionInPawnCurrentMap != null &&
+-                        !pawn.Pawn.playerSettings.EffectiveAreaRestrictionInPawnCurrentMap[thing.Position]));
+-                switch (rule.EquipMode)
+-                {
+-                    case ItemRule.WeaponEquipMode.BestOne:
+-                        var bestWeapon = availableWeapons
+-                            .Where(thing => carriedWeapons.Contains(thing) ||
+-                                StatCalculator.CanPickupSidearmInstance((ThingWithComps)thing, pawn.Pawn, out _))
+-                            .OrderByDescending(thing => rule.GetThingScore(thing, _updateTime))
+-                            .ThenByDescending(thing =>
+-                                sidearmMemory.RememberedWeapons.Contains(SidearmExtensions.toThingDefStuffDefPair(thing)))
+-                            .ThenByDescending(carriedWeapons.Contains).ThenBy(thing => thing.GetHashCode())
+-                            .FirstOrDefault();
+-                        if (bestWeapon == null || pawn.AssignedWeapons.Keys.Any(thing => thing.def == bestWeapon.def))
+-                        {
+-                            continue;
+-                        }
+-                        pawn.AssignedWeapons.Add(bestWeapon, "ranged sidearm");
+-                        assignedByOthers.Add(bestWeapon);
+-                        if (carriedWeapons.Contains(bestWeapon))
+-                        {
+-                            if (!sidearmMemory.RememberedWeapons.Contains(SidearmExtensions.toThingDefStuffDefPair(bestWeapon)))
+-                            {
+-                                sidearmMemory.InformOfAddedSidearm(bestWeapon);
+-                            }
+-                        }
+-                        else
+-                        {
+-                            var rangedBestDefPair = SidearmExtensions.toThingDefStuffDefPair(bestWeapon);
+-                            var rangedInferiorCarried = carriedWeapons
+-                                .Where(w => SidearmExtensions.toThingDefStuffDefPair(w) == rangedBestDefPair).ToList();
+-                            foreach (var inferior in rangedInferiorCarried)
+-                            {
+-                                WeaponAssingment.DropSidearm(pawn.Pawn, (ThingWithComps)inferior, true, true);
+-                                if (inferior.Spawned) { inferior.SetForbidden(false, false); }
+-                                _ = assignedByOthers.Add(inferior);
+-                            }
+-                            _ = pawn.Pawn.jobs.TryTakeOrderedJob(
+-                                JobMaker.MakeJob(SidearmsDefOf.EquipSecondary, (LocalTargetInfo)bestWeapon),
+-                                requestQueueing: ShouldRequestQueueing(pawn));
+-                        }
+-                        UpdateAmmo(pawn, bestWeapon, rule);
+-                        break;
+-                    case ItemRule.WeaponEquipMode.AllAvailable:
+-                        foreach (var weapon in availableWeapons.Where(weapon =>
+-                                         pawn.AssignedWeapons.Keys.All(thing => thing.def != weapon.def) &&
+-                                         (carriedWeapons.Contains(weapon) ||
+-                                             StatCalculator.CanPickupSidearmInstance((ThingWithComps)weapon, pawn.Pawn,
+-                                                 out _)))
+-                                     .OrderByDescending(thing => rule.GetThingScore(thing, _updateTime)))
+-                        {
+-                            pawn.AssignedWeapons.Add(weapon, "ranged sidearm");
+-                            assignedByOthers.Add(weapon);
+-                            if (carriedWeapons.Contains(weapon))
+-                            {
+-                                if (!sidearmMemory.RememberedWeapons.Contains(SidearmExtensions.toThingDefStuffDefPair(weapon)))
+-                                {
+-                                    sidearmMemory.InformOfAddedSidearm(weapon);
+-                                }
+-                            }
+-                            else
+-                            {
+-                                var rangedAllDefPair = SidearmExtensions.toThingDefStuffDefPair(weapon);
+-                                var rangedAllInferiorCarried = carriedWeapons
+-                                    .Where(w => SidearmExtensions.toThingDefStuffDefPair(w) == rangedAllDefPair).ToList();
+-                                foreach (var inferior in rangedAllInferiorCarried)
+-                                {
+-                                    WeaponAssingment.DropSidearm(pawn.Pawn, (ThingWithComps)inferior, true, true);
+-                                    if (inferior.Spawned) { inferior.SetForbidden(false, false); }
+-                                    _ = assignedByOthers.Add(inferior);
+-                                }
+-                                _ = pawn.Pawn.jobs.TryTakeOrderedJob(
+-                                    JobMaker.MakeJob(SidearmsDefOf.EquipSecondary, (LocalTargetInfo)weapon),
+-                                    requestQueueing: ShouldRequestQueueing(pawn));
+-                            }
+-                            UpdateAmmo(pawn, weapon, rule);
+-                        }
+-                        break;
+-                    default:
+-                        throw new ArgumentOutOfRangeException();
+-                }
+-            }
+-        }
+-    }
+-
+-    private void UpdateTools()
+-    {
+-        var assignedByOthers = new HashSet<Thing>(_pawnCache.Values.SelectMany(pc => pc.AssignedWeapons.Keys));
+-        foreach (var pawn in _pawnCache.Values.Where(pc => pc.ShouldUpdateEquipment && pc.AssignedLoadout != null))
+-        {
+-            if (pawn.AssignedLoadout!.ToolRuleId == null) { continue; }
+-            var rule = EquipmentManager.GetToolRule((int)pawn.AssignedLoadout.ToolRuleId);
+-            if (rule == null) { continue; }
+-            switch (rule.EquipMode)
+-            {
+-                case ItemRule.ToolEquipMode.OneForEveryWorkType:
+-                    AssignToolsForWorkTypes(pawn, rule,
+-                        WorkTypeDefsUtility.WorkTypeDefsInPriorityOrder
+-                            .Where(wt => wt.visible && !pawn.Pawn.WorkTypeIsDisabled(wt)).ToList(), assignedByOthers);
+-                    break;
+-                case ItemRule.ToolEquipMode.OneForEveryAssignedWorkType:
+-                    AssignToolsForWorkTypes(pawn, rule,
+-                        WorkTypeDefsUtility.WorkTypeDefsInPriorityOrder.Where(wt =>
+-                            wt.visible && pawn.Pawn.workSettings.WorkIsActive(wt)).ToList(), assignedByOthers);
+-                    break;
+-                case ItemRule.ToolEquipMode.BestOne:
+-                    AssignBestTool(pawn, rule, assignedByOthers);
+-                    break;
+-                case ItemRule.ToolEquipMode.AllAvailable:
+-                    AssignAllTools(pawn, rule, assignedByOthers);
+-                    break;
+-                default:
+-                    throw new ArgumentOutOfRangeException();
+-            }
+-        }
+-    }
+-}
++}
+\ No newline at end of file
+diff --git a/Source/EquipmentManager/EquipmentManagerMod.cs b/Source/EquipmentManager/EquipmentManagerMod.cs
+index dada1af..28fbf7d 100644
+--- a/Source/EquipmentManager/EquipmentManagerMod.cs
++++ b/Source/EquipmentManager/EquipmentManagerMod.cs
+@@ -2,6 +2,7 @@
+ using System.Reflection;
+ using HarmonyLib;
+ using JetBrains.Annotations;
++using LordKuper.EquipmentManager.Equipment;
+ using Verse;
+ 
+ namespace LordKuper.EquipmentManager;
+@@ -14,6 +15,16 @@ public class EquipmentManagerMod : Mod
+ {
+     internal const string ModId = "LordKuper.EquipmentManager";
+ 
++    private static readonly Lazy<EquipmentProviders> Providers = new(EquipmentProviders.Resolve);
++
++    internal static bool NativeWorkEnabled =>
++        Providers.Value is { Native: true, MayChangeSlot: true, Gyt: null };
++
++    internal static IEquipmentManagement? GetEquipmentManagement(EquipmentManagerGameComponent game)
++    {
++        return Providers.Value.ForGame(game);
++    }
++
+     /// <summary>Initializes the mod: patches with Harmony and detects compatible mods.</summary>
+     /// <param name="content">The mod content pack provided by RimWorld.</param>
+     public EquipmentManagerMod(ModContentPack content) : base(content)
+@@ -46,4 +57,4 @@ public class EquipmentManagerMod : Mod
+             AccessTools.MethodDelegate<MeleeWeaponRule.UsableWithShieldsDelegate>(
+                 AccessTools.Method(AccessTools.TypeByName("VEF.Apparels.ShieldUtility"), "UsableWithShields"));
+     }
+-}
+\ No newline at end of file
++}
+diff --git a/Source/EquipmentManager/PawnCache.cs b/Source/EquipmentManager/PawnCache.cs
+index c326b60..f3ca8ab 100644
+--- a/Source/EquipmentManager/PawnCache.cs
++++ b/Source/EquipmentManager/PawnCache.cs
+@@ -36,10 +36,7 @@ internal class PawnCache(Pawn pawn) : TimedCache(6f, true)
+ 
+     public override bool Update(RimWorldTime time)
+     {
+-        var capable =
+-            Pawn is { Dead: false, Downed: false, InMentalState: false, InContainerEnclosed: false, Drafted: false } &&
+-            !IsInCombat(Pawn) &&
+-            !HealthAIUtility.ShouldSeekMedicalRest(Pawn);
++        var capable = CanUpdateEquipment(Pawn);
+         var pawnLoadout = EquipmentManager.GetPawnLoadout(Pawn);
+         AutoLoadout = pawnLoadout.Automatic;
+         AssignedLoadout = AutoLoadout ? null : EquipmentManager.GetLoadout(pawnLoadout.LoadoutId);
+@@ -53,6 +50,13 @@ internal class PawnCache(Pawn pawn) : TimedCache(6f, true)
+         return true;
+     }
+ 
++    internal static bool CanUpdateEquipment(Pawn pawn)
++    {
++        return pawn is { Dead: false, Downed: false, InMentalState: false, InContainerEnclosed: false, Drafted: false } &&
++            !IsInCombat(pawn) &&
++            !HealthAIUtility.ShouldSeekMedicalRest(pawn);
++    }
++
+     private static bool IsInCombat(Pawn pawn)
+     {
+         // Dropping a weapon during warmup or cooldown can invalidate its active verb.
+diff --git a/Source/EquipmentManager/Windows/ImportLoadoutsDialog.cs b/Source/EquipmentManager/Windows/ImportLoadoutsDialog.cs
+index 364800f..bd03897 100644
+--- a/Source/EquipmentManager/Windows/ImportLoadoutsDialog.cs
++++ b/Source/EquipmentManager/Windows/ImportLoadoutsDialog.cs
+@@ -142,15 +142,15 @@ internal class ImportLoadoutsDialog : Window
+         foreach (var loadout in EquipmentManager.GetLoadouts().ToList()) { EquipmentManager.DeleteLoadout(loadout); }
+         foreach (var rule in EquipmentManager.GetMeleeWeaponRules().ToList())
+         {
+-            EquipmentManager.DeleteMeleeWeaponRule(rule);
++            EquipmentManager.DeleteMeleeWeaponRule(rule, false);
+         }
+         foreach (var rule in _meleeWeaponRules) { EquipmentManager.AddMeleeWeaponRule(rule); }
+         foreach (var rule in EquipmentManager.GetRangedWeaponRules().ToList())
+         {
+-            EquipmentManager.DeleteRangedWeaponRule(rule);
++            EquipmentManager.DeleteRangedWeaponRule(rule, false);
+         }
+         foreach (var rule in _rangedWeaponRules) { EquipmentManager.AddRangedWeaponRule(rule); }
+-        foreach (var rule in EquipmentManager.GetToolRules().ToList()) { EquipmentManager.DeleteToolRule(rule); }
++        foreach (var rule in EquipmentManager.GetToolRules().ToList()) { EquipmentManager.DeleteToolRule(rule, false); }
+         foreach (var rule in _toolRules) { EquipmentManager.AddToolRule(rule); }
+         foreach (var rule in EquipmentManager.GetWorkTypeRules().ToList())
+         {
+@@ -193,6 +193,33 @@ internal class ImportLoadoutsDialog : Window
+         LoadSavedGames();
+     }
+ 
++    private void ReadComponentData(string savedGameFile, XmlReader xmlReader)
++    {
++        using var componentReader = xmlReader.ReadSubtree();
++        while (componentReader.Read())
++        {
++            if (componentReader is not { Depth: 1, NodeType: XmlNodeType.Element }) { continue; }
++            switch (componentReader.Name)
++            {
++                case "WorkTypeRules":
++                    ReadSectionData(componentReader, ReadWorkTypeRuleData);
++                    break;
++                case "ToolRules":
++                    ReadSectionData(componentReader, ReadToolRuleData);
++                    break;
++                case "MeleeWeaponRules":
++                    ReadSectionData(componentReader, ReadMeleeWeaponRuleData);
++                    break;
++                case "RangedWeaponRules":
++                    ReadSectionData(componentReader, ReadRangedWeaponRuleData);
++                    break;
++                case "Loadouts":
++                    ReadLoadoutsData(savedGameFile, componentReader);
++                    break;
++            }
++        }
++    }
++
+     private static Dictionary<string, string> ReadDictionary(XmlReader xmlReader)
+     {
+         var result = new Dictionary<string, string>();
+@@ -430,18 +457,9 @@ internal class ImportLoadoutsDialog : Window
+ 
+     private void ReadLoadoutsData(string savedGameFile, XmlReader xmlReader)
+     {
+-        if (xmlReader.ReadToFollowing("Loadouts"))
++        if (xmlReader.MoveToContent() is XmlNodeType.Element && xmlReader.Name == "Loadouts")
+         {
+-            var node = xmlReader.ReadSubtree();
+-            if (node.ReadToDescendant("li"))
+-            {
+-                do { ReadLoadoutData(node.ReadSubtree()); } while (node.ReadToNextSibling("li"));
+-            }
+-            else
+-            {
+-                Logger.LogError(
+-                    $"Could not find any 'li' nodes inside the 'Loadouts' node in the save game file {savedGameFile}");
+-            }
++            ReadSectionData(xmlReader, ReadLoadoutData);
+         }
+         else { Logger.LogError($"Could not find 'Loadouts' node in the save game file {savedGameFile}"); }
+     }
+@@ -531,24 +549,6 @@ internal class ImportLoadoutsDialog : Window
+             whitelistedItemsDefNames, blacklistedItemsDefNames, equipMode, usableWithShields, rottable));
+     }
+ 
+-    private void ReadMeleeWeaponRulesData(string savedGameFile, XmlReader xmlReader)
+-    {
+-        if (xmlReader.ReadToFollowing("MeleeWeaponRules"))
+-        {
+-            var node = xmlReader.ReadSubtree();
+-            if (node.ReadToDescendant("li"))
+-            {
+-                do { ReadMeleeWeaponRuleData(node.ReadSubtree()); } while (node.ReadToNextSibling("li"));
+-            }
+-            else
+-            {
+-                Logger.LogError(
+-                    $"Could not find any 'li' nodes inside the 'MeleeWeaponRules' node in the save game file {savedGameFile}");
+-            }
+-        }
+-        else { Logger.LogError($"Could not find 'MeleeWeaponRules' node in the save game file {savedGameFile}"); }
+-    }
+-
+     private static PassionLimit ReadPassionLimitData(XmlReader xmlReader)
+     {
+         var skillDefName = string.Empty;
+@@ -711,24 +711,6 @@ internal class ImportLoadoutsDialog : Window
+             whitelistedItemsDefNames, blacklistedItemsDefNames, equipMode, explosive, manualCast, ammoCount));
+     }
+ 
+-    private void ReadRangedWeaponRulesData(string savedGameFile, XmlReader xmlReader)
+-    {
+-        if (xmlReader.ReadToFollowing("RangedWeaponRules"))
+-        {
+-            var node = xmlReader.ReadSubtree();
+-            if (node.ReadToDescendant("li"))
+-            {
+-                do { ReadRangedWeaponRuleData(node.ReadSubtree()); } while (node.ReadToNextSibling("li"));
+-            }
+-            else
+-            {
+-                Logger.LogError(
+-                    $"Could not find any 'li' nodes inside the 'RangedWeaponRules' node in the save game file {savedGameFile}");
+-            }
+-        }
+-        else { Logger.LogError($"Could not find 'RangedWeaponRules' node in the save game file {savedGameFile}"); }
+-    }
+-
+     private void ReadSaveGameData(string savedGameFile)
+     {
+         _loadoutsListScrollPosition = Vector2.zero;
+@@ -739,7 +721,7 @@ internal class ImportLoadoutsDialog : Window
+         _workTypeRules.Clear();
+         try
+         {
+-            var xmlReader = XmlReader.Create(savedGameFile,
++            using var xmlReader = XmlReader.Create(savedGameFile,
+                 new XmlReaderSettings
+                 {
+                     IgnoreWhitespace = true,
+@@ -756,27 +738,10 @@ internal class ImportLoadoutsDialog : Window
+                         {
+                             do
+                             {
+-                                if (!xmlReader.HasAttributes || xmlReader.IsEmptyElement) { continue; }
+-                                while (xmlReader.MoveToNextAttribute())
++                                if (xmlReader.GetAttribute("Class") == typeof(EquipmentManagerGameComponent).FullName)
+                                 {
+-                                    if (xmlReader.Name != "Class") { continue; }
+-                                    if (xmlReader.Value == typeof(EquipmentManagerGameComponent).FullName)
+-                                    {
+-                                        _ = xmlReader.MoveToElement();
+-                                        ReadWorkTypeRulesData(savedGameFile, xmlReader.ReadSubtree());
+-                                        xmlReader.ReadEndElement();
+-                                        ReadToolRulesData(savedGameFile, xmlReader.ReadSubtree());
+-                                        xmlReader.ReadEndElement();
+-                                        ReadMeleeWeaponRulesData(savedGameFile, xmlReader.ReadSubtree());
+-                                        xmlReader.ReadEndElement();
+-                                        ReadRangedWeaponRulesData(savedGameFile, xmlReader.ReadSubtree());
+-                                        xmlReader.ReadEndElement();
+-                                        ReadLoadoutsData(savedGameFile, xmlReader.ReadSubtree());
+-                                        xmlReader.Close();
+-                                        return;
+-                                    }
+-                                    _ = xmlReader.MoveToElement();
+-                                    break;
++                                    ReadComponentData(savedGameFile, xmlReader);
++                                    return;
+                                 }
+                             } while (xmlReader.ReadToNextSibling("li"));
+                         }
+@@ -790,7 +755,6 @@ internal class ImportLoadoutsDialog : Window
+                 else { Logger.LogError($"Could not find game data in the save game file {savedGameFile}"); }
+             }
+             else { Logger.LogError($"Could not find root node in the save game file {savedGameFile}"); }
+-            xmlReader.Close();
+         }
+         catch (Exception exception)
+         {
+@@ -799,6 +763,17 @@ internal class ImportLoadoutsDialog : Window
+         }
+     }
+ 
++    private static void ReadSectionData(XmlReader xmlReader, Action<XmlReader> readEntry)
++    {
++        using var sectionReader = xmlReader.ReadSubtree();
++        while (sectionReader.Read())
++        {
++            if (sectionReader is not { Depth: 1, Name: "li", NodeType: XmlNodeType.Element }) { continue; }
++            using var entryReader = sectionReader.ReadSubtree();
++            readEntry(entryReader);
++        }
++    }
++
+     private static PawnSkillLimit ReadSkillLimitData(XmlReader xmlReader)
+     {
+         var skillDefName = string.Empty;
+@@ -986,24 +961,6 @@ internal class ImportLoadoutsDialog : Window
+             blacklistedItemsDefNames, equipMode, ranged));
+     }
+ 
+-    private void ReadToolRulesData(string savedGameFile, XmlReader xmlReader)
+-    {
+-        if (xmlReader.ReadToFollowing("ToolRules"))
+-        {
+-            var node = xmlReader.ReadSubtree();
+-            if (node.ReadToDescendant("li"))
+-            {
+-                do { ReadToolRuleData(node.ReadSubtree()); } while (node.ReadToNextSibling("li"));
+-            }
+-            else
+-            {
+-                Logger.LogError(
+-                    $"Could not find any 'li' nodes inside the 'ToolRules' node in the save game file {savedGameFile}");
+-            }
+-        }
+-        else { Logger.LogError($"Could not find 'ToolRules' node in the save game file {savedGameFile}"); }
+-    }
+-
+     private void ReadWorkTypeRuleData(XmlReader xmlReader)
+     {
+         if (!xmlReader.ReadToFollowing("li") || !xmlReader.Read()) { return; }
+@@ -1044,22 +1001,4 @@ internal class ImportLoadoutsDialog : Window
+         }
+         _workTypeRules.Add(rule);
+     }
+-
+-    private void ReadWorkTypeRulesData(string savedGameFile, XmlReader xmlReader)
+-    {
+-        if (xmlReader.ReadToFollowing("WorkTypeRules"))
+-        {
+-            var node = xmlReader.ReadSubtree();
+-            if (node.ReadToDescendant("li"))
+-            {
+-                do { ReadWorkTypeRuleData(node.ReadSubtree()); } while (node.ReadToNextSibling("li"));
+-            }
+-            else
+-            {
+-                Logger.LogError(
+-                    $"Could not find any 'li' nodes inside the 'WorkTypeRules' node in the save game file {savedGameFile}");
+-            }
+-        }
+-        else { Logger.LogError($"Could not find 'WorkTypeRules' node in the save game file {savedGameFile}"); }
+-    }
+ }
+diff --git a/Source/EquipmentManager/Windows/ManageLoadoutsDialog.cs b/Source/EquipmentManager/Windows/ManageLoadoutsDialog.cs
+index 2e3178c..394d359 100644
+--- a/Source/EquipmentManager/Windows/ManageLoadoutsDialog.cs
++++ b/Source/EquipmentManager/Windows/ManageLoadoutsDialog.cs
+@@ -1,6 +1,7 @@
+ using System;
+ using System.Linq;
+ using LordKuper.Common;
++using LordKuper.EquipmentManager.Equipment;
+ using LordKuper.Common.Filters;
+ using LordKuper.Common.Filters.Limits;
+ using LordKuper.Common.Helpers;
+@@ -174,7 +175,7 @@ internal class ManageLoadoutsDialog : Window
+             var deleteButtonRect = new Rect(ruleRect.x, ruleRect.y, ruleRect.height, ruleRect.height).ContractedBy(4f);
+             if (Widgets.ButtonImageFitted(deleteButtonRect, Resources.Textures.Delete))
+             {
+-                _ = SelectedLoadout!.MeleeSidearmRules.Remove(rule);
++                EquipmentManager.DeleteSidearmFromLoadout(SelectedLoadout!, EquipmentRole.MeleeSidearm, rule);
+                 break;
+             }
+             var ruleButtonRect = new Rect(deleteButtonRect.xMax + UiHelpers.ElementGap / 2f, ruleRect.y,
+@@ -759,7 +760,7 @@ internal class ManageLoadoutsDialog : Window
+             Find.WindowStack.Add(new FloatMenu(Enum.GetValues(typeof(Loadout.PrimaryWeaponType))
+                 .OfType<Loadout.PrimaryWeaponType>().Select(pwt =>
+                     new FloatMenuOption(Resources.Strings.Loadouts.GetPrimaryWeaponTypeLabel(pwt),
+-                        () => SelectedLoadout!.PrimaryRuleType = pwt)).ToList()));
++                        () => EquipmentManager.SetPrimaryRuleType(SelectedLoadout!, pwt))).ToList()));
+         }
+         switch (SelectedLoadout!.PrimaryRuleType)
+         {
+@@ -804,7 +805,7 @@ internal class ManageLoadoutsDialog : Window
+             var deleteButtonRect = new Rect(ruleRect.x, ruleRect.y, ruleRect.height, ruleRect.height).ContractedBy(4f);
+             if (Widgets.ButtonImageFitted(deleteButtonRect, Resources.Textures.Delete))
+             {
+-                _ = SelectedLoadout!.RangedSidearmRules.Remove(rule);
++                EquipmentManager.DeleteSidearmFromLoadout(SelectedLoadout!, EquipmentRole.RangedSidearm, rule);
+                 break;
+             }
+             var ruleButtonRect = new Rect(deleteButtonRect.xMax + UiHelpers.ElementGap / 2f, ruleRect.y,
+diff --git a/WORKSHOP_DESCRIPTION.txt b/WORKSHOP_DESCRIPTION.txt
+new file mode 100644
+index 0000000..6b95fcb
+--- /dev/null
++++ b/WORKSHOP_DESCRIPTION.txt
+@@ -0,0 +1,38 @@
++Equipment Manager automatically assigns weapons and work tools to your RimWorld colonists. Set up loadouts for different jobs and combat roles, then let your rules choose the best available equipment for each pawn.
++
++[h2]What it does[/h2]
++[list]
++[*][b]Loadouts[/b] — Combine primary weapons, sidearms, and tools. Assign a loadout manually, let the mod choose based on traits, skills, passions, capacities, and stats, or opt a pawn out.
++[*][b]Weapon rules[/b] — Rank ranged and melee weapons using stat weights, limits, and item allowlists or blocklists.
++[*][b]Work tools[/b] — Assign tools to match a pawn's work and prioritize the stats that matter for each work type. Choose how many matching tools to carry. In RimWorld 1.7, Equipment Manager can temporarily equip a useful carried tool for a supported task and restore the previous equipment when the task ends. This works with just the required mods.
++[*][b]Equipment cleanup and sharing[/b] — Choose whether to remove unassigned weapons and export or import loadouts between saves.
++[/list]
++
++[h2]Colony slaves (RimWorld 1.7 with Ideology)[/h2]
++Use the [b]Pawn Types[/b] filter to choose which loadouts apply automatically to free colonists, colony slaves, or both. Ordinary loadouts default to free colonists.
++
++The standard [b]Slave[/b] loadout starts with priority 5 and is eligible for colony slaves only. It starts with a rule for tools suited to assigned work, empty primary weapon and sidearm rules, and automatic weapon removal turned off. You can edit, assign, or delete it like any other loadout.
++
++Set a loadout's priority to 0 to exclude it from automatic selection. You can still assign it manually.
++
++[h2]Installation and compatibility[/h2]
++Equipment Manager supports [b]RimWorld 1.3–1.7[/b]. Subscribe to this item, enable it, and load the required mods before Equipment Manager.
++[list]
++[*][b]RimWorld 1.7[/b] requires [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077]Harmony[/url] and [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3531352422]LordKuper.Common[/url].
++[*][b]RimWorld 1.3–1.5[/b] require [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077]Harmony[/url] and [url=https://steamcommunity.com/sharedfiles/filedetails/?id=927155256]Simple Sidearms[/url]. [b]RimWorld 1.6[/b] also requires [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3531352422]LordKuper.Common[/url].
++[/list]
++
++Steam's Required Items prompt applies to the whole listing. You can leave Simple Sidearms disabled on RimWorld 1.7.
++
++For manual installation, copy the mod folder into RimWorld's Mods/ directory and use the same load order. In game, open [b]Manage loadouts[/b] from the [b]Assign[/b] tab to get started.
++
++[h2]Optional integrations on RimWorld 1.7[/h2]
++Load any optional equipment providers you use before Equipment Manager.
++[list]
++[*][b]Original Simple Sidearms[/b] handles sidearm and combat switches and uses its own work-tool switching setting. [url=https://github.com/LordKuper/rimworld-equipmentmanager/blob/main/docs/architecture/tech-reference/simple-sidearms-1.6.md]Tested original 1.6 build[/url]
++[*][b]Grab Your Tool! (Continued)[/b] equips and restores work tools supplied by Equipment Manager. If you also use original Simple Sidearms, turn off [b]Tool use autoswitch[/b] in Simple Sidearms and restart RimWorld. [url=https://github.com/emipa606/GrabYourTool/releases/tag/1.7.0]Tested 1.7.0 release[/url]
++[*][b]Rules of Engagement[/b] handles combat switching and weapon policies. Turn off [b]Tool switching[/b] in Rules of Engagement so Equipment Manager, or Grab Your Tool! when active, can switch work tools. Choose either Simple Sidearms or Rules of Engagement if you add a combat provider. [url=https://github.com/LordKuper/rimworld-equipmentmanager/blob/main/docs/architecture/tech-reference/rules-of-engagement-1.7.md]Tested 1.7 Workshop build[/url]
++[*][b]Combat Extended[/b] is optional. Equipment Manager can manage ammunition targets for pawns whose gear it manages when CE's ammo system is enabled. When using Rules of Engagement with CE, enable its CE stand-down setting so CE can manage pawns with explicit CE loadouts. This combination was tested with the pinned Combat Extended 17.0 test build. [url=https://github.com/CombatExtended-Continued/CombatExtended/actions/runs/40142605897]Tested build[/url]
++[/list]
++
++[url=https://github.com/LordKuper/rimworld-equipmentmanager]GitHub repository and README[/url]
