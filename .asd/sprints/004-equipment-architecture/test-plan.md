@@ -96,6 +96,12 @@ All three matched foreground performance repetitions passed on the installed Tas
 
 Each run observed three assignment passes in 45,000 measured ticks. Reports are `measure-20261224-143235300.json`, `measure-20261224-145412388.json` and `measure-20261224-145549884.json` under `.asd/tmp/004-steam-runtime/bench-ss/EquipmentBenchmark/`.
 
+#### Standalone equipment fixture
+
+The isolated Task 2 profile requires only RimWorld and installed DLC, Harmony and LordKuper.Common, plus Equipment Manager. The gameplay probe adds only test definitions and measurements. It gives one eligible pawn a manual loadout with specified primary, sidearm and tool definitions, an unrelated carried item with cleanup disabled, and a forbidden second instance of the desired primary. Check the actual holder of each exact item and use the ordinary loadout-edit operation to disable the primary role. The old item must still exist, the slot must be empty, and the other items must remain held. The same profile records the host-resolved dependency list.
+
+The probe ran on the installed Task 1 DLL with no optional provider and reached its acquisition checkpoint at tick 17,000. The loaded pawn did not acquire the three assigned items, and the unrelated item and forbidden copy remained where expected. This reproduces the missing standalone acquisition before Task 2. That run's output is `.asd/tmp/004-steam-runtime/task2-native-fixture/task1-reference.json`.
+
 #### RoE pre-implementation exact-item probe
 
 The pinned RoE package ran in a disposable Steam profile with Harmony and the official game content. Reloaded the same save for each run. Two distinct normal-quality machine pistols with the same definition were available to two eligible colonists. The ordinary RoE work giver chose `Gun_MachinePistol37645` for `Human283` and `Gun_MachinePistol37646` for `Human289`; both equipped those choices. Their same-tile jobs finished before the probe read the current job slot. For the exact-claim run, the probe used the same host Equip job and explicitly submitted the opposite targets after checking RoE wielding rules and host reachability and reservation. Both started jobs and final equipment matched the opposite IDs, with the original policy IDs and checked fields preserved. This qualifies the exact main-hand acquisition path in the tested scene. Work-to-combat handoff, off-hand and over-capacity cases, and CE ownership remain open.

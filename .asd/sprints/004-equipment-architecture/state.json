@@ -109,6 +109,13 @@
       "reason": "risk:original SS behavior and existing assignment priority",
       "raise_effort": false,
       "resolved_model": "sol"
+    },
+    "Task 2": {
+      "execution": "agent",
+      "tier": "standard",
+      "reason": "risk:exact-item custody and precedence during native transfers",
+      "raise_effort": false,
+      "resolved_model": "sol"
     }
   },
   "skipped_phases": [],
