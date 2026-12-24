@@ -208,3 +208,23 @@
 {"op":"close","id":"wave-1/iter-01/efficiency","kind":"dispatch","parent":"wave-1/iter-01","start":"2026-12-24T18:00:06.899Z","end":"2026-12-24T18:07:41.429Z","outcome":"continued","attrs":{"agent":"asd-reviewer-efficiency","tier":"standard","model":"sol","context_bytes":50405}}
 {"op":"close","id":"wave-1/iter-01","kind":"review-iteration","parent":"impl-review#1","start":"2026-12-24T18:00:06.371Z","end":"2026-12-24T18:07:41.429Z","outcome":"continued","attrs":{}}
 {"op":"close","id":"impl-review#1","kind":"phase","parent":null,"start":"2026-12-24T18:00:05.506Z","end":"2026-12-24T18:07:41.429Z","outcome":"continued","attrs":{}}
+{"op":"open","id":"impl#5","kind":"phase","parent":null,"start":"2026-12-24T18:07:42.468Z","attrs":{"mode":"review-fix"}}
+{"op":"open","id":"asd-dev wave-1 iter-01 fixes#1","kind":"dispatch","parent":"impl#5","start":"2026-12-24T18:07:42.521Z","attrs":{"agent":"asd-dev","tier":"escalated","model":"sol","context_bytes":50491}}
+{"op":"open","id":"asd-tester wave-1 iter-01 fixes#1","kind":"dispatch","parent":"impl#5","start":"2026-12-24T18:09:45.689Z","attrs":{"agent":"asd-tester","tier":"standard","model":"sol","context_bytes":58841}}
+{"op":"open","id":"suite reviewfix import#1","kind":"suite","parent":"asd-tester wave-1 iter-01 fixes#1","start":"2026-12-24T18:10:50.975Z","attrs":{"scope":"named"}}
+{"op":"close","id":"suite reviewfix import#1","kind":"suite","parent":"asd-tester wave-1 iter-01 fixes#1","start":"2026-12-24T18:10:50.975Z","end":"2026-12-24T18:10:53.756Z","outcome":"done","attrs":{"scope":"named"}}
+{"op":"open","id":"suite reviewfix import#2","kind":"suite","parent":"asd-tester wave-1 iter-01 fixes#1","start":"2026-12-24T18:11:13.215Z","attrs":{"scope":"named"}}
+{"op":"close","id":"suite reviewfix import#2","kind":"suite","parent":"asd-tester wave-1 iter-01 fixes#1","start":"2026-12-24T18:11:13.215Z","end":"2026-12-24T18:11:15.607Z","outcome":"done","attrs":{"scope":"named"}}
+{"op":"close","id":"asd-dev wave-1 iter-01 fixes#1","kind":"dispatch","parent":"impl#5","start":"2026-12-24T18:07:42.521Z","end":"2026-12-24T18:18:39.613Z","outcome":"done","attrs":{"agent":"asd-dev","tier":"escalated","model":"sol","context_bytes":50491}}
+{"op":"close","id":"asd-tester wave-1 iter-01 fixes#1","kind":"dispatch","parent":"impl#5","start":"2026-12-24T18:09:45.689Z","end":"2026-12-24T18:18:39.613Z","outcome":"done","attrs":{"agent":"asd-tester","tier":"standard","model":"sol","context_bytes":58841}}
+{"op":"close","id":"impl#5","kind":"phase","parent":null,"start":"2026-12-24T18:07:42.468Z","end":"2026-12-24T18:18:39.613Z","outcome":"done","attrs":{"mode":"review-fix"}}
+{"op":"open","id":"impl-test#4","kind":"phase","parent":null,"start":"2026-12-24T18:18:39.844Z","attrs":{"entry":"4"}}
+{"op":"open","id":"Packaged 1.7.2.0 native review Steam matrix","kind":"suite","parent":"impl-test#4","start":"2026-12-24T18:18:40.002Z","attrs":{"scope":"named"}}
+{"op":"open","id":"asd-tester entry4 strategy and suite#1","kind":"dispatch","parent":"impl-test#4","start":"2026-12-24T18:18:40.051Z","attrs":{"agent":"asd-tester","tier":"standard","model":"sol","context_bytes":54846}}
+{"op":"open","id":"suite impl-test#11","kind":"suite","parent":"asd-tester entry4 strategy and suite#1","start":"2026-12-24T18:19:12.366Z","attrs":{"scope":"full"}}
+{"op":"close","id":"suite impl-test#11","kind":"suite","parent":"asd-tester entry4 strategy and suite#1","start":"2026-12-24T18:19:12.366Z","end":"2026-12-24T18:19:15.012Z","outcome":"done","attrs":{"scope":"full"}}
+{"op":"close","id":"asd-tester entry4 strategy and suite#1","kind":"dispatch","parent":"impl-test#4","start":"2026-12-24T18:18:40.051Z","end":"2026-12-24T18:31:53.938Z","outcome":"done","attrs":{"agent":"asd-tester","tier":"standard","model":"sol","context_bytes":54846}}
+{"op":"open","id":"asd-tester entry4 exact Steam evidence#1","kind":"dispatch","parent":"impl-test#4","start":"2026-12-24T18:31:53.984Z","attrs":{"agent":"asd-tester","tier":"standard","model":"sol"}}
+{"op":"close","id":"Packaged 1.7.2.0 native review Steam matrix","kind":"suite","parent":"impl-test#4","start":"2026-12-24T18:18:40.002Z","end":"2026-12-24T18:46:43.486Z","outcome":"done","attrs":{"scope":"named"}}
+{"op":"close","id":"asd-tester entry4 exact Steam evidence#1","kind":"dispatch","parent":"impl-test#4","start":"2026-12-24T18:31:53.984Z","end":"2026-12-24T18:47:23.525Z","outcome":"done","attrs":{"agent":"asd-tester","tier":"standard","model":"sol"}}
+{"op":"close","id":"impl-test#4","kind":"phase","parent":null,"start":"2026-12-24T18:18:39.844Z","end":"2026-12-24T18:47:23.572Z","outcome":"done","attrs":{"entry":"4"}}
