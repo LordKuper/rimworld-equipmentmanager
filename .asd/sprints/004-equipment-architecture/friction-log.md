@@ -63,3 +63,11 @@ responsibility:
 - **What happened**: `timing-summary` identifies `test-design SS reference reconfirm` as outside the time range of its owning phase.
 - **Impact**: The named regression and its result remain recorded. The timing summary cannot attribute that repetition to the phase.
 - **Refs**: —
+
+## F-7 — Stale probe prerequisites during packaged replays
+
+- **Phase**: impl-test
+- **Surface**: project fixture — Steam profile setup
+- **What happened**: The first packaged replay of the Simple Sidearms reference save started without its archived benchmark helper. RimWorld could not restore the fixture's definitions and the runner reached its report deadline. Later, the native benchmark requested the pre-refactor owner of its timing hook and stopped before collecting a sample.
+- **Impact**: Restaged the pinned fixture packages from the local archive, closed the isolated process, and separated the retry from the remaining matrix. The runner now closes its owned process before reporting a missing result. Pointed the native probe at the same `CheckWork()` entry point on its current owner and restarted the three samples.
+- **Refs**: F-4
