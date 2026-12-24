@@ -41,19 +41,6 @@ internal sealed partial class NativeEquipmentManagement(
     }
 
     /// <inheritdoc />
-    public bool CanEquip(Pawn pawn, Thing item, EquipmentRole role)
-    {
-        return IsEquipment(item) && EquipmentUtility.CanEquip(item, pawn) &&
-            roe?.AllowsGear(pawn, item, role) != false &&
-            (role != EquipmentRole.Tool || (CanSupplyTool &&
-                (gyt == null || roe?.AllowsWorkTool(pawn, (ThingWithComps)item) != false))) &&
-            (!item.Spawned || (!NativeWorkUsage.IsCombatJob(pawn.CurJob?.def) &&
-                CanAccessStock(pawn, item, 1, MaxPickupPawns(item, false)) &&
-                (role is not (EquipmentRole.PrimaryRanged or EquipmentRole.PrimaryMelee) ||
-                    CanReceivePickup(pawn, item, 1, true))));
-    }
-
-    /// <inheritdoc />
     public void DropAmmo(Pawn pawn, ThingDef definition, int quantity)
     {
         if (CanAct(pawn) && roe?.AllowsAmmo(pawn, definition) != false)
@@ -72,6 +59,34 @@ internal sealed partial class NativeEquipmentManagement(
         {
             var item = inventory[index];
             if (IsEquipment(item)) { yield return item; }
+        }
+    }
+
+    /// <inheritdoc />
+    public Func<Thing, bool> GetEquipEligibility(Pawn pawn, EquipmentRole role)
+    {
+        var isPrimary = role is EquipmentRole.PrimaryRanged or EquipmentRole.PrimaryMelee;
+        float? freeSpace = null;
+        return CanEquip;
+
+        bool CanEquip(Thing item)
+        {
+            if (!IsEquipment(item) || !EquipmentUtility.CanEquip(item, pawn) ||
+                roe?.AllowsGear(pawn, item, role) == false || (role == EquipmentRole.Tool &&
+                    (!CanSupplyTool || (gyt != null &&
+                        roe?.AllowsWorkTool(pawn, (ThingWithComps)item) == false))))
+            {
+                return false;
+            }
+            if (!item.Spawned) { return true; }
+            if (NativeWorkUsage.IsCombatJob(pawn.CurJob?.def) ||
+                !CanAccessStock(pawn, item, 1, MaxPickupPawns(item, false))) { return false; }
+            if (!isPrimary) { return true; }
+            if ((freeSpace ??= MassUtility.FreeSpace(pawn)) < item.GetStatValue(StatDefOf.Mass))
+            {
+                return false;
+            }
+            return CanEquipPickup(pawn, item);
         }
     }
 
@@ -194,13 +209,19 @@ internal sealed partial class NativeEquipmentManagement(
             roe?.BlocksGearChanges(pawn) != true && !BlocksGytGearChanges(pawn);
     }
 
+    private static bool CanEquipPickup(Pawn pawn, Thing item)
+    {
+        return item.def.equipmentType == EquipmentType.Primary &&
+            (pawn.equipment.Primary is not { } previous ||
+                pawn.inventory.innerContainer.CanAcceptAnyOf(previous, false));
+    }
+
     private static bool CanReceivePickup(Pawn pawn, Thing item, int quantity, bool equip)
     {
         if (MassUtility.WillBeOverEncumberedAfterPickingUp(pawn, item, quantity)) { return false; }
-        var inventory = pawn.inventory.innerContainer;
-        if (!equip) { return inventory.CanAcceptAnyOf(item, false); }
-        return item.def.equipmentType == EquipmentType.Primary &&
-            (pawn.equipment.Primary is not { } previous || inventory.CanAcceptAnyOf(previous, false));
+        return equip
+            ? CanEquipPickup(pawn, item)
+            : pawn.inventory.innerContainer.CanAcceptAnyOf(item, false);
     }
 
     internal bool CanRunPickup(Pawn pawn, Job job)
@@ -214,8 +235,7 @@ internal sealed partial class NativeEquipmentManagement(
 
     private bool BlocksGytGearChanges(Pawn pawn)
     {
-        return gyt != null && (NativeWorkUsage.IsCombatJob(pawn.CurJob?.def) ||
-            pawn.mindState?.enemyTarget != null);
+        return gyt != null && pawn.mindState?.enemyTarget != null;
     }
 
     internal bool DeferRoePolicy(Pawn pawn)

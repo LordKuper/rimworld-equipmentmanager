@@ -26,8 +26,8 @@ internal sealed class EquipmentAssignment(
         var available = stock.ToList();
         var carried = management.GetCarriedEquipment(pawn.Pawn).Where(eligible).ToList();
         available.AddRange(carried);
-        available.RemoveAll(item =>
-            IsClaimed(item, management) || !management.CanEquip(pawn.Pawn, item, role));
+        var canEquip = management.GetEquipEligibility(pawn.Pawn, role);
+        available.RemoveAll(item => IsClaimed(item, management) || !canEquip(item));
         var scores = role == EquipmentRole.PrimaryRanged
             ? available.ToDictionary(item => item, score)
             : null;
@@ -74,8 +74,8 @@ internal sealed class EquipmentAssignment(
         }
         var carried = management.GetCarriedEquipment(pawn.Pawn).Where(eligible).ToList();
         available.AddRange(carried);
-        available.RemoveAll(item =>
-            IsClaimed(item, management) || !management.CanEquip(pawn.Pawn, item, role));
+        var canEquip = management.GetEquipEligibility(pawn.Pawn, role);
+        available.RemoveAll(item => IsClaimed(item, management) || !canEquip(item));
         switch (mode)
         {
             case ItemRule.WeaponEquipMode.BestOne:
@@ -193,9 +193,8 @@ internal sealed class EquipmentAssignment(
             .Where(item => rule.IsAvailable(item, workTypes, time)).ToList();
         available.AddRange(carried);
         var brawler = pawn.Pawn.story.traits.HasTrait(TraitDefOf.Brawler);
-        available.RemoveAll(item =>
-            (brawler && item.def.IsRangedWeapon) ||
-            !toolManagement.CanEquip(pawn.Pawn, item, EquipmentRole.Tool));
+        var canEquip = toolManagement.GetEquipEligibility(pawn.Pawn, EquipmentRole.Tool);
+        available.RemoveAll(item => (brawler && item.def.IsRangedWeapon) || !canEquip(item));
         return (available, carried);
     }
 
