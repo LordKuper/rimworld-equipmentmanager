@@ -313,3 +313,11 @@
 {"op":"close","id":"asd-tester entry7 suite and replay evidence#1","kind":"dispatch","parent":"impl-test#8","start":"2026-12-28T07:57:16.154Z","end":"2026-12-28T08:36:28.881Z","outcome":"done","attrs":{"agent":"asd-tester","tier":"standard","model":"sol","context_bytes":54846}}
 {"op":"close","id":"impl-test#8","kind":"phase","parent":null,"start":"2026-12-28T07:57:15.936Z","end":"2026-12-28T08:36:28.945Z","outcome":"done","attrs":{"entry":"7"}}
 {"op":"open","id":"impl-review#4","kind":"phase","parent":null,"start":"2026-12-28T08:36:28.986Z","attrs":{}}
+{"op":"open","id":"wave-2/iter-02","kind":"review-iteration","parent":"impl-review#4","start":"2026-12-28T08:36:29.682Z","attrs":{}}
+{"op":"open","id":"wave-2/iter-02/quality","kind":"dispatch","parent":"wave-2/iter-02","start":"2026-12-28T08:36:29.920Z","attrs":{"agent":"asd-reviewer-quality","tier":"standard","model":"sol","context_bytes":54599}}
+{"op":"open","id":"wave-2/iter-02/efficiency","kind":"dispatch","parent":"wave-2/iter-02","start":"2026-12-28T08:36:30.160Z","attrs":{"agent":"asd-reviewer-efficiency","tier":"standard","model":"sol","context_bytes":49723}}
+{"op":"close","id":"wave-2/iter-02/quality","kind":"dispatch","parent":"wave-2/iter-02","start":"2026-12-28T08:36:29.920Z","end":"2026-12-28T08:42:12.693Z","outcome":"done","attrs":{"agent":"asd-reviewer-quality","tier":"standard","model":"sol","context_bytes":54599}}
+{"op":"close","id":"wave-2/iter-02/efficiency","kind":"dispatch","parent":"wave-2/iter-02","start":"2026-12-28T08:36:30.160Z","end":"2026-12-28T08:42:12.807Z","outcome":"done","attrs":{"agent":"asd-reviewer-efficiency","tier":"standard","model":"sol","context_bytes":49723}}
+{"op":"close","id":"wave-2/iter-02","kind":"review-iteration","parent":"impl-review#4","start":"2026-12-28T08:36:29.682Z","end":"2026-12-28T08:42:12.858Z","outcome":"done","attrs":{}}
+{"op":"close","id":"impl-review#4","kind":"phase","parent":null,"start":"2026-12-28T08:36:28.986Z","end":"2026-12-28T08:42:13.000Z","outcome":"continued","attrs":{}}
+{"op":"open","id":"impl#9","kind":"phase","parent":null,"start":"2026-12-28T08:42:13.037Z","attrs":{}}
