@@ -240,6 +240,14 @@ Version `1.7.2.0` was committed at `b1c9417e8747e63ab647afa15cbad4f11f3065ad`. T
 > - Lint / build: pass — Release build, clean repeat and format check on stage `.asd/tmp/004-combat-fixed-release/`. The repeat hashes for DLL, PDB and XML are in its `release-build-sha256.json`. Every tracked Source file in both the packaged stage and the inspected mirror `.asd/tmp/004-d2-dev-check/` matched the committed worktree. The cached JetBrains report `.asd/tmp/004-d2-dev-check/TestResults/jb-inspect.sarif` contains zero warnings or errors.
 > - HEAD: 6025323871c11c196d8f8314bbc20525dffe3019
 
+### Wave 2 targeted verification
+
+- Command: `node .asd/tmp/004-saved-custody-probe/run.mjs 98f5645d76a50c2f2c3a357e80dbc3a541869bda905172a92893480d039e2d3d missing green1`, `node .asd/tmp/004-saved-custody-probe/run.mjs 98f5645d76a50c2f2c3a357e80dbc3a541869bda905172a92893480d039e2d3d invalid green1`, and `node .asd/tmp/004-steam-runtime/run-work-fixture.mjs 98f5645d76a50c2f2c3a357e80dbc3a541869bda905172a92893480d039e2d3d reload manual`.
+- Scope: named
+- Scope evidence: Quality F-1 in RimWorld `1.7.5041 rev1065` with a temporary DLL built from the committed source below. Release-package verification remains pending.
+- Result: pass (four cases across three commands, each exit 0). In `missing`, resumed job `1` retained exact rifle `Gun_BoltActionRifle9969` with zero writes through ticks 120–140. Neutral job `16` retained it and distinct job `17` equipped exact mining tool `EMBenchmark_MiningTool9970`. In `invalid`, resumed job `0` retained exact plant tool `EMBenchmark_PlantTool29175` with zero writes through ticks 120–140 and the original rifle remained carried. Neutral job `59` retained the same custody and distinct job `60` equipped exact mining tool `EMBenchmark_MiningTool29174`. In the separate positive controls, a valid active swap restored its references and mining completed after reload, and the player Equip retained its primary during the manual case. Receipts are `.asd/tmp/004-saved-custody-probe/temporary-green-exits.json`, `profile-{missing,invalid}-green1/saved-custody.{json,log}` under the probe directory, and `.asd/tmp/004-steam-runtime/task3-work-fixture/{reload,manual}-98f5645d76a5.json`. Timing operation `saved custody temporary green#1`.
+- HEAD: `f2fa34eea9e0610a316ec4529cb5e7eee0f235ef` (temporary build source).
+
 ### Wave 1 targeted verification
 
 - Command: `dotnet test Source/EquipmentManager.slnx -p:OutDir=D:/Projects/rimworld-equipmentmanager/.asd/tmp/004-reviewfix-import/fixed/out/ --results-directory D:/Projects/rimworld-equipmentmanager/.asd/tmp/004-reviewfix-import/fixed/results --logger "trx;LogFileName=fixed.trx" --filter "FullyQualifiedName=EquipmentManager.Tests.SlaveLoadoutTests.ImportReadsSavedToolRuleAndLoadoutAfterNullWorkTypeRules|FullyQualifiedName=EquipmentManager.Tests.SlaveLoadoutTests.ImportKeepsTheSavedFiltersAndWeaponRemovalSettings"` with the suite's RimWorld and Common settings.
