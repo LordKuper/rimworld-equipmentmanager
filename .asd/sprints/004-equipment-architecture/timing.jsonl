@@ -279,3 +279,25 @@
 {"op":"close","id":"wave-2/iter-01","kind":"review-iteration","parent":"impl-review#3","start":"2026-12-28T07:36:05.899Z","end":"2026-12-28T07:39:50.879Z","outcome":"done","attrs":{}}
 {"op":"close","id":"impl-review#3","kind":"phase","parent":null,"start":"2026-12-28T07:32:34.526Z","end":"2026-12-28T07:39:51.026Z","outcome":"done","attrs":{}}
 {"op":"open","id":"impl#8","kind":"phase","parent":null,"start":"2026-12-28T07:39:51.081Z","attrs":{"mode":"review-fix"}}
+{"op":"open","id":"asd-dev wave2 custody#1","kind":"dispatch","parent":"impl#8","start":"2026-12-28T07:40:33.574Z","attrs":{"agent":"asd-dev","tier":"escalated","model":"sol","context_bytes":49809}}
+{"op":"open","id":"asd-dev wave2 catalog#1","kind":"dispatch","parent":"impl#8","start":"2026-12-28T07:40:33.634Z","attrs":{"agent":"asd-dev","tier":"standard","model":"sol","context_bytes":49809}}
+{"op":"open","id":"asd-tester wave2 saved custody#1","kind":"dispatch","parent":"impl#8","start":"2026-12-28T07:40:33.694Z","attrs":{"agent":"asd-tester","tier":"standard","model":"sol","context_bytes":58841}}
+{"op":"open","id":"saved custody fail-first#1","kind":"suite","parent":"asd-tester wave2 saved custody#1","start":"2026-12-28T07:44:17.666Z","attrs":{"scope":"named"}}
+{"op":"close","id":"saved custody fail-first#1","kind":"suite","parent":"asd-tester wave2 saved custody#1","start":"2026-12-28T07:44:17.666Z","end":"2026-12-28T07:45:59.703Z","outcome":"done","attrs":{"scope":"named"}}
+{"op":"open","id":"saved custody fail-first#2","kind":"suite","parent":"asd-tester wave2 saved custody#1","start":"2026-12-28T07:46:16.183Z","attrs":{"scope":"named"}}
+{"op":"close","id":"saved custody fail-first#2","kind":"suite","parent":"asd-tester wave2 saved custody#1","start":"2026-12-28T07:46:16.183Z","end":"2026-12-28T07:47:23.978Z","outcome":"done","attrs":{"scope":"named"}}
+{"op":"open","id":"saved custody invalid fail-first#1","kind":"suite","parent":"asd-tester wave2 saved custody#1","start":"2026-12-28T07:47:46.457Z","attrs":{"scope":"named"}}
+{"op":"close","id":"saved custody invalid fail-first#1","kind":"suite","parent":"asd-tester wave2 saved custody#1","start":"2026-12-28T07:47:46.457Z","end":"2026-12-28T07:48:23.585Z","outcome":"done","attrs":{"scope":"named"}}
+{"op":"open","id":"saved custody invalid fail-first#2","kind":"suite","parent":"asd-tester wave2 saved custody#1","start":"2026-12-28T07:48:36.219Z","attrs":{"scope":"named"}}
+{"op":"close","id":"saved custody invalid fail-first#2","kind":"suite","parent":"asd-tester wave2 saved custody#1","start":"2026-12-28T07:48:36.219Z","end":"2026-12-28T07:49:10.982Z","outcome":"done","attrs":{"scope":"named"}}
+{"op":"close","id":"asd-tester wave2 saved custody#1","kind":"dispatch","parent":"impl#8","start":"2026-12-28T07:40:33.694Z","end":"2026-12-28T07:49:33.623Z","outcome":"interrupted","attrs":{"agent":"asd-tester","tier":"standard","model":"sol","context_bytes":58841}}
+{"op":"open","id":"asd-tester wave2 custody receipts#1","kind":"dispatch","parent":"impl#8","start":"2026-12-28T07:49:33.668Z","attrs":{"agent":"asd-tester","tier":"standard","model":"sol","context_bytes":58841}}
+{"op":"open","id":"saved custody temporary green#1","kind":"suite","parent":"asd-tester wave2 custody receipts#1","start":"2026-12-28T07:51:37.484Z","attrs":{"scope":"named"}}
+{"op":"close","id":"saved custody temporary green#1","kind":"suite","parent":"asd-tester wave2 custody receipts#1","start":"2026-12-28T07:51:37.484Z","end":"2026-12-28T07:53:49.364Z","outcome":"done","attrs":{"scope":"named"}}
+{"op":"close","id":"asd-dev wave2 custody#1","kind":"dispatch","parent":"impl#8","start":"2026-12-28T07:40:33.574Z","end":"2026-12-28T07:57:15.658Z","outcome":"done","attrs":{"agent":"asd-dev","tier":"escalated","model":"sol","context_bytes":49809}}
+{"op":"close","id":"asd-dev wave2 catalog#1","kind":"dispatch","parent":"impl#8","start":"2026-12-28T07:40:33.634Z","end":"2026-12-28T07:57:15.736Z","outcome":"done","attrs":{"agent":"asd-dev","tier":"standard","model":"sol","context_bytes":49809}}
+{"op":"close","id":"asd-tester wave2 custody receipts#1","kind":"dispatch","parent":"impl#8","start":"2026-12-28T07:49:33.668Z","end":"2026-12-28T07:57:15.801Z","outcome":"done","attrs":{"agent":"asd-tester","tier":"standard","model":"sol","context_bytes":58841}}
+{"op":"close","id":"impl#8","kind":"phase","parent":null,"start":"2026-12-28T07:39:51.081Z","end":"2026-12-28T07:57:15.868Z","outcome":"done","attrs":{"mode":"review-fix"}}
+{"op":"open","id":"impl-test#8","kind":"phase","parent":null,"start":"2026-12-28T07:57:15.936Z","attrs":{"entry":"7"}}
+{"op":"open","id":"Packaged 1.7.2.0 resumed work replay","kind":"suite","parent":"impl-test#8","start":"2026-12-28T07:57:16.081Z","attrs":{"scope":"named"}}
+{"op":"open","id":"asd-tester entry7 suite and replay evidence#1","kind":"dispatch","parent":"impl-test#8","start":"2026-12-28T07:57:16.154Z","attrs":{"agent":"asd-tester","tier":"standard","model":"sol","context_bytes":54846}}
