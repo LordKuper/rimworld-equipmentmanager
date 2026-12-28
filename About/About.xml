@@ -26,6 +26,16 @@
 	<modDependenciesByVersion>
 		<v1.6>
 			<li>
+				<packageId>brrainz.harmony</packageId>
+				<displayName>Harmony</displayName>
+				<steamWorkshopUrl>steam://url/CommunityFilePage/2009463077</steamWorkshopUrl>
+			</li>
+			<li>
+				<packageId>petetimessix.simplesidearms</packageId>
+				<displayName>Simple sidearms</displayName>
+				<steamWorkshopUrl>steam://url/CommunityFilePage/927155256</steamWorkshopUrl>
+			</li>
+			<li>
 				<packageId>LordKuper.Common</packageId>
 				<displayName>LordKuper.Common</displayName>
 				<steamWorkshopUrl>steam://url/CommunityFilePage/3531352422</steamWorkshopUrl>
@@ -50,45 +60,23 @@
 		<li>LordKuper.Common</li>
 		<li>OskarPotocki.VanillaFactionsExpanded.Core</li>
 		<li>CETeam.CombatExtended</li>
+		<li>asunib.RulesOfEngagement</li>
+		<li>Mlie.GrabYourTool</li>
 	</loadAfter>
-	<loadAfterByVersion>
-		<v1.7>
-			<li>brrainz.harmony</li>
-			<li>petetimessix.simplesidearms</li>
-			<li>LordKuper.Common</li>
-			<li>OskarPotocki.VanillaFactionsExpanded.Core</li>
-			<li>CETeam.CombatExtended</li>
-			<li>asunib.RulesOfEngagement</li>
-			<li>Mlie.GrabYourTool</li>
-		</v1.7>
-	</loadAfterByVersion>
 	<description>Automatically assigns weapons, tools, and loadouts to your colonists based on configurable scoring rules.
 
 KEY FEATURES:
 - Loadouts: define named equipment sets combining primary weapons, sidearms, and tools. Auto-assign loadouts to colonists by trait, skill level, passion, work capacity, or stat thresholds.
 - Weapon rules: score ranged and melee weapons by configurable stat weights and limits. The mod equips each colonist with the best available weapon per rule.
 - Tool rules: assign work-type tools automatically (e.g. a mining pick for Miners, a chef's knife for Cooks). Supports "one tool per work type", "best available", and "all available" equip modes.
-- Colony slaves (RimWorld 1.7 with Ideology): choose free colonists, colony slaves, or both for automatic selection on each loadout. Ordinary loadouts default to free colonists. The standard Slave loadout starts at priority 5 and selects work tools for slaves only. Edit, delete, or manually assign it like any other loadout. Priority 0 excludes a loadout from automatic selection.
 - Work-type scoring: configure per-work-type stat weights that drive tool scoring.
 - Sidearm support: assign sidearms alongside primary weapons using the same rule system (requires Simple Sidearms).
 - Combat Extended: optional integration — ammo count targets respected when CE is loaded.
-
-REQUIRED MODS:
-- Harmony (brrainz.harmony)
-- Simple Sidearms (petetimessix.simplesidearms)
-- LordKuper.Common — required for RimWorld 1.6 and 1.7
-
-OPTIONAL MODS:
-- Combat Extended — detected at runtime; no hard dependency</description>
+	</description>
 	<descriptionsByVersion>
 		<v1.7>Equipment Manager automatically assigns weapons and work tools to your colonists. Create loadouts for jobs and combat roles, assign them manually, or let your rules choose the best available equipment for each pawn.
 
 Open Manage loadouts in the Assign tab to get started. Set equipment preferences using stat weights, limits, and item filters. With Ideology, choose whether each loadout applies automatically to free colonists, colony slaves, or both. For supported work, Equipment Manager can temporarily equip a useful carried tool and restore the previous equipment when the task ends. This works with just the required mods.
-
-RIMWORLD VERSIONS AND REQUIRED MODS
-- RimWorld 1.7 requires Harmony and LordKuper.Common.
-- RimWorld 1.3–1.5 require Harmony and Simple Sidearms. RimWorld 1.6 also requires LordKuper.Common.
-Steam's Required Items prompt applies to the whole listing. You can leave Simple Sidearms disabled on RimWorld 1.7.
 
 OPTIONAL INTEGRATIONS ON RIMWORLD 1.7
 Load optional equipment providers before Equipment Manager.
