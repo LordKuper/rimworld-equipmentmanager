@@ -182,9 +182,10 @@ internal sealed partial class SimpleSidearmsManagement
     }
 
     [UsedImplicitly]
-    private static void EnterIdleSwitch(Pawn __0, bool __1, out Pawn? __state)
+    private static void EnterIdleSwitch(Pawn __0, bool __1,
+        [HarmonyArgument("__state")] out Pawn? state)
     {
-        __state = _idlePawn;
+        state = _idlePawn;
         _idlePawn = !__1 && !__0.Drafted &&
             !NativeWorkUsage.IsCombatJob(__0.CurJob?.def) &&
             __0.mindState?.enemyTarget == null && __0.CurJob?.playerForced != true
@@ -199,9 +200,9 @@ internal sealed partial class SimpleSidearmsManagement
     }
 
     [UsedImplicitly]
-    private static void LeaveIdleSwitch(Pawn? __state)
+    private static void LeaveIdleSwitch([HarmonyArgument("__state")] Pawn? state)
     {
-        _idlePawn = __state;
+        _idlePawn = state;
     }
 
     private static FieldInfo RequireField(Type type, string name, BindingFlags flags,

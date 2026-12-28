@@ -7,6 +7,7 @@ using Verse.AI;
 namespace LordKuper.EquipmentManager.Equipment;
 
 /// <summary>Read-only inputs for resolving a job's equipment-sensitive work outcomes.</summary>
+[PublicAPI]
 public sealed record WorkToolContext(JobDriver Driver, string Stage, SkillDef? Skill)
 {
     /// <summary>The active job and its targets.</summary>
