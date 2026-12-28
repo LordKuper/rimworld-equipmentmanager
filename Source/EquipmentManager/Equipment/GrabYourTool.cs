@@ -1,7 +1,6 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Reflection;
 using HarmonyLib;
@@ -47,13 +46,12 @@ internal sealed class GrabYourTool
     }
 
     [UsedImplicitly]
-    [SuppressMessage("ReSharper", "InconsistentNaming",
-        Justification = "Harmony binds the original equipment tracker by its reserved name.")]
-    private static void BeforeManualEquip(Pawn_EquipmentTracker __instance, ThingWithComps __0)
+    private static void BeforeManualEquip(
+        [HarmonyArgument("__instance")] Pawn_EquipmentTracker equipment, ThingWithComps __0)
     {
-        var pawn = __instance.pawn;
+        var pawn = equipment.pawn;
         if (_active is { } integration && pawn.CurJob is { playerForced: true } job &&
-            job.def == JobDefOf.Equip && job.targetA.Thing == __0 && __instance.Primary != __0 &&
+            job.def == JobDefOf.Equip && job.targetA.Thing == __0 && equipment.Primary != __0 &&
             __0.def.equipmentType == EquipmentType.Primary)
         {
             integration.ReleaseForManualEquip(pawn);
@@ -130,6 +128,7 @@ internal sealed class GrabYourTool
             exception);
     }
 
+    /// <summary>Reads existing tool memory because the provider getter creates entries.</summary>
     private bool TryReadWork(Pawn pawn, out object? tracker, out Thing? previous)
     {
         tracker = null;
@@ -138,7 +137,6 @@ internal sealed class GrabYourTool
             pawn.equipment?.Primary is not { Destroyed: false } primary ||
             pawn.inventory?.innerContainer is not { } inventory) { return false; }
         tracker = Find.World?.GetComponent(_tracker);
-        // The provider getter creates entries. Only inspect the existing pawn record.
         if (tracker == null || _memories.GetValue(tracker) is not IList records) { return false; }
         for (var index = 0; index < records.Count; index++)
         {

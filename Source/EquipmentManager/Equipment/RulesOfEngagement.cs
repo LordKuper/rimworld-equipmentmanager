@@ -1,7 +1,6 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -12,8 +11,6 @@ using Verse;
 
 namespace LordKuper.EquipmentManager.Equipment;
 
-[SuppressMessage("ReSharper", "InconsistentNaming",
-    Justification = "Harmony binds original arguments and patch state by reserved names.")]
 internal sealed class RulesOfEngagement
 {
     internal const string PackageId = "asunib.RulesOfEngagement";
@@ -131,9 +128,9 @@ internal sealed class RulesOfEngagement
     private bool ToolSwitching => (bool)_toolSwitching.GetValue(null)!;
 
     [UsedImplicitly]
-    private static void AfterManualEquip(Pawn? __state)
+    private static void AfterManualEquip([HarmonyArgument("__state")] Pawn? state)
     {
-        _manualEquipPawn = __state;
+        _manualEquipPawn = state;
     }
 
     internal bool AllowsAmmo(Pawn pawn, ThingDef definition)
@@ -209,12 +206,13 @@ internal sealed class RulesOfEngagement
             true;
     }
 
+    /// <summary>Preserves the manual gizmo's access to the apply call shared with background policy.</summary>
     [UsedImplicitly]
-    private static void BeforeManualEquip(Pawn ___pawn, out Pawn? __state)
+    private static void BeforeManualEquip([HarmonyArgument("___pawn")] Pawn pawn,
+        [HarmonyArgument("__state")] out Pawn? state)
     {
-        // The paired-slot gizmo uses the same applyStance=false call as background policy.
-        __state = _manualEquipPawn;
-        _manualEquipPawn = ___pawn;
+        state = _manualEquipPawn;
+        _manualEquipPawn = pawn;
     }
 
     internal static RulesOfEngagement? Bind(ModContentPack package)
