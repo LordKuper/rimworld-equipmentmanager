@@ -131,3 +131,5 @@ Record decisions that outlive the sprint in an existing persistent home too: the
 - 2026-12-28 — The user requested completion of review followed by their local inspection. PR publication awaits fresh authorization after that inspection.
 
 - 2026-12-28 — The user approved a single-path ReSharper InconsistentNaming waiver for the six XML-bound fields stages, workType, effects, toil, lowerIsBetter and stat in Source/EquipmentManager/Equipment/WorkToolContextExtension.cs. Apply field-level exceptions only. Harmony callbacks retain exact binding through explicit argument aliases and require no exception.
+
+- 2026-12-28 — Impl fix for wave-2/iter-01: findings resolved. Reviewed source commits 89798d6, 0ffa074, f2fa34e and field-specific user-approved exception commit 7a00698. The temporary exact prototype passed both custody scenarios, valid reload/manual and the affected SS/GYT and RoE Harmony callbacks. Clean repeat build, format and full-solution InspectCode passed for release SHA-256 ce6261eb4818c8dce74a5b239f8f93a9056834a66ffca2c01162e8804951fb96. Recheck exact shipped package, including both saved-custody scenarios and all approved measured workloads.
