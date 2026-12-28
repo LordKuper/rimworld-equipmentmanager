@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using JetBrains.Annotations;
 using RimWorld;
 using Verse;
@@ -37,9 +38,13 @@ public class WorkToolContextExtension : DefModExtension
     public const string SetupStage = "SetupToils";
 
     /// <summary>Outcomes applicable by semantic stage.</summary>
+    [SuppressMessage("ReSharper", "InconsistentNaming",
+        Justification = "RimWorld uses this public field name as an XML key.")]
     public List<WorkToolStage> stages = [];
 
     /// <summary>Optional work type when the job has no work giver.</summary>
+    [SuppressMessage("ReSharper", "InconsistentNaming",
+        Justification = "RimWorld uses this public field name as an XML key.")]
     public WorkTypeDef? workType;
 
     /// <summary>Returns verified outcomes, or null when the stage is unsupported.</summary>
@@ -54,9 +59,13 @@ public class WorkToolContextExtension : DefModExtension
 public sealed class WorkToolStage
 {
     /// <summary>Outcomes sampled within the stage.</summary>
+    [SuppressMessage("ReSharper", "InconsistentNaming",
+        Justification = "RimWorld uses this public field name as an XML key.")]
     public List<WorkToolEffect> effects = [];
 
     /// <summary>The exact name passed to the host's ToilMaker, or SetupStage.</summary>
+    [SuppressMessage("ReSharper", "InconsistentNaming",
+        Justification = "RimWorld uses this public field name as an XML key.")]
     public string toil = string.Empty;
 }
 
@@ -65,9 +74,13 @@ public sealed class WorkToolStage
 public class WorkToolEffect
 {
     /// <summary>Whether decreasing the outcome is beneficial.</summary>
+    [SuppressMessage("ReSharper", "InconsistentNaming",
+        Justification = "RimWorld uses this public field name as an XML key.")]
     public bool lowerIsBetter;
 
     /// <summary>The associated pawn stat and scoring scale.</summary>
+    [SuppressMessage("ReSharper", "InconsistentNaming",
+        Justification = "RimWorld uses this public field name as an XML key.")]
     public StatDef? stat;
 
     /// <summary>
