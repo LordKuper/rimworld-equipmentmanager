@@ -37,6 +37,9 @@
             <summary>Initializes the mod: patches with Harmony and detects compatible mods.</summary>
             <param name="content">The mod content pack provided by RimWorld.</param>
         </member>
+        <member name="M:LordKuper.EquipmentManager.Equipment.GrabYourTool.TryReadWork(Verse.Pawn,System.Object@,Verse.Thing@)">
+            <summary>Reads existing tool memory because the provider getter creates entries.</summary>
+        </member>
         <member name="P:LordKuper.EquipmentManager.Equipment.IEquipmentManagement.CanShareStockStacks">
             <summary>Whether this provider can allocate one unit of a stock stack at a time.</summary>
         </member>
@@ -111,6 +114,24 @@
         </member>
         <member name="M:LordKuper.EquipmentManager.Equipment.NativeEquipmentManagement.TryMoveWorkPrimary(Verse.Pawn,Verse.ThingWithComps,Verse.ThingWithComps,System.Func{System.Boolean})">
             <summary>Keeps permanent custody observations in sync around a temporary slot change.</summary>
+        </member>
+        <member name="M:LordKuper.EquipmentManager.Equipment.NativeWorkUsage.InitializeLoadedWork">
+            <summary>Restores work ownership after references resolve and all maps finish spawning.</summary>
+        </member>
+        <member name="M:LordKuper.EquipmentManager.Equipment.NativeWorkUsage.BeforeManualEquip(Verse.Pawn,Verse.ThingWithComps)">
+            <summary>Stows the work tool so the player's Equip job can install the requested primary.</summary>
+        </member>
+        <member name="M:LordKuper.EquipmentManager.Equipment.NativeWorkUsage.EndWorkWindow(LordKuper.EquipmentManager.Equipment.NativeWorkUsage.WorkState,System.Boolean)">
+            <summary>Defers the return during AttackStatic because removing an equipped verb cancels that job.</summary>
+        </member>
+        <member name="M:LordKuper.EquipmentManager.Equipment.NativeWorkUsage.HoldResumedJobs(Verse.Pawn)">
+            <summary>Holds the primary through the remaining toils of any unverified job that already started.</summary>
+        </member>
+        <member name="M:LordKuper.EquipmentManager.Equipment.NativeWorkUsage.WorkJobEnded(Verse.AI.JobDriver)">
+            <summary>Leaves handoff to the new job's live boundary because the old finish callbacks may still be running.</summary>
+        </member>
+        <member name="M:LordKuper.EquipmentManager.Equipment.RulesOfEngagement.BeforeManualEquip(Verse.Pawn,Verse.Pawn@)">
+            <summary>Preserves the manual gizmo's access to the apply call shared with background policy.</summary>
         </member>
         <member name="M:LordKuper.EquipmentManager.Equipment.SimpleSidearmsManagement.CanCarry(Verse.Pawn,Verse.Thing)">
             <inheritdoc />
