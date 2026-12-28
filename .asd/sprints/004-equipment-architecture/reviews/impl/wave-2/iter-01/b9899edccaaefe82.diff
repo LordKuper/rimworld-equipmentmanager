@@ -1,0 +1,2968 @@
+diff --git a/Source/EquipmentManager.Tests/WorkToolCatalogTests.cs b/Source/EquipmentManager.Tests/WorkToolCatalogTests.cs
+new file mode 100644
+index 0000000..e1c8aa7
+--- /dev/null
++++ b/Source/EquipmentManager.Tests/WorkToolCatalogTests.cs
+@@ -0,0 +1,33 @@
++using LordKuper.EquipmentManager.Equipment;
++using RimWorld;
++using Verse;
++using Verse.AI;
++
++namespace EquipmentManager.Tests;
++
++[TestFixture]
++public class WorkToolCatalogTests
++{
++    [Test]
++    public void ExtensionDecliningVanillaSowingStagePreventsFallback()
++    {
++        const string vanillaSowingStage = "MakeNewToils";
++        const string extensionStage = "CustomSowingStage";
++        var jobDef = new JobDef();
++        var driver = new JobDriver_PlantSow { job = new Job { def = jobDef } };
++        var context = new WorkToolContext(driver, vanillaSowingStage, null);
++
++        WorkToolCatalog.Resolve(context).Should().ContainSingle();
++
++        jobDef.modExtensions =
++        [
++            new WorkToolContextExtension
++            {
++                stages = [new WorkToolStage { toil = extensionStage }]
++            }
++        ];
++
++        WorkToolCatalog.Resolve(context).Should().BeNull(
++            "a registered extension owns the decision to leave a vanilla stage unsupported");
++    }
++}
+diff --git a/Source/EquipmentManager/Equipment/EquipmentProviders.cs b/Source/EquipmentManager/Equipment/EquipmentProviders.cs
+new file mode 100644
+index 0000000..521a666
+--- /dev/null
++++ b/Source/EquipmentManager/Equipment/EquipmentProviders.cs
+@@ -0,0 +1,76 @@
++using System;
++using Verse;
++
++namespace LordKuper.EquipmentManager.Equipment;
++
++internal sealed record EquipmentProviders(
++    SimpleSidearmsManagement? Sidearms,
++    bool Native,
++    bool MayChangeSlot,
++    RulesOfEngagement? Roe = null,
++    GrabYourTool? Gyt = null)
++{
++    internal IEquipmentManagement? ForGame(EquipmentManagerGameComponent game)
++    {
++        if (!Native) { return Sidearms; }
++        var native = game.EnableNativeGear(MayChangeSlot, Roe, Gyt, Sidearms);
++        return Sidearms as IEquipmentManagement ?? native;
++    }
++
++    private static void ReportGytOwnership()
++    {
++        Logger.LogMessage(
++            "Grab Your Tool! controls work tool switches and restoration. Equipment Manager supplies assigned tools.");
++    }
++
++    internal static EquipmentProviders Resolve()
++    {
++        var mods = LoadedModManager.RunningModsListForReading;
++        var gytPackage = FindPackage(GrabYourTool.PackageId);
++        var sidearms = FindPackage(SimpleSidearmsManagement.PackageId);
++        if (FindPackage(RulesOfEngagement.PackageId) is { } roePackage)
++        {
++            if (sidearms != null)
++            {
++                Logger.LogWarning(
++                    "Rules of Engagement and Simple Sidearms share weapon management. Equipment Manager gear changes are suspended.");
++                return new EquipmentProviders(null, false, false);
++            }
++            if (RulesOfEngagement.Bind(roePackage) is not { } roe)
++            {
++                return new EquipmentProviders(null, false, false);
++            }
++            if (gytPackage == null) { return new EquipmentProviders(null, true, true, roe); }
++            var gyt = GrabYourTool.Bind(gytPackage);
++            if (gyt != null && roe.AllowsGytHandoff) { ReportGytOwnership(); }
++            return new EquipmentProviders(null, true, gyt != null, roe, gyt);
++        }
++        if (gytPackage != null)
++        {
++            var gyt = GrabYourTool.Bind(gytPackage);
++            if (sidearms != null)
++            {
++                var management = SimpleSidearmsManagement.Bind(sidearms, true, gyt);
++                if (management?.GytHandoffAvailable == true) { ReportGytOwnership(); }
++                return new EquipmentProviders(management, management != null, false,
++                    Gyt: gyt);
++            }
++            if (gyt != null) { ReportGytOwnership(); }
++            return new EquipmentProviders(null, true, gyt != null, Gyt: gyt);
++        }
++        if (sidearms != null)
++        {
++            return new EquipmentProviders(SimpleSidearmsManagement.Bind(sidearms, false, null),
++                false, false);
++        }
++        Logger.LogMessage(
++            "Equipment Manager supplies equipment management. RimWorld controls combat equipment usage.");
++        return new EquipmentProviders(null, true, true);
++
++        ModContentPack? FindPackage(string packageId)
++        {
++            return mods.FirstOrDefault(mod =>
++                packageId.Equals(mod.PackageId, StringComparison.OrdinalIgnoreCase));
++        }
++    }
++}
+diff --git a/Source/EquipmentManager/Equipment/GrabYourTool.cs b/Source/EquipmentManager/Equipment/GrabYourTool.cs
+new file mode 100644
+index 0000000..bc769d3
+--- /dev/null
++++ b/Source/EquipmentManager/Equipment/GrabYourTool.cs
+@@ -0,0 +1,153 @@
++using System;
++using System.Collections;
++using System.Collections.Generic;
++using System.Diagnostics.CodeAnalysis;
++using System.IO;
++using System.Reflection;
++using HarmonyLib;
++using JetBrains.Annotations;
++using RimWorld;
++using Verse;
++
++namespace LordKuper.EquipmentManager.Equipment;
++
++internal sealed class GrabYourTool
++{
++    internal const string PackageId = "Mlie.GrabYourTool";
++    private static readonly Guid VerifiedModule = new("728fbd21-e6be-4461-a217-3373495c3bcc");
++    private static GrabYourTool? _active;
++    private readonly MethodInfo _clearMemory;
++    private readonly FieldInfo _memories;
++    private readonly FieldInfo _pawn;
++    private readonly PropertyInfo _previous;
++    private readonly Type _tracker;
++    private readonly PropertyInfo _usingTool;
++    private bool _reportedManualHandoff;
++    private bool _reportedManualFailure;
++
++    private GrabYourTool(Assembly assembly)
++    {
++        _tracker = assembly.GetType("CM_Grab_Your_Tool.ToolMemoryTracker", true)!;
++        var memory = assembly.GetType("CM_Grab_Your_Tool.ToolMemory", true)!;
++        _memories = AccessTools.DeclaredField(_tracker, "toolMemories");
++        _pawn = AccessTools.DeclaredField(memory, "Pawn");
++        _previous = AccessTools.DeclaredProperty(memory, "PreviousEquipped");
++        _usingTool = AccessTools.DeclaredProperty(memory, "IsUsingTool");
++        _clearMemory = AccessTools.DeclaredMethod(_tracker, "ClearMemory", [typeof(Pawn)]);
++        if (_memories?.FieldType != typeof(List<>).MakeGenericType(memory) ||
++            _pawn?.FieldType != typeof(Pawn) || _previous?.PropertyType != typeof(Thing) ||
++            _usingTool?.PropertyType != typeof(bool) || _clearMemory?.ReturnType != typeof(void))
++        {
++            throw new MissingMemberException("Grab Your Tool! has an unexpected memory API.");
++        }
++        var makeRoom = AccessTools.DeclaredMethod(typeof(Pawn_EquipmentTracker),
++            nameof(Pawn_EquipmentTracker.MakeRoomFor), [typeof(ThingWithComps)]);
++        new Harmony(EquipmentManagerMod.ModId).Patch(makeRoom,
++            new HarmonyMethod(typeof(GrabYourTool), nameof(BeforeManualEquip)));
++    }
++
++    [UsedImplicitly]
++    [SuppressMessage("ReSharper", "InconsistentNaming",
++        Justification = "Harmony binds the original equipment tracker by its reserved name.")]
++    private static void BeforeManualEquip(Pawn_EquipmentTracker __instance, ThingWithComps __0)
++    {
++        var pawn = __instance.pawn;
++        if (_active is { } integration && pawn.CurJob is { playerForced: true } job &&
++            job.def == JobDefOf.Equip && job.targetA.Thing == __0 && __instance.Primary != __0 &&
++            __0.def.equipmentType == EquipmentType.Primary)
++        {
++            integration.ReleaseForManualEquip(pawn);
++        }
++    }
++
++    internal static GrabYourTool? Bind(ModContentPack package)
++    {
++        try
++        {
++            var assembly = package.assemblies.loadedAssemblies.FirstOrDefault(candidate =>
++                candidate.GetName().Name == "CM_Grab_Your_Tool");
++            if (assembly?.ManifestModule.ModuleVersionId != VerifiedModule)
++            {
++                Logger.LogWarning(
++                    "Grab Your Tool! is enabled with an unverified assembly. Equipment Manager primary changes and gear removals are suspended.");
++                return null;
++            }
++            return _active = new GrabYourTool(assembly);
++        }
++        catch (Exception exception) when (exception is ArgumentException or FileNotFoundException
++                                              or FileLoadException or InvalidOperationException
++                                              or MissingMemberException or TypeLoadException
++                                              or HarmonyException)
++        {
++            Logger.LogWarning(
++                "Grab Your Tool! could not be bound. Equipment Manager primary changes and gear removals are suspended.",
++                exception);
++            return null;
++        }
++    }
++
++    internal bool OwnsSlot(Pawn pawn)
++    {
++        return TryReadWork(pawn, out _, out _);
++    }
++
++    internal bool Protects(Pawn pawn, Thing item)
++    {
++        return TryReadWork(pawn, out _, out var previous) &&
++            (item == pawn.equipment.Primary || item == previous);
++    }
++
++    private void ReleaseForManualEquip(Pawn pawn)
++    {
++        if (!TryReadWork(pawn, out var tracker, out var previous) || previous == null) { return; }
++        var tool = pawn.equipment.Primary;
++        try
++        {
++            _clearMemory.Invoke(tracker, [pawn]);
++        }
++        catch (TargetInvocationException exception)
++        {
++            ReportManualFailure(exception);
++            return;
++        }
++        if (pawn.equipment.Primary != previous || !pawn.inventory.innerContainer.Contains(tool))
++        {
++            ReportManualFailure();
++        }
++        else if (!_reportedManualHandoff)
++        {
++            _reportedManualHandoff = true;
++            Logger.LogMessage("Grab Your Tool! returned work gear before a player Equip order.");
++        }
++    }
++
++    private void ReportManualFailure(Exception? exception = null)
++    {
++        if (_reportedManualFailure) { return; }
++        _reportedManualFailure = true;
++        Logger.LogWarning(
++            "Grab Your Tool! could not return both exact items before a player Equip order.",
++            exception);
++    }
++
++    private bool TryReadWork(Pawn pawn, out object? tracker, out Thing? previous)
++    {
++        tracker = null;
++        previous = null;
++        if (Scribe.mode != LoadSaveMode.Inactive || !pawn.Spawned || pawn.Dead ||
++            pawn.equipment?.Primary is not { Destroyed: false } primary ||
++            pawn.inventory?.innerContainer is not { } inventory) { return false; }
++        tracker = Find.World?.GetComponent(_tracker);
++        // The provider getter creates entries. Only inspect the existing pawn record.
++        if (tracker == null || _memories.GetValue(tracker) is not IList records) { return false; }
++        for (var index = 0; index < records.Count; index++)
++        {
++            var record = records[index];
++            if (record == null || !ReferenceEquals(_pawn.GetValue(record), pawn)) { continue; }
++            previous = (Thing?)_previous.GetValue(record);
++            return _usingTool.GetValue(record) is true && (previous == null ||
++                (!previous.Destroyed && previous != primary && inventory.Contains(previous)));
++        }
++        return false;
++    }
++}
+diff --git a/Source/EquipmentManager/Equipment/NativeWorkUsage.cs b/Source/EquipmentManager/Equipment/NativeWorkUsage.cs
+new file mode 100644
+index 0000000..4d7c161
+--- /dev/null
++++ b/Source/EquipmentManager/Equipment/NativeWorkUsage.cs
+@@ -0,0 +1,601 @@
++using System;
++using System.Collections.Generic;
++using System.Linq;
++using JetBrains.Annotations;
++using RimWorld;
++using RimWorld.Planet;
++using Verse;
++using Verse.AI;
++
++namespace LordKuper.EquipmentManager.Equipment;
++
++internal sealed class NativeWorkUsage(EquipmentManagerGameComponent game)
++{
++    private const int WorkMessageLimit = 128;
++    private const int WorkStatusInterval = 30;
++    private readonly HashSet<WorkState> _activeWork = [];
++    private readonly Dictionary<Pawn, WorkState> _work = new();
++    private readonly List<WorkState> _workChecks = [];
++    private readonly HashSet<(JobDef Job, string Stage, string Reason)> _workMessages = [];
++    private List<WorkState>? _loadedWork;
++    private NativeEquipmentManagement? _management;
++    private RulesOfEngagement? _roe;
++
++    internal bool Enabled => _management != null;
++
++    internal void Enable(NativeEquipmentManagement management, RulesOfEngagement? roe)
++    {
++        _management = management;
++        _roe = roe;
++        if (_loadedWork != null && Scribe.mode == LoadSaveMode.Inactive)
++        {
++            ResumeWork(_loadedWork);
++            _loadedWork = null;
++        }
++    }
++
++    internal void ExposeData()
++    {
++        if (Scribe.mode == LoadSaveMode.Saving)
++        {
++            var work = Enabled ? SavedWork() : _loadedWork;
++            Scribe_Collections.Look(ref work, "nativeWork", LookMode.Deep);
++        }
++        else { Scribe_Collections.Look(ref _loadedWork, "nativeWork", LookMode.Deep); }
++    }
++
++    internal void InitializeLoadedWork()
++    {
++        if (_loadedWork == null) { return; }
++        _ = EquipmentManagerMod.GetEquipmentManagement(game);
++        if (_loadedWork == null) { return; }
++        if (Enabled) { ResumeWork(_loadedWork); }
++        _loadedWork = null;
++    }
++
++    internal void BeforeWorkSetup(JobDriver driver)
++    {
++        if (!Live(driver)) { return; }
++        var pawn = driver.pawn;
++        var job = driver.job;
++        var known = WorkToolCatalog.IsKnown(driver) ||
++            job.def.GetModExtension<WorkToolContextExtension>() != null;
++        var providerAllowsWork = !known || _roe?.AllowsWork(pawn) != false;
++        _work.TryGetValue(pawn, out var state);
++        if (state is { Moving: true }) { return; }
++        if (state != null && state.MapId != pawn.Map.uniqueID)
++        {
++            ForgetWorkTool(state);
++            UntrackWork(state);
++            state = null;
++        }
++        if (state != null)
++        {
++            state.SuppressedJobs.RemoveAll(id => !NativeEquipmentManagement.HasLiveJob(pawn, id));
++            if (IsCombat(pawn, _roe) || !known || !providerAllowsWork)
++            {
++                EndWorkWindow(state);
++                if (!Live(driver)) { return; }
++                if (state.Tool == null && state.SuppressedJobs.Count == 0) { UntrackWork(state); }
++            }
++        }
++        if (!providerAllowsWork) { return; }
++        if (!known)
++        {
++            if (job.workGiverDef != null)
++            {
++                WorkMessage(job.def, WorkToolContextExtension.SetupStage,
++                    "unsupported work context");
++            }
++            return;
++        }
++        if (state == null && _management!.CanAct(pawn)) { _ = TrackWork(pawn); }
++        var context = WorkToolCatalog.Context(driver, WorkToolContextExtension.SetupStage, null);
++        var effects = WorkToolCatalog.Resolve(context);
++        if (effects is { Count: > 0 }) { EnterWork(driver, context.Stage, context.Skill); }
++        else if (effects == null && job.workGiverDef != null)
++        {
++            WorkMessage(job.def, context.Stage, "unsupported work context");
++        }
++    }
++
++    internal void CheckWork()
++    {
++        if (_activeWork.Count == 0) { return; }
++        _workChecks.AddRange(_activeWork);
++        try
++        {
++            foreach (var state in _workChecks)
++            {
++                if (!_activeWork.Contains(state)) { continue; }
++                try { CheckWork(state); }
++                catch (Exception exception)
++                {
++                    WorkFailure(state.Pawn?.CurJob?.def, "return", exception);
++                    ObserveWorkCustodyLoss(state);
++                }
++            }
++        }
++        finally { _workChecks.Clear(); }
++    }
++
++    private void CheckWork(WorkState state)
++    {
++        var pawn = state.Pawn!;
++        if (!state.HasCustody || !pawn.Spawned || pawn.Dead || pawn.Map.uniqueID != state.MapId)
++        {
++            ObserveWorkCustodyLoss(state);
++            UntrackWork(state);
++            return;
++        }
++        if (state.Revalidate)
++        {
++            state.Revalidate = false;
++            if (!state.ReturnPending && pawn.jobs.curDriver is { } driver &&
++                state.JobId == driver.job.loadID && state.Stage == driver.CurToilString)
++            {
++                EnterWork(driver, state.Stage, driver.ActiveSkill);
++                return;
++            }
++            EndWorkWindow(state);
++            return;
++        }
++        if (state.ReturnPending || pawn.CurJob?.loadID != state.JobId || IsCombat(pawn, _roe) ||
++            pawn.Downed || pawn.InMentalState || pawn.IsFormingCaravan() ||
++            (pawn.IsHashIntervalTick(WorkStatusInterval) &&
++                (_roe?.AllowsWork(pawn) == false ||
++                    (pawn.stances.curStance is not Stance_Busy && !_management!.CanAct(pawn)))))
++        {
++            EndWorkWindow(state);
++            if (state.Tool == null && pawn.CurJob == null && state.SuppressedJobs.Count == 0)
++            {
++                UntrackWork(state);
++            }
++        }
++    }
++
++    internal void CheckWorkBeforeCombat(Pawn pawn)
++    {
++        if (_work.TryGetValue(pawn, out var state) && pawn.Drafted) { EndWorkWindow(state); }
++    }
++
++    internal void CheckWorkBeforeAttack(Pawn pawn)
++    {
++        if (_work.TryGetValue(pawn, out var state) && pawn.CurJob?.loadID == state.JobId)
++        {
++            EndWorkWindow(state, true);
++        }
++    }
++
++    internal void BeforeManualEquip(Pawn pawn, ThingWithComps incoming)
++    {
++        if (pawn.CurJob is not { playerForced: true } job || job.def != JobDefOf.Equip ||
++            job.targetA.Thing != incoming ||
++            !_work.TryGetValue(pawn, out var state) || state.Moving || !state.HasCustody ||
++            !pawn.Spawned || pawn.Map.uniqueID != state.MapId ||
++            incoming.def.equipmentType != EquipmentType.Primary) { return; }
++        SuppressJobs(state);
++        // The player's Equip job already owns the slot. Free it for the requested item
++        // without dropping the temporary tool or re-equipping the old primary first.
++        if (MoveWorkPrimary(state, state.Tool, null, pawn.jobs.curDriver, false))
++        {
++            ForgetWorkTool(state);
++        }
++    }
++
++    private void EndWorkWindow(WorkState state, bool startingAttack = false)
++    {
++        if (state.Moving || state.Tool == null || state.Pawn is not { } pawn) { return; }
++        if (!state.HasCustody || !pawn.Spawned || pawn.Map.uniqueID != state.MapId || pawn.Dead ||
++            pawn.Downed || pawn.InContainerEnclosed || pawn.InMentalState ||
++            !pawn.IsColonistPlayerControlled || _roe?.CeOwnsKit(pawn) == true)
++        {
++            ForgetWorkTool(state);
++            return;
++        }
++        if (_roe?.PlayerHoldsSlot(pawn) == true)
++        {
++            ObserveWorkCustodyLoss(state);
++            return;
++        }
++        if (pawn.CurJob is { playerForced: true, def: var def } && def == JobDefOf.Equip)
++        {
++            SuppressJobs(state);
++            state.ReturnPending = true;
++            return;
++        }
++        // Vanilla cancels a current AttackStatic job when any equipped verb is removed.
++        if (pawn.CurJob?.def == JobDefOf.AttackStatic)
++        {
++            state.ReturnPending = true;
++            return;
++        }
++        var capacity = MassUtility.Capacity(pawn);
++        if (state.ReturnPending && state.ReturnAttempted && !state.Dirty &&
++            state.LastCapacity.Equals(capacity)) { return; }
++        state.ReturnPending = true;
++        if (pawn.stances.curStance is Stance_Busy ||
++            (NativeEquipmentManagement.HasPlayerOrder(pawn) && !startingAttack && !IsCombat(pawn, _roe)) ||
++            !pawn.health.capacities.CapableOf(PawnCapacityDefOf.Manipulation)) { return; }
++        if (state.Previous is { } previous && (!EquipmentUtility.CanEquip(previous, pawn) ||
++                _roe?.AllowsWorkTool(pawn, previous) == false))
++        {
++            ForgetWorkTool(state);
++            return;
++        }
++        state.LastCapacity = capacity;
++        state.ReturnAttempted = true;
++        state.Dirty = false;
++        if (MoveWorkPrimary(state, state.Tool, state.Previous, pawn.jobs.curDriver, false))
++        {
++            ForgetWorkTool(state);
++        }
++    }
++
++    internal void EnterWork(JobDriver driver, string stage, SkillDef? skill)
++    {
++        if (!Live(driver)) { return; }
++        var pawn = driver.pawn;
++        _work.TryGetValue(pawn, out var state);
++        if (state is { Moving: true }) { return; }
++        if (state?.Tool != null && !state.HasCustody)
++        {
++            ObserveWorkCustodyLoss(state);
++            return;
++        }
++        var job = driver.job;
++        if (!_management!.CanAct(pawn) || IsCombat(pawn, _roe) || pawn.IsFormingCaravan() ||
++            _roe?.AllowsWork(pawn) == false || state?.SuppressedJobs.Contains(job.loadID) == true)
++        {
++            if (state != null) { EndWorkWindow(state); }
++            return;
++        }
++        var context = WorkToolCatalog.Context(driver, stage, skill);
++        var stamp = new WorkStamp(job.loadID, stage, job.targetA, job.targetB, job.targetC,
++            context.Recipe);
++        if (state is { Dirty: false } && state.Stamp == stamp) { return; }
++        var effects = WorkToolCatalog.Resolve(context);
++        if (effects is not { Count: > 0 })
++        {
++            if (effects == null) { WorkMessage(job.def, stage, "unsupported work context"); }
++            if (state != null)
++            {
++                state.Stamp = stamp;
++                state.Dirty = false;
++                EndWorkWindow(state);
++            }
++            return;
++        }
++        state ??= TrackWork(pawn);
++        state.Stamp = stamp;
++        state.Dirty = false;
++        var selection = game.GetPawnLoadout(pawn);
++        var loadout = game.GetDisplayedLoadout(selection);
++        if (loadout?.ToolRuleId is not { } ruleId || game.GetToolRule(ruleId) is not { } rule ||
++            (selection.Automatic && !loadout.IsAvailable(pawn)))
++        {
++            EndWorkWindow(state);
++            return;
++        }
++        if (state.ReturnPending) { return; }
++        var primary = pawn.equipment.Primary;
++        if (primary == pawn.equipment.bondedWeapon && primary != null) { return; }
++        var winner = WorkToolSelection.Select(context, rule, effects, state.Tool != null,
++            state.Previous, out var keepTemporary, out var reason,
++            _roe == null ? null : item => _roe.AllowsWorkTool(pawn, item));
++        WorkMessage(job.def, stage, reason);
++        if (winner == null)
++        {
++            if (keepTemporary)
++            {
++                state.JobId = job.loadID;
++                state.Stage = stage;
++                state.Revalidate = false;
++                return;
++            }
++            EndWorkWindow(state);
++            return;
++        }
++        var previous = state.Tool == null ? primary : state.Previous;
++        if (!MoveWorkPrimary(state, primary, winner, driver, true))
++        {
++            WorkMessage(job.def, stage, "equipment or inventory rejected the change");
++            return;
++        }
++        if (winner == previous)
++        {
++            ForgetWorkTool(state);
++            return;
++        }
++        state.Tool = winner;
++        state.Previous = previous;
++        state.HadPrevious = previous != null;
++        state.JobId = job.loadID;
++        state.Stage = stage;
++        state.Revalidate = false;
++        _activeWork.Add(state);
++    }
++
++    private void ForgetWorkTool(WorkState state)
++    {
++        _activeWork.Remove(state);
++        state.ForgetTool();
++    }
++
++    internal static bool IsCombat(Pawn pawn, RulesOfEngagement? roe)
++    {
++        return pawn.Drafted || roe?.HasCombatDemand(pawn) == true || IsCombatJob(pawn.CurJob?.def);
++    }
++
++    internal static bool IsCombatJob(JobDef? def)
++    {
++        return def != null &&
++            (def == JobDefOf.Hunt || def == JobDefOf.AttackStatic || def == JobDefOf.AttackMelee ||
++                def == JobDefOf.Wait_Combat || def == JobDefOf.UseVerbOnThing ||
++                def == JobDefOf.UseVerbOnThingStatic || def == JobDefOf.Flee ||
++                def == JobDefOf.FleeAndCower || def == JobDefOf.FleeAndCowerShort);
++    }
++
++    private static bool Live(JobDriver driver)
++    {
++        return Scribe.mode == LoadSaveMode.Inactive && !driver.ended && driver.job is { def: not null } &&
++            driver.pawn is { Spawned: true } pawn &&
++            pawn.CurJob == driver.job && pawn.jobs.curDriver == driver;
++    }
++
++    private bool MoveWorkPrimary(WorkState state, ThingWithComps? expected, ThingWithComps? desired,
++        JobDriver? driver, bool forWork)
++    {
++        var pawn = state.Pawn!;
++        var job = pawn.CurJob;
++        state.Moving = true;
++        try
++        {
++            return _management!.TryMoveWorkPrimary(pawn, expected, desired, CanContinue);
++        }
++        finally
++        {
++            state.Moving = false;
++            state.ObservedPrimary = pawn.equipment.Primary;
++        }
++
++        bool CanContinue()
++        {
++            return pawn.Spawned && pawn.Map.uniqueID == state.MapId && !pawn.Dead && !pawn.Downed &&
++                !pawn.InMentalState && pawn.CurJob == job && pawn.jobs.curDriver == driver &&
++                (!forWork || (_management!.CanAct(pawn) && _roe?.AllowsWork(pawn) != false));
++        }
++    }
++
++    private void ObserveWorkCustodyLoss(WorkState state)
++    {
++        SuppressJobs(state);
++        ForgetWorkTool(state);
++    }
++
++    private void ObserveWorkEquipment(WorkState state)
++    {
++        if (state.Moving || state.Pawn is not { } pawn) { return; }
++        state.Dirty = true;
++        if (state.ObservedPrimary == pawn.equipment.Primary) { return; }
++        state.ObservedPrimary = pawn.equipment.Primary;
++        if (_management!.IsMovingGear(pawn)) { return; }
++        ObserveWorkCustodyLoss(state);
++    }
++
++    internal void OnWorkPawnDespawned(Pawn pawn)
++    {
++        if (_work.TryGetValue(pawn, out var state) && !state.Moving)
++        {
++            ForgetWorkTool(state);
++            UntrackWork(state);
++        }
++    }
++
++    private void ResumeWork(IEnumerable<WorkState> saved)
++    {
++        foreach (var state in saved)
++        {
++            if (state.Pawn is not { Spawned: true, Dead: false } pawn ||
++                pawn.Map.uniqueID != state.MapId || _work.ContainsKey(pawn)) { continue; }
++            if (state.Tool != null && !state.HasCustody) { state.ForgetTool(); }
++            state.SuppressedJobs.RemoveAll(id => !NativeEquipmentManagement.HasLiveJob(pawn, id));
++            if (state.Tool == null && state.SuppressedJobs.Count == 0) { continue; }
++            state.Attach(this);
++            _work.Add(pawn, state);
++            if (state.Tool == null) { continue; }
++            state.Revalidate = true;
++            _activeWork.Add(state);
++        }
++    }
++
++    private List<WorkState> SavedWork()
++    {
++        return _work.Values.Where(state => state.Tool != null || state.SuppressedJobs.Count != 0)
++            .ToList();
++    }
++
++    internal bool ShouldRecheckWork(JobDriver driver)
++    {
++        var job = driver.job;
++        return job != null && driver.pawn.CurJob == job &&
++            _work.TryGetValue(driver.pawn, out var state) && (state.Dirty ||
++                (state.Stamp is { } stamp && (stamp.JobId != job.loadID || stamp.A != job.targetA ||
++                    stamp.B != job.targetB || stamp.C != job.targetC)));
++    }
++
++    private static void SuppressJobs(WorkState state)
++    {
++        var pawn = state.Pawn!;
++        if (state.JobId >= 0 && NativeEquipmentManagement.HasLiveJob(pawn, state.JobId) &&
++            !state.SuppressedJobs.Contains(state.JobId)) { state.SuppressedJobs.Add(state.JobId); }
++        if (pawn.CurJob is { } current && !state.SuppressedJobs.Contains(current.loadID))
++        {
++            state.SuppressedJobs.Add(current.loadID);
++        }
++    }
++
++    private WorkState TrackWork(Pawn pawn)
++    {
++        var state = new WorkState { Pawn = pawn, MapId = pawn.Map.uniqueID };
++        state.Attach(this);
++        _work.Add(pawn, state);
++        return state;
++    }
++
++    private void UntrackWork(WorkState state)
++    {
++        _work.Remove(state.Pawn!);
++        state.Detach();
++    }
++
++    internal void WorkInputsChanged(Pawn pawn)
++    {
++        if (_work.TryGetValue(pawn, out var state) && !state.Moving) { state.Dirty = true; }
++    }
++
++    internal void WorkFailure(JobDef? job, string stage, Exception exception)
++    {
++        if (job != null && _workMessages.Count < WorkMessageLimit &&
++            _workMessages.Add((job, stage, exception.GetType().Name)))
++        {
++            Logger.LogError($"Could not evaluate native tools for {job.defName}/{stage}: {exception.Message}", exception);
++        }
++    }
++
++    internal void WorkJobEnded(JobDriver driver)
++    {
++        if (!_work.TryGetValue(driver.pawn, out var state) || state.Moving) { return; }
++        state.Dirty = true;
++        // A new job can start synchronously from a toil's last action. Let its live boundary
++        // decide whether the expected item is still useful after all of the old finish callbacks.
++        if (state.Tool == null && state.SuppressedJobs.Count == 0) { UntrackWork(state); }
++    }
++
++    private void WorkMessage(JobDef job, string stage, string reason)
++    {
++        if (_workMessages.Count >= WorkMessageLimit || !_workMessages.Add((job, stage, reason)))
++        {
++            return;
++        }
++        Logger.LogMessage($"Native work: {job.defName}/{stage}: {reason}.");
++    }
++
++    internal bool HasCustody(Pawn pawn)
++    {
++        return _work.TryGetValue(pawn, out var state) && state.HasCustody;
++    }
++
++    internal bool OwnsSlot(Pawn pawn)
++    {
++        return _work.TryGetValue(pawn, out var state) &&
++            (state.Tool != null || state.Moving ||
++                (pawn.CurJob is { } job && state.SuppressedJobs.Contains(job.loadID)));
++    }
++
++    internal bool Protects(Pawn pawn, Thing item)
++    {
++        return _work.TryGetValue(pawn, out var state) && (item == state.Tool || item == state.Previous);
++    }
++
++    internal void WorkSettingsChanged(Pawn pawn)
++    {
++        if (!_work.TryGetValue(pawn, out var state)) { return; }
++        state.Dirty = true;
++        if (state.Tool != null) { state.ReturnPending = true; }
++    }
++
++    private sealed record WorkStamp(
++        int JobId,
++        string Stage,
++        LocalTargetInfo A,
++        LocalTargetInfo B,
++        LocalTargetInfo C,
++        RecipeDef? Recipe);
++
++    private sealed class WorkState : IExposable
++    {
++        internal bool Dirty = true;
++        internal bool HadPrevious;
++        internal int JobId = -1;
++        internal float LastCapacity;
++        internal int MapId;
++        internal bool Moving;
++        internal Thing? ObservedPrimary;
++        internal Pawn? Pawn;
++        internal ThingWithComps? Previous;
++        internal bool ReturnAttempted;
++        internal bool ReturnPending;
++        internal bool Revalidate;
++        internal string? Stage;
++        internal WorkStamp? Stamp;
++        internal ThingWithComps? Tool;
++        private ThingOwner? _equipment;
++
++        private ThingOwner? _inventory;
++        private NativeWorkUsage? _owner;
++        private List<int>? _suppressedJobs = [];
++
++        [UsedImplicitly]
++        public WorkState() { }
++
++        internal bool HasCustody =>
++            Tool is { Destroyed: false, stackCount: 1 } && Pawn?.equipment.Primary == Tool &&
++            (!HadPrevious || (Previous is { Destroyed: false, stackCount: 1 } &&
++                Previous.holdingOwner == Pawn.inventory.innerContainer));
++
++        internal List<int> SuppressedJobs => _suppressedJobs ??= [];
++
++        public void ExposeData()
++        {
++            Scribe_References.Look(ref Pawn, "pawn");
++            Scribe_References.Look(ref Tool, "tool");
++            Scribe_References.Look(ref Previous, "previous");
++            Scribe_Values.Look(ref MapId, "map");
++            Scribe_Values.Look(ref JobId, "job", -1);
++            Scribe_Values.Look(ref Stage, "stage");
++            Scribe_Values.Look(ref HadPrevious, "hadPrevious");
++            Scribe_Values.Look(ref ReturnPending, "returnPending");
++            Scribe_Collections.Look(ref _suppressedJobs, "suppressedJobs", LookMode.Value);
++        }
++
++        internal void Attach(NativeWorkUsage owner)
++        {
++            var pawn = Pawn!;
++            _owner = owner;
++            _inventory = pawn.inventory.innerContainer;
++            _equipment = pawn.equipment.GetDirectlyHeldThings();
++            ObservedPrimary = pawn.equipment.Primary;
++            _equipment.OnContentsChanged += ObserveEquipment;
++            _inventory.OnContentsChanged += ObserveInventory;
++        }
++
++        internal void Detach()
++        {
++            if (_equipment != null) { _equipment.OnContentsChanged -= ObserveEquipment; }
++            if (_inventory != null) { _inventory.OnContentsChanged -= ObserveInventory; }
++            _owner = null;
++        }
++
++        internal void ForgetTool()
++        {
++            Tool = null;
++            Previous = null;
++            HadPrevious = false;
++            ReturnPending = false;
++            ReturnAttempted = false;
++            JobId = -1;
++            Stage = null;
++        }
++
++        private void ObserveEquipment()
++        {
++            _owner!.ObserveWorkEquipment(this);
++        }
++
++        private void ObserveInventory()
++        {
++            if (!Moving) { Dirty = true; }
++        }
++    }
++}
+diff --git a/Source/EquipmentManager/Equipment/RulesOfEngagement.cs b/Source/EquipmentManager/Equipment/RulesOfEngagement.cs
+new file mode 100644
+index 0000000..3ac91f1
+--- /dev/null
++++ b/Source/EquipmentManager/Equipment/RulesOfEngagement.cs
+@@ -0,0 +1,361 @@
++using System;
++using System.Collections;
++using System.Collections.Generic;
++using System.Diagnostics.CodeAnalysis;
++using System.IO;
++using System.Linq;
++using System.Reflection;
++using HarmonyLib;
++using JetBrains.Annotations;
++using RimWorld;
++using Verse;
++
++namespace LordKuper.EquipmentManager.Equipment;
++
++[SuppressMessage("ReSharper", "InconsistentNaming",
++    Justification = "Harmony binds original arguments and patch state by reserved names.")]
++internal sealed class RulesOfEngagement
++{
++    internal const string PackageId = "asunib.RulesOfEngagement";
++    private static readonly HashSet<string> ReportedOwners = [];
++    private static readonly Guid VerifiedCeModule = new("bc6c71a5-d084-4422-a06e-7bac8212f47d");
++
++    // The policy guards are scoped to the binary whose independent writers were verified.
++    private static readonly Guid VerifiedModule = new("674668da-faad-4710-9f30-d4b43943de2c");
++    [ThreadStatic] private static Pawn? _manualEquipPawn;
++    private readonly FieldInfo _ammo;
++    private readonly Func<Pawn, object?> _arsenal;
++    private readonly Func<Pawn, Thing, bool> _canAutoWield;
++    private readonly Func<Pawn, bool> _canCarryWeapons;
++    private readonly Func<Pawn, ThingWithComps, ThingWithComps, bool> _canHoldPair;
++    private readonly Func<Pawn, bool> _ceOwnsLoadout;
++    private readonly MethodInfo _declined;
++    private readonly FieldInfo _forcedUnarmed;
++    private readonly FieldInfo _mainDef;
++    private readonly FieldInfo _mainMinQuality;
++    private readonly MethodInfo _mainPending;
++    private readonly FieldInfo _mainStuff;
++    private readonly MethodInfo _manualHold;
++    private readonly Func<Pawn, ThingWithComps?> _offHand;
++    private readonly FieldInfo _policy;
++    private readonly Action<Pawn, Thing> _remember;
++    private readonly HashSet<EquipmentRole> _reportedRequests = [];
++    private readonly HashSet<EquipmentRole> _reportedTransfers = [];
++    private readonly FieldInfo _sidearmSystem;
++    private readonly FieldInfo _slotDef;
++    private readonly Func<bool> _stoodDownForCe;
++    private readonly FieldInfo _toolSwitching;
++
++    private RulesOfEngagement(Assembly assembly)
++    {
++        var arsenal = Type("Arsenal");
++        var component = Type("CompArsenal");
++        var rules = Type("ArsenalRules");
++        var policy = Type("WeaponPolicy");
++        var recovery = Type("KitRecovery");
++        var settings = Type("ArmourySettings");
++        _canCarryWeapons = RequireMethod(arsenal, "CanCarryWeapons", typeof(Pawn))
++            .CreateDelegate<Func<Pawn, bool>>();
++        _canAutoWield = RequireMethod(rules, "CanAutoWield", typeof(Pawn), typeof(Thing))
++            .CreateDelegate<Func<Pawn, Thing, bool>>();
++        _canHoldPair = RequireMethod(rules, "CanHoldPair", typeof(Pawn), typeof(ThingWithComps),
++                typeof(ThingWithComps))
++            .CreateDelegate<Func<Pawn, ThingWithComps, ThingWithComps, bool>>();
++        _offHand = RequireMethod(arsenal, "OffHand", typeof(Pawn))
++            .CreateDelegate<Func<Pawn, ThingWithComps?>>();
++        _remember = RequireMethod(Type("ArsenalActions"), "Remember", typeof(Pawn), typeof(Thing))
++            .CreateDelegate<Action<Pawn, Thing>>();
++        _arsenal = RequireMethod(component, "For", typeof(Pawn))
++            .CreateDelegate<Func<Pawn, object?>>();
++        _policy = RequireField(component, "policy");
++        _forcedUnarmed = RequireField(component, "forcedUnarmed");
++        _manualHold = RequireMethod(Type("RangeDirector"), "ManualHold", component);
++        _declined = RequireMethod(recovery, "Declined", component, typeof(Thing));
++        _mainPending = RequireMethod(recovery, "MainPending", typeof(Pawn), component);
++        _mainDef = RequireField(policy, "mainDef");
++        _mainStuff = RequireField(policy, "mainStuff");
++        _mainMinQuality = RequireField(policy, "mainMinQuality");
++        _ammo = RequireField(policy, "ammo");
++        _slotDef = RequireField(Type("LoadoutSlot"), "def");
++        _toolSwitching = RequireField(settings, "toolSwitching");
++        _sidearmSystem = RequireField(settings, "sidearmSystemEnabled");
++        _stoodDownForCe = RequireMethod(arsenal, "get_SidearmsStoodDownForCE")
++            .CreateDelegate<Func<bool>>();
++        _ceOwnsLoadout = BindCeLoadout();
++        var apply = RequireMethod(Type("PolicyApplier"), "Apply", typeof(Pawn), policy,
++            typeof(bool));
++        var gearJob = RequireMethod(Type("WorkGiver_LoadoutGear"), "NonScanJob", typeof(Pawn));
++        var manualEquip = RequireMethod(Type("Gizmo_LoadoutPanel"), "Equip",
++            Type("Gizmo_LoadoutPanel+Slot"));
++        var harmony = new Harmony(EquipmentManagerMod.ModId);
++        try
++        {
++            harmony.Patch(apply, Patch(nameof(BeforeApply)));
++            harmony.Patch(gearJob, Patch(nameof(BeforeGearJob)));
++            harmony.Patch(manualEquip, Patch(nameof(BeforeManualEquip)),
++                finalizer: Patch(nameof(AfterManualEquip)));
++        }
++        catch
++        {
++            harmony.Unpatch(apply, HarmonyPatchType.All, EquipmentManagerMod.ModId);
++            harmony.Unpatch(gearJob, HarmonyPatchType.All, EquipmentManagerMod.ModId);
++            harmony.Unpatch(manualEquip, HarmonyPatchType.All, EquipmentManagerMod.ModId);
++            throw;
++        }
++        return;
++
++        static HarmonyMethod Patch(string name)
++        {
++            return new HarmonyMethod(typeof(RulesOfEngagement), name);
++        }
++
++        Type Type(string name)
++        {
++            return assembly.GetType("AsuRim.Armoury." + name, true)!;
++        }
++    }
++
++    internal bool AllowsGytHandoff
++    {
++        get
++        {
++            if (!ToolSwitching) { return true; }
++            ReportOwner(
++                "Rules of Engagement and Grab Your Tool! share work equipment. Disable Rules of Engagement Tool switching to enable Equipment Manager tool supply and primary changes.");
++            return false;
++        }
++    }
++
++    private bool RoEStocksPolicyGear => (bool)_sidearmSystem.GetValue(null)! && !_stoodDownForCe();
++
++    private bool ToolSwitching => (bool)_toolSwitching.GetValue(null)!;
++
++    [UsedImplicitly]
++    private static void AfterManualEquip(Pawn? __state)
++    {
++        _manualEquipPawn = __state;
++    }
++
++    internal bool AllowsAmmo(Pawn pawn, ThingDef definition)
++    {
++        if (CeOwnsKit(pawn)) { return false; }
++        if (!RoEStocksPolicyGear || _arsenal(pawn) is not { } comp ||
++            _policy.GetValue(comp) is not { } policy || _ammo.GetValue(policy) is not IList slots)
++        {
++            return true;
++        }
++        return !slots.Cast<object?>().Any(slot => slot != null &&
++            ReferenceEquals(_slotDef.GetValue(slot), definition));
++    }
++
++    internal bool AllowsGear(Pawn pawn, Thing item, EquipmentRole role)
++    {
++        if (CeOwnsKit(pawn)) { return false; }
++        if (role == EquipmentRole.Tool) { return true; }
++        if (item is not ThingWithComps weapon || weapon.stackCount != 1 ||
++            !_canCarryWeapons(pawn) || !_canAutoWield(pawn, item) ||
++            _arsenal(pawn) is not { } comp ||
++            (bool)_declined.Invoke(null, [comp, item])!) { return false; }
++        if (role is EquipmentRole.PrimaryMelee or EquipmentRole.PrimaryRanged)
++        {
++            var offHand = OffHand(pawn);
++            if (PlayerHoldsSlot(comp) || (bool)_mainPending.Invoke(null, [pawn, comp])! ||
++                (offHand != null && (weapon == offHand || !_canHoldPair(pawn, weapon, offHand))))
++            {
++                return false;
++            }
++            if (_policy.GetValue(comp) is { } policy &&
++                _mainDef.GetValue(policy) is ThingDef main && (weapon.def != main ||
++                    !ReferenceEquals(weapon.Stuff, _mainStuff.GetValue(policy)) ||
++                    (weapon.TryGetQuality(out var quality) &&
++                        quality < (QualityCategory)_mainMinQuality.GetValue(policy)!)))
++            {
++                ReportOwner(
++                    "A Rules of Engagement main-hand policy conflicts with an Equipment Manager assignment. Its policy is left in control.");
++                return false;
++            }
++        }
++        return true;
++    }
++
++    internal bool AllowsWork(Pawn pawn)
++    {
++        if (ToolSwitching)
++        {
++            ReportOwner(
++                "Rules of Engagement Tool switching is enabled. It controls work tool switches.");
++            return false;
++        }
++        return !CeOwnsKit(pawn) && _arsenal(pawn) is { } comp && !PlayerHoldsSlot(comp);
++    }
++
++    internal bool AllowsWorkTool(Pawn pawn, ThingWithComps tool)
++    {
++        return _canAutoWield(pawn, tool) && (OffHand(pawn) is not { } offHand ||
++            _canHoldPair(pawn, tool, offHand));
++    }
++
++    [UsedImplicitly]
++    private static bool BeforeApply(Pawn? __0, bool __2)
++    {
++        return __2 || __0 == _manualEquipPawn || BeforeGearJob(__0);
++    }
++
++    [UsedImplicitly]
++    private static bool BeforeGearJob(Pawn? __0)
++    {
++        return __0 == null || Scribe.mode != LoadSaveMode.Inactive || Current.Game
++                ?.GetComponent<EquipmentManagerGameComponent>()?.NativeGear?.DeferRoePolicy(__0) !=
++            true;
++    }
++
++    [UsedImplicitly]
++    private static void BeforeManualEquip(Pawn ___pawn, out Pawn? __state)
++    {
++        // The paired-slot gizmo uses the same applyStance=false call as background policy.
++        __state = _manualEquipPawn;
++        _manualEquipPawn = ___pawn;
++    }
++
++    internal static RulesOfEngagement? Bind(ModContentPack package)
++    {
++        try
++        {
++            var assembly = package.assemblies.loadedAssemblies.FirstOrDefault(candidate =>
++                candidate.GetName().Name == "AsuRimArmoury");
++            if (assembly?.ManifestModule.ModuleVersionId != VerifiedModule)
++            {
++                Logger.LogWarning(
++                    "Rules of Engagement is enabled with an unverified assembly. Equipment Manager gear changes are suspended.");
++                return null;
++            }
++            var integration = new RulesOfEngagement(assembly);
++            Logger.LogMessage(
++                $"Rules of Engagement integration active. Tool switching: {integration.ToolSwitching}. CE sidearm stand-down: {integration._stoodDownForCe()}.");
++            return integration;
++        }
++        catch (Exception exception) when (IsBindingFailure(exception))
++        {
++            Logger.LogWarning(
++                "Rules of Engagement could not be bound. Equipment Manager gear changes are suspended.",
++                exception);
++            return null;
++        }
++    }
++
++    private static Func<Pawn, bool> BindCeLoadout()
++    {
++        var package = LoadedModManager.RunningModsListForReading.FirstOrDefault(mod =>
++            "CETeam.CombatExtended".Equals(mod.PackageId, StringComparison.OrdinalIgnoreCase));
++        if (package == null) { return static _ => false; }
++        try
++        {
++            var assembly = package.assemblies.loadedAssemblies.FirstOrDefault(candidate =>
++                candidate.GetName().Name == "CombatExtended");
++            if (assembly?.ManifestModule.ModuleVersionId != VerifiedCeModule)
++            {
++                throw new InvalidOperationException(
++                    "The active Combat Extended assembly is unverified.");
++            }
++            var assignments =
++                RequireMethod(assembly.GetType("CombatExtended.LoadoutManager", true)!,
++                    "get_AssignedLoadouts").CreateDelegate<Func<IDictionary>>();
++            var isDefault = RequireField(assembly.GetType("CombatExtended.Loadout", true)!,
++                "defaultLoadout");
++            return pawn =>
++            {
++                if (assignments()[pawn] is not { } loadout || (bool)isDefault.GetValue(loadout)!)
++                {
++                    return false;
++                }
++                ReportOwner(
++                    "A Combat Extended loadout can change this pawn's gear. Equipment Manager defers overlapping weapon, tool and ammunition changes.");
++                return true;
++            };
++        }
++        catch (Exception exception) when (IsBindingFailure(exception))
++        {
++            Logger.LogWarning(
++                "Combat Extended loadout ownership could not be read. Equipment Manager defers overlapping changes with Rules of Engagement.",
++                exception);
++            return static _ => true;
++        }
++    }
++
++    internal bool BlocksGearChanges(Pawn pawn)
++    {
++        return HasCombatDemand(pawn) || CeOwnsKit(pawn);
++    }
++
++    internal bool CeOwnsKit(Pawn pawn)
++    {
++        return _ceOwnsLoadout(pawn);
++    }
++
++    internal bool HasCombatDemand(Pawn pawn)
++    {
++        return pawn.mindState?.enemyTarget != null;
++    }
++
++    private static bool IsBindingFailure(Exception exception)
++    {
++        return exception is ArgumentException or FileNotFoundException or FileLoadException
++            or InvalidOperationException or MissingMemberException or TargetInvocationException
++            or TypeLoadException or HarmonyException;
++    }
++
++    internal ThingWithComps? OffHand(Pawn pawn)
++    {
++        return _offHand(pawn);
++    }
++
++    internal bool PlayerHoldsSlot(Pawn pawn)
++    {
++        return _arsenal(pawn) is { } comp && PlayerHoldsSlot(comp);
++    }
++
++    private bool PlayerHoldsSlot(object comp)
++    {
++        return (bool)_forcedUnarmed.GetValue(comp)! || (bool)_manualHold.Invoke(null, [comp])!;
++    }
++
++    internal void RecordStockRequest(Pawn pawn, Thing item, EquipmentRole? role)
++    {
++        if (role is { } claim && _reportedRequests.Add(claim))
++        {
++            Logger.LogMessage(
++                $"Rules of Engagement stock request: {pawn.ThingID} {claim} {item.ThingID}.");
++        }
++    }
++
++    internal void RecordStockTransfer(Pawn pawn, Thing item, EquipmentRole? role)
++    {
++        if (role is not { } claim) { return; }
++        if (claim != EquipmentRole.Tool && RoEStocksPolicyGear) { _remember(pawn, item); }
++        if (_reportedTransfers.Add(claim))
++        {
++            Logger.LogMessage(
++                $"Rules of Engagement stock transfer: {pawn.ThingID} {claim} {item.ThingID}.");
++        }
++    }
++
++    private static void ReportOwner(string message)
++    {
++        if (ReportedOwners.Add(message)) { Logger.LogWarning(message); }
++    }
++
++    private static FieldInfo RequireField(Type type, string name)
++    {
++        const BindingFlags flags = BindingFlags.Instance | BindingFlags.Static |
++            BindingFlags.Public | BindingFlags.NonPublic;
++        return type.GetField(name, flags) ?? throw new MissingFieldException(type.FullName, name);
++    }
++
++    private static MethodInfo RequireMethod(Type type, string name, params Type[] parameters)
++    {
++        const BindingFlags flags = BindingFlags.Instance | BindingFlags.Static |
++            BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.ExactBinding;
++        return type.GetMethod(name, flags, parameters) ??
++            throw new MissingMethodException(type.FullName, name);
++    }
++}
+\ No newline at end of file
+diff --git a/Source/EquipmentManager/Equipment/SimpleSidearmsManagement.cs b/Source/EquipmentManager/Equipment/SimpleSidearmsManagement.cs
+new file mode 100644
+index 0000000..d92b0ec
+--- /dev/null
++++ b/Source/EquipmentManager/Equipment/SimpleSidearmsManagement.cs
+@@ -0,0 +1,211 @@
++using System;
++using System.Collections.Generic;
++using System.Linq;
++using RimWorld;
++using Verse;
++using Verse.AI;
++
++namespace LordKuper.EquipmentManager.Equipment;
++
++internal sealed partial class SimpleSidearmsManagement : IEquipmentManagement
++{
++    private GrabYourTool? _gyt;
++    private bool _gytIdleGuardBound;
++    private bool _gytPresent;
++    private bool _missingSecondaryJobReported;
++    private bool _reportedGytConflict;
++    private JobDef? _secondaryJob;
++    private Func<bool>? _toolSwitchEnabled;
++
++    internal bool GytHandoffAvailable
++    {
++        get
++        {
++            if (_gytIdleGuardBound && _toolSwitchEnabled?.Invoke() == false) { return true; }
++            // Turning it back off cannot remove actions already attached to existing toils.
++            _gytIdleGuardBound = false;
++            if (!_reportedGytConflict)
++            {
++                _reportedGytConflict = true;
++                Logger.LogWarning(
++                    "Simple Sidearms and Grab Your Tool! share work equipment. Disable Simple Sidearms Tool use autoswitch and restart with the verified versions to enable Equipment Manager tool supply, primary changes and gear removals.");
++            }
++            return false;
++        }
++    }
++
++    /// <inheritdoc />
++    public bool CanCarry(Pawn pawn, Thing item)
++    {
++        return item is ThingWithComps weapon && _canPickup(weapon, pawn, out _);
++    }
++
++    /// <inheritdoc />
++    public bool CanEquip(Pawn pawn, Thing item, EquipmentRole role)
++    {
++        if (!EquipmentUtility.CanEquip(item, pawn)) { return false; }
++        if (!item.Spawned) { return true; }
++        var area = pawn.playerSettings.EffectiveAreaRestrictionInPawnCurrentMap;
++        return area == null || area[item.Position];
++    }
++
++    /// <inheritdoc />
++    public void CleanUpUnassignedWeapons(Pawn pawn, IReadOnlyDictionary<Thing, string> assignments,
++        Action<string> log)
++    {
++        if (_gytPresent && (!GytHandoffAvailable || _gyt?.OwnsSlot(pawn) == true)) { return; }
++        var unassigned = _getCarriedWeapons(pawn, true, true)
++            .Where(item => !assignments.ContainsKey(item)).ToList();
++        if (unassigned.Count > 0)
++        {
++            log(
++                $"Dropping {string.Join(", ", unassigned.Select(item => item.LabelCapNoCount))} from {pawn.LabelShortCap}'s inventory");
++        }
++        foreach (var item in unassigned) { DropSidearm(pawn, item); }
++        var memory = _getMemory(pawn, true);
++        if (memory == null) { return; }
++        var remembered = _getRememberedWeapons(memory);
++        var assignedPairs = assignments.Keys.Select(_getPair).ToHashSet();
++        foreach (var pair in remembered.Cast<object>().Where(pair => !assignedPairs.Contains(pair))
++                     .ToList())
++        {
++            log($"Forgetting {_pairDefinition(pair).LabelCap} for {pawn.LabelShortCap}");
++            _forgetSidearm(memory, pair);
++        }
++        foreach (var pair in remembered.Cast<object>().Distinct().ToList())
++        {
++            while (remembered.Cast<object>().Count(entry => entry.Equals(pair)) > 1)
++            {
++                _forgetSidearm(memory, pair);
++            }
++        }
++    }
++
++    /// <inheritdoc />
++    public void DropAmmo(Pawn pawn, ThingDef definition, int quantity)
++    {
++        pawn.inventory.DropCount(definition, quantity, unforbid: true);
++    }
++
++    /// <inheritdoc />
++    public IEnumerable<Thing> GetCarriedEquipment(Pawn pawn)
++    {
++        return _getCarriedWeapons(pawn, true, true);
++    }
++
++    /// <inheritdoc />
++    public Func<Thing, bool> GetRememberedPreference(Pawn pawn)
++    {
++        var memory = _getMemory(pawn, true);
++        return memory == null ? static _ => false : item => _isRemembered(memory, item);
++    }
++
++    /// <inheritdoc />
++    public IEnumerable<Thing> Reconcile(EquipmentTarget target, IReadOnlyList<Thing> carried,
++        bool queueOnlyForWeaponJob)
++    {
++        var pawn = target.Pawn;
++        var item = target.Item;
++        var role = target.Role;
++        var primary = target.IsPrimary;
++        if (primary && _gytPresent && (!GytHandoffAvailable || _gyt?.OwnsSlot(pawn) == true))
++        {
++            return [];
++        }
++        if (carried.Contains(item))
++        {
++            var memory = _getMemory(pawn, true);
++            if (memory != null && GetCarriedEquipment(pawn).Contains(item))
++            {
++                RememberCarriedItem(memory, item, role, primary);
++            }
++            return [];
++        }
++        if (item.Destroyed || !item.Spawned || item.Map != pawn.Map || !CanEquip(pawn, item, role))
++        {
++            return [];
++        }
++        var jobDef = primary ? JobDefOf.Equip : GetSecondaryJob();
++        if (jobDef == null || HasPickupRequest(pawn, jobDef, item)) { return []; }
++        var replaced = primary ? [] : DropInferiorSidearms(pawn, item, carried);
++        var queue = queueOnlyForWeaponJob
++            ? pawn.CurJob?.def == JobDefOf.Equip || pawn.CurJob?.def == jobDef
++            : pawn.CurJob != null;
++        _ = pawn.jobs.TryTakeOrderedJob(JobMaker.MakeJob(jobDef, item), requestQueueing: queue);
++        return replaced;
++    }
++
++    /// <inheritdoc />
++    public void RequestAmmo(Pawn pawn, Thing weapon, Thing stack, int quantity)
++    {
++        var job = JobMaker.MakeJob(JobDefOf.TakeCountToInventory, stack);
++        job.count = quantity;
++        _ = pawn.jobs.TryTakeOrderedJob(job, requestQueueing: pawn.CurJob != null);
++    }
++
++    /// <inheritdoc />
++    public void SetPrimaryMode(Pawn pawn, Loadout.PrimaryWeaponType mode)
++    {
++        var memory = _getMemory(pawn, true);
++        if (memory != null)
++        {
++            _primaryMode.SetValue(memory,
++                mode == Loadout.PrimaryWeaponType.RangedWeapon ? _rangedMode : _meleeMode);
++        }
++    }
++
++    private IReadOnlyList<Thing> DropInferiorSidearms(Pawn pawn, Thing replacement,
++        IEnumerable<Thing> carried)
++    {
++        if (_gytPresent && !GytHandoffAvailable) { return []; }
++        var inferior = carried.Where(item =>
++            item.def == replacement.def && item.Stuff == replacement.Stuff &&
++            _gyt?.Protects(pawn, item) != true).ToList();
++        if (inferior.Count == 0) { return inferior; }
++        var current = GetCarriedEquipment(pawn);
++        foreach (var item in inferior.Where(current.Contains))
++        {
++            DropSidearm(pawn, (ThingWithComps)item);
++        }
++        return inferior;
++    }
++
++    private void DropSidearm(Pawn pawn, ThingWithComps item)
++    {
++        _dropSidearm(pawn, item, true, true);
++        if (item.Spawned) { item.SetForbidden(false, false); }
++    }
++
++    private JobDef? GetSecondaryJob()
++    {
++        _secondaryJob ??= (JobDef?)_equipSecondary.GetValue(null);
++        if (_secondaryJob == null && !_missingSecondaryJobReported)
++        {
++            Logger.LogWarning(
++                "Simple Sidearms did not load the EquipSecondary definition. Sidearm pickup requests are suspended.");
++            _missingSecondaryJobReported = true;
++        }
++        return _secondaryJob;
++    }
++
++    private static bool HasPickupRequest(Pawn pawn, JobDef jobDef, Thing item)
++    {
++        return Matches(pawn.CurJob) || pawn.jobs.jobQueue.Any(queued => Matches(queued.job));
++
++        bool Matches(Job? job)
++        {
++            return job?.def == jobDef && job.targetA.Thing == item;
++        }
++    }
++
++    private void RememberCarriedItem(object memory, Thing item, EquipmentRole role, bool primary)
++    {
++        if (!_isRemembered(memory, item))
++        {
++            if (primary) { _addPrimary(memory, item); }
++            else { _addSidearm(memory, item); }
++        }
++        else if (role == EquipmentRole.PrimaryMelee) { _preferMelee(memory, _getPair(item)); }
++        else if (role == EquipmentRole.PrimaryRanged) { _preferRanged(memory, _getPair(item)); }
++    }
++}
+diff --git a/Source/EquipmentManager/Equipment/SimpleSidearmsManagement_Binding.cs b/Source/EquipmentManager/Equipment/SimpleSidearmsManagement_Binding.cs
+new file mode 100644
+index 0000000..80061c7
+--- /dev/null
++++ b/Source/EquipmentManager/Equipment/SimpleSidearmsManagement_Binding.cs
+@@ -0,0 +1,277 @@
++using System;
++using System.Collections;
++using System.Collections.Generic;
++using System.Diagnostics.CodeAnalysis;
++using System.IO;
++using System.Linq.Expressions;
++using System.Reflection;
++using HarmonyLib;
++using JetBrains.Annotations;
++using Verse;
++using Verse.AI;
++
++namespace LordKuper.EquipmentManager.Equipment;
++
++internal sealed partial class SimpleSidearmsManagement
++{
++    internal const string PackageId = "PeteTimesSix.SimpleSidearms";
++    private const string ProviderNamespace = "PeteTimesSix.SimpleSidearms.";
++    private const string ProviderTypes = "SimpleSidearms.rimworld.";
++    private const string ProviderUtilities = ProviderNamespace + "Utilities.";
++    private const BindingFlags PublicInstance = BindingFlags.Public | BindingFlags.Instance;
++    private const BindingFlags PublicStatic = BindingFlags.Public | BindingFlags.Static;
++    private static readonly Guid VerifiedModule = new("a9a9f80c-cdb1-4d7d-9d2a-8e7e3a8da3ae");
++    [ThreadStatic] private static Pawn? _idlePawn;
++
++    private readonly Action<object, Thing> _addPrimary;
++    private readonly Action<object, Thing> _addSidearm;
++    private readonly CanPickup _canPickup;
++    private readonly Action<Pawn, ThingWithComps, bool, bool> _dropSidearm;
++    private readonly FieldInfo _equipSecondary;
++    private readonly Action<object, object> _forgetSidearm;
++    private readonly Func<Pawn, bool, bool, List<ThingWithComps>> _getCarriedWeapons;
++    private readonly Func<Pawn, bool, object?> _getMemory;
++    private readonly Func<Thing, object> _getPair;
++    private readonly Func<object, IList> _getRememberedWeapons;
++    private readonly Func<object, Thing, bool> _isRemembered;
++    private readonly object _meleeMode;
++    private readonly Func<object, ThingDef> _pairDefinition;
++    private readonly Action<object, object> _preferMelee;
++    private readonly Action<object, object> _preferRanged;
++    private readonly FieldInfo _primaryMode;
++    private readonly object _rangedMode;
++
++    private SimpleSidearmsManagement(Assembly assembly)
++    {
++        var extensions = RequireType(assembly, ProviderNamespace + "Extensions");
++        var memory = RequireType(assembly, ProviderTypes + "CompSidearmMemory");
++        var pair = RequireType(assembly, ProviderTypes + "ThingDefStuffDefPair");
++        var mode = RequireType(assembly, ProviderUtilities + "Enums+PrimaryWeaponMode");
++        var rememberedList = typeof(List<>).MakeGenericType(pair);
++        var getPair = RequireMethod(extensions, "toThingDefStuffDefPair", PublicStatic, pair,
++            typeof(Thing));
++        var getRemembered =
++            RequireMethod(memory, "get_RememberedWeapons", PublicInstance, rememberedList);
++        var contains =
++            RequireMethod(rememberedList, "Contains", PublicInstance, typeof(bool), pair);
++        _getCarriedWeapons =
++            RequireMethod(extensions, "GetCarriedWeapons", PublicStatic,
++                    typeof(List<ThingWithComps>), typeof(Pawn), typeof(bool), typeof(bool))
++                .CreateDelegate<Func<Pawn, bool, bool, List<ThingWithComps>>>();
++        _getMemory =
++            RequireMethod(memory, "GetMemoryCompForPawn", PublicStatic, memory, typeof(Pawn),
++                typeof(bool)).CreateDelegate<Func<Pawn, bool, object?>>();
++        _canPickup = RequireMethod(RequireType(assembly, ProviderUtilities + "StatCalculator"),
++            "CanPickupSidearmInstance", PublicStatic, typeof(bool), typeof(ThingWithComps),
++            typeof(Pawn), typeof(string).MakeByRefType()).CreateDelegate<CanPickup>();
++        _dropSidearm = RequireMethod(RequireType(assembly, ProviderUtilities + "WeaponAssingment"),
++            "DropSidearm", PublicStatic, typeof(void), typeof(Pawn), typeof(ThingWithComps),
++            typeof(bool), typeof(bool)).CreateDelegate<Action<Pawn, ThingWithComps, bool, bool>>();
++        _equipSecondary = RequireField(RequireType(assembly, ProviderTypes + "SidearmsDefOf"),
++            "EquipSecondary", PublicStatic, typeof(JobDef));
++        _primaryMode = RequireField(memory, "primaryWeaponMode", PublicInstance, mode);
++        _rangedMode = Enum.Parse(mode, "Ranged");
++        _meleeMode = Enum.Parse(mode, "Melee");
++        _addPrimary = BindMemoryWrite<Thing>(memory, "InformOfAddedPrimary", typeof(Thing));
++        _addSidearm = BindMemoryWrite<Thing>(memory, "InformOfAddedSidearm", typeof(Thing));
++        _preferMelee = BindMemoryWrite<object>(memory, "SetMeleeWeaponTypeAsPreferred", pair);
++        _preferRanged = BindMemoryWrite<object>(memory, "SetRangedWeaponTypeAsDefault", pair);
++        _forgetSidearm = BindMemoryWrite<object>(memory, "ForgetSidearmMemory", pair);
++        var component = Expression.Parameter(typeof(object));
++        var item = Expression.Parameter(typeof(Thing));
++        var boxedPair = Expression.Parameter(typeof(object));
++        var pairDefinition = RequireField(pair, "thing", PublicInstance, typeof(ThingDef));
++        var known = Expression.Call(Expression.Convert(component, memory), getRemembered);
++        var identity = Expression.Call(getPair, item);
++        _getPair = Expression
++            .Lambda<Func<Thing, object>>(Expression.Convert(identity, typeof(object)), item)
++            .Compile();
++        _getRememberedWeapons = Expression.Lambda<Func<object, IList>>(known, component).Compile();
++        _isRemembered = Expression
++            .Lambda<Func<object, Thing, bool>>(Expression.Call(known, contains, identity),
++                component, item).Compile();
++        _pairDefinition = Expression.Lambda<Func<object, ThingDef>>(
++                Expression.Field(Expression.Convert(boxedPair, pair), pairDefinition), boxedPair)
++            .Compile();
++    }
++
++    [UsedImplicitly]
++    private static bool BeforeIdleEquip(Pawn __0, ThingWithComps? __1)
++    {
++        return _idlePawn != __0 || Scribe.mode != LoadSaveMode.Inactive || Current.Game
++            ?.GetComponent<EquipmentManagerGameComponent>()?.NativeGear
++            ?.DeferSidearmsIdle(__0, __1) != true;
++    }
++
++    internal static SimpleSidearmsManagement? Bind(ModContentPack package, bool gytPresent,
++        GrabYourTool? gyt)
++    {
++        var assembly =
++            package.assemblies.loadedAssemblies.FirstOrDefault(loaded =>
++                loaded.GetName().Name == "SimpleSidearms");
++        if (assembly == null)
++        {
++            Logger.LogWarning(
++                "Simple Sidearms is enabled but its assembly is unavailable. Equipment management is suspended.");
++            return null;
++        }
++        try
++        {
++            var readToolSwitch = BindUsage(assembly);
++            var management = new SimpleSidearmsManagement(assembly)
++            {
++                _gytPresent = gytPresent,
++                _gyt = gyt,
++                _toolSwitchEnabled = readToolSwitch
++            };
++            if (gytPresent)
++            {
++                management._gytIdleGuardBound = gyt != null && readToolSwitch != null &&
++                    !readToolSwitch() && TryBindGytIdleGuard(assembly);
++                _ = management.GytHandoffAvailable;
++            }
++            Logger.LogMessage("Simple Sidearms supplies equipment management.");
++            return management;
++        }
++        catch (Exception exception) when (IsBindingFailure(exception))
++        {
++            Logger.LogWarning(
++                "Simple Sidearms equipment management is suspended because its runtime API could not be bound.",
++                exception);
++            return null;
++        }
++    }
++
++    private static Action<object, T> BindMemoryWrite<T>(Type memory, string name, Type argumentType)
++    {
++        var method = RequireMethod(memory, name, PublicInstance, typeof(void), argumentType);
++        var component = Expression.Parameter(typeof(object));
++        var argument = Expression.Parameter(typeof(T));
++        return Expression.Lambda<Action<object, T>>(
++            Expression.Call(Expression.Convert(component, memory), method,
++                Expression.Convert(argument, argumentType)), component, argument).Compile();
++    }
++
++    private static Func<bool>? BindUsage(Assembly assembly)
++    {
++        try
++        {
++            var mod = RequireType(assembly, ProviderNamespace + "SimpleSidearms");
++            var settingsType = RequireType(assembly, ProviderNamespace + "SimpleSidearms_Settings");
++            var settings =
++                RequireMethod(mod, "get_Settings", PublicStatic, settingsType).Invoke(null, null) ??
++                throw new InvalidOperationException("Simple Sidearms settings are unavailable.");
++            var flag = RequireField(settingsType, "ToolAutoSwitch", PublicInstance, typeof(bool));
++
++            Logger.LogMessage(
++                $"Simple Sidearms controls its own combat switches and restoration. Tool use autoswitch is {(ToolSwitch() ? "enabled" : "disabled")}.");
++            return ToolSwitch;
++
++            bool ToolSwitch()
++            {
++                return (bool)flag.GetValue(settings)!;
++            }
++        }
++        catch (Exception exception) when (IsBindingFailure(exception) ||
++                                          exception is InvalidOperationException)
++        {
++            Logger.LogWarning(
++                "Simple Sidearms usage settings could not be read. Its switching hooks remain in control.",
++                exception);
++            return null;
++        }
++    }
++
++    [UsedImplicitly]
++    [SuppressMessage("ReSharper", "InconsistentNaming",
++        Justification = "Harmony shares the switch scope with the finalizer through its reserved name.")]
++    private static void EnterIdleSwitch(Pawn __0, bool __1, out Pawn? __state)
++    {
++        __state = _idlePawn;
++        _idlePawn = !__1 && !__0.Drafted &&
++            !NativeWorkUsage.IsCombatJob(__0.CurJob?.def) &&
++            __0.mindState?.enemyTarget == null && __0.CurJob?.playerForced != true
++                ? __0
++                : null;
++    }
++
++    private static bool IsBindingFailure(Exception exception)
++    {
++        return exception is TypeLoadException or MissingMemberException or ArgumentException
++            or FileNotFoundException or FileLoadException or TargetInvocationException;
++    }
++
++    [UsedImplicitly]
++    [SuppressMessage("ReSharper", "InconsistentNaming",
++        Justification = "Harmony retrieves the switch scope from the prefix through its reserved name.")]
++    private static void LeaveIdleSwitch(Pawn? __state)
++    {
++        _idlePawn = __state;
++    }
++
++    private static FieldInfo RequireField(Type type, string name, BindingFlags flags,
++        Type fieldType)
++    {
++        var field = type.GetField(name, flags);
++        return field?.FieldType == fieldType
++            ? field
++            : throw new MissingFieldException(type.FullName, name);
++    }
++
++    private static MethodInfo RequireMethod(Type type, string name, BindingFlags flags,
++        Type returnType, params Type[] parameters)
++    {
++        var method = type.GetMethod(name, flags | BindingFlags.ExactBinding, parameters);
++        return method?.ReturnType == returnType
++            ? method
++            : throw new MissingMethodException(type.FullName, name);
++    }
++
++    private static Type RequireType(Assembly assembly, string name)
++    {
++        return assembly.GetType(name, true)!;
++    }
++
++    private static bool TryBindGytIdleGuard(Assembly assembly)
++    {
++        if (assembly.ManifestModule.ModuleVersionId != VerifiedModule) { return false; }
++        try
++        {
++            var idle = RequireMethod(
++                RequireType(assembly, ProviderTypes + "JobGiver_QuicklySwitchWeapons"),
++                "TryGiveJobStatic", PublicStatic, typeof(Job), typeof(Pawn), typeof(bool));
++            var equip = RequireMethod(RequireType(assembly, ProviderUtilities + "WeaponAssingment"),
++                "equipSpecificWeapon", PublicStatic, typeof(bool), typeof(Pawn),
++                typeof(ThingWithComps), typeof(bool), typeof(bool));
++            var harmony = new Harmony(EquipmentManagerMod.ModId);
++            try
++            {
++                harmony.Patch(idle, Patch(nameof(EnterIdleSwitch)),
++                    finalizer: Patch(nameof(LeaveIdleSwitch)));
++                harmony.Patch(equip, Patch(nameof(BeforeIdleEquip)));
++            }
++            catch
++            {
++                harmony.Unpatch(idle, HarmonyPatchType.All, EquipmentManagerMod.ModId);
++                harmony.Unpatch(equip, HarmonyPatchType.All, EquipmentManagerMod.ModId);
++                throw;
++            }
++            return true;
++        }
++        catch (Exception exception) when (IsBindingFailure(exception) ||
++                                          exception is InvalidOperationException
++                                              or HarmonyException)
++        {
++            Logger.LogWarning("Simple Sidearms idle weapon switching could not be coordinated.",
++                exception);
++            return false;
++        }
++
++        static HarmonyMethod Patch(string name)
++        {
++            return new HarmonyMethod(typeof(SimpleSidearmsManagement), name);
++        }
++    }
++
++    private delegate bool CanPickup(ThingWithComps item, Pawn pawn, out string reason);
++}
+diff --git a/Source/EquipmentManager/Equipment/WorkStatProjection.cs b/Source/EquipmentManager/Equipment/WorkStatProjection.cs
+new file mode 100644
+index 0000000..318130e
+--- /dev/null
++++ b/Source/EquipmentManager/Equipment/WorkStatProjection.cs
+@@ -0,0 +1,246 @@
++using System;
++using System.Collections.Generic;
++using System.Linq;
++using System.Reflection;
++using HarmonyLib;
++using RimWorld;
++using UnityEngine;
++using Verse;
++
++namespace LordKuper.EquipmentManager.Equipment;
++
++// Each instance is local to one work decision. The vanilla primary enters the pawn-stat
++// calculation at one additive stage. Everything before and after that stage stays read-only.
++internal sealed class WorkStatProjection(Pawn pawn)
++{
++    private static readonly Lazy<bool> BasePipelineIsUnpatched = new(() =>
++        Unpatched(AccessTools.Method(typeof(StatWorker), nameof(StatWorker.GetValue),
++            [typeof(Thing), typeof(bool), typeof(int)])) &&
++        Unpatched(AccessTools.Method(typeof(StatWorker), nameof(StatWorker.GetValueUnfinalized))) &&
++        Unpatched(AccessTools.Method(typeof(StatWorker), nameof(StatWorker.FinalizeValue))) &&
++        Unpatched(AccessTools.Method(typeof(StatWorker), nameof(StatWorker.StatOffsetFromGear))));
++
++    private readonly Dictionary<StatDef, Sample?> _samples = new();
++    private readonly Dictionary<(StatDef Stat, Thing? Primary), float?> _values = new();
++
++    private bool ApplyDependencies(List<StatDef>? dependencies, Thing? primary, ref float value)
++    {
++        if (dependencies == null) { return true; }
++        foreach (var dependency in dependencies)
++        {
++            if (Get(dependency, primary) is not { } factor) { return false; }
++            value *= factor;
++        }
++        return true;
++    }
++
++    private Sample? Capture(StatDef stat)
++    {
++        if (!BasePipelineIsUnpatched.Value || !Supports(stat) || stat.Worker.IsDisabledFor(pawn))
++        {
++            return null;
++        }
++        var request = StatRequest.For(pawn);
++        var basis = stat.Worker.GetBaseValueFor(request);
++        var laterFactor = 1f;
++        if (pawn.skills is not null)
++        {
++            if (stat.skillNeedOffsets is { } offsets)
++            {
++                foreach (var offset in offsets)
++                {
++                    if (offset.GetType().Assembly != typeof(StatWorker).Assembly) { return null; }
++                    basis += offset.ValueFor(pawn);
++                }
++            }
++            if (stat.skillNeedFactors is { } factors)
++            {
++                foreach (var factor in factors)
++                {
++                    if (factor.GetType().Assembly != typeof(StatWorker).Assembly) { return null; }
++                    laterFactor *= factor.ValueFor(pawn);
++                }
++            }
++        }
++        else
++        {
++            basis += stat.noSkillOffset;
++            laterFactor *= stat.noSkillFactor;
++        }
++        if (stat.capacityOffsets is { } capacityOffsets)
++        {
++            foreach (var offset in capacityOffsets)
++            {
++                basis += offset.GetOffset(pawn.health.capacities.GetLevel(offset.capacity));
++            }
++        }
++        if (stat.capacityFactors is { } capacityFactors)
++        {
++            foreach (var capacity in capacityFactors)
++            {
++                var factor = capacity.GetFactor(pawn.health.capacities.GetLevel(capacity.capacity));
++                laterFactor *= Mathf.Lerp(1f, factor, capacity.weight);
++            }
++        }
++        var pawnFactor = 1f;
++        if (pawn.story is { } story)
++        {
++            foreach (var trait in story.traits.allTraits)
++            {
++                if (trait.Suppressed) { continue; }
++                basis += trait.OffsetOfStat(stat);
++                pawnFactor *= trait.MultiplierOfStat(stat);
++            }
++        }
++        foreach (var hediff in pawn.health.hediffSet.hediffs)
++        {
++            if (hediff.CurStage is not { } stage) { continue; }
++            basis += HediffStatsUtility.GetStatOffsetForSeverity(stat, stage, pawn,
++                hediff.Severity);
++            pawnFactor *=
++                HediffStatsUtility.GetStatFactorForSeverity(stat, stage, pawn, hediff.Severity);
++        }
++        if (pawn.Ideo is { } ideology)
++        {
++            foreach (var precept in ideology.PreceptsListForReading)
++            {
++                basis += precept.def.statOffsets.GetStatOffsetFromList(stat);
++                pawnFactor *= precept.def.statFactors.GetStatFactorFromList(stat);
++                if (precept.def.conditionalStatAffecters is not { } conditionals) { continue; }
++                foreach (var conditional in conditionals)
++                {
++                    if (conditional.GetType().Assembly != typeof(StatWorker).Assembly)
++                    {
++                        return null;
++                    }
++                    if (!conditional.Applies(request)) { continue; }
++                    basis += conditional.statOffsets.GetStatOffsetFromList(stat);
++                    pawnFactor *= conditional.statFactors.GetStatFactorFromList(stat);
++                }
++            }
++            if (ideology.GetRole(pawn)?.def.roleEffects is { } effects)
++            {
++                foreach (var effect in effects)
++                {
++                    if (effect is RoleEffect_PawnStatOffset offset && offset.statDef == stat)
++                    {
++                        basis += offset.modifier;
++                    }
++                    if (effect is RoleEffect_PawnStatFactor factor && factor.statDef == stat)
++                    {
++                        pawnFactor *= factor.modifier;
++                    }
++                }
++            }
++        }
++        if (ModsConfig.BiotechActive && pawn.genes is { } genes)
++        {
++            foreach (var gene in genes.GenesListForReading)
++            {
++                if (!gene.Active) { continue; }
++                basis += gene.def.statOffsets.GetStatOffsetFromList(stat);
++                pawnFactor *= gene.def.statFactors.GetStatFactorFromList(stat);
++                if (gene.def.conditionalStatAffecters is not { } conditionals) { continue; }
++                foreach (var conditional in conditionals)
++                {
++                    if (conditional.GetType().Assembly != typeof(StatWorker).Assembly)
++                    {
++                        return null;
++                    }
++                    if (!conditional.Applies(request)) { continue; }
++                    basis += conditional.statOffsets.GetStatOffsetFromList(stat);
++                    pawnFactor *= conditional.statFactors.GetStatFactorFromList(stat);
++                }
++            }
++        }
++        basis += pawn.ageTracker.CurLifeStage.statOffsets.GetStatOffsetFromList(stat);
++        pawnFactor *= pawn.ageTracker.CurLifeStage.statFactors.GetStatFactorFromList(stat);
++        if (pawn.apparel is { } apparel)
++        {
++            foreach (var item in apparel.WornApparel)
++            {
++                basis += StatWorker.StatOffsetFromGear(item, stat);
++            }
++        }
++        var componentOffset = 0f;
++        var componentFactor = 1f;
++        foreach (var comp in pawn.AllComps)
++        {
++            if (comp.GetType().Assembly != typeof(StatWorker).Assembly &&
++                (AccessTools.Method(comp.GetType(), nameof(ThingComp.GetStatOffset))
++                        .DeclaringType != typeof(ThingComp) ||
++                    AccessTools.Method(comp.GetType(), nameof(ThingComp.GetStatFactor))
++                        .DeclaringType !=
++                    typeof(ThingComp))) { return null; }
++            componentOffset += comp.GetStatOffset(stat);
++            componentFactor *= comp.GetStatFactor(stat);
++        }
++        return new Sample(request, basis, pawnFactor, componentOffset, componentFactor, laterFactor,
++            pawn.InspirationDef?.statOffsets.GetStatOffsetFromList(stat) ?? 0f,
++            pawn.InspirationDef?.statFactors.GetStatFactorFromList(stat) ?? 1f);
++    }
++
++    private float? Evaluate(StatDef stat, Sample sample, Thing? primary)
++    {
++        var value = sample.Basis;
++        if (primary != null) { value += StatWorker.StatOffsetFromGear(primary, stat); }
++        value *= sample.PawnFactor;
++        value += sample.ComponentOffset;
++        value *= sample.ComponentFactor;
++        if (!ApplyDependencies(stat.statFactors, primary, ref value)) { return null; }
++        value *= sample.LaterFactor;
++        value += sample.InspirationOffset;
++        value *= sample.InspirationFactor;
++        if (stat.parts is { } parts)
++        {
++            foreach (var part in parts) { part.TransformValue(sample.Request, ref value); }
++        }
++        if (stat.postProcessCurve is { } curve) { value = curve.Evaluate(value); }
++        if (!ApplyDependencies(stat.postProcessStatFactors, primary, ref value)) { return null; }
++        if (Find.Scenario is { } scenario) { value *= scenario.GetStatFactor(stat); }
++        if (Mathf.Abs(value) > stat.roundToFiveOver) { value = Mathf.Round(value / 5f) * 5f; }
++        if (stat.roundValue) { value = Mathf.RoundToInt(value); }
++        return Mathf.Clamp(value, stat.minValue, stat.maxValue);
++    }
++
++    internal float? Get(StatDef stat, Thing? primary)
++    {
++        var key = (stat, primary);
++        if (_values.TryGetValue(key, out var value)) { return value; }
++        // A third-party definition can accidentally introduce a dependency cycle.
++        _values.Add(key, null);
++        if (!_samples.TryGetValue(stat, out var sample))
++        {
++            sample = Capture(stat);
++            _samples.Add(stat, sample);
++        }
++        value = sample == null ? null : Evaluate(stat, sample, primary);
++        _values[key] = value;
++        return value;
++    }
++
++    private static bool Supports(StatDef stat)
++    {
++        return stat.workerClass == typeof(StatWorker) && (stat.parts == null ||
++            stat.parts.All(part => part.GetType().Assembly == typeof(StatWorker).Assembly &&
++                part.GetType().Name is "StatPart_Glow" or "StatPart_Slave"
++                    or "StatPart_OverseerStatOffset" or "StatPart_Age" or "StatPart_Trainable" &&
++                Unpatched(AccessTools.Method(part.GetType(), nameof(StatPart.TransformValue)))));
++    }
++
++    private static bool Unpatched(MethodBase method)
++    {
++        var patches = Harmony.GetPatchInfo(method);
++        return patches == null || patches.Owners.Count == 0;
++    }
++
++    private sealed record Sample(
++        StatRequest Request,
++        float Basis,
++        float PawnFactor,
++        float ComponentOffset,
++        float ComponentFactor,
++        float LaterFactor,
++        float InspirationOffset,
++        float InspirationFactor);
++}
+diff --git a/Source/EquipmentManager/Equipment/WorkToolCatalog.cs b/Source/EquipmentManager/Equipment/WorkToolCatalog.cs
+new file mode 100644
+index 0000000..e2800bb
+--- /dev/null
++++ b/Source/EquipmentManager/Equipment/WorkToolCatalog.cs
+@@ -0,0 +1,410 @@
++using System;
++using System.Collections.Generic;
++using System.Linq;
++using HarmonyLib;
++using RimWorld;
++using UnityEngine;
++using Verse;
++using Verse.AI;
++
++namespace LordKuper.EquipmentManager.Equipment;
++
++internal static class WorkToolCatalog
++{
++    private static readonly AccessTools.FieldRef<Mineable, float> MiningYieldSoFar =
++        AccessTools.FieldRefAccess<Mineable, float>("yieldPct");
++
++    private static readonly SimpleCurve ResistanceMoodFactor =
++        [new CurvePoint(0f, 0.2f), new CurvePoint(0.5f, 1f), new CurvePoint(1f, 1.5f)];
++
++    private static readonly SimpleCurve ResistanceOpinionFactor =
++        [new CurvePoint(-100f, 0.5f), new CurvePoint(0f, 1f), new CurvePoint(100f, 1.5f)];
++
++    private static readonly SimpleCurve TameWildnessFactor =
++        [new CurvePoint(0f, 2f), new CurvePoint(0.5f, 1f), new CurvePoint(1f, 0f)];
++
++    private static IReadOnlyList<Effect> Construction(Thing frame)
++    {
++        var factor = frame.Stuff?.GetStatValueAbstract(StatDefOf.ConstructionSpeedFactor) ?? 1f;
++        var speed = Rate(StatDefOf.ConstructionSpeed, factor);
++        return TutorSystem.TutorialMode
++            ? [speed]
++            : [speed, new Effect(StatDefOf.ConstructSuccessChance, Outcome: Mathf.Clamp01)];
++    }
++
++    internal static WorkToolContext Context(JobDriver driver, string stage, SkillDef? skill)
++    {
++        var job = driver.job;
++        var workType = job.workGiverDef?.workType ??
++            job.def.GetModExtension<WorkToolContextExtension>()?.workType ?? (IsKnown(driver)
++                ? DefDatabase<WorkTypeDef>.GetNamedSilentFail(driver switch
++                {
++                    JobDriver_Mine => "Mining",
++                    JobDriver_PlantWork or JobDriver_PlantSow => "Growing",
++                    JobDriver_ConstructFinishFrame or JobDriver_Repair
++                        or JobDriver_FixBrokenDownBuilding => "Construction",
++                    JobDriver_Research => "Research",
++                    JobDriver_TendPatient => "Doctor",
++                    JobDriver_ChatWithPrisoner => "Warden",
++                    JobDriver_Train or JobDriver_Tame or JobDriver_GatherAnimalBodyResources =>
++                        "Handling",
++                    JobDriver_DoBill => job.RecipeDef?.workSkill?.defName switch
++                    {
++                        "Cooking" => "Cooking",
++                        "Medicine" => "Doctor",
++                        _ => "Crafting"
++                    },
++                    _ => string.Empty
++                })
++                : null);
++        return new WorkToolContext(driver, stage, skill ?? job.RecipeDef?.workSkill)
++        {
++            WorkType = workType
++        };
++    }
++
++    private static float FacilityFactor(Thing? table, StatDef? stat)
++    {
++        return stat != null && table is Building_WorkTable ? ReadStat(table, stat) : 1f;
++    }
++
++    internal static bool IsKnown(JobDriver driver)
++    {
++        return driver.GetType().Assembly == typeof(JobDriver).Assembly && driver is JobDriver_Mine
++            or JobDriver_PlantWork or JobDriver_PlantSow or JobDriver_ConstructFinishFrame
++            or JobDriver_Repair or JobDriver_FixBrokenDownBuilding or JobDriver_Research
++            or JobDriver_TendPatient or JobDriver_DoBill or JobDriver_ChatWithPrisoner
++            or JobDriver_Train or JobDriver_Tame or JobDriver_GatherAnimalBodyResources;
++    }
++
++    private static IReadOnlyList<Effect> Mine(Thing? target)
++    {
++        var speed = new Effect(StatDefOf.MiningSpeed,
++            Outcome: value =>
++                value > 0f
++                    ? JobDriver_Mine.BaseTicksBetweenPickHits / (float)Math.Max(1d,
++                        Math.Round(JobDriver_Mine.BaseTicksBetweenPickHits / value))
++                    : 0f);
++        if (target is not Mineable rock || target.def.building is not
++            {
++                mineableThing: not null, mineableYieldWasteable: true, mineableDropChance: > 0f
++            } building) { return [speed]; }
++        var mined = MiningYieldSoFar(rock);
++        var remaining = rock.HitPoints / (float)rock.MaxHitPoints;
++        var baseYield = Math.Max(1, building.EffectiveMineableYield);
++        return
++        [
++            speed,
++            new Effect(StatDefOf.MiningYield,
++                Outcome: value =>
++                    building.mineableDropChance *
++                    Math.Max(1f / baseYield, mined + remaining * value))
++        ];
++    }
++
++    private static IReadOnlyList<Effect> PlantWork(Plant plant)
++    {
++        var speed = Rate(StatDefOf.PlantWorkSpeed, Mathf.Lerp(3.3f, 1f, plant.Growth));
++        var properties = plant.def.plant;
++        if (properties.harvestedThingDef == null || !plant.CanYieldNow()) { return [speed]; }
++        var stat = properties.harvestedThingDef.IsDrug || properties.drugForHarvestPurposes
++            ? StatDefOf.DrugHarvestYield
++            : StatDefOf.PlantHarvestYield;
++        // Both stochastic rounding steps preserve expected yield. The stat also gates the
++        // probability of any harvest below one for plants that can fail.
++        return
++        [
++            speed,
++            new Effect(stat,
++                Outcome: value =>
++                    Math.Max(1f, value) * (properties.harvestFailable ? Mathf.Clamp01(value) : 1f))
++        ];
++    }
++
++    private static Effect Probability(StatDef stat, float factor)
++    {
++        return new Effect(stat, Outcome: value => Mathf.Clamp01(value * factor));
++    }
++
++    private static Effect Rate(StatDef stat, float factor)
++    {
++        return new Effect(stat, Outcome: value => value * factor);
++    }
++
++    private static float ReadStat(Thing thing, StatDef stat)
++    {
++        return stat.Worker.GetValue(StatRequest.For(thing));
++    }
++
++    private static IReadOnlyList<Effect>? RecipeResult(WorkToolContext context, Thing? table)
++    {
++        if (context.Recipe is not { } recipe) { return []; }
++        if (context.Job.bill is Bill_Medical operation && table is Pawn patient)
++        {
++            return Surgery(context, patient, operation, recipe);
++        }
++        var effects = new List<Effect>();
++        if (recipe.efficiencyStat is { } efficiency)
++        {
++            var facility = FacilityFactor(table, recipe.workTableEfficiencyStat);
++            var products = recipe.products ?? [];
++            var special = SpecialRecipeYield(context);
++            if (special == null) { return null; }
++            var baseCount = products.Sum(product => product.count) + special.Value;
++            if (baseCount > 0f)
++            {
++                effects.Add(new Effect(efficiency,
++                    Outcome: value =>
++                        (products.Sum(product =>
++                                Mathf.CeilToInt(product.count * value * facility)) +
++                            special.Value * value * facility) / baseCount));
++            }
++        }
++        if (recipe.products?.Any(product => product.thingDef.HasComp(typeof(CompFoodPoisonable))) ==
++            true)
++        {
++            var dirty =
++                Mathf.Clamp01(context.Pawn.GetRoom()?.GetStat(RoomStatDefOf.FoodPoisonChance) ??
++                    RoomStatDefOf.FoodPoisonChance.roomlessScore);
++            effects.Add(new Effect(StatDefOf.FoodPoisonChance, true,
++                value => dirty + (1f - dirty) * Mathf.Clamp01(value)));
++        }
++        // Ordinary recipe and construction quality come from skill, inspiration and ideology role.
++        // The game does not read an equipped pawn stat when rolling their quality category.
++        return effects;
++    }
++
++    private static IReadOnlyList<Effect> RecipeWork(WorkToolContext context, Thing? table)
++    {
++        var recipe = context.Recipe;
++        if (recipe?.workSpeedStat is not { } stat) { return []; }
++        return [Rate(stat, FacilityFactor(table, recipe.workTableSpeedStat))];
++    }
++
++    // Null represents an unsupported activity. An empty list is a known stage with no gear-sensitive work.
++    internal static IReadOnlyList<Effect>? Resolve(WorkToolContext context)
++    {
++        if (context.Job.def.GetModExtension<WorkToolContextExtension>() is { } extension)
++        {
++            if (extension.Resolve(context) is not { } inputs) { return null; }
++            var effects = new List<Effect>(inputs.Count);
++            foreach (var input in inputs)
++            {
++                if (input.stat is not { } stat) { return null; }
++                effects.Add(new Effect(stat, input.lowerIsBetter, Extension: input));
++            }
++            return effects;
++        }
++        if (!IsKnown(context.Driver)) { return null; }
++        var target = context.Job.targetA.Thing;
++        return (context.Driver, context.Stage) switch
++        {
++            (JobDriver_TendPatient, WorkToolContextExtension.SetupStage) =>
++            [
++                new Effect(StatDefOf.MedicalTendSpeed,
++                    Outcome: speed => speed > 0f ? 600f / Math.Max(1, (int)(1f / speed * 600f)) : 0f)
++            ],
++            (JobDriver_TendPatient, "FinalizeTend") when target is Pawn patient =>
++                [TendQuality(context, patient)],
++            (JobDriver_Mine, "MakeNewToils") => Mine(target),
++            (JobDriver_PlantWork, "MakeNewToils") when target is Plant plant => PlantWork(plant),
++            (JobDriver_PlantSow, "MakeNewToils") => [new Effect(StatDefOf.PlantWorkSpeed)],
++            (JobDriver_ConstructFinishFrame, "MakeNewToils") when target is Frame frame =>
++                Construction(frame),
++            (JobDriver_Repair, "MakeNewToils") => [new Effect(StatDefOf.ConstructionSpeed)],
++            (JobDriver_FixBrokenDownBuilding, "MakeNewToils") =>
++            [
++                new Effect(StatDefOf.FixBrokenDownBuildingSuccessChance, Outcome: Mathf.Clamp01)
++            ],
++            (JobDriver_Research, "MakeNewToils") when target != null &&
++                Find.ResearchManager.GetProject() != null =>
++                [
++                    Rate(StatDefOf.ResearchSpeed, ReadStat(target, StatDefOf.ResearchSpeedFactor))
++                ],
++            (JobDriver_DoBill, "DoRecipeWork") => RecipeWork(context, target),
++            (JobDriver_DoBill, "CheckIfRecipeCanFinishNow" or "FinishRecipeAndStartStoringProduct")
++                => RecipeResult(context, target),
++            (JobDriver_GatherAnimalBodyResources, "MakeNewToils") =>
++            [
++                new Effect(StatDefOf.AnimalGatherSpeed),
++                new Effect(StatDefOf.AnimalGatherYield, Outcome: Mathf.Clamp01)
++            ],
++            (JobDriver_Train, "TryTrain") when target is Pawn animal =>
++            [
++                Probability(StatDefOf.TrainAnimalChance,
++                    GenMath.LerpDouble(0f, 1f, 1.5f, 0.5f, ReadStat(animal, StatDefOf.Wildness)))
++            ],
++            (JobDriver_Tame, "TryRecruit") when target is Pawn animal => Tame(context.Pawn, animal),
++            (JobDriver_ChatWithPrisoner, "TryRecruit" or "ConvinceRecruitee") when
++                target is Pawn prisoner => Social(context, prisoner),
++            _ => []
++        };
++    }
++
++    private static IReadOnlyList<Effect> Social(WorkToolContext context, Pawn prisoner)
++    {
++        if (context.Stage == "ConvinceRecruitee") { return []; }
++        if (prisoner.guest is not { resistance: > 0f } guest ||
++            context.Pawn.InspirationDef == InspirationDefOf.Inspired_Recruitment) { return []; }
++        var mood = prisoner.needs.mood?.CurInstantLevelPercentage ?? 1f;
++        var opinion = prisoner.relations.OpinionOf(context.Pawn);
++        var factor = ResistanceMoodFactor.Evaluate(mood) *
++            ResistanceOpinionFactor.Evaluate(opinion);
++        return
++        [
++            new Effect(StatDefOf.NegotiationAbility,
++                Outcome: value => Math.Min(guest.resistance, value * factor))
++        ];
++    }
++
++    private static float? SpecialRecipeYield(WorkToolContext context)
++    {
++        if (context.Recipe?.specialProducts is not { Count: > 0 } special) { return 0f; }
++        var ingredients = context.Job.targetB.Thing is UnfinishedThing unfinished
++            ? unfinished.ingredients
++            : context.Job.placedThings?.Where(placed => placed.Count > 0)
++                .Select(placed => placed.thing).ToList();
++        if (ingredients.NullOrEmpty()) { return 0f; }
++        var yield = 0f;
++        foreach (var ingredient in ingredients!)
++        {
++            if (ingredient.GetType().Assembly != typeof(Thing).Assembly) { return null; }
++            foreach (var mode in special)
++            {
++                if (mode == SpecialProductType.Smelted) { continue; }
++                if (mode == SpecialProductType.StoneBlocks)
++                {
++                    yield += ingredient.def.butcherProducts?.Sum(product => product.count) ?? 0;
++                    continue;
++                }
++                if (mode != SpecialProductType.Butchery) { return null; }
++                var source = ingredient is Corpse corpse ? corpse.InnerPawn : ingredient;
++                if (source is Pawn butchered)
++                {
++                    if (butchered.RaceProps.meatDef != null)
++                    {
++                        yield += ReadStat(butchered, StatDefOf.MeatAmount);
++                    }
++                    if (butchered.RaceProps.leatherDef != null)
++                    {
++                        yield += ReadStat(butchered, StatDefOf.LeatherAmount);
++                    }
++                }
++                yield += (source.def.butcherProducts?.Sum(product => product.count) ?? 0) *
++                    Find.Storyteller.difficulty.butcherYieldFactor;
++            }
++        }
++        return yield;
++    }
++
++    private static IReadOnlyList<Effect>? Surgery(WorkToolContext context, Pawn patient,
++        Bill_Medical bill, RecipeDef recipe)
++    {
++        var definition = recipe.surgeryOutcomeEffect;
++        if (definition?.comps == null || definition.outcomes is not { Count: > 0 } ||
++            definition.outcomes[0].GetType() != typeof(SurgeryOutcomeSuccess)) { return null; }
++        var doctor = context.Pawn;
++        var part = bill.Part;
++        var factors = new List<Func<float, float, float>>();
++        var readsSurgeon = false;
++        foreach (var component in definition.comps)
++        {
++            var type = component.GetType();
++            if (type != typeof(SurgeryOutcomeComp_SurgeonSuccessChance) &&
++                type != typeof(SurgeryOutcomeComp_BedAndRoomQuality) &&
++                type != typeof(SurgeryOutcomeComp_MedicineQuality) &&
++                type != typeof(SurgeryOutcomeComp_RecipeSuccessChance) &&
++                type != typeof(SurgeryOutcomeComp_Inspired) &&
++                type != typeof(SurgeryOutcomeComp_ClampToRange)) { return null; }
++            if (!component.Affects(recipe, doctor, patient, part)) { continue; }
++            if (component is SurgeryOutcomeComp_SurgeonSuccessChance)
++            {
++                if (readsSurgeon) { return null; }
++                readsSurgeon = true;
++                factors.Add(static (quality, surgeon) => quality * surgeon);
++                continue;
++            }
++            if (component is SurgeryOutcomeComp_ClampToRange clamp)
++            {
++                var range = clamp.range;
++                factors.Add((quality, _) => range.ClampToRange(quality));
++                continue;
++            }
++            var factor = component is SurgeryOutcomeComp_MedicineQuality medicine
++                ? medicine.curve.Evaluate(SurgeryMedicinePotency(context.Job, bill))
++                : 1f;
++            // Medicine still on the ground is recorded by the host when it calculates ingredients.
++            if (component is not SurgeryOutcomeComp_MedicineQuality)
++            {
++                component.AffectQuality(recipe, doctor, patient, [], part, bill, ref factor);
++            }
++            factors.Add((quality, _) => quality * factor);
++        }
++        if (!readsSurgeon) { return []; }
++        return
++        [
++            new Effect(StatDefOf.MedicalSurgerySuccessChance, Outcome: value =>
++            {
++                var success = 1f;
++                foreach (var transform in factors) { success = transform(success, value); }
++                return Mathf.Clamp01(success);
++            })
++        ];
++    }
++
++    private static float SurgeryMedicinePotency(Job job, Bill_Medical bill)
++    {
++        var count = 0;
++        var potency = 0f;
++        if (bill.consumedMedicine is { } medicine)
++        {
++            foreach (var pair in medicine)
++            {
++                count += pair.Value;
++                potency += pair.Key.GetStatValueAbstract(StatDefOf.MedicalPotency) * pair.Value;
++            }
++        }
++        if (job.placedThings is { } ingredients)
++        {
++            foreach (var ingredient in ingredients)
++            {
++                if (ingredient.Count <= 0 || !ingredient.thing.def.IsMedicine) { continue; }
++                var quantity = Math.Min(ingredient.Count, ingredient.thing.stackCount);
++                count += quantity;
++                potency += ingredient.thing.def.GetStatValueAbstract(StatDefOf.MedicalPotency) *
++                    quantity;
++            }
++        }
++        return count == 0 ? 1f : potency / count;
++    }
++
++    private static IReadOnlyList<Effect> Tame(Pawn pawn, Pawn animal)
++    {
++        if (pawn.InspirationDef == InspirationDefOf.Inspired_Taming) { return []; }
++        var wildness = ReadStat(animal, StatDefOf.Wildness);
++        var factor = TameWildnessFactor.Evaluate(wildness);
++        if (animal.IsPrisonerInPrisonCell()) { factor *= 0.6f; }
++        if (pawn.relations.DirectRelationExists(PawnRelationDefOf.Bond, animal)) { factor *= 4f; }
++        if (pawn.Ideo?.IsVeneratedAnimal(animal) == true) { factor *= 2f; }
++        return [Probability(StatDefOf.TameAnimalChance, factor)];
++    }
++
++    private static Effect TendQuality(WorkToolContext context, Pawn patient)
++    {
++        var medicine = context.Job.targetB.Thing?.def;
++        var potency = medicine?.GetStatValueAbstract(StatDefOf.MedicalPotency) ?? 0.3f;
++        var cap = medicine?.GetStatValueAbstract(StatDefOf.MedicalQualityMax) ?? 0.7f;
++        var offset = patient.CurrentBed() is { } bed
++            ? ReadStat(bed, StatDefOf.MedicalTendQualityOffset)
++            : 0f;
++        var self = patient == context.Pawn ? 0.7f : 1f;
++        return new Effect(StatDefOf.MedicalTendQuality,
++            Outcome: value => Mathf.Clamp((value * potency + offset) * self, 0f, cap));
++    }
++
++    internal sealed record Effect(
++        StatDef Stat,
++        bool LowerIsBetter = false,
++        Func<float, float>? Outcome = null,
++        WorkToolEffect? Extension = null);
++}
+diff --git a/Source/EquipmentManager/Equipment/WorkToolContextExtension.cs b/Source/EquipmentManager/Equipment/WorkToolContextExtension.cs
+new file mode 100644
+index 0000000..5e1242f
+--- /dev/null
++++ b/Source/EquipmentManager/Equipment/WorkToolContextExtension.cs
+@@ -0,0 +1,86 @@
++using System.Collections.Generic;
++using System.Diagnostics.CodeAnalysis;
++using JetBrains.Annotations;
++using RimWorld;
++using Verse;
++using Verse.AI;
++
++namespace LordKuper.EquipmentManager.Equipment;
++
++/// <summary>Read-only inputs for resolving a job's equipment-sensitive work outcomes.</summary>
++public sealed record WorkToolContext(JobDriver Driver, string Stage, SkillDef? Skill)
++{
++    /// <summary>The active job and its targets.</summary>
++    public Job Job => Driver.job;
++
++    /// <summary>The pawn performing the work.</summary>
++    public Pawn Pawn => Driver.pawn;
++
++    /// <summary>The recipe when the job has one.</summary>
++    public RecipeDef? Recipe => Job.RecipeDef;
++
++    /// <summary>The work giver when the job has one.</summary>
++    public WorkGiverDef? WorkGiver => Job.workGiverDef;
++
++    /// <summary>The work type, when supplied by the giver or this activity's definition.</summary>
++    public WorkTypeDef? WorkType { get; internal init; }
++}
++
++/// <summary>
++///     Opts a JobDef into contextual tool use. Use exact Toil debug names for execution stages and
++///     the SetupStage name only for effects read by the live driver during toil construction.
++/// </summary>
++[PublicAPI, SuppressMessage("ReSharper", "InconsistentNaming",
++     Justification = "RimWorld uses these field names as XML keys for the extension.")]
++public class WorkToolContextExtension : DefModExtension
++{
++    /// <summary>The stage immediately before the host constructs the live job's toils.</summary>
++    public const string SetupStage = "SetupToils";
++
++    /// <summary>Outcomes applicable by semantic stage.</summary>
++    public List<WorkToolStage> stages = [];
++
++    /// <summary>Optional work type when the job has no work giver.</summary>
++    public WorkTypeDef? workType;
++
++    /// <summary>Returns verified outcomes, or null when the stage is unsupported.</summary>
++    public virtual IReadOnlyList<WorkToolEffect>? Resolve(WorkToolContext context)
++    {
++        return stages.Find(stage => stage.toil == context.Stage)?.effects;
++    }
++}
++
++/// <summary>Def entry for a named stage and its verified outcomes.</summary>
++[PublicAPI, SuppressMessage("ReSharper", "InconsistentNaming",
++     Justification = "RimWorld uses these field names as XML keys for the toil entry.")]
++public sealed class WorkToolStage
++{
++    /// <summary>Outcomes sampled within the stage.</summary>
++    public List<WorkToolEffect> effects = [];
++
++    /// <summary>The exact name passed to the host's ToilMaker, or SetupStage.</summary>
++    public string toil = string.Empty;
++}
++
++/// <summary>A verified gameplay outcome expressed on a saved rule stat's scale.</summary>
++[PublicAPI, SuppressMessage("ReSharper", "InconsistentNaming",
++     Justification = "RimWorld uses these field names as XML keys for the effect entry.")]
++public class WorkToolEffect
++{
++    /// <summary>Whether decreasing the outcome is beneficial.</summary>
++    public bool lowerIsBetter;
++
++    /// <summary>The associated pawn stat and scoring scale.</summary>
++    public StatDef? stat;
++
++    /// <summary>
++    ///     Estimates the outcome with a proposed primary item. The default uses the verified
++    ///     pawn-stat projection. An override may provide a stat-scale estimate when that projection
++    ///     is unavailable. Return null if the outcome cannot be established. Implementations must
++    ///     leave equipment, pawn state, caches, and the random stream unchanged.
++    /// </summary>
++    public virtual float? Estimate(WorkToolContext context, Thing? primary, float? projectedStat)
++    {
++        return projectedStat;
++    }
++}
+diff --git a/Source/EquipmentManager/Equipment/WorkToolSelection.cs b/Source/EquipmentManager/Equipment/WorkToolSelection.cs
+new file mode 100644
+index 0000000..e674950
+--- /dev/null
++++ b/Source/EquipmentManager/Equipment/WorkToolSelection.cs
+@@ -0,0 +1,171 @@
++using System;
++using System.Collections.Generic;
++using System.Linq;
++using LordKuper.Common;
++using RimWorld;
++using UnityEngine;
++using Verse;
++
++namespace LordKuper.EquipmentManager.Equipment;
++
++internal static class WorkToolSelection
++{
++    internal static bool CanUse(Pawn pawn, ThingWithComps item)
++    {
++        return !item.Destroyed && item.stackCount == 1 &&
++            item.def.equipmentType == EquipmentType.Primary && !item.def.destroyOnDrop &&
++            item.GetComp<CompEquippable>() != null && item.GetComp<CompBladelinkWeapon>() == null &&
++            (!item.def.IsWeapon || !pawn.WorkTagIsDisabled(WorkTags.Violent)) &&
++            (!item.def.IsRangedWeapon || pawn.story?.traits.HasTrait(TraitDefOf.Brawler) != true) &&
++            EquipmentUtility.CanEquip(item, pawn);
++    }
++
++    internal static ThingWithComps? Select(WorkToolContext context, ToolRule rule,
++        IReadOnlyList<WorkToolCatalog.Effect> effects, bool temporaryPrimary,
++        ThingWithComps? previous, out bool keepTemporary, out string reason,
++        Predicate<ThingWithComps>? providerAllows = null)
++    {
++        var pawn = context.Pawn;
++        var primary = pawn.equipment.Primary;
++        keepTemporary = false;
++        if (context.WorkType is { } workType && !WorkTypeAllowed(pawn, rule, workType))
++        {
++            reason = "work type excluded by the assigned tool rule";
++            return null;
++        }
++        IReadOnlyCollection<WorkTypeDef> workTypes = context.WorkType is { } type ? [type] : [];
++        var time = RimWorldTime.GetMapTime(pawn.Map);
++        var stats = effects.Select(effect => effect.Stat).Distinct().ToList();
++        var candidates = pawn.inventory.innerContainer.OfType<ThingWithComps>().Where(item =>
++                CanUse(pawn, item) && providerAllows?.Invoke(item) != false &&
++                rule.IsAvailableForWork(item, workTypes, stats, time))
++            .OrderBy(item => item.thingIDNumber).ToList();
++        if (candidates.Count == 0 && !temporaryPrimary)
++        {
++            reason = "no eligible carried tool";
++            return null;
++        }
++        var projection = new WorkStatProjection(pawn);
++        var scores = candidates.Select(item => new Candidate(item)).ToList();
++        var currentDeviations = new Dictionary<StatDef, float>();
++        var weighted = rule.GetStatWeights().Where(weight => weight.StatDef != null)
++            .GroupBy(weight => weight.StatDef!).ToDictionary(weights => weights.Key,
++                weights => weights.Sum(weight => weight.Weight));
++        var keepGain = 0f;
++        foreach (var effect in effects)
++        {
++            var stat = effect.Stat;
++            if (currentDeviations.ContainsKey(stat)) { continue; }
++            if (Estimate(projection, context, effect, null) is not { } empty ||
++                Estimate(projection, context, effect, primary) is not { } current)
++            {
++                reason = $"unverified projection for {stat.defName}";
++                return null;
++            }
++            var currentDeviation = current - empty;
++            currentDeviations.Add(stat, currentDeviation);
++            var oldDeviation = currentDeviation;
++            if (temporaryPrimary)
++            {
++                if (Estimate(projection, context, effect, previous) is not { } old)
++                {
++                    reason = $"unverified projection for stored primary's {stat.defName}";
++                    return null;
++                }
++                oldDeviation = Mathf.Approximately(old, current) ? currentDeviation : old - empty;
++                _ = StatRanges.NormalizeStatValue(stat, oldDeviation);
++            }
++            _ = StatRanges.NormalizeStatValue(stat, 0f);
++            _ = StatRanges.NormalizeStatValue(stat, currentDeviation);
++            foreach (var candidate in scores)
++            {
++                if (Estimate(projection, context, effect, candidate.Item) is not { } outcome)
++                {
++                    reason =
++                        $"unverified projection for {stat.defName} with {candidate.Item.def.defName}";
++                    return null;
++                }
++                var deviation = Mathf.Approximately(outcome, current)
++                    ? currentDeviation
++                    : outcome - empty;
++                candidate.Deviations.Add(stat, deviation);
++                _ = StatRanges.NormalizeStatValue(stat, deviation);
++            }
++            var baseline = StatRanges.NormalizeStatValue(stat, currentDeviation);
++            var direction = effect.LowerIsBetter ? -1f : 1f;
++            var hasWeight = weighted.TryGetValue(stat, out var weight);
++            var importance = hasWeight ? Math.Abs(weight) : 1f;
++            keepGain += importance * direction *
++                (baseline - StatRanges.NormalizeStatValue(stat, oldDeviation));
++            foreach (var candidate in scores)
++            {
++                var gain = direction *
++                    (StatRanges.NormalizeStatValue(stat, candidate.Deviations[stat]) - baseline);
++                candidate.MaterialGain += importance * gain;
++                if (!hasWeight) { candidate.UnweightedGain += gain; }
++            }
++
++        }
++
++        // The condition curve and item-only preferences rank contenders with an actual
++        // outcome gain. The current item remains a valid baseline even if no rule would buy it.
++        keepTemporary = temporaryPrimary && primary != null && keepGain > 0f &&
++            !Mathf.Approximately(keepGain, 0f) && CanUse(pawn, primary) &&
++            providerAllows?.Invoke(primary) != false &&
++            rule.IsAvailableForWork(primary, workTypes, stats, time);
++        rule.ObserveWorkPreferences(primary, workTypes, time, currentDeviations.Keys);
++        foreach (var candidate in scores)
++        {
++            rule.ObserveWorkPreferences(candidate.Item, workTypes, time, currentDeviations.Keys);
++        }
++        var bestScore = primary != null
++            ? rule.WorkScore(primary, workTypes, time, currentDeviations)
++            : 0f;
++        ThingWithComps? best = null;
++        foreach (var candidate in scores)
++        {
++            if (candidate.MaterialGain <= 0f || Mathf.Approximately(candidate.MaterialGain, 0f))
++            {
++                continue;
++            }
++            var score = candidate.UnweightedGain +
++                rule.WorkScore(candidate.Item, workTypes, time, candidate.Deviations);
++            if (!float.IsFinite(score) || score <= bestScore ||
++                Mathf.Approximately(score, bestScore)) { continue; }
++            bestScore = score;
++            best = candidate.Item;
++        }
++        reason = best != null
++            ? $"selected {best.def.defName} for a material outcome gain"
++            : "no preferred material gain";
++        return best;
++    }
++
++    private static float? Estimate(WorkStatProjection projection, WorkToolContext context,
++        WorkToolCatalog.Effect effect, Thing? item)
++    {
++        var projected = projection.Get(effect.Stat, item);
++        var outcome = effect.Extension != null
++            ? effect.Extension.Estimate(context, item, projected)
++            : projected is { } value && effect.Outcome != null ? effect.Outcome(value) : projected;
++        return outcome is { } result && float.IsFinite(result) ? result : null;
++    }
++
++    private static bool WorkTypeAllowed(Pawn pawn, ToolRule rule, WorkTypeDef type)
++    {
++        return !pawn.WorkTypeIsDisabled(type) && rule.EquipMode switch
++        {
++            ItemRule.ToolEquipMode.OneForEveryAssignedWorkType => type.visible &&
++                pawn.workSettings.WorkIsActive(type),
++            ItemRule.ToolEquipMode.OneForEveryWorkType => type.visible,
++            _ => true
++        };
++    }
++
++    private sealed record Candidate(ThingWithComps Item)
++    {
++        internal readonly Dictionary<StatDef, float> Deviations = new();
++        internal float MaterialGain;
++        internal float UnweightedGain;
++    }
++}
+diff --git a/Source/EquipmentManager/Patches/NativeWorkPatches.cs b/Source/EquipmentManager/Patches/NativeWorkPatches.cs
+new file mode 100644
+index 0000000..23079d0
+--- /dev/null
++++ b/Source/EquipmentManager/Patches/NativeWorkPatches.cs
+@@ -0,0 +1,166 @@
++using System;
++using System.Collections.Generic;
++using System.Diagnostics.CodeAnalysis;
++using HarmonyLib;
++using JetBrains.Annotations;
++using LordKuper.EquipmentManager.Equipment;
++using RimWorld;
++using Verse;
++using Verse.AI;
++
++namespace LordKuper.EquipmentManager.Patches;
++
++[HarmonyPatch, SuppressMessage("ReSharper", "InconsistentNaming",
++     Justification = "Harmony binds original instances, results, and private fields by their reserved parameter names.")]
++internal static class NativeWorkPatches
++{
++    [UsedImplicitly, HarmonyPatch(typeof(JobDriver), nameof(JobDriver.Cleanup)), HarmonyPostfix]
++    private static void AfterCleanup(JobDriver __instance)
++    {
++        Guarded(__instance, static (owner, driver) => owner.WorkJobEnded(driver));
++    }
++
++    [UsedImplicitly, HarmonyPatch(typeof(Pawn), nameof(Pawn.DeSpawn)), HarmonyPostfix]
++    private static void AfterDespawn(Pawn __instance)
++    {
++        CurrentNative()?.OnWorkPawnDespawned(__instance);
++    }
++
++    [UsedImplicitly,
++     HarmonyPatch(typeof(Pawn_DraftController), nameof(Pawn_DraftController.Drafted),
++         MethodType.Setter), HarmonyPostfix]
++    private static void AfterDraft(Pawn_DraftController __instance)
++    {
++        if (__instance.Drafted && CurrentNative() is { } owner)
++        {
++            try { owner.CheckWorkBeforeCombat(__instance.pawn); }
++            catch (Exception exception) { owner.WorkFailure(__instance.pawn.CurJob?.def, "draft", exception); }
++        }
++    }
++
++    [UsedImplicitly,
++     HarmonyPatch(typeof(Pawn_HealthTracker), nameof(Pawn_HealthTracker.Notify_HediffChanged)),
++     HarmonyPostfix]
++    private static void AfterHealthChange(Pawn ___pawn)
++    {
++        MarkDirty(___pawn);
++    }
++
++    [UsedImplicitly, HarmonyPatch(typeof(ThingOwner), "NotifyAddedAndMergedWith"), HarmonyPostfix]
++    private static void AfterInventoryMerge(ThingOwner __instance)
++    {
++        if (__instance.Owner is Pawn_InventoryTracker inventory) { MarkDirty(inventory.pawn); }
++    }
++
++    [UsedImplicitly, HarmonyPatch(typeof(Thing), nameof(Thing.SplitOff)), HarmonyPostfix]
++    private static void AfterInventorySplit(Thing __instance, Thing __result)
++    {
++        if (__instance != __result &&
++            __instance.holdingOwner?.Owner is Pawn_InventoryTracker inventory)
++        {
++            MarkDirty(inventory.pawn);
++        }
++    }
++
++    [UsedImplicitly, HarmonyPatch(typeof(Pawn_WorkSettings), nameof(Pawn_WorkSettings.SetPriority)),
++     HarmonyPostfix]
++    private static void AfterPriorityChange(Pawn ___pawn)
++    {
++        MarkDirty(___pawn);
++    }
++
++    [UsedImplicitly, HarmonyPatch(typeof(JobDriver), "SetupToils"), HarmonyPostfix]
++    private static void AfterSetup(JobDriver __instance, List<Toil> ___toils)
++    {
++        var job = __instance.job;
++        var tracker = __instance.pawn?.jobs;
++        if (!EquipmentManagerMod.NativeWorkEnabled || __instance.ended || job?.def is not { } jobDef ||
++            (Scribe.mode == LoadSaveMode.Inactive &&
++                (tracker == null || tracker.curDriver != __instance || tracker.curJob != job)) ||
++            (!WorkToolCatalog.IsKnown(__instance) && jobDef.GetModExtension<WorkToolContextExtension>() == null))
++        {
++            return;
++        }
++        foreach (var toil in ___toils)
++        {
++            var stage = toil.debugName ?? "unnamed";
++            toil.preInitActions ??= [];
++            toil.preInitActions.Insert(0, () => Enter(__instance, stage, false));
++            if (toil.tickAction != null)
++            {
++                toil.preTickActions ??= [];
++                toil.preTickActions.Insert(0, () => Enter(__instance, stage, true));
++            }
++            if (toil.tickIntervalAction != null)
++            {
++                toil.preTickIntervalActions ??= [];
++                toil.preTickIntervalActions.Insert(0, _ => Enter(__instance, stage, true));
++            }
++        }
++    }
++
++    [UsedImplicitly, HarmonyPatch(typeof(JobDriver), "SetupToils"), HarmonyPrefix]
++    private static void BeforeSetup(JobDriver __instance)
++    {
++        Guarded(__instance, static (owner, driver) => owner.BeforeWorkSetup(driver));
++    }
++
++    [UsedImplicitly, HarmonyPatch(typeof(Pawn_JobTracker), nameof(Pawn_JobTracker.StartJob)), HarmonyPrefix]
++    private static void BeforeStartingAttack(Job? newJob, Pawn ___pawn)
++    {
++        if (newJob?.def is not { } jobDef || jobDef != JobDefOf.AttackStatic || !EquipmentManagerMod.NativeWorkEnabled ||
++            CurrentNative() is not { } owner) { return; }
++        try { owner.CheckWorkBeforeAttack(___pawn); }
++        catch (Exception exception) { owner.WorkFailure(jobDef, "attack start", exception); }
++    }
++
++    [UsedImplicitly, HarmonyPatch(typeof(Pawn_EquipmentTracker), nameof(Pawn_EquipmentTracker.MakeRoomFor),
++         [typeof(ThingWithComps)]), HarmonyPrefix]
++    private static void BeforeMakeRoom(Pawn_EquipmentTracker __instance, ThingWithComps eq)
++    {
++        if (CurrentNative() is not { } owner) { return; }
++        try { owner.BeforeManualEquip(__instance.pawn, eq); }
++        catch (Exception exception) { owner.WorkFailure(__instance.pawn.CurJob?.def, "manual equip", exception); }
++    }
++
++    private static NativeWorkUsage? CurrentNative()
++    {
++        return Scribe.mode == LoadSaveMode.Inactive &&
++            Current.Game?.GetComponent<EquipmentManagerGameComponent>()?.NativeWork is { Enabled: true } owner
++            ? owner
++            : null;
++    }
++
++    private static void Enter(JobDriver driver, string stage, bool recheck)
++    {
++        var owner = GetOwner(driver);
++        if (owner == null || (recheck && !owner.ShouldRecheckWork(driver))) { return; }
++        try { owner.EnterWork(driver, stage, driver.ActiveSkill); }
++        catch (Exception exception) { owner.WorkFailure(driver.job?.def, stage, exception); }
++    }
++
++    private static NativeWorkUsage? GetOwner(JobDriver driver)
++    {
++        if (Scribe.mode != LoadSaveMode.Inactive || !EquipmentManagerMod.NativeWorkEnabled ||
++            driver.pawn is not { IsColonistPlayerControlled: true } ||
++            Current.Game is not { } game) { return null; }
++        var component = game.GetComponent<EquipmentManagerGameComponent>();
++        if (component == null) { return null; }
++        _ = EquipmentManagerMod.GetEquipmentManagement(component);
++        return component.NativeWork.Enabled ? component.NativeWork : null;
++    }
++
++    private static void Guarded(JobDriver driver,
++        Action<NativeWorkUsage, JobDriver> operation)
++    {
++        if (GetOwner(driver) is not { } owner) { return; }
++        try { operation(owner, driver); }
++        catch (Exception exception) { owner.WorkFailure(driver.job?.def, "job boundary", exception); }
++    }
++
++    private static void MarkDirty(Pawn pawn)
++    {
++        CurrentNative()?.WorkInputsChanged(pawn);
++    }
++
++}
+diff --git a/Source/EquipmentManager/ToolRule.cs b/Source/EquipmentManager/ToolRule.cs
+index 606ab8b..fdde92b 100644
+--- a/Source/EquipmentManager/ToolRule.cs
++++ b/Source/EquipmentManager/ToolRule.cs
+@@ -101,6 +101,18 @@ internal class ToolRule : ItemRule
+                 .OrderByDescending(thing => GetThingScore(thing, workTypeDefs, time));
+     }
+ 
++    internal List<WorkTypeDef> GetEligibleWorkTypes(Pawn pawn)
++    {
++        return WorkTypeDefsUtility.WorkTypeDefsInPriorityOrder.Where(workType => EquipMode switch
++        {
++            ToolEquipMode.OneForEveryAssignedWorkType => workType.visible &&
++                pawn.workSettings.WorkIsActive(workType),
++            ToolEquipMode.OneForEveryWorkType => workType.visible && !pawn.WorkTypeIsDisabled(workType),
++            ToolEquipMode.BestOne or ToolEquipMode.AllAvailable => !pawn.WorkTypeIsDisabled(workType),
++            _ => throw new ArgumentOutOfRangeException(nameof(EquipMode))
++        }).ToList();
++    }
++
+     protected internal override IEnumerable<StatWeight> GetDefaultStatWeights()
+     {
+         return new[]
+@@ -157,8 +169,7 @@ internal class ToolRule : ItemRule
+         var score = StatWeights!.Where(sw => sw.StatDef != null).Sum(statWeight =>
+             StatRanges.NormalizeStatValue(statWeight.StatDef!,
+                 cache.GetStatValueDeviation(statWeight.StatDef!, workTypeDefs)) * statWeight.Weight);
+-        if (thing.def.useHitPoints) { score *= HitPointsCurve.Evaluate((float)thing.HitPoints / thing.MaxHitPoints); }
+-        return score;
++        return ConditionAdjustedScore(thing, score);
+     }
+ 
+     public bool IsAvailable(Thing thing, IReadOnlyCollection<WorkTypeDef> workTypeDefs, RimWorldTime time)
+@@ -170,6 +181,62 @@ internal class ToolRule : ItemRule
+                 SatisfiesLimits(thing, workTypeDefs, time)));
+     }
+ 
++    private static float ConditionAdjustedScore(Thing thing, float score)
++    {
++        return thing.def.useHitPoints
++            ? score * HitPointsCurve.Evaluate((float)thing.HitPoints / thing.MaxHitPoints)
++            : score;
++    }
++
++    internal bool IsAvailableForWork(Thing thing, IReadOnlyCollection<WorkTypeDef> workTypes,
++        IReadOnlyCollection<StatDef> effects, RimWorldTime time)
++    {
++        if (thing.TryGetComp<CompForbiddable>() is { Forbidden: true }) { return false; }
++        var def = thing.def;
++        if (GetWhitelistedItems().Contains(def)) { return true; }
++        // Work eligibility includes already held equippable gear outside weapon-only discovery.
++        return !def.destroyOnDrop && (Ranged == null || def.IsRangedWeapon == Ranged) &&
++            !GetBlacklistedItems().Contains(def) &&
++            ((def.statBases ?? []).Any(modifier => effects.Contains(modifier.stat)) ||
++                (def.equippedStatOffsets ?? []).Any(modifier => effects.Contains(modifier.stat)) ||
++                (workTypes.Count != 0 && GetGloballyAvailableItems(workTypes).Contains(def))) &&
++            SatisfiesLimits(thing, workTypes, time);
++    }
++
++    private static bool NoWorkTypeContext(Def stat, IReadOnlyCollection<WorkTypeDef> workTypes)
++    {
++        return workTypes.Count == 0 && stat.defName == ToolStats.GetStatDefName(ToolStat.WorkType);
++    }
++
++    internal void ObserveWorkPreferences(Thing? thing, IReadOnlyCollection<WorkTypeDef> workTypes,
++        RimWorldTime time, IReadOnlyCollection<StatDef> projected)
++    {
++        if (thing == null) { return; }
++        var cache = EquipmentManager.GetToolCache(thing, time);
++        foreach (var weight in GetStatWeights())
++        {
++            if (weight.StatDef is not { } stat || projected.Contains(stat) ||
++                NoWorkTypeContext(stat, workTypes)) { continue; }
++            _ = StatRanges.NormalizeStatValue(stat, cache.GetStatValueDeviation(stat, workTypes));
++        }
++    }
++
++    internal float WorkScore(Thing thing, IReadOnlyCollection<WorkTypeDef> workTypes,
++        RimWorldTime time, IReadOnlyDictionary<StatDef, float> projectedDeviations)
++    {
++        var cache = EquipmentManager.GetToolCache(thing, time);
++        var score = 0f;
++        foreach (var weight in GetStatWeights())
++        {
++            if (weight.StatDef is not { } stat || NoWorkTypeContext(stat, workTypes)) { continue; }
++            var deviation = projectedDeviations.TryGetValue(stat, out var projected)
++                ? projected
++                : cache.GetStatValueDeviation(stat, workTypes);
++            score += StatRanges.NormalizeStatValue(stat, deviation) * weight.Weight;
++        }
++        return ConditionAdjustedScore(thing, score);
++    }
++
+     public static void ResetCache()
+     {
+         _allRelevantThings = null;
+@@ -184,6 +251,7 @@ internal class ToolRule : ItemRule
+         // which calls Initialize() first.
+         foreach (var statLimit in StatLimits!.Where(limit => limit.StatDef != null))
+         {
++            if (NoWorkTypeContext(statLimit.StatDef!, workTypeDefs)) { return false; }
+             var value = GetStatValue(thing, statLimit.StatDef!, workTypeDefs, time);
+             if ((statLimit.MinValue != null && value < statLimit.MinValue) ||
+                 (statLimit.MaxValue != null && value > statLimit.MaxValue)) { return false; }

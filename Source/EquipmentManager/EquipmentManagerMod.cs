@@ -2,6 +2,7 @@
 using System.Reflection;
 using HarmonyLib;
 using JetBrains.Annotations;
+using LordKuper.EquipmentManager.Equipment;
 using Verse;
 
 namespace LordKuper.EquipmentManager;
@@ -13,6 +14,16 @@ namespace LordKuper.EquipmentManager;
 public class EquipmentManagerMod : Mod
 {
     internal const string ModId = "LordKuper.EquipmentManager";
+
+    private static readonly Lazy<EquipmentProviders> Providers = new(EquipmentProviders.Resolve);
+
+    internal static bool NativeWorkEnabled =>
+        Providers.Value is { Native: true, MayChangeSlot: true, Gyt: null };
+
+    internal static IEquipmentManagement? GetEquipmentManagement(EquipmentManagerGameComponent game)
+    {
+        return Providers.Value.ForGame(game);
+    }
 
     /// <summary>Initializes the mod: patches with Harmony and detects compatible mods.</summary>
     /// <param name="content">The mod content pack provided by RimWorld.</param>

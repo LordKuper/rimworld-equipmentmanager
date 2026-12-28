@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using LordKuper.Common;
+using LordKuper.EquipmentManager.Equipment;
 using RimWorld;
 using Verse;
 
@@ -66,11 +67,13 @@ internal partial class EquipmentManagerGameComponent
         return newToolRule;
     }
 
-    public void DeleteToolRule(ToolRule toolRule)
+    public void DeleteToolRule(ToolRule toolRule, bool authorizeRemoval = true)
     {
         foreach (var loadout in GetLoadouts())
         {
-            if (loadout.ToolRuleId == toolRule.Id) { loadout.ToolRuleId = null; }
+            if (loadout.ToolRuleId != toolRule.Id) { continue; }
+            if (authorizeRemoval) { NativeGear?.AuthorizeRuleRemoval(loadout, EquipmentRole.Tool, toolRule.Id); }
+            loadout.ToolRuleId = null;
         }
         _ = GetToolRules(); // ensure list is initialized
         _ = _toolRules!.Remove(toolRule);

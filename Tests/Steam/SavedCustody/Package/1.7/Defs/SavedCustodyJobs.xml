@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <JobDef>
+    <defName>EMSavedCustodyFixture</defName>
+    <driverClass>NativeSavedCustodyFixture.JobDriver_SavedCustodyFixture</driverClass>
+    <reportString>Observing saved work custody.</reportString>
+    <modExtensions>
+      <li Class="LordKuper.EquipmentManager.Equipment.WorkToolContextExtension">
+        <workType>Mining</workType>
+        <stages>
+          <li><toil>SavedCustodyInitial</toil><effects><li><stat>PlantWorkSpeed</stat></li></effects></li>
+          <li><toil>SavedCustodyLater</toil><effects><li><stat>MiningSpeed</stat></li></effects></li>
+        </stages>
+      </li>
+    </modExtensions>
+  </JobDef>
+</Defs>

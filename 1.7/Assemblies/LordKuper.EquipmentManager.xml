@@ -37,6 +37,200 @@
             <summary>Initializes the mod: patches with Harmony and detects compatible mods.</summary>
             <param name="content">The mod content pack provided by RimWorld.</param>
         </member>
+        <member name="M:LordKuper.EquipmentManager.Equipment.GrabYourTool.TryReadWork(Verse.Pawn,System.Object@,Verse.Thing@)">
+            <summary>Reads existing tool memory because the provider getter creates entries.</summary>
+        </member>
+        <member name="P:LordKuper.EquipmentManager.Equipment.IEquipmentManagement.CanShareStockStacks">
+            <summary>Whether this provider can allocate one unit of a stock stack at a time.</summary>
+        </member>
+        <member name="M:LordKuper.EquipmentManager.Equipment.IEquipmentManagement.CanCarry(Verse.Pawn,Verse.Thing)">
+            <summary>Checks the active provider's inventory restrictions for the exact item.</summary>
+        </member>
+        <member name="M:LordKuper.EquipmentManager.Equipment.IEquipmentManagement.CanEquip(Verse.Pawn,Verse.Thing,LordKuper.EquipmentManager.Equipment.EquipmentRole)">
+            <summary>Checks ordinary equipment and area restrictions.</summary>
+        </member>
+        <member name="M:LordKuper.EquipmentManager.Equipment.IEquipmentManagement.CleanUpUnassignedWeapons(Verse.Pawn,System.Collections.Generic.IReadOnlyDictionary{Verse.Thing,System.String},System.Action{System.String})">
+            <summary>Executes the loadout's cleanup option against the pawn's current custody.</summary>
+        </member>
+        <member name="M:LordKuper.EquipmentManager.Equipment.IEquipmentManagement.DropAmmo(Verse.Pawn,Verse.ThingDef,System.Int32)">
+            <summary>Drops the excess quantity of the given ammunition definition.</summary>
+        </member>
+        <member name="M:LordKuper.EquipmentManager.Equipment.IEquipmentManagement.FilterPrimaryStock(Verse.Pawn,System.Collections.Generic.List{Verse.Thing})">
+            <summary>Removes spawned primary candidates that fail additional pickup restrictions.</summary>
+        </member>
+        <member name="M:LordKuper.EquipmentManager.Equipment.IEquipmentManagement.GetCarriedEquipment(Verse.Pawn)">
+            <summary>Returns the provider's ordered view of the pawn's carried and equipped gear.</summary>
+        </member>
+        <member name="M:LordKuper.EquipmentManager.Equipment.IEquipmentManagement.GetRememberedPreference(Verse.Pawn)">
+            <summary>Provides the remembered preference used as a tie breaker.</summary>
+        </member>
+        <member name="M:LordKuper.EquipmentManager.Equipment.IEquipmentManagement.Reconcile(LordKuper.EquipmentManager.Equipment.EquipmentTarget,System.Collections.Generic.IReadOnlyList{Verse.Thing},System.Boolean)">
+            <summary>Handles the exact target and returns any former items to exclude from the current role pass.</summary>
+        </member>
+        <member name="M:LordKuper.EquipmentManager.Equipment.IEquipmentManagement.RequestAmmo(Verse.Pawn,Verse.Thing,Verse.Thing,System.Int32)">
+            <summary>Requests the claimed quantity from the given ammunition stack.</summary>
+        </member>
+        <member name="M:LordKuper.EquipmentManager.Equipment.IEquipmentManagement.SetPrimaryMode(Verse.Pawn,LordKuper.EquipmentManager.Loadout.PrimaryWeaponType)">
+            <summary>Applies the selected primary role independently of whether that role has an available item.</summary>
+        </member>
+        <member name="P:LordKuper.EquipmentManager.Equipment.NativeEquipmentManagement.CanShareStockStacks">
+            <inheritdoc />
+        </member>
+        <member name="M:LordKuper.EquipmentManager.Equipment.NativeEquipmentManagement.CanCarry(Verse.Pawn,Verse.Thing)">
+            <inheritdoc />
+        </member>
+        <member name="M:LordKuper.EquipmentManager.Equipment.NativeEquipmentManagement.CanEquip(Verse.Pawn,Verse.Thing,LordKuper.EquipmentManager.Equipment.EquipmentRole)">
+            <inheritdoc />
+        </member>
+        <member name="M:LordKuper.EquipmentManager.Equipment.NativeEquipmentManagement.DropAmmo(Verse.Pawn,Verse.ThingDef,System.Int32)">
+            <inheritdoc />
+        </member>
+        <member name="M:LordKuper.EquipmentManager.Equipment.NativeEquipmentManagement.FilterPrimaryStock(Verse.Pawn,System.Collections.Generic.List{Verse.Thing})">
+            <inheritdoc />
+        </member>
+        <member name="M:LordKuper.EquipmentManager.Equipment.NativeEquipmentManagement.GetCarriedEquipment(Verse.Pawn)">
+            <inheritdoc />
+        </member>
+        <member name="M:LordKuper.EquipmentManager.Equipment.NativeEquipmentManagement.GetRememberedPreference(Verse.Pawn)">
+            <inheritdoc />
+        </member>
+        <member name="M:LordKuper.EquipmentManager.Equipment.NativeEquipmentManagement.Reconcile(LordKuper.EquipmentManager.Equipment.EquipmentTarget,System.Collections.Generic.IReadOnlyList{Verse.Thing},System.Boolean)">
+            <inheritdoc />
+        </member>
+        <member name="M:LordKuper.EquipmentManager.Equipment.NativeEquipmentManagement.RequestAmmo(Verse.Pawn,Verse.Thing,Verse.Thing,System.Int32)">
+            <inheritdoc />
+        </member>
+        <member name="M:LordKuper.EquipmentManager.Equipment.NativeEquipmentManagement.SetPrimaryMode(Verse.Pawn,LordKuper.EquipmentManager.Loadout.PrimaryWeaponType)">
+            <inheritdoc />
+        </member>
+        <member name="M:LordKuper.EquipmentManager.Equipment.NativeEquipmentManagement.MaxPickupPawns(Verse.Thing,System.Boolean)">
+            <summary>Keeps RimWorld's claimant limit stable as reservations take units from the stack.</summary>
+        </member>
+        <member name="M:LordKuper.EquipmentManager.Equipment.NativeEquipmentManagement.CleanUpUnassignedWeapons(Verse.Pawn,System.Collections.Generic.IReadOnlyDictionary{Verse.Thing,System.String},System.Action{System.String})">
+            <inheritdoc />
+        </member>
+        <member name="M:LordKuper.EquipmentManager.Equipment.NativeEquipmentManagement.RememberApplied(LordKuper.EquipmentManager.Equipment.NativeEquipmentManagement.PawnGear,LordKuper.EquipmentManager.Equipment.EquipmentTarget,Verse.Thing)">
+            <summary>Records the carried copy so the work claim survives splitting a stock stack.</summary>
+        </member>
+        <member name="M:LordKuper.EquipmentManager.Equipment.NativeEquipmentManagement.TryMoveWorkPrimary(Verse.Pawn,Verse.ThingWithComps,Verse.ThingWithComps,System.Func{System.Boolean})">
+            <summary>Keeps permanent custody observations in sync around a temporary slot change.</summary>
+        </member>
+        <member name="M:LordKuper.EquipmentManager.Equipment.NativeWorkUsage.InitializeLoadedWork">
+            <summary>Restores work ownership after references resolve and all maps finish spawning.</summary>
+        </member>
+        <member name="M:LordKuper.EquipmentManager.Equipment.NativeWorkUsage.BeforeManualEquip(Verse.Pawn,Verse.ThingWithComps)">
+            <summary>Stows the work tool so the player's Equip job can install the requested primary.</summary>
+        </member>
+        <member name="M:LordKuper.EquipmentManager.Equipment.NativeWorkUsage.EndWorkWindow(LordKuper.EquipmentManager.Equipment.NativeWorkUsage.WorkState,System.Boolean)">
+            <summary>Defers the return during AttackStatic because removing an equipped verb cancels that job.</summary>
+        </member>
+        <member name="M:LordKuper.EquipmentManager.Equipment.NativeWorkUsage.HoldResumedJob(Verse.Pawn)">
+            <summary>Holds the primary through the remaining toils of the unverified current job.</summary>
+        </member>
+        <member name="M:LordKuper.EquipmentManager.Equipment.NativeWorkUsage.WorkJobEnded(Verse.AI.JobDriver)">
+            <summary>
+                Records suspension of a job that reached a live toil. The host queues that same job before cleanup.
+                Leaves equipment handoff to the next job's live boundary.
+            </summary>
+        </member>
+        <member name="P:LordKuper.EquipmentManager.Equipment.NativeWorkUsage.WorkState.SuspendedJobs">
+            <summary>Evidence for load recovery. Suspension by itself does not hold the current slot.</summary>
+        </member>
+        <member name="M:LordKuper.EquipmentManager.Equipment.RulesOfEngagement.BeforeManualEquip(Verse.Pawn,Verse.Pawn@)">
+            <summary>Preserves the manual gizmo's access to the apply call shared with background policy.</summary>
+        </member>
+        <member name="M:LordKuper.EquipmentManager.Equipment.SimpleSidearmsManagement.CanCarry(Verse.Pawn,Verse.Thing)">
+            <inheritdoc />
+        </member>
+        <member name="M:LordKuper.EquipmentManager.Equipment.SimpleSidearmsManagement.CanEquip(Verse.Pawn,Verse.Thing,LordKuper.EquipmentManager.Equipment.EquipmentRole)">
+            <inheritdoc />
+        </member>
+        <member name="M:LordKuper.EquipmentManager.Equipment.SimpleSidearmsManagement.CleanUpUnassignedWeapons(Verse.Pawn,System.Collections.Generic.IReadOnlyDictionary{Verse.Thing,System.String},System.Action{System.String})">
+            <inheritdoc />
+        </member>
+        <member name="M:LordKuper.EquipmentManager.Equipment.SimpleSidearmsManagement.DropAmmo(Verse.Pawn,Verse.ThingDef,System.Int32)">
+            <inheritdoc />
+        </member>
+        <member name="M:LordKuper.EquipmentManager.Equipment.SimpleSidearmsManagement.GetCarriedEquipment(Verse.Pawn)">
+            <inheritdoc />
+        </member>
+        <member name="M:LordKuper.EquipmentManager.Equipment.SimpleSidearmsManagement.GetRememberedPreference(Verse.Pawn)">
+            <inheritdoc />
+        </member>
+        <member name="M:LordKuper.EquipmentManager.Equipment.SimpleSidearmsManagement.Reconcile(LordKuper.EquipmentManager.Equipment.EquipmentTarget,System.Collections.Generic.IReadOnlyList{Verse.Thing},System.Boolean)">
+            <inheritdoc />
+        </member>
+        <member name="M:LordKuper.EquipmentManager.Equipment.SimpleSidearmsManagement.RequestAmmo(Verse.Pawn,Verse.Thing,Verse.Thing,System.Int32)">
+            <inheritdoc />
+        </member>
+        <member name="M:LordKuper.EquipmentManager.Equipment.SimpleSidearmsManagement.SetPrimaryMode(Verse.Pawn,LordKuper.EquipmentManager.Loadout.PrimaryWeaponType)">
+            <inheritdoc />
+        </member>
+        <member name="T:LordKuper.EquipmentManager.Equipment.WorkToolContext">
+            <summary>Read-only inputs for resolving a job's equipment-sensitive work outcomes.</summary>
+        </member>
+        <member name="M:LordKuper.EquipmentManager.Equipment.WorkToolContext.#ctor(Verse.AI.JobDriver,System.String,RimWorld.SkillDef)">
+            <summary>Read-only inputs for resolving a job's equipment-sensitive work outcomes.</summary>
+        </member>
+        <member name="P:LordKuper.EquipmentManager.Equipment.WorkToolContext.Job">
+            <summary>The active job and its targets.</summary>
+        </member>
+        <member name="P:LordKuper.EquipmentManager.Equipment.WorkToolContext.Pawn">
+            <summary>The pawn performing the work.</summary>
+        </member>
+        <member name="P:LordKuper.EquipmentManager.Equipment.WorkToolContext.Recipe">
+            <summary>The recipe when the job has one.</summary>
+        </member>
+        <member name="P:LordKuper.EquipmentManager.Equipment.WorkToolContext.WorkGiver">
+            <summary>The work giver when the job has one.</summary>
+        </member>
+        <member name="P:LordKuper.EquipmentManager.Equipment.WorkToolContext.WorkType">
+            <summary>The work type, when supplied by the giver or this activity's definition.</summary>
+        </member>
+        <member name="T:LordKuper.EquipmentManager.Equipment.WorkToolContextExtension">
+            <summary>
+                Opts a JobDef into contextual tool use. Use exact Toil debug names for execution stages and
+                the SetupStage name only for effects read by the live driver during toil construction.
+            </summary>
+        </member>
+        <member name="F:LordKuper.EquipmentManager.Equipment.WorkToolContextExtension.SetupStage">
+            <summary>The stage immediately before the host constructs the live job's toils.</summary>
+        </member>
+        <member name="F:LordKuper.EquipmentManager.Equipment.WorkToolContextExtension.stages">
+            <summary>Outcomes applicable by semantic stage.</summary>
+        </member>
+        <member name="F:LordKuper.EquipmentManager.Equipment.WorkToolContextExtension.workType">
+            <summary>Optional work type when the job has no work giver.</summary>
+        </member>
+        <member name="M:LordKuper.EquipmentManager.Equipment.WorkToolContextExtension.Resolve(LordKuper.EquipmentManager.Equipment.WorkToolContext)">
+            <summary>Returns verified outcomes, or null when the stage is unsupported.</summary>
+        </member>
+        <member name="T:LordKuper.EquipmentManager.Equipment.WorkToolStage">
+            <summary>Def entry for a named stage and its verified outcomes.</summary>
+        </member>
+        <member name="F:LordKuper.EquipmentManager.Equipment.WorkToolStage.effects">
+            <summary>Outcomes sampled within the stage.</summary>
+        </member>
+        <member name="F:LordKuper.EquipmentManager.Equipment.WorkToolStage.toil">
+            <summary>The exact name passed to the host's ToilMaker, or SetupStage.</summary>
+        </member>
+        <member name="T:LordKuper.EquipmentManager.Equipment.WorkToolEffect">
+            <summary>A verified gameplay outcome expressed on a saved rule stat's scale.</summary>
+        </member>
+        <member name="F:LordKuper.EquipmentManager.Equipment.WorkToolEffect.lowerIsBetter">
+            <summary>Whether decreasing the outcome is beneficial.</summary>
+        </member>
+        <member name="F:LordKuper.EquipmentManager.Equipment.WorkToolEffect.stat">
+            <summary>The associated pawn stat and scoring scale.</summary>
+        </member>
+        <member name="M:LordKuper.EquipmentManager.Equipment.WorkToolEffect.Estimate(LordKuper.EquipmentManager.Equipment.WorkToolContext,Verse.Thing,System.Nullable{System.Single})">
+            <summary>
+                Estimates the outcome with a proposed primary item. The default uses the verified
+                pawn-stat projection. An override may provide a stat-scale estimate when that projection
+                is unavailable. Return null if the outcome cannot be established. Implementations must
+                leave equipment, pawn state, caches, and the random stream unchanged.
+            </summary>
+        </member>
         <member name="M:LordKuper.EquipmentManager.ItemRule.GetDefaultStatWeights">
             <summary>
                 Returns the base set of default stat weights applied to all item rules.

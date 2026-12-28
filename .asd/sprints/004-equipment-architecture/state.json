@@ -1,0 +1,335 @@
+{
+  "sprint_id": "004-equipment-architecture",
+  "branch": "sprint/004-equipment-architecture",
+  "phase": "pr",
+  "workflow": "standard",
+  "workflow_revision": 2,
+  "plan_accepted_commit": "1fc6620c91b02612d656b1c705c2af38670dc66b",
+  "test_design": {
+    "round": 1,
+    "plan": "1fc6620c91b02612d656b1c705c2af38670dc66b"
+  },
+  "documents": {
+    "audit": true,
+    "prd": true,
+    "ux_spec": false,
+    "design_system": false,
+    "adr": true,
+    "c4": false
+  },
+  "mockup_format": "none",
+  "cleanup": true,
+  "user_gates": "adaptive",
+  "gate_decisions": [
+    {
+      "gate": "workflow",
+      "decision": "standard",
+      "decision_actor": "user",
+      "reason": "explicit selection",
+      "evidence": "user selection",
+      "artifact_revision": "scope seed"
+    },
+    {
+      "gate": "approach choice",
+      "decision": "select providers by verified capability",
+      "decision_actor": "user",
+      "reason": "explicit user selection",
+      "evidence": "research.md",
+      "artifact_revision": "working tree"
+    },
+    {
+      "gate": "version matrix",
+      "decision": "new architecture for RimWorld 1.7; preserve 1.3–1.6 builds and behavior",
+      "decision_actor": "user",
+      "reason": "explicit user selection",
+      "evidence": "research.md; sprint.md",
+      "artifact_revision": "working tree"
+    },
+    {
+      "gate": "scope",
+      "decision": "accept AC-1–AC-12 in one sprint; reject P-1–P-3; include P-4–P-5",
+      "decision_actor": "user",
+      "reason": "explicit scope approval and retro dispositions",
+      "evidence": "sprint.md; retro-backlog.md; reliability-checklist.md; each AC: 0 review iterations (lower bound), 0 fix rounds",
+      "artifact_revision": "working tree"
+    },
+    {
+      "gate": "audit",
+      "decision": "advance to design",
+      "decision_actor": "orchestrator",
+      "reason": "adaptive: accepted scope, current source and dependency evidence, baseline tests passed, open runtime checks documented",
+      "evidence": "audit.md; 39 passed and 6 existing skips; accepted scope 4f9cf6c",
+      "artifact_revision": "working tree"
+    },
+    {
+      "gate": "prd accept",
+      "decision": "accepted",
+      "decision_actor": "user",
+      "reason": "explicit approval of complete PRD",
+      "evidence": "design/prd.html; 10 user stories and 70 conditions trace to AC-1–AC-12",
+      "artifact_revision": "sha256:59888deed744bce43859da1bae981b63442c17fec3ad481982a666f26c4d31ac"
+    },
+    {
+      "gate": "adr accept",
+      "decision": "accepted",
+      "decision_actor": "user",
+      "reason": "explicit approval of all four ADRs",
+      "evidence": "design/adr.html; ADR-1–ADR-4 separately locked",
+      "artifact_revision": "sha256:7032ffebd5b2238ffbc6d8d0a39ddd6550065e66d0afc5c75a2bd0f606aed32b"
+    },
+    {
+      "gate": "design-review green handoff",
+      "decision": "advance to design-promote",
+      "decision_actor": "orchestrator",
+      "reason": "adaptive: user-approved scope and designs; validated combined approval after review corrections",
+      "evidence": "reviews/design/iter-05/combined.md; design/prd.html; design/adr.html",
+      "artifact_revision": "0fb16f5"
+    },
+    {
+      "gate": "architecture document home",
+      "decision": "create docs/architecture/equipment-management.html",
+      "decision_actor": "user",
+      "reason": "explicit choice of a dedicated project-level architecture page",
+      "evidence": "docs/architecture/equipment-management.html; accepted ADR-1–ADR-4",
+      "artifact_revision": "c99a1cd"
+    },
+    {
+      "gate": "plan accept",
+      "decision": "accepted",
+      "decision_actor": "user",
+      "reason": "explicit approval of the complete plan",
+      "evidence": "plan.md and decisions-log.md",
+      "artifact_revision": "1fc6620c91b02612d656b1c705c2af38670dc66b"
+    },
+    {
+      "gate": "initial impl assessment",
+      "decision_actor": "orchestrator",
+      "reason": "user authorized completing the approved plan; all six implementation Tasks complete with green build and lint and no scope amendment",
+      "evidence": "plan.md, test-plan.md implementation evidence and decisions-log.md; release packaging and independent source mirror verification",
+      "artifact_revision": "b1c9417e8747e63ab647afa15cbad4f11f3065ad"
+    },
+    {
+      "decision": "approve InconsistentNaming for the six specified XML fields only",
+      "decision_actor": "user",
+      "artifact_revision": "0ffa074",
+      "evidence": "Explicit user approval for stages, workType, effects, toil, lowerIsBetter and stat in WorkToolContextExtension.cs. Scratch field-level proof leaves no InspectCode warning or error.",
+      "gate": "quality waiver",
+      "reason": "Preserve the documented XML and public extension contract used by RimWorld definitions."
+    }
+  ],
+  "task_routing": {
+    "Task 1": {
+      "execution": "agent",
+      "tier": "standard",
+      "reason": "risk:original SS behavior and existing assignment priority",
+      "raise_effort": false,
+      "resolved_model": "sol"
+    },
+    "Task 2": {
+      "execution": "agent",
+      "tier": "standard",
+      "reason": "risk:exact-item custody and precedence during native transfers",
+      "raise_effort": false,
+      "resolved_model": "sol"
+    },
+    "Task 3": {
+      "execution": "agent",
+      "tier": "standard",
+      "reason": "risk:work stat read timing and persisted custody of equipped items",
+      "raise_effort": false,
+      "resolved_model": "sol"
+    },
+    "Task 4": {
+      "execution": "agent",
+      "tier": "standard",
+      "reason": "risk:external weapon custody and CE ownership during handoff",
+      "raise_effort": false,
+      "resolved_model": "sol"
+    },
+    "Task 5": {
+      "execution": "agent",
+      "tier": "standard",
+      "reason": "risk:provider restore and shared-slot ownership under draft and combat",
+      "raise_effort": false,
+      "resolved_model": "sol"
+    },
+    "Task 6": {
+      "execution": "agent",
+      "tier": "standard",
+      "reason": "artifact-risk:version, dependencies, and shipped binary identity",
+      "raise_effort": false,
+      "resolved_model": "sol"
+    },
+    "quality.md F-1": {
+      "reason": "risk:native custody and saved equipment compatibility",
+      "execution": "agent",
+      "resolved_model": "sol",
+      "raise_effort": false,
+      "tier": "standard"
+    },
+    "quality.md F-2": {
+      "reason": "risk:native custody and saved equipment compatibility",
+      "execution": "agent",
+      "resolved_model": "sol",
+      "raise_effort": false,
+      "tier": "standard"
+    },
+    "quality.md F-3": {
+      "reason": "risk:native custody and saved equipment compatibility",
+      "execution": "agent",
+      "resolved_model": "sol",
+      "raise_effort": false,
+      "tier": "standard"
+    },
+    "quality.md F-4": {
+      "reason": "risk:cross-domain",
+      "execution": "agent",
+      "resolved_model": "sol",
+      "raise_effort": false,
+      "tier": "escalated"
+    },
+    "quality.md F-5": {
+      "reason": "risk:native custody and saved equipment compatibility",
+      "execution": "agent",
+      "resolved_model": "sol",
+      "raise_effort": false,
+      "tier": "standard"
+    },
+    "quality.md F-8": {
+      "reason": "risk:native custody and saved equipment compatibility",
+      "execution": "agent",
+      "resolved_model": "sol",
+      "raise_effort": false,
+      "tier": "standard"
+    },
+    "efficiency.md F-1": {
+      "reason": "risk:native custody and saved equipment compatibility",
+      "execution": "agent",
+      "resolved_model": "sol",
+      "raise_effort": false,
+      "tier": "standard"
+    },
+    "efficiency.md F-2": {
+      "reason": "risk:cross-domain",
+      "execution": "agent",
+      "resolved_model": "sol",
+      "raise_effort": false,
+      "tier": "escalated"
+    },
+    "efficiency.md F-3": {
+      "reason": "risk:native custody and saved equipment compatibility",
+      "execution": "agent",
+      "resolved_model": "sol",
+      "raise_effort": false,
+      "tier": "standard"
+    },
+    "efficiency.md F-4": {
+      "reason": "risk:native custody and saved equipment compatibility",
+      "execution": "agent",
+      "resolved_model": "sol",
+      "raise_effort": false,
+      "tier": "standard"
+    },
+    "efficiency.md F-5": {
+      "reason": "risk:native custody and saved equipment compatibility",
+      "execution": "agent",
+      "resolved_model": "sol",
+      "raise_effort": false,
+      "tier": "standard"
+    }
+  },
+  "skipped_phases": [],
+  "reviews": {
+    "design": {
+      "iteration": 5,
+      "verdicts": {
+        "iter-01": {
+          "combined": "CONCERNS"
+        },
+        "iter-02": {
+          "combined": "CONCERNS"
+        },
+        "iter-03": {
+          "combined": "CONCERNS"
+        },
+        "iter-04": {
+          "combined": "CONCERNS"
+        },
+        "iter-05": {
+          "combined": "APPROVE"
+        }
+      },
+      "latched": {
+        "combined": 5
+      }
+    },
+    "impl": {
+      "waves": [
+        {
+          "latched": {
+            "quality": 3,
+            "efficiency": 3
+          },
+          "verdicts": {
+            "iter-01": {
+              "quality": "CONCERNS",
+              "efficiency": "CONCERNS"
+            },
+            "iter-02": {
+              "quality": "APPROVE",
+              "efficiency": "CONCERNS"
+            },
+            "iter-03": {
+              "quality": "APPROVE",
+              "efficiency": "APPROVE"
+            }
+          },
+          "iteration_heads": {
+            "iter-01": "3bbda0b77bd54f645008d026a5e85d6195e9cfe2",
+            "iter-02": "dec23e815e2333debe44ac2e025e16953d4f5112",
+            "iter-03": "5da58c1812342cd22d10aeef87ca206b400e5e25"
+          },
+          "iteration": 3
+        },
+        {
+          "latched": {
+            "efficiency": 3,
+            "quality": 4
+          },
+          "verdicts": {
+            "iter-01": {
+              "quality": "CONCERNS",
+              "efficiency": "CONCERNS"
+            },
+            "iter-02": {
+              "quality": "CONCERNS",
+              "efficiency": "APPROVE"
+            },
+            "iter-03": {
+              "quality": "CONCERNS",
+              "efficiency": "APPROVE"
+            },
+            "iter-04": {
+              "quality": "APPROVE",
+              "efficiency": "APPROVE"
+            }
+          },
+          "iteration_heads": {
+            "iter-01": "1e26b55f46b7e237a7cb890a77a3263d62ec1fa5",
+            "iter-02": "99a449887480e73e9ef9a25feddf1eb27bfb0c47",
+            "iter-03": "51c7750e9c742515c95aed4fc54161834539fc01",
+            "iter-04": "e9a11b9fc3a61d702588c55e8b4ef0776365b210"
+          },
+          "iteration": 4
+        }
+      ],
+      "wave": 2
+    }
+  },
+  "created_at": "2026-12-24T08:01:50Z",
+  "updated_at": "2026-12-24T10:00:13Z",
+  "review_fixes_pending": null,
+  "test_defects_pending": null,
+  "pr": { "number": 17, "url": "https://github.com/LordKuper/rimworld-equipmentmanager/pull/17", "state": "open" },
+  "archived_at": null
+}

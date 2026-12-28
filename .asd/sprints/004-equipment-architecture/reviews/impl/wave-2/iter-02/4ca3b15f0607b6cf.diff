@@ -1,0 +1,922 @@
+diff --git a/1.7/Assemblies/LordKuper.EquipmentManager.dll b/1.7/Assemblies/LordKuper.EquipmentManager.dll
+index 757de3f..c937ba6 100644
+Binary files a/1.7/Assemblies/LordKuper.EquipmentManager.dll and b/1.7/Assemblies/LordKuper.EquipmentManager.dll differ
+diff --git a/1.7/Assemblies/LordKuper.EquipmentManager.xml b/1.7/Assemblies/LordKuper.EquipmentManager.xml
+index f46b1b6..515e3c7 100644
+--- a/1.7/Assemblies/LordKuper.EquipmentManager.xml
++++ b/1.7/Assemblies/LordKuper.EquipmentManager.xml
+@@ -37,6 +37,9 @@
+             <summary>Initializes the mod: patches with Harmony and detects compatible mods.</summary>
+             <param name="content">The mod content pack provided by RimWorld.</param>
+         </member>
++        <member name="M:LordKuper.EquipmentManager.Equipment.GrabYourTool.TryReadWork(Verse.Pawn,System.Object@,Verse.Thing@)">
++            <summary>Reads existing tool memory because the provider getter creates entries.</summary>
++        </member>
+         <member name="P:LordKuper.EquipmentManager.Equipment.IEquipmentManagement.CanShareStockStacks">
+             <summary>Whether this provider can allocate one unit of a stock stack at a time.</summary>
+         </member>
+@@ -112,6 +115,24 @@
+         <member name="M:LordKuper.EquipmentManager.Equipment.NativeEquipmentManagement.TryMoveWorkPrimary(Verse.Pawn,Verse.ThingWithComps,Verse.ThingWithComps,System.Func{System.Boolean})">
+             <summary>Keeps permanent custody observations in sync around a temporary slot change.</summary>
+         </member>
++        <member name="M:LordKuper.EquipmentManager.Equipment.NativeWorkUsage.InitializeLoadedWork">
++            <summary>Restores work ownership after references resolve and all maps finish spawning.</summary>
++        </member>
++        <member name="M:LordKuper.EquipmentManager.Equipment.NativeWorkUsage.BeforeManualEquip(Verse.Pawn,Verse.ThingWithComps)">
++            <summary>Stows the work tool so the player's Equip job can install the requested primary.</summary>
++        </member>
++        <member name="M:LordKuper.EquipmentManager.Equipment.NativeWorkUsage.EndWorkWindow(LordKuper.EquipmentManager.Equipment.NativeWorkUsage.WorkState,System.Boolean)">
++            <summary>Defers the return during AttackStatic because removing an equipped verb cancels that job.</summary>
++        </member>
++        <member name="M:LordKuper.EquipmentManager.Equipment.NativeWorkUsage.HoldResumedJobs(Verse.Pawn)">
++            <summary>Holds the primary through the remaining toils of any unverified job that already started.</summary>
++        </member>
++        <member name="M:LordKuper.EquipmentManager.Equipment.NativeWorkUsage.WorkJobEnded(Verse.AI.JobDriver)">
++            <summary>Leaves handoff to the new job's live boundary because the old finish callbacks may still be running.</summary>
++        </member>
++        <member name="M:LordKuper.EquipmentManager.Equipment.RulesOfEngagement.BeforeManualEquip(Verse.Pawn,Verse.Pawn@)">
++            <summary>Preserves the manual gizmo's access to the apply call shared with background policy.</summary>
++        </member>
+         <member name="M:LordKuper.EquipmentManager.Equipment.SimpleSidearmsManagement.CanCarry(Verse.Pawn,Verse.Thing)">
+             <inheritdoc />
+         </member>
+diff --git a/Source/EquipmentManager.Tests/EquipmentManager.Tests.csproj b/Source/EquipmentManager.Tests/EquipmentManager.Tests.csproj
+index 4d71465..6d86785 100644
+--- a/Source/EquipmentManager.Tests/EquipmentManager.Tests.csproj
++++ b/Source/EquipmentManager.Tests/EquipmentManager.Tests.csproj
+@@ -24,6 +24,7 @@
+   </PropertyGroup>
+ 
+   <ItemGroup>
++    <PackageReference Include="Lib.Harmony" Version="3.0.0-rc.11" />
+     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+     <PackageReference Include="NUnit" Version="5.0.0" />
+     <PackageReference Include="NUnit3TestAdapter" Version="6.4.0" />
+diff --git a/Source/EquipmentManager/Equipment/GrabYourTool.cs b/Source/EquipmentManager/Equipment/GrabYourTool.cs
+index bc769d3..6796df6 100644
+--- a/Source/EquipmentManager/Equipment/GrabYourTool.cs
++++ b/Source/EquipmentManager/Equipment/GrabYourTool.cs
+@@ -1,7 +1,6 @@
+ using System;
+ using System.Collections;
+ using System.Collections.Generic;
+-using System.Diagnostics.CodeAnalysis;
+ using System.IO;
+ using System.Reflection;
+ using HarmonyLib;
+@@ -47,13 +46,12 @@ internal sealed class GrabYourTool
+     }
+ 
+     [UsedImplicitly]
+-    [SuppressMessage("ReSharper", "InconsistentNaming",
+-        Justification = "Harmony binds the original equipment tracker by its reserved name.")]
+-    private static void BeforeManualEquip(Pawn_EquipmentTracker __instance, ThingWithComps __0)
++    private static void BeforeManualEquip(
++        [HarmonyArgument("__instance")] Pawn_EquipmentTracker equipment, ThingWithComps __0)
+     {
+-        var pawn = __instance.pawn;
++        var pawn = equipment.pawn;
+         if (_active is { } integration && pawn.CurJob is { playerForced: true } job &&
+-            job.def == JobDefOf.Equip && job.targetA.Thing == __0 && __instance.Primary != __0 &&
++            job.def == JobDefOf.Equip && job.targetA.Thing == __0 && equipment.Primary != __0 &&
+             __0.def.equipmentType == EquipmentType.Primary)
+         {
+             integration.ReleaseForManualEquip(pawn);
+@@ -130,6 +128,7 @@ internal sealed class GrabYourTool
+             exception);
+     }
+ 
++    /// <summary>Reads existing tool memory because the provider getter creates entries.</summary>
+     private bool TryReadWork(Pawn pawn, out object? tracker, out Thing? previous)
+     {
+         tracker = null;
+@@ -138,7 +137,6 @@ internal sealed class GrabYourTool
+             pawn.equipment?.Primary is not { Destroyed: false } primary ||
+             pawn.inventory?.innerContainer is not { } inventory) { return false; }
+         tracker = Find.World?.GetComponent(_tracker);
+-        // The provider getter creates entries. Only inspect the existing pawn record.
+         if (tracker == null || _memories.GetValue(tracker) is not IList records) { return false; }
+         for (var index = 0; index < records.Count; index++)
+         {
+diff --git a/Source/EquipmentManager/Equipment/NativeWorkUsage.cs b/Source/EquipmentManager/Equipment/NativeWorkUsage.cs
+index 4d7c161..13d9f17 100644
+--- a/Source/EquipmentManager/Equipment/NativeWorkUsage.cs
++++ b/Source/EquipmentManager/Equipment/NativeWorkUsage.cs
+@@ -18,6 +18,7 @@ internal sealed class NativeWorkUsage(EquipmentManagerGameComponent game)
+     private readonly List<WorkState> _workChecks = [];
+     private readonly HashSet<(JobDef Job, string Stage, string Reason)> _workMessages = [];
+     private List<WorkState>? _loadedWork;
++    private bool _loadPending;
+     private NativeEquipmentManagement? _management;
+     private RulesOfEngagement? _roe;
+ 
+@@ -27,30 +28,41 @@ internal sealed class NativeWorkUsage(EquipmentManagerGameComponent game)
+     {
+         _management = management;
+         _roe = roe;
+-        if (_loadedWork != null && Scribe.mode == LoadSaveMode.Inactive)
+-        {
+-            ResumeWork(_loadedWork);
+-            _loadedWork = null;
+-        }
+     }
+ 
+     internal void ExposeData()
+     {
+         if (Scribe.mode == LoadSaveMode.Saving)
+         {
+-            var work = Enabled ? SavedWork() : _loadedWork;
++            var work = Enabled && !_loadPending ? SavedWork() : _loadedWork;
+             Scribe_Collections.Look(ref work, "nativeWork", LookMode.Deep);
+         }
+-        else { Scribe_Collections.Look(ref _loadedWork, "nativeWork", LookMode.Deep); }
++        else
++        {
++            if (Scribe.mode == LoadSaveMode.LoadingVars) { _loadPending = true; }
++            Scribe_Collections.Look(ref _loadedWork, "nativeWork", LookMode.Deep);
++        }
+     }
+ 
++    /// <summary>Restores work ownership after references resolve and all maps finish spawning.</summary>
+     internal void InitializeLoadedWork()
+     {
+-        if (_loadedWork == null) { return; }
+-        _ = EquipmentManagerMod.GetEquipmentManagement(game);
+-        if (_loadedWork == null) { return; }
+-        if (Enabled) { ResumeWork(_loadedWork); }
++        if (!_loadPending || Scribe.mode != LoadSaveMode.Inactive ||
++            Current.ProgramState != ProgramState.Playing) { return; }
++        if (!Enabled) { _ = EquipmentManagerMod.GetEquipmentManagement(game); }
++        if (Enabled)
++        {
++            if (_loadedWork != null) { ResumeWork(_loadedWork); }
++            foreach (var map in Find.Maps)
++            {
++                foreach (var pawn in map.mapPawns.SpawnedPawnsInFaction(Faction.OfPlayer))
++                {
++                    HoldResumedJobs(pawn);
++                }
++            }
++        }
+         _loadedWork = null;
++        _loadPending = false;
+     }
+ 
+     internal void BeforeWorkSetup(JobDriver driver)
+@@ -89,10 +101,14 @@ internal sealed class NativeWorkUsage(EquipmentManagerGameComponent game)
+             }
+             return;
+         }
++        if (state?.SuppressedJobs.Contains(job.loadID) == true) { return; }
+         if (state == null && _management!.CanAct(pawn)) { _ = TrackWork(pawn); }
+         var context = WorkToolCatalog.Context(driver, WorkToolContextExtension.SetupStage, null);
+         var effects = WorkToolCatalog.Resolve(context);
+-        if (effects is { Count: > 0 }) { EnterWork(driver, context.Stage, context.Skill); }
++        if (effects is { Count: > 0 })
++        {
++            if (TryBeginWork(driver, out state)) { EnterWork(context, state, effects); }
++        }
+         else if (effects == null && job.workGiverDef != null)
+         {
+             WorkMessage(job.def, context.Stage, "unsupported work context");
+@@ -167,6 +183,7 @@ internal sealed class NativeWorkUsage(EquipmentManagerGameComponent game)
+         }
+     }
+ 
++    /// <summary>Stows the work tool so the player's Equip job can install the requested primary.</summary>
+     internal void BeforeManualEquip(Pawn pawn, ThingWithComps incoming)
+     {
+         if (pawn.CurJob is not { playerForced: true } job || job.def != JobDefOf.Equip ||
+@@ -175,14 +192,13 @@ internal sealed class NativeWorkUsage(EquipmentManagerGameComponent game)
+             !pawn.Spawned || pawn.Map.uniqueID != state.MapId ||
+             incoming.def.equipmentType != EquipmentType.Primary) { return; }
+         SuppressJobs(state);
+-        // The player's Equip job already owns the slot. Free it for the requested item
+-        // without dropping the temporary tool or re-equipping the old primary first.
+         if (MoveWorkPrimary(state, state.Tool, null, pawn.jobs.curDriver, false))
+         {
+             ForgetWorkTool(state);
+         }
+     }
+ 
++    /// <summary>Defers the return during AttackStatic because removing an equipped verb cancels that job.</summary>
+     private void EndWorkWindow(WorkState state, bool startingAttack = false)
+     {
+         if (state.Moving || state.Tool == null || state.Pawn is not { } pawn) { return; }
+@@ -204,7 +220,6 @@ internal sealed class NativeWorkUsage(EquipmentManagerGameComponent game)
+             state.ReturnPending = true;
+             return;
+         }
+-        // Vanilla cancels a current AttackStatic job when any equipped verb is removed.
+         if (pawn.CurJob?.def == JobDefOf.AttackStatic)
+         {
+             state.ReturnPending = true;
+@@ -234,27 +249,43 @@ internal sealed class NativeWorkUsage(EquipmentManagerGameComponent game)
+ 
+     internal void EnterWork(JobDriver driver, string stage, SkillDef? skill)
+     {
+-        if (!Live(driver)) { return; }
++        if (!TryBeginWork(driver, out var state)) { return; }
++        EnterWork(WorkToolCatalog.Context(driver, stage, skill), state);
++    }
++
++    private bool TryBeginWork(JobDriver driver, out WorkState? state)
++    {
++        state = null;
++        if (!Live(driver)) { return false; }
+         var pawn = driver.pawn;
+-        _work.TryGetValue(pawn, out var state);
+-        if (state is { Moving: true }) { return; }
++        _work.TryGetValue(pawn, out state);
++        if (state is { Moving: true }) { return false; }
+         if (state?.Tool != null && !state.HasCustody)
+         {
+             ObserveWorkCustodyLoss(state);
+-            return;
++            return false;
+         }
+         var job = driver.job;
+         if (!_management!.CanAct(pawn) || IsCombat(pawn, _roe) || pawn.IsFormingCaravan() ||
+             _roe?.AllowsWork(pawn) == false || state?.SuppressedJobs.Contains(job.loadID) == true)
+         {
+             if (state != null) { EndWorkWindow(state); }
+-            return;
++            return false;
+         }
+-        var context = WorkToolCatalog.Context(driver, stage, skill);
++        return true;
++    }
++
++    private void EnterWork(WorkToolContext context, WorkState? state,
++        IReadOnlyList<WorkToolCatalog.Effect>? effects = null)
++    {
++        var driver = context.Driver;
++        var pawn = driver.pawn;
++        var job = driver.job;
++        var stage = context.Stage;
+         var stamp = new WorkStamp(job.loadID, stage, job.targetA, job.targetB, job.targetC,
+             context.Recipe);
+         if (state is { Dirty: false } && state.Stamp == stamp) { return; }
+-        var effects = WorkToolCatalog.Resolve(context);
++        effects ??= WorkToolCatalog.Resolve(context);
+         if (effects is not { Count: > 0 })
+         {
+             if (effects == null) { WorkMessage(job.def, stage, "unsupported work context"); }
+@@ -336,9 +367,11 @@ internal sealed class NativeWorkUsage(EquipmentManagerGameComponent game)
+                 def == JobDefOf.FleeAndCower || def == JobDefOf.FleeAndCowerShort);
+     }
+ 
+-    private static bool Live(JobDriver driver)
++    private bool Live(JobDriver driver)
+     {
+-        return Scribe.mode == LoadSaveMode.Inactive && !driver.ended && driver.job is { def: not null } &&
++        if (_loadPending) { InitializeLoadedWork(); }
++        return !_loadPending && Scribe.mode == LoadSaveMode.Inactive &&
++            !driver.ended && driver.job is { def: not null } &&
+             driver.pawn is { Spawned: true } pawn &&
+             pawn.CurJob == driver.job && pawn.jobs.curDriver == driver;
+     }
+@@ -398,7 +431,7 @@ internal sealed class NativeWorkUsage(EquipmentManagerGameComponent game)
+         {
+             if (state.Pawn is not { Spawned: true, Dead: false } pawn ||
+                 pawn.Map.uniqueID != state.MapId || _work.ContainsKey(pawn)) { continue; }
+-            if (state.Tool != null && !state.HasCustody) { state.ForgetTool(); }
++            if (!state.HasCustody) { state.ForgetTool(); }
+             state.SuppressedJobs.RemoveAll(id => !NativeEquipmentManagement.HasLiveJob(pawn, id));
+             if (state.Tool == null && state.SuppressedJobs.Count == 0) { continue; }
+             state.Attach(this);
+@@ -409,6 +442,40 @@ internal sealed class NativeWorkUsage(EquipmentManagerGameComponent game)
+         }
+     }
+ 
++    /// <summary>Holds the primary through the remaining toils of any unverified job that already started.</summary>
++    private void HoldResumedJobs(Pawn pawn)
++    {
++        if (!pawn.IsColonist || pawn.jobs is not { } jobs) { return; }
++        _work.TryGetValue(pawn, out var state);
++        if (jobs.curDriver is { ended: false, job: { def: not null } job } driver &&
++            pawn.CurJob == job && (WorkToolCatalog.IsKnown(driver) ||
++                job.def.GetModExtension<WorkToolContextExtension>() != null))
++        {
++            Hold(job);
++        }
++        foreach (var entry in jobs.jobQueue)
++        {
++            if (entry.job is { startTick: >= 0, def: { } definition } queued &&
++                (WorkToolCatalog.IsKnown(definition.driverClass) ||
++                    definition.GetModExtension<WorkToolContextExtension>() != null))
++            {
++                Hold(queued);
++            }
++        }
++        return;
++
++        void Hold(Job candidate)
++        {
++            var id = candidate.loadID;
++            if (id < 0 || state?.JobId == id || state?.SuppressedJobs.Contains(id) == true)
++            {
++                return;
++            }
++            state ??= TrackWork(pawn);
++            state.SuppressedJobs.Add(id);
++        }
++    }
++
+     private List<WorkState> SavedWork()
+     {
+         return _work.Values.Where(state => state.Tool != null || state.SuppressedJobs.Count != 0)
+@@ -421,7 +488,8 @@ internal sealed class NativeWorkUsage(EquipmentManagerGameComponent game)
+         return job != null && driver.pawn.CurJob == job &&
+             _work.TryGetValue(driver.pawn, out var state) && (state.Dirty ||
+                 (state.Stamp is { } stamp && (stamp.JobId != job.loadID || stamp.A != job.targetA ||
+-                    stamp.B != job.targetB || stamp.C != job.targetC)));
++                    stamp.B != job.targetB || stamp.C != job.targetC))) &&
++            !state.SuppressedJobs.Contains(job.loadID);
+     }
+ 
+     private static void SuppressJobs(WorkState state)
+@@ -463,12 +531,11 @@ internal sealed class NativeWorkUsage(EquipmentManagerGameComponent game)
+         }
+     }
+ 
++    /// <summary>Leaves handoff to the new job's live boundary because the old finish callbacks may still be running.</summary>
+     internal void WorkJobEnded(JobDriver driver)
+     {
+         if (!_work.TryGetValue(driver.pawn, out var state) || state.Moving) { return; }
+         state.Dirty = true;
+-        // A new job can start synchronously from a toil's last action. Let its live boundary
+-        // decide whether the expected item is still useful after all of the old finish callbacks.
+         if (state.Tool == null && state.SuppressedJobs.Count == 0) { UntrackWork(state); }
+     }
+ 
+@@ -540,9 +607,11 @@ internal sealed class NativeWorkUsage(EquipmentManagerGameComponent game)
+         public WorkState() { }
+ 
+         internal bool HasCustody =>
+-            Tool is { Destroyed: false, stackCount: 1 } && Pawn?.equipment.Primary == Tool &&
+-            (!HadPrevious || (Previous is { Destroyed: false, stackCount: 1 } &&
+-                Previous.holdingOwner == Pawn.inventory.innerContainer));
++            Tool is { Destroyed: false, stackCount: 1 } && Pawn?.equipment?.Primary == Tool &&
++            (HadPrevious
++                ? Previous is { Destroyed: false, stackCount: 1, holdingOwner: { } holder } &&
++                    holder == Pawn.inventory?.innerContainer
++                : Previous == null);
+ 
+         internal List<int> SuppressedJobs => _suppressedJobs ??= [];
+ 
+diff --git a/Source/EquipmentManager/Equipment/RulesOfEngagement.cs b/Source/EquipmentManager/Equipment/RulesOfEngagement.cs
+index 3ac91f1..a296b36 100644
+--- a/Source/EquipmentManager/Equipment/RulesOfEngagement.cs
++++ b/Source/EquipmentManager/Equipment/RulesOfEngagement.cs
+@@ -1,7 +1,6 @@
+ using System;
+ using System.Collections;
+ using System.Collections.Generic;
+-using System.Diagnostics.CodeAnalysis;
+ using System.IO;
+ using System.Linq;
+ using System.Reflection;
+@@ -12,8 +11,6 @@ using Verse;
+ 
+ namespace LordKuper.EquipmentManager.Equipment;
+ 
+-[SuppressMessage("ReSharper", "InconsistentNaming",
+-    Justification = "Harmony binds original arguments and patch state by reserved names.")]
+ internal sealed class RulesOfEngagement
+ {
+     internal const string PackageId = "asunib.RulesOfEngagement";
+@@ -131,9 +128,9 @@ internal sealed class RulesOfEngagement
+     private bool ToolSwitching => (bool)_toolSwitching.GetValue(null)!;
+ 
+     [UsedImplicitly]
+-    private static void AfterManualEquip(Pawn? __state)
++    private static void AfterManualEquip([HarmonyArgument("__state")] Pawn? state)
+     {
+-        _manualEquipPawn = __state;
++        _manualEquipPawn = state;
+     }
+ 
+     internal bool AllowsAmmo(Pawn pawn, ThingDef definition)
+@@ -209,12 +206,13 @@ internal sealed class RulesOfEngagement
+             true;
+     }
+ 
++    /// <summary>Preserves the manual gizmo's access to the apply call shared with background policy.</summary>
+     [UsedImplicitly]
+-    private static void BeforeManualEquip(Pawn ___pawn, out Pawn? __state)
++    private static void BeforeManualEquip([HarmonyArgument("___pawn")] Pawn pawn,
++        [HarmonyArgument("__state")] out Pawn? state)
+     {
+-        // The paired-slot gizmo uses the same applyStance=false call as background policy.
+-        __state = _manualEquipPawn;
+-        _manualEquipPawn = ___pawn;
++        state = _manualEquipPawn;
++        _manualEquipPawn = pawn;
+     }
+ 
+     internal static RulesOfEngagement? Bind(ModContentPack package)
+@@ -358,4 +356,4 @@ internal sealed class RulesOfEngagement
+         return type.GetMethod(name, flags, parameters) ??
+             throw new MissingMethodException(type.FullName, name);
+     }
+-}
+\ No newline at end of file
++}
+diff --git a/Source/EquipmentManager/Equipment/SimpleSidearmsManagement.cs b/Source/EquipmentManager/Equipment/SimpleSidearmsManagement.cs
+index d92b0ec..dcf1a0a 100644
+--- a/Source/EquipmentManager/Equipment/SimpleSidearmsManagement.cs
++++ b/Source/EquipmentManager/Equipment/SimpleSidearmsManagement.cs
+@@ -17,12 +17,12 @@ internal sealed partial class SimpleSidearmsManagement : IEquipmentManagement
+     private JobDef? _secondaryJob;
+     private Func<bool>? _toolSwitchEnabled;
+ 
++    // Turning autoswitch back off cannot remove actions already attached to existing toils.
+     internal bool GytHandoffAvailable
+     {
+         get
+         {
+             if (_gytIdleGuardBound && _toolSwitchEnabled?.Invoke() == false) { return true; }
+-            // Turning it back off cannot remove actions already attached to existing toils.
+             _gytIdleGuardBound = false;
+             if (!_reportedGytConflict)
+             {
+diff --git a/Source/EquipmentManager/Equipment/SimpleSidearmsManagement_Binding.cs b/Source/EquipmentManager/Equipment/SimpleSidearmsManagement_Binding.cs
+index 80061c7..a1e3283 100644
+--- a/Source/EquipmentManager/Equipment/SimpleSidearmsManagement_Binding.cs
++++ b/Source/EquipmentManager/Equipment/SimpleSidearmsManagement_Binding.cs
+@@ -1,7 +1,6 @@
+ using System;
+ using System.Collections;
+ using System.Collections.Generic;
+-using System.Diagnostics.CodeAnalysis;
+ using System.IO;
+ using System.Linq.Expressions;
+ using System.Reflection;
+@@ -183,11 +182,10 @@ internal sealed partial class SimpleSidearmsManagement
+     }
+ 
+     [UsedImplicitly]
+-    [SuppressMessage("ReSharper", "InconsistentNaming",
+-        Justification = "Harmony shares the switch scope with the finalizer through its reserved name.")]
+-    private static void EnterIdleSwitch(Pawn __0, bool __1, out Pawn? __state)
++    private static void EnterIdleSwitch(Pawn __0, bool __1,
++        [HarmonyArgument("__state")] out Pawn? state)
+     {
+-        __state = _idlePawn;
++        state = _idlePawn;
+         _idlePawn = !__1 && !__0.Drafted &&
+             !NativeWorkUsage.IsCombatJob(__0.CurJob?.def) &&
+             __0.mindState?.enemyTarget == null && __0.CurJob?.playerForced != true
+@@ -202,11 +200,9 @@ internal sealed partial class SimpleSidearmsManagement
+     }
+ 
+     [UsedImplicitly]
+-    [SuppressMessage("ReSharper", "InconsistentNaming",
+-        Justification = "Harmony retrieves the switch scope from the prefix through its reserved name.")]
+-    private static void LeaveIdleSwitch(Pawn? __state)
++    private static void LeaveIdleSwitch([HarmonyArgument("__state")] Pawn? state)
+     {
+-        _idlePawn = __state;
++        _idlePawn = state;
+     }
+ 
+     private static FieldInfo RequireField(Type type, string name, BindingFlags flags,
+diff --git a/Source/EquipmentManager/Equipment/WorkStatProjection.cs b/Source/EquipmentManager/Equipment/WorkStatProjection.cs
+index 318130e..a287e72 100644
+--- a/Source/EquipmentManager/Equipment/WorkStatProjection.cs
++++ b/Source/EquipmentManager/Equipment/WorkStatProjection.cs
+@@ -203,11 +203,11 @@ internal sealed class WorkStatProjection(Pawn pawn)
+         return Mathf.Clamp(value, stat.minValue, stat.maxValue);
+     }
+ 
++    // Cache a null result during evaluation so a cyclic stat dependency stays unverified.
+     internal float? Get(StatDef stat, Thing? primary)
+     {
+         var key = (stat, primary);
+         if (_values.TryGetValue(key, out var value)) { return value; }
+-        // A third-party definition can accidentally introduce a dependency cycle.
+         _values.Add(key, null);
+         if (!_samples.TryGetValue(stat, out var sample))
+         {
+diff --git a/Source/EquipmentManager/Equipment/WorkToolCatalog.cs b/Source/EquipmentManager/Equipment/WorkToolCatalog.cs
+index e2800bb..22a25e0 100644
+--- a/Source/EquipmentManager/Equipment/WorkToolCatalog.cs
++++ b/Source/EquipmentManager/Equipment/WorkToolCatalog.cs
+@@ -11,6 +11,15 @@ namespace LordKuper.EquipmentManager.Equipment;
+ 
+ internal static class WorkToolCatalog
+ {
++    private static readonly HashSet<Type> KnownDriverTypes =
++    [
++        typeof(JobDriver_Mine), typeof(JobDriver_PlantWork), typeof(JobDriver_PlantSow),
++        typeof(JobDriver_ConstructFinishFrame), typeof(JobDriver_Repair),
++        typeof(JobDriver_FixBrokenDownBuilding), typeof(JobDriver_Research),
++        typeof(JobDriver_TendPatient), typeof(JobDriver_DoBill), typeof(JobDriver_ChatWithPrisoner),
++        typeof(JobDriver_Train), typeof(JobDriver_Tame), typeof(JobDriver_GatherAnimalBodyResources)
++    ];
++
+     private static readonly AccessTools.FieldRef<Mineable, float> MiningYieldSoFar =
+         AccessTools.FieldRefAccess<Mineable, float>("yieldPct");
+ 
+@@ -70,11 +79,17 @@ internal static class WorkToolCatalog
+ 
+     internal static bool IsKnown(JobDriver driver)
+     {
+-        return driver.GetType().Assembly == typeof(JobDriver).Assembly && driver is JobDriver_Mine
+-            or JobDriver_PlantWork or JobDriver_PlantSow or JobDriver_ConstructFinishFrame
+-            or JobDriver_Repair or JobDriver_FixBrokenDownBuilding or JobDriver_Research
+-            or JobDriver_TendPatient or JobDriver_DoBill or JobDriver_ChatWithPrisoner
+-            or JobDriver_Train or JobDriver_Tame or JobDriver_GatherAnimalBodyResources;
++        return IsKnown(driver.GetType());
++    }
++
++    internal static bool IsKnown(Type? driverType)
++    {
++        if (driverType?.Assembly != typeof(JobDriver).Assembly) { return false; }
++        for (var type = driverType; type != null; type = type.BaseType)
++        {
++            if (KnownDriverTypes.Contains(type)) { return true; }
++        }
++        return false;
+     }
+ 
+     private static IReadOnlyList<Effect> Mine(Thing? target)
+@@ -102,6 +117,8 @@ internal static class WorkToolCatalog
+         ];
+     }
+ 
++    // Both stochastic rounding steps preserve expected yield. The stat also gates the
++    // probability of any harvest below one for plants that can fail.
+     private static IReadOnlyList<Effect> PlantWork(Plant plant)
+     {
+         var speed = Rate(StatDefOf.PlantWorkSpeed, Mathf.Lerp(3.3f, 1f, plant.Growth));
+@@ -110,8 +127,6 @@ internal static class WorkToolCatalog
+         var stat = properties.harvestedThingDef.IsDrug || properties.drugForHarvestPurposes
+             ? StatDefOf.DrugHarvestYield
+             : StatDefOf.PlantHarvestYield;
+-        // Both stochastic rounding steps preserve expected yield. The stat also gates the
+-        // probability of any harvest below one for plants that can fail.
+         return
+         [
+             speed,
+@@ -136,6 +151,7 @@ internal static class WorkToolCatalog
+         return stat.Worker.GetValue(StatRequest.For(thing));
+     }
+ 
++    // The host rolls ordinary product quality from skill, inspiration and ideology role.
+     private static IReadOnlyList<Effect>? RecipeResult(WorkToolContext context, Thing? table)
+     {
+         if (context.Recipe is not { } recipe) { return []; }
+@@ -169,8 +185,6 @@ internal static class WorkToolCatalog
+             effects.Add(new Effect(StatDefOf.FoodPoisonChance, true,
+                 value => dirty + (1f - dirty) * Mathf.Clamp01(value)));
+         }
+-        // Ordinary recipe and construction quality come from skill, inspiration and ideology role.
+-        // The game does not read an equipped pawn stat when rolling their quality category.
+         return effects;
+     }
+ 
+@@ -333,7 +347,6 @@ internal static class WorkToolCatalog
+             var factor = component is SurgeryOutcomeComp_MedicineQuality medicine
+                 ? medicine.curve.Evaluate(SurgeryMedicinePotency(context.Job, bill))
+                 : 1f;
+-            // Medicine still on the ground is recorded by the host when it calculates ingredients.
+             if (component is not SurgeryOutcomeComp_MedicineQuality)
+             {
+                 component.AffectQuality(recipe, doctor, patient, [], part, bill, ref factor);
+@@ -352,6 +365,7 @@ internal static class WorkToolCatalog
+         ];
+     }
+ 
++    // The host counts medicine still on the ground when calculating the surgery ingredients.
+     private static float SurgeryMedicinePotency(Job job, Bill_Medical bill)
+     {
+         var count = 0;
+diff --git a/Source/EquipmentManager/Equipment/WorkToolContextExtension.cs b/Source/EquipmentManager/Equipment/WorkToolContextExtension.cs
+index 5e1242f..a706674 100644
+--- a/Source/EquipmentManager/Equipment/WorkToolContextExtension.cs
++++ b/Source/EquipmentManager/Equipment/WorkToolContextExtension.cs
+@@ -8,6 +8,7 @@ using Verse.AI;
+ namespace LordKuper.EquipmentManager.Equipment;
+ 
+ /// <summary>Read-only inputs for resolving a job's equipment-sensitive work outcomes.</summary>
++[PublicAPI]
+ public sealed record WorkToolContext(JobDriver Driver, string Stage, SkillDef? Skill)
+ {
+     /// <summary>The active job and its targets.</summary>
+@@ -30,17 +31,20 @@ public sealed record WorkToolContext(JobDriver Driver, string Stage, SkillDef? S
+ ///     Opts a JobDef into contextual tool use. Use exact Toil debug names for execution stages and
+ ///     the SetupStage name only for effects read by the live driver during toil construction.
+ /// </summary>
+-[PublicAPI, SuppressMessage("ReSharper", "InconsistentNaming",
+-     Justification = "RimWorld uses these field names as XML keys for the extension.")]
++[PublicAPI]
+ public class WorkToolContextExtension : DefModExtension
+ {
+     /// <summary>The stage immediately before the host constructs the live job's toils.</summary>
+     public const string SetupStage = "SetupToils";
+ 
+     /// <summary>Outcomes applicable by semantic stage.</summary>
++    [SuppressMessage("ReSharper", "InconsistentNaming",
++        Justification = "RimWorld uses this public field name as an XML key.")]
+     public List<WorkToolStage> stages = [];
+ 
+     /// <summary>Optional work type when the job has no work giver.</summary>
++    [SuppressMessage("ReSharper", "InconsistentNaming",
++        Justification = "RimWorld uses this public field name as an XML key.")]
+     public WorkTypeDef? workType;
+ 
+     /// <summary>Returns verified outcomes, or null when the stage is unsupported.</summary>
+@@ -51,26 +55,32 @@ public class WorkToolContextExtension : DefModExtension
+ }
+ 
+ /// <summary>Def entry for a named stage and its verified outcomes.</summary>
+-[PublicAPI, SuppressMessage("ReSharper", "InconsistentNaming",
+-     Justification = "RimWorld uses these field names as XML keys for the toil entry.")]
++[PublicAPI]
+ public sealed class WorkToolStage
+ {
+     /// <summary>Outcomes sampled within the stage.</summary>
++    [SuppressMessage("ReSharper", "InconsistentNaming",
++        Justification = "RimWorld uses this public field name as an XML key.")]
+     public List<WorkToolEffect> effects = [];
+ 
+     /// <summary>The exact name passed to the host's ToilMaker, or SetupStage.</summary>
++    [SuppressMessage("ReSharper", "InconsistentNaming",
++        Justification = "RimWorld uses this public field name as an XML key.")]
+     public string toil = string.Empty;
+ }
+ 
+ /// <summary>A verified gameplay outcome expressed on a saved rule stat's scale.</summary>
+-[PublicAPI, SuppressMessage("ReSharper", "InconsistentNaming",
+-     Justification = "RimWorld uses these field names as XML keys for the effect entry.")]
++[PublicAPI]
+ public class WorkToolEffect
+ {
+     /// <summary>Whether decreasing the outcome is beneficial.</summary>
++    [SuppressMessage("ReSharper", "InconsistentNaming",
++        Justification = "RimWorld uses this public field name as an XML key.")]
+     public bool lowerIsBetter;
+ 
+     /// <summary>The associated pawn stat and scoring scale.</summary>
++    [SuppressMessage("ReSharper", "InconsistentNaming",
++        Justification = "RimWorld uses this public field name as an XML key.")]
+     public StatDef? stat;
+ 
+     /// <summary>
+diff --git a/Source/EquipmentManager/Equipment/WorkToolSelection.cs b/Source/EquipmentManager/Equipment/WorkToolSelection.cs
+index e674950..49e79fa 100644
+--- a/Source/EquipmentManager/Equipment/WorkToolSelection.cs
++++ b/Source/EquipmentManager/Equipment/WorkToolSelection.cs
+@@ -20,6 +20,8 @@ internal static class WorkToolSelection
+             EquipmentUtility.CanEquip(item, pawn);
+     }
+ 
++    // The condition curve and item-only preferences rank contenders with an actual
++    // outcome gain. The current item remains a valid baseline even if no rule would buy it.
+     internal static ThingWithComps? Select(WorkToolContext context, ToolRule rule,
+         IReadOnlyList<WorkToolCatalog.Effect> effects, bool temporaryPrimary,
+         ThingWithComps? previous, out bool keepTemporary, out string reason,
+@@ -36,9 +38,10 @@ internal static class WorkToolSelection
+         IReadOnlyCollection<WorkTypeDef> workTypes = context.WorkType is { } type ? [type] : [];
+         var time = RimWorldTime.GetMapTime(pawn.Map);
+         var stats = effects.Select(effect => effect.Stat).Distinct().ToList();
++        HashSet<ThingDef>? workTypeFallback = null;
+         var candidates = pawn.inventory.innerContainer.OfType<ThingWithComps>().Where(item =>
+                 CanUse(pawn, item) && providerAllows?.Invoke(item) != false &&
+-                rule.IsAvailableForWork(item, workTypes, stats, time))
++                rule.IsAvailableForWork(item, workTypes, stats, time, ref workTypeFallback))
+             .OrderBy(item => item.thingIDNumber).ToList();
+         if (candidates.Count == 0 && !temporaryPrimary)
+         {
+@@ -104,15 +107,11 @@ internal static class WorkToolSelection
+                 candidate.MaterialGain += importance * gain;
+                 if (!hasWeight) { candidate.UnweightedGain += gain; }
+             }
+-
+         }
+-
+-        // The condition curve and item-only preferences rank contenders with an actual
+-        // outcome gain. The current item remains a valid baseline even if no rule would buy it.
+         keepTemporary = temporaryPrimary && primary != null && keepGain > 0f &&
+             !Mathf.Approximately(keepGain, 0f) && CanUse(pawn, primary) &&
+             providerAllows?.Invoke(primary) != false &&
+-            rule.IsAvailableForWork(primary, workTypes, stats, time);
++            rule.IsAvailableForWork(primary, workTypes, stats, time, ref workTypeFallback);
+         rule.ObserveWorkPreferences(primary, workTypes, time, currentDeviations.Keys);
+         foreach (var candidate in scores)
+         {
+diff --git a/Source/EquipmentManager/Patches/NativeWorkPatches.cs b/Source/EquipmentManager/Patches/NativeWorkPatches.cs
+index 23079d0..3839b3b 100644
+--- a/Source/EquipmentManager/Patches/NativeWorkPatches.cs
++++ b/Source/EquipmentManager/Patches/NativeWorkPatches.cs
+@@ -1,6 +1,5 @@
+ using System;
+ using System.Collections.Generic;
+-using System.Diagnostics.CodeAnalysis;
+ using HarmonyLib;
+ using JetBrains.Annotations;
+ using LordKuper.EquipmentManager.Equipment;
+@@ -10,53 +9,52 @@ using Verse.AI;
+ 
+ namespace LordKuper.EquipmentManager.Patches;
+ 
+-[HarmonyPatch, SuppressMessage("ReSharper", "InconsistentNaming",
+-     Justification = "Harmony binds original instances, results, and private fields by their reserved parameter names.")]
++[HarmonyPatch]
+ internal static class NativeWorkPatches
+ {
+     [UsedImplicitly, HarmonyPatch(typeof(JobDriver), nameof(JobDriver.Cleanup)), HarmonyPostfix]
+-    private static void AfterCleanup(JobDriver __instance)
++    private static void AfterCleanup([HarmonyArgument("__instance")] JobDriver instance)
+     {
+-        Guarded(__instance, static (owner, driver) => owner.WorkJobEnded(driver));
++        Guarded(instance, static (owner, driver) => owner.WorkJobEnded(driver));
+     }
+ 
+     [UsedImplicitly, HarmonyPatch(typeof(Pawn), nameof(Pawn.DeSpawn)), HarmonyPostfix]
+-    private static void AfterDespawn(Pawn __instance)
++    private static void AfterDespawn([HarmonyArgument("__instance")] Pawn pawn)
+     {
+-        CurrentNative()?.OnWorkPawnDespawned(__instance);
++        CurrentNative()?.OnWorkPawnDespawned(pawn);
+     }
+ 
+     [UsedImplicitly,
+      HarmonyPatch(typeof(Pawn_DraftController), nameof(Pawn_DraftController.Drafted),
+          MethodType.Setter), HarmonyPostfix]
+-    private static void AfterDraft(Pawn_DraftController __instance)
++    private static void AfterDraft([HarmonyArgument("__instance")] Pawn_DraftController controller)
+     {
+-        if (__instance.Drafted && CurrentNative() is { } owner)
++        if (controller.Drafted && CurrentNative() is { } owner)
+         {
+-            try { owner.CheckWorkBeforeCombat(__instance.pawn); }
+-            catch (Exception exception) { owner.WorkFailure(__instance.pawn.CurJob?.def, "draft", exception); }
++            try { owner.CheckWorkBeforeCombat(controller.pawn); }
++            catch (Exception exception) { owner.WorkFailure(controller.pawn.CurJob?.def, "draft", exception); }
+         }
+     }
+ 
+     [UsedImplicitly,
+      HarmonyPatch(typeof(Pawn_HealthTracker), nameof(Pawn_HealthTracker.Notify_HediffChanged)),
+      HarmonyPostfix]
+-    private static void AfterHealthChange(Pawn ___pawn)
++    private static void AfterHealthChange([HarmonyArgument("___pawn")] Pawn pawn)
+     {
+-        MarkDirty(___pawn);
++        MarkDirty(pawn);
+     }
+ 
+     [UsedImplicitly, HarmonyPatch(typeof(ThingOwner), "NotifyAddedAndMergedWith"), HarmonyPostfix]
+-    private static void AfterInventoryMerge(ThingOwner __instance)
++    private static void AfterInventoryMerge([HarmonyArgument("__instance")] ThingOwner container)
+     {
+-        if (__instance.Owner is Pawn_InventoryTracker inventory) { MarkDirty(inventory.pawn); }
++        if (container.Owner is Pawn_InventoryTracker inventory) { MarkDirty(inventory.pawn); }
+     }
+ 
+     [UsedImplicitly, HarmonyPatch(typeof(Thing), nameof(Thing.SplitOff)), HarmonyPostfix]
+-    private static void AfterInventorySplit(Thing __instance, Thing __result)
++    private static void AfterInventorySplit([HarmonyArgument("__instance")] Thing item,
++        [HarmonyArgument("__result")] Thing result)
+     {
+-        if (__instance != __result &&
+-            __instance.holdingOwner?.Owner is Pawn_InventoryTracker inventory)
++        if (item != result && item.holdingOwner?.Owner is Pawn_InventoryTracker inventory)
+         {
+             MarkDirty(inventory.pawn);
+         }
+@@ -64,63 +62,65 @@ internal static class NativeWorkPatches
+ 
+     [UsedImplicitly, HarmonyPatch(typeof(Pawn_WorkSettings), nameof(Pawn_WorkSettings.SetPriority)),
+      HarmonyPostfix]
+-    private static void AfterPriorityChange(Pawn ___pawn)
++    private static void AfterPriorityChange([HarmonyArgument("___pawn")] Pawn pawn)
+     {
+-        MarkDirty(___pawn);
++        MarkDirty(pawn);
+     }
+ 
+     [UsedImplicitly, HarmonyPatch(typeof(JobDriver), "SetupToils"), HarmonyPostfix]
+-    private static void AfterSetup(JobDriver __instance, List<Toil> ___toils)
++    private static void AfterSetup([HarmonyArgument("__instance")] JobDriver driver,
++        [HarmonyArgument("___toils")] List<Toil> toils)
+     {
+-        var job = __instance.job;
+-        var tracker = __instance.pawn?.jobs;
+-        if (!EquipmentManagerMod.NativeWorkEnabled || __instance.ended || job?.def is not { } jobDef ||
++        var job = driver.job;
++        var tracker = driver.pawn?.jobs;
++        if (!EquipmentManagerMod.NativeWorkEnabled || driver.ended || job?.def is not { } jobDef ||
+             (Scribe.mode == LoadSaveMode.Inactive &&
+-                (tracker == null || tracker.curDriver != __instance || tracker.curJob != job)) ||
+-            (!WorkToolCatalog.IsKnown(__instance) && jobDef.GetModExtension<WorkToolContextExtension>() == null))
++                (tracker == null || tracker.curDriver != driver || tracker.curJob != job)) ||
++            (!WorkToolCatalog.IsKnown(driver) && jobDef.GetModExtension<WorkToolContextExtension>() == null))
+         {
+             return;
+         }
+-        foreach (var toil in ___toils)
++        foreach (var toil in toils)
+         {
+             var stage = toil.debugName ?? "unnamed";
+             toil.preInitActions ??= [];
+-            toil.preInitActions.Insert(0, () => Enter(__instance, stage, false));
++            toil.preInitActions.Insert(0, () => Enter(driver, stage, false));
+             if (toil.tickAction != null)
+             {
+                 toil.preTickActions ??= [];
+-                toil.preTickActions.Insert(0, () => Enter(__instance, stage, true));
++                toil.preTickActions.Insert(0, () => Enter(driver, stage, true));
+             }
+             if (toil.tickIntervalAction != null)
+             {
+                 toil.preTickIntervalActions ??= [];
+-                toil.preTickIntervalActions.Insert(0, _ => Enter(__instance, stage, true));
++                toil.preTickIntervalActions.Insert(0, _ => Enter(driver, stage, true));
+             }
+         }
+     }
+ 
+     [UsedImplicitly, HarmonyPatch(typeof(JobDriver), "SetupToils"), HarmonyPrefix]
+-    private static void BeforeSetup(JobDriver __instance)
++    private static void BeforeSetup([HarmonyArgument("__instance")] JobDriver instance)
+     {
+-        Guarded(__instance, static (owner, driver) => owner.BeforeWorkSetup(driver));
++        Guarded(instance, static (owner, driver) => owner.BeforeWorkSetup(driver));
+     }
+ 
+     [UsedImplicitly, HarmonyPatch(typeof(Pawn_JobTracker), nameof(Pawn_JobTracker.StartJob)), HarmonyPrefix]
+-    private static void BeforeStartingAttack(Job? newJob, Pawn ___pawn)
++    private static void BeforeStartingAttack(Job? newJob, [HarmonyArgument("___pawn")] Pawn pawn)
+     {
+         if (newJob?.def is not { } jobDef || jobDef != JobDefOf.AttackStatic || !EquipmentManagerMod.NativeWorkEnabled ||
+             CurrentNative() is not { } owner) { return; }
+-        try { owner.CheckWorkBeforeAttack(___pawn); }
++        try { owner.CheckWorkBeforeAttack(pawn); }
+         catch (Exception exception) { owner.WorkFailure(jobDef, "attack start", exception); }
+     }
+ 
+     [UsedImplicitly, HarmonyPatch(typeof(Pawn_EquipmentTracker), nameof(Pawn_EquipmentTracker.MakeRoomFor),
+          [typeof(ThingWithComps)]), HarmonyPrefix]
+-    private static void BeforeMakeRoom(Pawn_EquipmentTracker __instance, ThingWithComps eq)
++    private static void BeforeMakeRoom([HarmonyArgument("__instance")] Pawn_EquipmentTracker equipment,
++        ThingWithComps eq)
+     {
+         if (CurrentNative() is not { } owner) { return; }
+-        try { owner.BeforeManualEquip(__instance.pawn, eq); }
+-        catch (Exception exception) { owner.WorkFailure(__instance.pawn.CurJob?.def, "manual equip", exception); }
++        try { owner.BeforeManualEquip(equipment.pawn, eq); }
++        catch (Exception exception) { owner.WorkFailure(equipment.pawn.CurJob?.def, "manual equip", exception); }
+     }
+ 
+     private static NativeWorkUsage? CurrentNative()
+diff --git a/Source/EquipmentManager/ToolRule.cs b/Source/EquipmentManager/ToolRule.cs
+index fdde92b..858c020 100644
+--- a/Source/EquipmentManager/ToolRule.cs
++++ b/Source/EquipmentManager/ToolRule.cs
+@@ -188,18 +188,21 @@ internal class ToolRule : ItemRule
+             : score;
+     }
+ 
++    // Work eligibility includes already held equippable gear outside weapon-only discovery.
+     internal bool IsAvailableForWork(Thing thing, IReadOnlyCollection<WorkTypeDef> workTypes,
+-        IReadOnlyCollection<StatDef> effects, RimWorldTime time)
++        IReadOnlyCollection<StatDef> effects, RimWorldTime time,
++        ref HashSet<ThingDef>? workTypeFallback)
+     {
+         if (thing.TryGetComp<CompForbiddable>() is { Forbidden: true }) { return false; }
+         var def = thing.def;
+         if (GetWhitelistedItems().Contains(def)) { return true; }
+-        // Work eligibility includes already held equippable gear outside weapon-only discovery.
+         return !def.destroyOnDrop && (Ranged == null || def.IsRangedWeapon == Ranged) &&
+             !GetBlacklistedItems().Contains(def) &&
+             ((def.statBases ?? []).Any(modifier => effects.Contains(modifier.stat)) ||
+                 (def.equippedStatOffsets ?? []).Any(modifier => effects.Contains(modifier.stat)) ||
+-                (workTypes.Count != 0 && GetGloballyAvailableItems(workTypes).Contains(def))) &&
++                (workTypes.Count != 0 &&
++                    (workTypeFallback ??= GetGloballyAvailableItems(workTypes).ToHashSet())
++                    .Contains(def))) &&
+             SatisfiesLimits(thing, workTypes, time);
+     }
+ 
+@@ -246,13 +249,11 @@ internal class ToolRule : ItemRule
+     private bool SatisfiesLimits(Thing thing, IReadOnlyCollection<WorkTypeDef> workTypeDefs, RimWorldTime time)
+     {
+         ArgumentNullException.ThrowIfNull(thing);
+-        // StatDef is non-null here: filtered by Where(limit => limit.StatDef != null).
+-        // StatLimits is guaranteed non-null: SatisfiesLimits is only called from IsAvailable(),
+-        // which calls Initialize() first.
+-        foreach (var statLimit in StatLimits!.Where(limit => limit.StatDef != null))
++        foreach (var statLimit in GetStatLimits())
+         {
+-            if (NoWorkTypeContext(statLimit.StatDef!, workTypeDefs)) { return false; }
+-            var value = GetStatValue(thing, statLimit.StatDef!, workTypeDefs, time);
++            if (statLimit.StatDef is not { } stat) { continue; }
++            if (NoWorkTypeContext(stat, workTypeDefs)) { return false; }
++            var value = GetStatValue(thing, stat, workTypeDefs, time);
+             if ((statLimit.MinValue != null && value < statLimit.MinValue) ||
+                 (statLimit.MaxValue != null && value > statLimit.MaxValue)) { return false; }
+         }

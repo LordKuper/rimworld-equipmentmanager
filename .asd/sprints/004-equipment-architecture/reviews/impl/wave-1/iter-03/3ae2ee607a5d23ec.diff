@@ -1,0 +1,118 @@
+diff --git a/1.7/Assemblies/LordKuper.EquipmentManager.dll b/1.7/Assemblies/LordKuper.EquipmentManager.dll
+index b0da78c..757de3f 100644
+Binary files a/1.7/Assemblies/LordKuper.EquipmentManager.dll and b/1.7/Assemblies/LordKuper.EquipmentManager.dll differ
+diff --git a/1.7/Assemblies/LordKuper.EquipmentManager.xml b/1.7/Assemblies/LordKuper.EquipmentManager.xml
+index dc03900..f46b1b6 100644
+--- a/1.7/Assemblies/LordKuper.EquipmentManager.xml
++++ b/1.7/Assemblies/LordKuper.EquipmentManager.xml
+@@ -52,6 +52,9 @@
+         <member name="M:LordKuper.EquipmentManager.Equipment.IEquipmentManagement.DropAmmo(Verse.Pawn,Verse.ThingDef,System.Int32)">
+             <summary>Drops the excess quantity of the given ammunition definition.</summary>
+         </member>
++        <member name="M:LordKuper.EquipmentManager.Equipment.IEquipmentManagement.FilterPrimaryStock(Verse.Pawn,System.Collections.Generic.List{Verse.Thing})">
++            <summary>Removes spawned primary candidates that fail additional pickup restrictions.</summary>
++        </member>
+         <member name="M:LordKuper.EquipmentManager.Equipment.IEquipmentManagement.GetCarriedEquipment(Verse.Pawn)">
+             <summary>Returns the provider's ordered view of the pawn's carried and equipped gear.</summary>
+         </member>
+@@ -79,6 +82,9 @@
+         <member name="M:LordKuper.EquipmentManager.Equipment.NativeEquipmentManagement.DropAmmo(Verse.Pawn,Verse.ThingDef,System.Int32)">
+             <inheritdoc />
+         </member>
++        <member name="M:LordKuper.EquipmentManager.Equipment.NativeEquipmentManagement.FilterPrimaryStock(Verse.Pawn,System.Collections.Generic.List{Verse.Thing})">
++            <inheritdoc />
++        </member>
+         <member name="M:LordKuper.EquipmentManager.Equipment.NativeEquipmentManagement.GetCarriedEquipment(Verse.Pawn)">
+             <inheritdoc />
+         </member>
+diff --git a/Source/EquipmentManager/Equipment/EquipmentAssignment.cs b/Source/EquipmentManager/Equipment/EquipmentAssignment.cs
+index 0b919d8..34030bd 100644
+--- a/Source/EquipmentManager/Equipment/EquipmentAssignment.cs
++++ b/Source/EquipmentManager/Equipment/EquipmentAssignment.cs
+@@ -28,6 +28,7 @@ internal sealed class EquipmentAssignment(
+         available.AddRange(carried);
+         available.RemoveAll(item =>
+             IsClaimed(item, management) || !management.CanEquip(pawn.Pawn, item, role));
++        management.FilterPrimaryStock(pawn.Pawn, available);
+         var scores = role == EquipmentRole.PrimaryRanged
+             ? available.ToDictionary(item => item, score)
+             : null;
+diff --git a/Source/EquipmentManager/Equipment/IEquipmentManagement.cs b/Source/EquipmentManager/Equipment/IEquipmentManagement.cs
+index 6ed82a2..f52554e 100644
+--- a/Source/EquipmentManager/Equipment/IEquipmentManagement.cs
++++ b/Source/EquipmentManager/Equipment/IEquipmentManagement.cs
+@@ -42,6 +42,9 @@ internal interface IEquipmentManagement
+     /// <summary>Drops the excess quantity of the given ammunition definition.</summary>
+     void DropAmmo(Pawn pawn, ThingDef definition, int quantity);
+ 
++    /// <summary>Removes spawned primary candidates that fail additional pickup restrictions.</summary>
++    void FilterPrimaryStock(Pawn pawn, List<Thing> candidates) { }
++
+     /// <summary>Returns the provider's ordered view of the pawn's carried and equipped gear.</summary>
+     IEnumerable<Thing> GetCarriedEquipment(Pawn pawn);
+ 
+diff --git a/Source/EquipmentManager/Equipment/NativeEquipmentManagement.cs b/Source/EquipmentManager/Equipment/NativeEquipmentManagement.cs
+index df9129d..bc5066d 100644
+--- a/Source/EquipmentManager/Equipment/NativeEquipmentManagement.cs
++++ b/Source/EquipmentManager/Equipment/NativeEquipmentManagement.cs
+@@ -48,9 +48,7 @@ internal sealed partial class NativeEquipmentManagement(
+             (role != EquipmentRole.Tool || (CanSupplyTool &&
+                 (gyt == null || roe?.AllowsWorkTool(pawn, (ThingWithComps)item) != false))) &&
+             (!item.Spawned || (!NativeWorkUsage.IsCombatJob(pawn.CurJob?.def) &&
+-                CanAccessStock(pawn, item, 1, MaxPickupPawns(item, false)) &&
+-                (role is not (EquipmentRole.PrimaryRanged or EquipmentRole.PrimaryMelee) ||
+-                    CanReceivePickup(pawn, item, 1, true))));
++                CanAccessStock(pawn, item, 1, MaxPickupPawns(item, false))));
+     }
+ 
+     /// <inheritdoc />
+@@ -62,6 +60,15 @@ internal sealed partial class NativeEquipmentManagement(
+         }
+     }
+ 
++    /// <inheritdoc />
++    public void FilterPrimaryStock(Pawn pawn, List<Thing> candidates)
++    {
++        float? freeSpace = null;
++        candidates.RemoveAll(item => item.Spawned &&
++            ((freeSpace ??= MassUtility.FreeSpace(pawn)) < item.GetStatValue(StatDefOf.Mass) ||
++                !CanEquipPickup(pawn, item)));
++    }
++
+     /// <inheritdoc />
+     public IEnumerable<Thing> GetCarriedEquipment(Pawn pawn)
+     {
+@@ -194,13 +201,19 @@ internal sealed partial class NativeEquipmentManagement(
+             roe?.BlocksGearChanges(pawn) != true && !BlocksGytGearChanges(pawn);
+     }
+ 
++    private static bool CanEquipPickup(Pawn pawn, Thing item)
++    {
++        return item.def.equipmentType == EquipmentType.Primary &&
++            (pawn.equipment.Primary is not { } previous ||
++                pawn.inventory.innerContainer.CanAcceptAnyOf(previous, false));
++    }
++
+     private static bool CanReceivePickup(Pawn pawn, Thing item, int quantity, bool equip)
+     {
+         if (MassUtility.WillBeOverEncumberedAfterPickingUp(pawn, item, quantity)) { return false; }
+-        var inventory = pawn.inventory.innerContainer;
+-        if (!equip) { return inventory.CanAcceptAnyOf(item, false); }
+-        return item.def.equipmentType == EquipmentType.Primary &&
+-            (pawn.equipment.Primary is not { } previous || inventory.CanAcceptAnyOf(previous, false));
++        return equip
++            ? CanEquipPickup(pawn, item)
++            : pawn.inventory.innerContainer.CanAcceptAnyOf(item, false);
+     }
+ 
+     internal bool CanRunPickup(Pawn pawn, Job job)
+@@ -214,8 +227,7 @@ internal sealed partial class NativeEquipmentManagement(
+ 
+     private bool BlocksGytGearChanges(Pawn pawn)
+     {
+-        return gyt != null && (NativeWorkUsage.IsCombatJob(pawn.CurJob?.def) ||
+-            pawn.mindState?.enemyTarget != null);
++        return gyt != null && pawn.mindState?.enemyTarget != null;
+     }
+ 
+     internal bool DeferRoePolicy(Pawn pawn)

@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using LordKuper.Common;
+using LordKuper.EquipmentManager.Equipment;
 using LordKuper.Common.Filters;
 using LordKuper.Common.Filters.Limits;
 using LordKuper.Common.Helpers;
@@ -174,7 +175,7 @@ internal class ManageLoadoutsDialog : Window
             var deleteButtonRect = new Rect(ruleRect.x, ruleRect.y, ruleRect.height, ruleRect.height).ContractedBy(4f);
             if (Widgets.ButtonImageFitted(deleteButtonRect, Resources.Textures.Delete))
             {
-                _ = SelectedLoadout!.MeleeSidearmRules.Remove(rule);
+                EquipmentManager.DeleteSidearmFromLoadout(SelectedLoadout!, EquipmentRole.MeleeSidearm, rule);
                 break;
             }
             var ruleButtonRect = new Rect(deleteButtonRect.xMax + UiHelpers.ElementGap / 2f, ruleRect.y,
@@ -759,7 +760,7 @@ internal class ManageLoadoutsDialog : Window
             Find.WindowStack.Add(new FloatMenu(Enum.GetValues(typeof(Loadout.PrimaryWeaponType))
                 .OfType<Loadout.PrimaryWeaponType>().Select(pwt =>
                     new FloatMenuOption(Resources.Strings.Loadouts.GetPrimaryWeaponTypeLabel(pwt),
-                        () => SelectedLoadout!.PrimaryRuleType = pwt)).ToList()));
+                        () => EquipmentManager.SetPrimaryRuleType(SelectedLoadout!, pwt))).ToList()));
         }
         switch (SelectedLoadout!.PrimaryRuleType)
         {
@@ -804,7 +805,7 @@ internal class ManageLoadoutsDialog : Window
             var deleteButtonRect = new Rect(ruleRect.x, ruleRect.y, ruleRect.height, ruleRect.height).ContractedBy(4f);
             if (Widgets.ButtonImageFitted(deleteButtonRect, Resources.Textures.Delete))
             {
-                _ = SelectedLoadout!.RangedSidearmRules.Remove(rule);
+                EquipmentManager.DeleteSidearmFromLoadout(SelectedLoadout!, EquipmentRole.RangedSidearm, rule);
                 break;
             }
             var ruleButtonRect = new Rect(deleteButtonRect.xMax + UiHelpers.ElementGap / 2f, ruleRect.y,

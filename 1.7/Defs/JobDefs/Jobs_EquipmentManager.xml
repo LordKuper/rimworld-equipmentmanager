@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <JobDef>
+    <defName>LordKuper_EMAcquireGear</defName>
+    <driverClass>LordKuper.EquipmentManager.Equipment.JobDriverAcquireGear</driverClass>
+    <reportString>Collecting TargetA.</reportString>
+  </JobDef>
+</Defs>

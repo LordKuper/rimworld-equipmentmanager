@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using JetBrains.Annotations;
+using LordKuper.EquipmentManager.Equipment;
 using Verse;
 
 namespace LordKuper.EquipmentManager;
@@ -9,7 +10,28 @@ namespace LordKuper.EquipmentManager;
 internal partial class EquipmentManagerGameComponent : GameComponent
 {
     [SuppressMessage("Style", "IDE0060:Remove unused parameter", Justification = "Game API")]
-    public EquipmentManagerGameComponent(Game game) { }
+    public EquipmentManagerGameComponent(Game game)
+    {
+        NativeWork = new NativeWorkUsage(this);
+    }
+
+    internal NativeEquipmentManagement? NativeGear { get; private set; }
+    internal NativeWorkUsage NativeWork { get; }
+
+    internal NativeEquipmentManagement EnableNativeGear(bool canChangeEquipmentSlot,
+        RulesOfEngagement? roe, GrabYourTool? gyt, SimpleSidearmsManagement? sidearms)
+    {
+        if (NativeGear != null) { return NativeGear; }
+        NativeGear = new NativeEquipmentManagement(this, canChangeEquipmentSlot, roe, gyt,
+            sidearms);
+        if (canChangeEquipmentSlot && gyt == null) { NativeWork.Enable(NativeGear, roe); }
+        if (!NativeGear.PickupAvailable)
+        {
+            Logger.LogWarning(
+                "Equipment Manager's pickup job definition is unavailable. Native stock pickups are suspended.");
+        }
+        return NativeGear;
+    }
 
     public override void ExposeData()
     {
@@ -19,6 +41,7 @@ internal partial class EquipmentManagerGameComponent : GameComponent
         ExposeData_MeleeWeaponRules();
         ExposeData_RangedWeaponRules();
         ExposeData_Loadouts();
+        NativeWork.ExposeData();
     }
 
     public override void FinalizeInit()
@@ -37,6 +60,19 @@ internal partial class EquipmentManagerGameComponent : GameComponent
         foreach (var rule in GetMeleeWeaponRules()) { rule.UpdateGloballyAvailableItems(); }
         foreach (var rule in GetRangedWeaponRules()) { rule.UpdateGloballyAvailableItems(); }
         foreach (var rule in GetToolRules()) { rule.UpdateGloballyAvailableItems(); }
+    }
+
+    public override void GameComponentTick()
+    {
+        if (Scribe.mode != LoadSaveMode.Inactive) { return; }
+        NativeWork.InitializeLoadedWork();
+        NativeWork.CheckWork();
+    }
+
+    public override void LoadedGame()
+    {
+        base.LoadedGame();
+        if (Scribe.mode == LoadSaveMode.Inactive) { NativeWork.InitializeLoadedWork(); }
     }
 
     /// <summary>

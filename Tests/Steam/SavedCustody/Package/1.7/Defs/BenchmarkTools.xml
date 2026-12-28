@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <ThingDef Name="EMBenchmarkTool" ParentName="BaseWeapon" Abstract="True">
+    <techLevel>Industrial</techLevel>
+    <graphicData>
+      <texPath>Things/Item/Equipment/WeaponMelee/Knife</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <thingCategories><li>WeaponsMelee</li></thingCategories>
+    <weaponClasses><li>Melee</li></weaponClasses>
+    <statBases>
+      <Mass>0.5</Mass>
+      <MarketValue>50</MarketValue>
+    </statBases>
+    <tools>
+      <li>
+        <label>handle</label>
+        <capacities><li>Blunt</li></capacities>
+        <power>6</power>
+        <cooldownTime>2</cooldownTime>
+      </li>
+    </tools>
+  </ThingDef>
+  <ThingDef ParentName="EMBenchmarkTool">
+    <defName>EMBenchmark_MiningTool</defName>
+    <label>benchmark mining tool</label>
+    <description>A fixture item that increases mining speed while equipped.</description>
+    <equippedStatOffsets><MiningSpeed>0.35</MiningSpeed></equippedStatOffsets>
+  </ThingDef>
+  <ThingDef ParentName="EMBenchmarkTool">
+    <defName>EMBenchmark_PlantTool</defName>
+    <label>benchmark plant tool</label>
+    <description>A fixture item that increases plant work speed while equipped.</description>
+    <equippedStatOffsets><PlantWorkSpeed>0.35</PlantWorkSpeed></equippedStatOffsets>
+  </ThingDef>
+</Defs>
