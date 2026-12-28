@@ -1,7 +1,7 @@
 {
   "sprint_id": "004-equipment-architecture",
   "branch": "sprint/004-equipment-architecture",
-  "phase": "retro",
+  "phase": "pr",
   "workflow": "standard",
   "workflow_revision": 2,
   "plan_accepted_commit": "1fc6620c91b02612d656b1c705c2af38670dc66b",

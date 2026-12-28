@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<!--
+responsibility:
+  owns: html shell wrap for all asd user-facing html docs
+  excludes: doc content, doc-specific structure
+  delegates_to: fragment templates (t_prd, t_adr, t_ux-spec, t_concept, t_stack, t_design-system, t_accessibility, t_retrospective)
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="generator" content="ASD workflow">
+  <meta name="doc-type" content="Retrospective">
+  <meta name="subsystem" content="sprint">
+  <meta name="sprint-id" content="004-equipment-architecture">
+  <meta name="status" content="final">
+  <meta name="updated" content="2026-12-28">
+  <meta name="responsibility" content="Sprint lifecycle evidence, causes and future guardrails">
+  <meta name="provenance" content="original">
+  <meta name="source" content="">
+  <title>Sprint 004 retrospective</title>
+  <link rel="stylesheet" href="design/mockups/html-assets/tokens.css" data-asd-asset="tokens">
+  <link rel="stylesheet" href="design/mockups/html-assets/styles.css" data-asd-asset="styles">
+
+</head>
+<body>
+  <div class="layout">
+    <nav class="toc" aria-label="Contents"><h2>Contents</h2><ol>
+    <li><a href="#outcome">Outcome</a></li>
+    <li><a href="#analysis">Analysis</a></li>
+    <li><a href="#actions">Actions</a></li>
+    <li><a href="#systemic-proposals">Systemic proposals</a></li>
+    <li><a href="#duration">Duration</a></li>
+  </ol></nav>
+    <div class="content">
+      <header>
+        <div class="badges">
+          <span>Retrospective</span>
+          <span>sprint</span>
+          <span class="status-final">final</span>
+          <!-- provenance badge omitted when provenance == original -->
+        </div>
+        <h1>Sprint 004 retrospective</h1>
+        <div class="stats">Updated 2026-12-28</div>
+      </header>
+      <main><section id="outcome" class="hero">
+  <h2>Outcome</h2>
+  <p class="lede">12 entries analysed. The findings cover Steam fixture reliability, release verification and workflow tooling.</p>
+</section>
+
+<section id="analysis">
+  <h2>Analysis</h2>
+  <table>
+    <thead><tr><th>Entry</th><th>Root cause</th><th>Scope</th></tr></thead>
+    <tbody>
+      <tr id="F-1"><td><a href="#F-1">F-1</a></td><td>A pre-existing sprint snapshot did not include the CSS digest that the installed archive validator requires.</td><td><span class="chip area">consumer</span></td></tr>
+      <tr id="F-2"><td><a href="#F-2">F-2</a></td><td>The agent host exposes status and completion signals without a periodic progress stream.</td><td><span class="chip area">asd</span></td></tr>
+      <tr id="F-3"><td><a href="#F-3">F-3</a></td><td>The optional registry lookup assumes a stub file exists even when the consumer project has no registered stubs.</td><td><span class="chip area">asd</span></td></tr>
+      <tr id="F-4"><td><a href="#F-4">F-4</a></td><td>Isolated Steam scenarios could stop advancing and timeout exited before cleaning up the test process.</td><td><span class="chip area">consumer</span></td></tr>
+      <tr id="F-5"><td><a href="#F-5">F-5</a></td><td>A launch was treated as evidence of window focus before the independent observer covered the entire measured interval.</td><td><span class="chip area">consumer</span></td></tr>
+      <tr id="F-6"><td><a href="#F-6">F-6</a></td><td>A reconfirmation took place after the tracked interval of its owning phase.</td><td><span class="chip area">consumer</span></td></tr>
+      <tr id="F-7"><td><a href="#F-7">F-7</a></td><td>The release replay did not check helper deployment and instrumentation entry points before starting the game.</td><td><span class="chip area">consumer</span></td></tr>
+      <tr id="F-8"><td><a href="#F-8">F-8</a></td><td>The functional replay profiles relied on foreground ticking, and the performance runner did not activate its own window before warming up.</td><td><span class="chip area">consumer</span></td></tr>
+      <tr id="F-9"><td><a href="#F-9">F-9</a></td><td>The conflict probe assumed that a randomly generated starting group supplied a miner.</td><td><span class="chip area">consumer</span></td></tr>
+      <tr id="F-10"><td><a href="#F-10">F-10</a></td><td>The agent host exhausted the Tester’s model quota during evidence recording.</td><td><span class="chip area">asd</span></td></tr>
+      <tr id="F-11"><td><a href="#F-11">F-11</a></td><td>The review iteration opened before its parent phase interval was opened.</td><td><span class="chip area">consumer</span></td></tr>
+      <tr id="F-12"><td><a href="#F-12">F-12</a></td><td>The recorded speed is the initial request. Explaining wall-time anomalies requires a timeline of effective tick-rate transitions.</td><td><span class="chip area">consumer</span></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="actions">
+  <h2>Actions</h2>
+  <table>
+    <thead><tr><th>Addresses</th><th>Guardrail</th><th>Acts on</th><th>Home</th></tr></thead>
+    <tbody>
+      <tr id="A-1"><td><a href="#F-1">F-1</a></td><td>covered by: prepare and validate the sprint HTML snapshot and its token digest before moving it.</td><td><span class="chip area">consumer</span></td><td><code>.asd/rules/artifact-layout.md · HTML shell wrapping</code></td></tr>
+      <tr id="A-2"><td><a href="#F-2">F-2</a></td><td>Use bounded status and completion checks as the dispatch monitor when the host exposes no stream.</td><td><span class="chip area">asd</span></td><td><code>upstream ASD: .asd/rules/providers.md</code></td></tr>
+      <tr id="A-3"><td><a href="#F-3">F-3</a></td><td>Treat a missing optional stub registry as an empty due list in the lookup.</td><td><span class="chip area">asd</span></td><td><code>upstream ASD: .asd/runtime.js</code></td></tr>
+      <tr id="A-4"><td><a href="#F-4">F-4</a></td><td>Check that a disposable game has exited after either fixture success or timeout before launching the next case.</td><td><span class="chip area">consumer</span></td><td><code>.asd/project/commands.yaml</code></td></tr>
+      <tr id="A-5"><td><a href="#F-5">F-5</a>, <a href="#F-8">F-8</a></td><td>Activate the isolated performance window before measuring and require timestamped focus coverage. Enable background ticking in functional profiles where the fixture permits it.</td><td><span class="chip area">consumer</span></td><td><code>.asd/project/reliability-checklist.md</code></td></tr>
+      <tr id="A-6"><td><a href="#F-6">F-6</a>, <a href="#F-11">F-11</a></td><td>covered by: record every child operation while its parent phase is open.</td><td><span class="chip area">consumer</span></td><td><code>.asd/rules/sprint-lifecycle.md · Operation timing</code></td></tr>
+      <tr id="A-7"><td><a href="#F-7">F-7</a></td><td>Verify pinned fixture packages and instrumented entry points on the packaged candidate before running Steam release replays.</td><td><span class="chip area">consumer</span></td><td><code>.asd/project/commands.yaml</code></td></tr>
+      <tr id="A-8"><td><a href="#F-9">F-9</a></td><td>Stage the required eligible workers or reject the fixture at setup before scoring behavior.</td><td><span class="chip area">consumer</span></td><td><code>.asd/project/commands.yaml</code></td></tr>
+      <tr id="A-9"><td><a href="#F-10">F-10</a></td><td>covered by: recover the interrupted dispatch and resume from committed evidence and retained receipts.</td><td><span class="chip area">asd</span></td><td><code>.asd/rules/agent-protocol.md · Model quota retry</code></td></tr>
+      <tr id="A-10"><td><a href="#F-12">F-12</a></td><td>Record effective tick-rate transitions during timed Steam workloads and retain the correlated game log.</td><td><span class="chip area">consumer</span></td><td><code>.asd/project/commands.yaml</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="systemic-proposals">
+  <h2>Systemic proposals</h2>
+  <table>
+    <thead><tr><th>Guardrail</th><th>Acts on</th><th>Home</th><th>Expected saving</th></tr></thead>
+    <tbody>
+      <tr id="P-1"><td>Exercise a legacy save with a self-closing section and an undrafted attack during a tool swap before building the first release candidate.</td><td><span class="chip area">consumer</span></td><td><code>.asd/project/reliability-checklist.md</code></td><td>Find both confirmed defects before repackaging and repeating the compatibility and performance matrix.</td></tr>
+      <tr id="P-2"><td>Observe time-sensitive job transitions at the actual reservation or transfer callback before evaluating possession.</td><td><span class="chip area">consumer</span></td><td><code>.asd/project/custom-coding-rules.md</code></td><td>Avoid rerunning scenarios whose fixture missed a job that started and finished between observations.</td></tr>
+      <tr id="P-3"><td>Group early executable proofs by exact item assignment, work lifecycle, and third-party ownership before the full provider matrix.</td><td><span class="chip area">consumer</span></td><td><code>.asd/project/custom-common-rules.md</code></td><td>Reduce investigation inside the longest implementation dispatches. The duration table records their observed excess for comparison.</td></tr>
+      <tr id="P-4"><td>Run the changed workload’s performance check before starting the complete release replay after a performance correction.</td><td><span class="chip area">consumer</span></td><td><code>.asd/project/commands.yaml</code></td><td>Avoid spending a full compatibility replay on a candidate before its changed performance workload qualifies. Measure the recovered time against the long replay entries below.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="duration">
+  <h2>Duration</h2>
+  <h3>Summary</h3><table>
+    <thead><tr><th>Measure</th><th>Key</th><th>Seconds</th></tr></thead>
+    <tbody>
+      <tr><td>Wall</td><td>—</td><td>353777</td></tr>
+      <tr><td>Machine</td><td>—</td><td>35596</td></tr>
+      <tr><td>User wait</td><td>—</td><td>5462</td></tr>
+      <tr><td>Unaccounted</td><td>—</td><td>312719</td></tr>
+      <tr><td>Phase</td><td>scope</td><td>1370</td></tr>
+      <tr><td>Phase</td><td>audit</td><td>249</td></tr>
+      <tr><td>Phase</td><td>design</td><td>2499</td></tr>
+      <tr><td>Phase</td><td>design-review</td><td>1207</td></tr>
+      <tr><td>Phase</td><td>design-promote</td><td>832</td></tr>
+      <tr><td>Phase</td><td>plan</td><td>813</td></tr>
+      <tr><td>Phase</td><td>test-design</td><td>420</td></tr>
+      <tr><td>Phase</td><td>impl</td><td>14242</td></tr>
+      <tr><td>Phase</td><td>impl-test</td><td>17282</td></tr>
+      <tr><td>Phase</td><td>impl-review</td><td>2123</td></tr>
+      <tr><td>Phase</td><td>cleanup</td><td>21</td></tr>
+      <tr><td>Kind</td><td>user-wait</td><td>5996</td></tr>
+      <tr><td>Kind</td><td>dispatch</td><td>34515</td></tr>
+      <tr><td>Kind</td><td>phase</td><td>41058</td></tr>
+      <tr><td>Kind</td><td>review-iteration</td><td>3125</td></tr>
+      <tr><td>Kind</td><td>suite</td><td>22636</td></tr>
+      <tr><td>Agent tier/model</td><td>0</td><td>866</td></tr>
+      <tr><td>Agent tier/model</td><td>1</td><td>387</td></tr>
+      <tr><td>Agent tier/model</td><td>2</td><td>918</td></tr>
+      <tr><td>Agent tier/model</td><td>3</td><td>18121</td></tr>
+      <tr><td>Agent tier/model</td><td>4</td><td>8749</td></tr>
+      <tr><td>Agent tier/model</td><td>5</td><td>1977</td></tr>
+      <tr><td>Agent tier/model</td><td>6</td><td>1837</td></tr>
+      <tr><td>Agent tier/model</td><td>7</td><td>1659</td></tr>
+      <tr><td>Rework</td><td>reentries</td><td>31190</td></tr>
+      <tr><td>Rework</td><td>iterations</td><td>0</td></tr>
+      <tr><td>Rework</td><td>interrupted</td><td>7508</td></tr>
+      <tr><td>Baseline median by phase</td><td>scope</td><td>1174</td></tr>
+      <tr><td>Baseline median by phase</td><td>audit</td><td>147</td></tr>
+      <tr><td>Baseline median by phase</td><td>plan</td><td>506</td></tr>
+      <tr><td>Baseline median by phase</td><td>impl</td><td>27329</td></tr>
+      <tr><td>Baseline median by phase</td><td>impl-test</td><td>3670</td></tr>
+      <tr><td>Baseline median by phase</td><td>impl-review</td><td>316</td></tr>
+      <tr><td>Baseline median by phase</td><td>design-promote</td><td>96</td></tr>
+      <tr><td>Baseline median by phase</td><td>cleanup</td><td>88</td></tr>
+      <tr><td>Baseline median by phase</td><td>retro</td><td>76</td></tr>
+      <tr><td>Baseline median by phase</td><td>pr</td><td>28</td></tr>
+      <tr><td>Baseline median by kind</td><td>dispatch</td><td>4144</td></tr>
+      <tr><td>Baseline median by kind</td><td>user-wait</td><td>1239</td></tr>
+      <tr><td>Baseline median by kind</td><td>phase</td><td>33287</td></tr>
+      <tr><td>Baseline median by kind</td><td>suite</td><td>426</td></tr>
+      <tr><td>Baseline median by kind</td><td>review-iteration</td><td>380</td></tr>
+    </tbody>
+  </table>
+  <h3>Slow set</h3><table>
+    <thead><tr><th>Operation</th><th>Seconds</th><th>Excess seconds</th><th>Cause</th><th>Row</th></tr></thead>
+    <tbody>
+      <tr><td>Packaged 1.7.2.0 queued work replay</td><td>3486</td><td>3450</td><td>Serial Steam scenarios, a stock delivery retry and an independently repeated native benchmark after a qualifying TPS miss</td><td><a href="#P-4">P-4</a>, <a href="#A-10">A-10</a></td></tr>
+      <tr><td>Packaged 1.7.2.0 ranking review Steam matrix</td><td>2629</td><td>2593</td><td>Serial game launches, exact-artifact replay and monitored performance repeats</td><td><a href="#P-4">P-4</a></td></tr>
+      <tr><td>Packaged 1.7.2.0 resumed work replay</td><td>2317</td><td>2281</td><td>Serial Steam scenarios, incomplete foreground coverage and a generated group without an eligible miner</td><td><a href="#A-5">A-5</a>, <a href="#A-8">A-8</a></td></tr>
+      <tr><td>Packaged 1.7.2.0 direct SS replay</td><td>1924</td><td>1888</td><td>Execution recorded for the named workflow operation</td><td><a href="#P-4">P-4</a></td></tr>
+      <tr><td>Packaged 1.7.2.0 fixed Steam matrix</td><td>1741</td><td>1705</td><td>Serial game launches, exact-artifact replay and monitored performance repeats</td><td><a href="#P-1">P-1</a></td></tr>
+    </tbody>
+  </table>
+  <h3>User waits</h3><table>
+    <thead><tr><th>Decision</th><th>Seconds</th><th>Avoidable</th><th>Cause</th><th>Row</th></tr></thead>
+    <tbody>
+      <tr><td>workflow</td><td>41</td><td>No</td><td>User approval or input requested by the recorded checkpoint.</td><td>—</td></tr>
+      <tr><td>approach and version matrix</td><td>534</td><td>No</td><td>User approval or input requested by the recorded checkpoint.</td><td>—</td></tr>
+      <tr><td>approach and version matrix</td><td>534</td><td>No</td><td>User approval or input requested by the recorded checkpoint.</td><td>—</td></tr>
+      <tr><td>scope acceptance</td><td>418</td><td>No</td><td>User approval or input requested by the recorded checkpoint.</td><td>—</td></tr>
+      <tr><td>prd user stories</td><td>116</td><td>No</td><td>User approval or input requested by the recorded checkpoint.</td><td>—</td></tr>
+      <tr><td>prd acceptance criteria</td><td>89</td><td>No</td><td>User approval or input requested by the recorded checkpoint.</td><td>—</td></tr>
+      <tr><td>prd accept</td><td>61</td><td>No</td><td>User approval or input requested by the recorded checkpoint.</td><td>—</td></tr>
+      <tr><td>adr-1</td><td>372</td><td>No</td><td>User approval or input requested by the recorded checkpoint.</td><td>—</td></tr>
+      <tr><td>adr-2</td><td>108</td><td>No</td><td>User approval or input requested by the recorded checkpoint.</td><td>—</td></tr>
+      <tr><td>adr-3</td><td>108</td><td>No</td><td>User approval or input requested by the recorded checkpoint.</td><td>—</td></tr>
+      <tr><td>adr-4</td><td>872</td><td>No</td><td>User approval or input requested by the recorded checkpoint.</td><td>—</td></tr>
+      <tr><td>adr accept</td><td>43</td><td>No</td><td>User approval or input requested by the recorded checkpoint.</td><td>—</td></tr>
+      <tr><td>architecture document home</td><td>734</td><td>No</td><td>User approval or input requested by the recorded checkpoint.</td><td>—</td></tr>
+      <tr><td>plan overview</td><td>48</td><td>No</td><td>User approval or input requested by the recorded checkpoint.</td><td>—</td></tr>
+      <tr><td>plan tasks and dependencies</td><td>458</td><td>No</td><td>User approval or input requested by the recorded checkpoint.</td><td>—</td></tr>
+      <tr><td>CL-1 performance budgets</td><td>659</td><td>No</td><td>User approval or input requested by the recorded checkpoint.</td><td>—</td></tr>
+      <tr><td>Task 1 comparable foreground performance</td><td>800</td><td>No</td><td>User approval or input requested by the recorded checkpoint.</td><td>—</td></tr>
+    </tbody>
+  </table>
+</section></main>
+      <footer>by ASD workflow | 2026-12-28 | sprint 004-equipment-architecture</footer>
+    </div>
+  </div>
+</body>
+</html>

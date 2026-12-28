@@ -165,3 +165,7 @@ Record decisions that outlive the sprint in an existing persistent home too: the
 
 - 2026-12-28 — cleanup checkpoint f1066abb0cf3e28b3335301c7dbdfe235544b75a
 - 2026-12-28 — cleanup: removed none; reverted none; verified n/a: no removals
+
+- 2026-12-28 — Retrospective written to retrospective.html. The populated friction branch has 12 entries, 10 action rows and four systemic proposals. The HTML snapshot and links passed validation. CL-2 received a Last hit stamp. Upstream issue publication remains pending explicit authorization.
+
+- 2026-12-28 — Final local handoff on sprint/004-equipment-architecture. The user reserved PR publication until after their own inspection. Enter the PR checkpoint with pr=null. The Steam Workshop change note remains the post-merge deliverable.

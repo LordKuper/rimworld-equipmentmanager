@@ -21,6 +21,8 @@ responsibility:
 | F-8 | impl-test | Three functional launches timed out with background ticking disabled, and an unfocused benchmark stalled. | F-5 |
 | F-9 | impl-test | A randomly generated colony had no pawn eligible for the probe. | — |
 | F-10 | impl-test | Tester quota interrupted recording after the exact Steam runs completed. | — |
+| F-11 | impl-review | A review iteration opened before its parent phase interval. | F-6 |
+| F-12 | impl-test | Benchmark receipts lacked effective game-speed observations during the measured interval. | D-5, D-6 |
 
 ## F-1 — Missing legacy snapshot digest
 
@@ -99,3 +101,19 @@ responsibility:
 - **What happened**: The Tester could no longer continue the turn after a model quota error. The isolated runners completed and retained their exact-package receipts.
 - **Impact**: Recovered interrupted timing operations. A fresh Tester used the retained receipts to finish verification after resumption.
 - **Refs**: —
+
+## F-11 — Review iteration opened before its parent phase
+
+- **Phase**: impl-review
+- **Surface**: workflow timing ledger
+- **What happened**: `wave-1/iter-02` began at 18:47:24.330 UTC. Its parent `impl-review#2` opened at 18:47:31.162 UTC.
+- **Impact**: `timing-summary` identifies the out-of-range review iteration. The implementation verdict and review receipts are recorded.
+- **Refs**: F-6
+
+## F-12 — Effective speed missing from benchmark receipts
+
+- **Phase**: impl-test
+- **Surface**: native Steam performance fixture
+- **What happened**: Two foreground-qualified native runs fell below the throughput budget. Their reports contain the requested Ultrafast setting, elapsed wall time and per-tick timings. Later diagnostics captured the effective multiplier throughout the sample and retained the game log alongside the timing record.
+- **Impact**: The early receipts leave the cause of the two throughput misses unverified. The final paired confirmation records the effective rate for its adjacent control and all three passing candidate runs. The earlier throughput and p99 failures remain in the test plan.
+- **Refs**: D-5, D-6
