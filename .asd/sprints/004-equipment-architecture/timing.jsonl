@@ -344,3 +344,22 @@
 {"op":"close","id":"impl#9","kind":"phase","parent":null,"start":"2026-12-28T08:42:13.037Z","end":"2026-12-28T09:06:56.036Z","outcome":"done","attrs":{}}
 {"op":"open","id":"impl-test#9","kind":"phase","parent":null,"start":"2026-12-28T09:06:56.081Z","attrs":{"entry":"8"}}
 {"op":"open","id":"Packaged 1.7.2.0 queued work replay","kind":"suite","parent":"impl-test#9","start":"2026-12-28T09:06:56.203Z","attrs":{"scope":"named"}}
+{"op":"open","id":"asd-tester entry8 suite and replay evidence","kind":"dispatch","parent":"impl-test#9","start":"2026-12-28T09:07:15.189Z","attrs":{"agent":"asd-tester","tier":"standard","model":"sol","context_bytes":54846}}
+{"op":"open","id":"suite impl-test entry8 exact managed","kind":"suite","parent":"asd-tester entry8 suite and replay evidence","start":"2026-12-28T09:07:50.387Z","attrs":{"scope":"full"}}
+{"op":"close","id":"suite impl-test entry8 exact managed","kind":"suite","parent":"asd-tester entry8 suite and replay evidence","start":"2026-12-28T09:07:50.387Z","end":"2026-12-28T09:07:53.724Z","outcome":"done","attrs":{"scope":"full"}}
+{"op":"open","id":"Native confirmed budgets on queued release","kind":"suite","parent":"impl-test#9","start":"2026-12-28T09:34:18.080Z","attrs":{"scope":"named"}}
+{"op":"close","id":"Native confirmed budgets on queued release","kind":"suite","parent":"impl-test#9","start":"2026-12-28T09:34:18.080Z","end":"2026-12-28T09:41:10.936Z","outcome":"done","attrs":{"scope":"named"}}
+{"op":"open","id":"RimWorld effective speed diagnosis","kind":"suite","parent":"impl-test#9","start":"2026-12-28T09:41:10.987Z","attrs":{"scope":"named"}}
+{"op":"close","id":"RimWorld effective speed diagnosis","kind":"suite","parent":"impl-test#9","start":"2026-12-28T09:41:10.987Z","end":"2026-12-28T09:47:32.447Z","outcome":"done","attrs":{"scope":"named"}}
+{"op":"open","id":"RimWorld native rate-matched acceptance","kind":"suite","parent":"impl-test#9","start":"2026-12-28T09:47:32.514Z","attrs":{"scope":"named"}}
+{"op":"close","id":"RimWorld native rate-matched acceptance","kind":"suite","parent":"impl-test#9","start":"2026-12-28T09:47:32.514Z","end":"2026-12-28T09:52:39.544Z","outcome":"done","attrs":{"scope":"named"}}
+{"op":"open","id":"RimWorld adjacent native control","kind":"suite","parent":"impl-test#9","start":"2026-12-28T09:52:39.598Z","attrs":{"scope":"named"}}
+{"op":"close","id":"RimWorld adjacent native control","kind":"suite","parent":"impl-test#9","start":"2026-12-28T09:52:39.598Z","end":"2026-12-28T09:55:42.470Z","outcome":"done","attrs":{"scope":"named"}}
+{"op":"open","id":"RimWorld isolated native tick tail","kind":"suite","parent":"impl-test#9","start":"2026-12-28T09:55:43.677Z","attrs":{"scope":"named"}}
+{"op":"close","id":"RimWorld isolated native tick tail","kind":"suite","parent":"impl-test#9","start":"2026-12-28T09:55:43.677Z","end":"2026-12-28T09:58:53.986Z","outcome":"done","attrs":{"scope":"named"}}
+{"op":"open","id":"RimWorld paired native confirmation","kind":"suite","parent":"impl-test#9","start":"2026-12-28T09:58:54.039Z","attrs":{"scope":"named"}}
+{"op":"close","id":"RimWorld paired native confirmation","kind":"suite","parent":"impl-test#9","start":"2026-12-28T09:58:54.039Z","end":"2026-12-28T10:05:02.297Z","outcome":"done","attrs":{"scope":"named"}}
+{"op":"close","id":"Packaged 1.7.2.0 queued work replay","kind":"suite","parent":"impl-test#9","start":"2026-12-28T09:06:56.203Z","end":"2026-12-28T10:05:02.351Z","outcome":"done","attrs":{"scope":"named"}}
+{"op":"close","id":"asd-tester entry8 suite and replay evidence","kind":"dispatch","parent":"impl-test#9","start":"2026-12-28T09:07:15.189Z","end":"2026-12-28T10:05:18.824Z","outcome":"done","attrs":{"agent":"asd-tester","tier":"standard","model":"sol","context_bytes":54846}}
+{"op":"close","id":"impl-test#9","kind":"phase","parent":null,"start":"2026-12-28T09:06:56.081Z","end":"2026-12-28T10:05:18.872Z","outcome":"done","attrs":{"entry":"8"}}
+{"op":"open","id":"impl-review#5","kind":"phase","parent":null,"start":"2026-12-28T10:05:18.919Z","attrs":{}}
