@@ -182,15 +182,16 @@ Version `1.7.2.0` was committed at `b1c9417e8747e63ab647afa15cbad4f11f3065ad`. T
 | 4 | 3ecb459a | delta since entry 3 |
 | 5 | 68140265 | delta since entry 4 |
 | 6 | caf6ab67 | delta since entry 5 |
+| 7 |  | delta since entry 6 |
 
 ## Risk → check decisions
 
 | Change | Material risk | Chosen check | Decision | Reason |
 |---|---|---|---|---|
-| D-3 original SS direct adapter path (AC-11, CL-1) | Original SS whole-game p99 exceeds the fixed limit even when EM mean and worst assignment pass remain within budget. | Same-save predecessor control and current exact package monitored SS series. | keep | Entry 5 preserves both foreground-qualified exact failures, 2/3 and 1/3, and exit 1 for both unchanged-limit validations. Three interleaved controls on prior DLL `259c10bbf254…` passed (reports `193607136`, `194246734`, `194417640`). Their p99 was 1.6094–1.8862 ms, with full foreground coverage and zero losses. Restoring the previous SS adapter/direct eligibility route is a bounded change. The observed performance failure does not establish a causal mechanism. Current results are pending. |
-| Native-only capacity check before primary ranking (AC-1.3, AC-1.5, AC-2.2, AC-9) | Isolating the native stock feasibility check could restore persistent overweight claims or alter the selected exact target when capacity changes. | Current exact capacity/stack/flee and ordinary acquisition checks, plus paired native telemetry. | keep | The native capacity filter remains before ranking, with live revalidation at request and transfer. Retain the predecessor capacity-ranking and exact custody comparison, and record the recapture on the new DLL. |
-| Repackaged release after D-3 (AC-12, CL-2) | A package tested under a stale DLL or fixture may hide regressions on provider paths. | Byte identity, full managed suite and final exact matrix after monitored budgets pass. | keep | Prior functional results stay with their original hashes. The final package, exact assembly and machine evidence must cover the current candidate before entry closure. |
-| Wave 2 quality F-1, native work after reload (AC-9.3, AC-9.5) | A resumed job with absent or invalid saved custody can overwrite the loaded primary at a later supported toil. An overly broad hold can also block the next eligible job. | Opt-in Steam fixture. Load each save through RimWorld, observe the same job through its later toil, check custody during a neutral job, then observe the exact mining tool equipped by a distinct eligible job. | add | The actual save loader, restored job and toil-entry patches must run together to expose the slot write. [ADR-4](design/adr.html#adr-4-decision) requires zero swap writes from the resumed job and permits a swap on the distinct eligible job. The existing valid active-swap reload (`task3-work-fixture/reload-337091782695.json` under `.asd/tmp/004-steam-runtime/`) is a separate positive control. |
+| Quality F-1, resumed work ownership (AC-9.3, AC-9.5) | A later toil may replace the loaded primary when the saved work record is absent or invalid. A hold may survive into eligible new work or disrupt a valid active swap. | Exact packaged saved-custody checks for both inputs, with ordinary valid reload and manual Equip controls. | keep | Actual save/load, exact item holders, resumed toil entry and distinct job boundaries are covered by the [fail-first fixtures](test-plan.entry-06.md#added-tests). Run the same oracles on the release DLL. |
+| Work tool weighting and host bindings (AC-4, AC-5, AC-6, AC-7, AC-8, AC-9) | Candidate ordering, projected stats and callback binding can change across standalone, Original SS, GYT and RoE profiles. | Full managed solution, exact profile matrix, equipment lifecycle replay and projected-stat comparisons. | keep | The changed catalog, projection and provider handoff code shares callers across the configured suite. Use the existing runtime matrix for real provider callbacks and exact custody. |
+| Test host loads the changed work tool catalog (AC-7, AC-8) | The existing extension-precedence test can fail during type initialization if the test project omits the mod's mandatory Harmony dependency. | Run the existing full suite from an empty output directory using the same pinned `Lib.Harmony` version as production. | keep | The only changed test path is `Source/EquipmentManager.Tests/EquipmentManager.Tests.csproj`. Restore brings Harmony into the test runtime automatically and the original assertion exercises catalog dispatch. |
+| Release performance and native assignment (AC-1, AC-2, AC-11, AC-12, CL-1, CL-2) | The changed work path can affect tick tails, assignment time or exact native acquisition. | Foreground matched Original SS and native workloads, plus exact capacity, stack and flee replays. | keep | Use the approved budgets and comparison inputs. The earlier confirmed misses remain associated with their original builds in D-3 and D-4. |
 
 ## Removed tests
 
@@ -201,17 +202,32 @@ Version `1.7.2.0` was committed at `b1c9417e8747e63ab647afa15cbad4f11f3065ad`. T
 
 | Test | Gap proof | Regression proof |
 |---|---|---|
-| `.asd/tmp/004-saved-custody-probe/run.mjs` `missing` (Steam e2e, AC-9.3, AC-9.5) | Existing WorkProbe `reload` exercises valid active custody, and `manual` exercises a player Equip without reloading. The new save has no `nativeWork` node and a carried mining tool. The oracle observes the unchanged primary and zero writes through a later toil of the same job, then equips the exact tool only in a distinct job. | `node .asd/tmp/004-saved-custody-probe/run.mjs 337091782695e225673fcc540949ef41a4598419f22f9ec93210ac25e590bbf4 missing red2` → exit 1 on reviewed package `74c7732` in RimWorld `1.7.5041 rev1065`. Job `0` loaded with `Gun_BoltActionRifle9805` and incorrectly equipped `EMBenchmark_MiningTool9806` at tick 120, still equipped at tick 140. Neutral job `9` restored the rifle and distinct job `10` equipped the exact mining tool. See `profile-missing-red2/saved-custody.{json,log}` and `fail-first-verified-exits.json` under the fixture directory. |
-| `.asd/tmp/004-saved-custody-probe/run.mjs` `invalid` (Steam e2e, AC-9.3, AC-9.5) | WorkProbe `reload` exercises a valid exact tool reference. This save starts with a genuine plant-tool swap and changes only the serialized tool reference to the carried mining tool. This makes the reference resolvable while breaking slot ownership, with both tools and the original rifle accounted for. | `node .asd/tmp/004-saved-custody-probe/run.mjs 337091782695e225673fcc540949ef41a4598419f22f9ec93210ac25e590bbf4 invalid red4` → exit 1 on reviewed package `74c7732` in RimWorld `1.7.5041 rev1065`. Job `2` loaded with `EMBenchmark_PlantTool38461` and incorrectly equipped `EMBenchmark_MiningTool38460` at tick 120, still equipped at tick 140. Neutral job `90` restored the plant tool and distinct job `94` equipped the exact mining tool. See `profile-invalid-red4/saved-custody.{json,log}` and `fail-first-verified-exits.json` under the fixture directory. |
 
 ## Suite run
 
-- Command: `dotnet test Source/EquipmentManager.slnx -p:OutDir=D:/Projects/rimworld-equipmentmanager/.asd/tmp/004-impl-test-entry6/out/ --results-directory D:/Projects/rimworld-equipmentmanager/.asd/tmp/004-impl-test-entry6/results --logger "trx;LogFileName=entry6.trx"` with `RIMWORLD_DIR=D:/Games/Steam/steamapps/common/RimWorld` and `LORDKUPER_COMMON_DIR=D:/Projects/rimworld-common`.
+- Command: `dotnet test Source/EquipmentManager.slnx -p:OutDir=D:/Projects/rimworld-equipmentmanager/.asd/tmp/004-impl-test-entry7/clean-out/ --results-directory D:/Projects/rimworld-equipmentmanager/.asd/tmp/004-impl-test-entry7/results --logger "trx;LogFileName=entry7-clean.trx"` with `RIMWORLD_DIR=D:/Games/Steam/steamapps/common/RimWorld` and `LORDKUPER_COMMON_DIR=D:/Projects/rimworld-common`.
 - Scope: full
-- Scope evidence: Since `68140265`, source changes are limited to equipment assignment, its management interface, native primary feasibility and the original SS adapter. The rebuilt 1.7 DLL/XML is `74c7732`. Both reads of HEAD matched, source/test/package/stub paths were clean and the tracked package SHA-256 remained `337091782695e225673fcc540949ef41a4598419f22f9ec93210ac25e590bbf4`.
-- Result: pass — exit 0, 42 passed, 0 failed, 6 existing game-context skips, 48 total. Report `.asd/tmp/004-impl-test-entry6/results/entry6.trx`, timing operation `suite impl-test#13`.
-- Lint / build: pass — clean repeat Release build and format on `.asd/tmp/004-ss-direct-release/`. DLL/PDB/XML digests are recorded in `release-build-sha256.json`. The stage's exact full-solution `jb-inspect-final.sarif` contains zero warnings or errors.
-- HEAD: 459957418e0e0845a2d5edaa9238101669270d7d
+- Scope evidence: Since `caf6ab67`, native work, stat projection, tool ranking and Original SS, GYT, and RoE provider bindings changed. The single configured solution ran unfiltered from a fresh output directory with Harmony restored by the test project. Both reads of HEAD matched and source/test/package/stub paths were clean. Tracked package `6b859d7` had SHA-256 `ce6261eb4818c8dce74a5b239f8f93a9056834a66ffca2c01162e8804951fb96` before and after the run.
+- Result: pass (exit 0, 42 passed, zero failed, six existing game-context skips, 48 total). Report `.asd/tmp/004-impl-test-entry7/results/entry7-clean.trx`, timing operation `suite impl-test entry7#3`.
+- Lint / build: pass (clean repeated Release build and format). Artifact digests and the full-solution inspection with zero warnings or errors are in `.asd/tmp/004-resume-fixed-release/{release-build-sha256.json,jb-inspect-final.sarif}`.
+- HEAD: 67643cd865fa0fb8ea0949e0aa12c21aa1e06200
+
+### Entry 7 test-host diagnostic
+
+- Command: same solution, with `-p:OutDir=D:/Projects/rimworld-equipmentmanager/.asd/tmp/004-impl-test-entry7/out/` and `--logger "trx;LogFileName=entry7.trx"`.
+- Scope: full
+- Result: fail (exit 1, 41 passed, one failed, six existing game-context skips). `EquipmentManager.Tests.WorkToolCatalogTests.ExtensionDecliningVanillaSowingStagePreventsFallback` failed during `WorkToolCatalog` initialization with `Could not load file or assembly '0Harmony, Version=3.0.0.0'`. Report `.asd/tmp/004-impl-test-entry7/results/entry7.trx`, timing operation `suite impl-test entry7#1`.
+- Diagnostic control: same command with `--no-build` and `--logger "trx;LogFileName=entry7-staged-harmony.trx"`, after staging `Lib.Harmony/3.0.0-rc.11/lib/net10.0/0Harmony.dll` in that scratch output, passed (exit 0, 42 passed, six existing skips). Report `.asd/tmp/004-impl-test-entry7/results/entry7-staged-harmony.trx`, timing operation `suite impl-test entry7#2`. The fresh configured run above verifies the test-project fix.
+- HEAD: ab58a3a9b7bf04302aa00f14ef670b5d28bbbe75
+
+### Entry 6 suite record
+
+> - Command: `dotnet test Source/EquipmentManager.slnx -p:OutDir=D:/Projects/rimworld-equipmentmanager/.asd/tmp/004-impl-test-entry6/out/ --results-directory D:/Projects/rimworld-equipmentmanager/.asd/tmp/004-impl-test-entry6/results --logger "trx;LogFileName=entry6.trx"` with `RIMWORLD_DIR=D:/Games/Steam/steamapps/common/RimWorld` and `LORDKUPER_COMMON_DIR=D:/Projects/rimworld-common`.
+> - Scope: full
+> - Scope evidence: Since `68140265`, source changes are limited to equipment assignment, its management interface, native primary feasibility and the original SS adapter. The rebuilt 1.7 DLL/XML is `74c7732`. Both reads of HEAD matched, source/test/package/stub paths were clean and the tracked package SHA-256 remained `337091782695e225673fcc540949ef41a4598419f22f9ec93210ac25e590bbf4`.
+> - Result: pass — exit 0, 42 passed, 0 failed, 6 existing game-context skips, 48 total. Report `.asd/tmp/004-impl-test-entry6/results/entry6.trx`, timing operation `suite impl-test#13`.
+> - Lint / build: pass — clean repeat Release build and format on `.asd/tmp/004-ss-direct-release/`. DLL/PDB/XML digests are recorded in `release-build-sha256.json`. The stage's exact full-solution `jb-inspect-final.sarif` contains zero warnings or errors.
+> - HEAD: 459957418e0e0845a2d5edaa9238101669270d7d
 
 ### Entry 5 suite record
 
