@@ -107,6 +107,14 @@
       "reason": "user authorized completing the approved plan; all six implementation Tasks complete with green build and lint and no scope amendment",
       "evidence": "plan.md, test-plan.md implementation evidence and decisions-log.md; release packaging and independent source mirror verification",
       "artifact_revision": "b1c9417e8747e63ab647afa15cbad4f11f3065ad"
+    },
+    {
+      "decision": "approve InconsistentNaming for the six specified XML fields only",
+      "decision_actor": "user",
+      "artifact_revision": "0ffa074",
+      "evidence": "Explicit user approval for stages, workType, effects, toil, lowerIsBetter and stat in WorkToolContextExtension.cs. Scratch field-level proof leaves no InspectCode warning or error.",
+      "gate": "quality waiver",
+      "reason": "Preserve the documented XML and public extension contract used by RimWorld definitions."
     }
   ],
   "task_routing": {

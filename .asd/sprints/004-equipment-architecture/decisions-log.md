@@ -129,3 +129,5 @@ Record decisions that outlive the sprint in an existing persistent home too: the
 - 2026-12-28 — Wave 2 quality and efficiency returned CONCERNS. Route saved-custody AC-9.3/9.5 behavior, source comments, unnecessary naming suppressions, setup resolution duplication and per-candidate fallback scans through review-fix. Keep the approved ownership and runtime budgets. Require an exact saved-custody regression and make no quality waiver without authority.
 
 - 2026-12-28 — The user requested completion of review followed by their local inspection. PR publication awaits fresh authorization after that inspection.
+
+- 2026-12-28 — The user approved a single-path ReSharper InconsistentNaming waiver for the six XML-bound fields stages, workType, effects, toil, lowerIsBetter and stat in Source/EquipmentManager/Equipment/WorkToolContextExtension.cs. Apply field-level exceptions only. Harmony callbacks retain exact binding through explicit argument aliases and require no exception.
