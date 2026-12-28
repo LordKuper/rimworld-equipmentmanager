@@ -57,7 +57,7 @@ internal sealed class NativeWorkUsage(EquipmentManagerGameComponent game)
             {
                 foreach (var pawn in map.mapPawns.SpawnedPawnsInFaction(Faction.OfPlayer))
                 {
-                    HoldResumedJobs(pawn);
+                    HoldResumedJob(pawn);
                 }
             }
         }
@@ -83,12 +83,12 @@ internal sealed class NativeWorkUsage(EquipmentManagerGameComponent game)
         }
         if (state != null)
         {
-            state.SuppressedJobs.RemoveAll(id => !NativeEquipmentManagement.HasLiveJob(pawn, id));
+            state.PruneEndedJobs();
             if (IsCombat(pawn, _roe) || !known || !providerAllowsWork)
             {
                 EndWorkWindow(state);
                 if (!Live(driver)) { return; }
-                if (state.Tool == null && state.SuppressedJobs.Count == 0) { UntrackWork(state); }
+                if (!state.NeedsTracking) { UntrackWork(state); }
             }
         }
         if (!providerAllowsWork) { return; }
@@ -138,10 +138,16 @@ internal sealed class NativeWorkUsage(EquipmentManagerGameComponent game)
     private void CheckWork(WorkState state)
     {
         var pawn = state.Pawn!;
-        if (!state.HasCustody || !pawn.Spawned || pawn.Dead || pawn.Map.uniqueID != state.MapId)
+        if (!pawn.Spawned || pawn.Dead || pawn.Map.uniqueID != state.MapId)
+        {
+            ForgetWorkTool(state);
+            UntrackWork(state);
+            return;
+        }
+        if (!state.HasCustody)
         {
             ObserveWorkCustodyLoss(state);
-            UntrackWork(state);
+            if (!state.NeedsTracking) { UntrackWork(state); }
             return;
         }
         if (state.Revalidate)
@@ -163,10 +169,7 @@ internal sealed class NativeWorkUsage(EquipmentManagerGameComponent game)
                     (pawn.stances.curStance is not Stance_Busy && !_management!.CanAct(pawn)))))
         {
             EndWorkWindow(state);
-            if (state.Tool == null && pawn.CurJob == null && state.SuppressedJobs.Count == 0)
-            {
-                UntrackWork(state);
-            }
+            if (pawn.CurJob == null && !state.NeedsTracking) { UntrackWork(state); }
         }
     }
 
@@ -431,9 +434,15 @@ internal sealed class NativeWorkUsage(EquipmentManagerGameComponent game)
         {
             if (state.Pawn is not { Spawned: true, Dead: false } pawn ||
                 pawn.Map.uniqueID != state.MapId || _work.ContainsKey(pawn)) { continue; }
-            if (!state.HasCustody) { state.ForgetTool(); }
-            state.SuppressedJobs.RemoveAll(id => !NativeEquipmentManagement.HasLiveJob(pawn, id));
-            if (state.Tool == null && state.SuppressedJobs.Count == 0) { continue; }
+            if (!state.HasCustody)
+            {
+                var jobId = state.JobId;
+                state.ForgetTool();
+                if (jobId >= 0) { state.HoldUnverifiedJob(jobId); }
+            }
+            state.PruneEndedJobs();
+            foreach (var id in state.SuspendedJobs) { state.HoldUnverifiedJob(id); }
+            if (!state.NeedsTracking) { continue; }
             state.Attach(this);
             _work.Add(pawn, state);
             if (state.Tool == null) { continue; }
@@ -442,44 +451,28 @@ internal sealed class NativeWorkUsage(EquipmentManagerGameComponent game)
         }
     }
 
-    /// <summary>Holds the primary through the remaining toils of any unverified job that already started.</summary>
-    private void HoldResumedJobs(Pawn pawn)
+    /// <summary>Holds the primary through the remaining toils of the unverified current job.</summary>
+    private void HoldResumedJob(Pawn pawn)
     {
         if (!pawn.IsColonist || pawn.jobs is not { } jobs) { return; }
-        _work.TryGetValue(pawn, out var state);
-        if (jobs.curDriver is { ended: false, job: { def: not null } job } driver &&
+        if (jobs.curDriver is { ended: false, job: { def: not null, loadID: >= 0 } job } driver &&
             pawn.CurJob == job && (WorkToolCatalog.IsKnown(driver) ||
                 job.def.GetModExtension<WorkToolContextExtension>() != null))
         {
-            Hold(job);
-        }
-        foreach (var entry in jobs.jobQueue)
-        {
-            if (entry.job is { startTick: >= 0, def: { } definition } queued &&
-                (WorkToolCatalog.IsKnown(definition.driverClass) ||
-                    definition.GetModExtension<WorkToolContextExtension>() != null))
-            {
-                Hold(queued);
-            }
-        }
-        return;
-
-        void Hold(Job candidate)
-        {
-            var id = candidate.loadID;
-            if (id < 0 || state?.JobId == id || state?.SuppressedJobs.Contains(id) == true)
-            {
-                return;
-            }
-            state ??= TrackWork(pawn);
-            state.SuppressedJobs.Add(id);
+            if (!_work.TryGetValue(pawn, out var state)) { state = TrackWork(pawn); }
+            state.HoldUnverifiedJob(job.loadID);
         }
     }
 
     private List<WorkState> SavedWork()
     {
-        return _work.Values.Where(state => state.Tool != null || state.SuppressedJobs.Count != 0)
-            .ToList();
+        var saved = new List<WorkState>();
+        foreach (var state in _work.Values)
+        {
+            state.PruneEndedJobs();
+            if (state.NeedsTracking) { saved.Add(state); }
+        }
+        return saved;
     }
 
     internal bool ShouldRecheckWork(JobDriver driver)
@@ -531,12 +524,26 @@ internal sealed class NativeWorkUsage(EquipmentManagerGameComponent game)
         }
     }
 
-    /// <summary>Leaves handoff to the new job's live boundary because the old finish callbacks may still be running.</summary>
+    /// <summary>
+    ///     Records suspension of a job that reached a live toil. The host queues that same job before cleanup.
+    ///     Leaves equipment handoff to the next job's live boundary.
+    /// </summary>
     internal void WorkJobEnded(JobDriver driver)
     {
-        if (!_work.TryGetValue(driver.pawn, out var state) || state.Moving) { return; }
+        var pawn = driver.pawn;
+        _work.TryGetValue(pawn, out var state);
+        if (pawn.Spawned && driver.CurToilIndex >= 0 &&
+            driver.job is { def: { } definition, loadID: >= 0 } job && pawn.CurJob == job &&
+            pawn.jobs.curDriver == driver && pawn.jobs.jobQueue.Contains(job) &&
+            (WorkToolCatalog.IsKnown(driver) ||
+                definition.GetModExtension<WorkToolContextExtension>() != null))
+        {
+            state ??= TrackWork(pawn);
+            if (!state.SuspendedJobs.Contains(job.loadID)) { state.SuspendedJobs.Add(job.loadID); }
+        }
+        if (state == null || state.Moving) { return; }
         state.Dirty = true;
-        if (state.Tool == null && state.SuppressedJobs.Count == 0) { UntrackWork(state); }
+        if (!state.NeedsTracking) { UntrackWork(state); }
     }
 
     private void WorkMessage(JobDef job, string stage, string reason)
@@ -602,6 +609,7 @@ internal sealed class NativeWorkUsage(EquipmentManagerGameComponent game)
         private ThingOwner? _inventory;
         private NativeWorkUsage? _owner;
         private List<int>? _suppressedJobs = [];
+        private List<int>? _suspendedJobs = [];
 
         [UsedImplicitly]
         public WorkState() { }
@@ -613,7 +621,13 @@ internal sealed class NativeWorkUsage(EquipmentManagerGameComponent game)
                     holder == Pawn.inventory?.innerContainer
                 : Previous == null);
 
+        internal bool NeedsTracking =>
+            Tool != null || SuppressedJobs.Count != 0 || SuspendedJobs.Count != 0;
+
         internal List<int> SuppressedJobs => _suppressedJobs ??= [];
+
+        /// <summary>Evidence for load recovery. Suspension by itself does not hold the current slot.</summary>
+        internal List<int> SuspendedJobs => _suspendedJobs ??= [];
 
         public void ExposeData()
         {
@@ -626,6 +640,22 @@ internal sealed class NativeWorkUsage(EquipmentManagerGameComponent game)
             Scribe_Values.Look(ref HadPrevious, "hadPrevious");
             Scribe_Values.Look(ref ReturnPending, "returnPending");
             Scribe_Collections.Look(ref _suppressedJobs, "suppressedJobs", LookMode.Value);
+            Scribe_Collections.Look(ref _suspendedJobs, "suspendedJobs", LookMode.Value);
+        }
+
+        internal void HoldUnverifiedJob(int id)
+        {
+            if (JobId != id && !SuppressedJobs.Contains(id)) { SuppressedJobs.Add(id); }
+        }
+
+        internal void PruneEndedJobs()
+        {
+            if (SuppressedJobs.Count != 0)
+            {
+                var currentId = Pawn!.CurJob?.loadID;
+                SuppressedJobs.RemoveAll(id => id != currentId && !IsQueued(id));
+            }
+            if (SuspendedJobs.Count != 0) { SuspendedJobs.RemoveAll(id => !IsQueued(id)); }
         }
 
         internal void Attach(NativeWorkUsage owner)
@@ -655,6 +685,11 @@ internal sealed class NativeWorkUsage(EquipmentManagerGameComponent game)
             ReturnAttempted = false;
             JobId = -1;
             Stage = null;
+        }
+
+        private bool IsQueued(int id)
+        {
+            return Pawn!.jobs.jobQueue.Any(entry => entry?.job?.loadID == id);
         }
 
         private void ObserveEquipment()
