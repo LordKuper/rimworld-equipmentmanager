@@ -1,0 +1,1107 @@
+diff --git a/.asd/sprints/004-equipment-architecture/test-plan.entry-07.md b/.asd/sprints/004-equipment-architecture/test-plan.entry-07.md
+new file mode 100644
+index 0000000..ba80c36
+--- /dev/null
++++ b/.asd/sprints/004-equipment-architecture/test-plan.entry-07.md
+@@ -0,0 +1,21 @@
++## Risk → check decisions
++
++| Change | Material risk | Chosen check | Decision | Reason |
++|---|---|---|---|---|
++| Wave 2 iteration 02 quality F-1 and F-2, saved work custody (AC-9.2, AC-9.3, AC-9.5) | A timestamp alone can cause an unstarted Mine to inherit a slot hold. A started and suspended Mine still needs its hold after reload, and the original custody checks need a reproducible checkout. | Retained Steam checks for real queued and resumed jobs using [the opt-in fixture](../../../Tests/Steam/SavedCustody/README.md). | add | The pinned host's actual StartJob, saved queue and mining read are required. The fixture injects a temporary Wait through the exact Mine's opportunistic branch or uses the host's live suspension, then observes the exact slot and holders through reload. Missing and invalid current-job record oracles are retained. |
++| Quality F-1, resumed work ownership (AC-9.3, AC-9.5) | A later toil may replace the loaded primary when the saved work record is absent or invalid. A hold may survive into eligible new work or disrupt a valid active swap. | Exact packaged saved-custody checks for both inputs, with ordinary valid reload and manual Equip controls. | keep | Actual save/load, exact item holders, resumed toil entry and distinct job boundaries are covered by the [fail-first fixtures](test-plan.entry-06.md#added-tests). Run the same oracles on the release DLL. |
++| Work tool weighting and host bindings (AC-4, AC-5, AC-6, AC-7, AC-8, AC-9) | Candidate ordering, projected stats and callback binding can change across standalone, Original SS, GYT and RoE profiles. | Full managed solution, exact profile matrix, equipment lifecycle replay and projected-stat comparisons. | keep | The changed catalog, projection and provider handoff code shares callers across the configured suite. Use the existing runtime matrix for real provider callbacks and exact custody. |
++| Test host loads the changed work tool catalog (AC-7, AC-8) | The existing extension-precedence test can fail during type initialization if the test project omits the mod's mandatory Harmony dependency. | Run the existing full suite from an empty output directory using the same pinned `Lib.Harmony` version as production. | keep | The only changed test path is `Source/EquipmentManager.Tests/EquipmentManager.Tests.csproj`. Restore brings Harmony into the test runtime automatically and the original assertion exercises catalog dispatch. |
++| Release performance and native assignment (AC-1, AC-2, AC-11, AC-12, CL-1, CL-2) | The changed work path can affect tick tails, assignment time or exact native acquisition. | Foreground matched Original SS and native workloads, plus exact capacity, stack and flee replays. | keep | Use the approved budgets and comparison inputs. The earlier confirmed misses remain associated with their original builds in D-3 and D-4. |
++
++## Removed tests
++
++| Test | Reason | In change scope |
++|---|---|---|
++
++## Added tests
++
++| Test | Gap proof | Regression proof |
++|---|---|---|
++| `Tests/Steam/SavedCustody/run.mjs` `missing` and `invalid` (Steam e2e, AC-9.3, AC-9.5) | Ordinary reload covers a valid active swap, and manual Equip exercises a live player override. The two retained cases cover absent and wrong exact tool references on a resumed job at its later supported toil. | Actual release fail-first commands, outcomes and reports remain in [entry 6](test-plan.entry-06.md#added-tests). The same exit criteria are now executable from a checkout without the original scratch profile. |
++| `Tests/Steam/SavedCustody/run.mjs` `opportunistic` and its `suspended` control (Steam e2e, AC-9.2, AC-9.5) | The existing resumed-job checks start from a live driver and cannot expose a queued job with its timestamp set before its first setup. The two queue cases reach a real mining read after reload and distinguish no prior live setup from a serialized suspension following live mining. | `node Tests/Steam/SavedCustody/run.mjs ce6261eb4818c8dce74a5b239f8f93a9056834a66ffca2c01162e8804951fb96 opportunistic red3` exited 1 on reviewed package `6b859d7`. Mine `0` stayed queued behind Wait `1` before and after reload, with timestamp `0`. It reached its first read at tick 252 with one live setup, rifle `Gun_BoltActionRifle25857` still equipped, mining tool `EMBenchmark_MiningTool25858` carried and zero writes or game errors. Timing operation `opportunistic queue fail-first`, raw receipt `.asd/tmp/saved-custody/profile-opportunistic-red3/saved-custody.{json,log}`. The [exact-package control](test-plan.md#wave-2-iteration-02-saved-work-custody) verifies that a genuinely suspended job keeps its saved primary. |
+diff --git a/.asd/sprints/004-equipment-architecture/test-plan.md b/.asd/sprints/004-equipment-architecture/test-plan.md
+index 60f8df3..b4ca3ca 100644
+--- a/.asd/sprints/004-equipment-architecture/test-plan.md
++++ b/.asd/sprints/004-equipment-architecture/test-plan.md
+@@ -17,7 +17,7 @@ responsibility:
+ 
+ | AC or Task and risk | Accepted source and expected observation | Check level and identity | Disposition | Gap proof | Early evidence | Implemented verification |
+ |---|---|---|---|---|---|---|
+-| Task 1 / AC-3.7, AC-10.6: the 1.7 DLL retains a hard Simple Sidearms assembly reference | [ADR-4 packaging](design/adr.html#adr-4-packaging) and [Task 1](plan.md#task-1-extract-the-equipment-boundaries-with-original-ss-parity): the new assembly has no compile-time reference to Simple Sidearms. | Assembly contract: `Source/EquipmentManager.Tests/OptionalProviderDependencyTests.cs:EquipmentAssemblyHasNoSimpleSidearmsReference`. | red | `rg -n 'GetReferencedAssemblies\|SimpleSidearms\|Simple Sidearms' Source/EquipmentManager.Tests` found no check of the EM assembly's static SS dependency before adding this test. | Production baseline `9362b9ab8bfe131033615d9802a883459377e12b`, test commit `17211a9a5994f7f4a66f3cd13b02370d06926eaf`. The committed `Source/` diff against the baseline contains only this test and tracked source and package paths were clean for confirmation. Draft and committed confirmation each matched one test and exited `1` on the assertion finding `SimpleSidearms, Version=1.4.6.0` in the emitted EM assembly's reference list. Committed confirmation used `dotnet test Source/EquipmentManager.slnx -c Release --filter FullyQualifiedName=EquipmentManager.Tests.OptionalProviderDependencyTests.EquipmentAssemblyHasNoSimpleSidearmsReference -p:RimWorldDir=D:/Games/Steam/steamapps/common/RimWorld -p:SimpleSidearmsDir=D:/Games/Steam/steamapps/workshop/content/294100/927155256/v1.6/Assemblies -p:OutDir=D:/Projects/rimworld-equipmentmanager/.asd/tmp/004-test-design-ss-confirm/`. Draft run used the same command with `004-test-design-ss-draft` as the output directory. Timing ledger suite IDs `test-design SS reference draft` and `test-design SS reference confirm`. Reconfirmed on 2026-12-24 with corrected test commit `1dccb442f8312d1d54ac759649074aeb08460899` using the same command with `004-test-design-ss-reconfirm` as the output directory. One test matched and exited `1` on the same unexpected `SimpleSidearms, Version=1.4.6.0` assembly reference. Source and package paths were clean before and after the run. The intervening HEAD change recorded only sprint state. Timing ledger suite ID `test-design SS reference reconfirm`. | PASS, implemented HEAD `c23aa8f43862e04dffc28d1382d379bfab70ff7c`. The full suite TRX records `EquipmentAssemblyHasNoSimpleSidearmsReference` as Passed. The shipped 1.7 DLL also has no SimpleSidearms assembly reference. Relevant paths `Source/Directory.Build.props`, `Source/EquipmentManager/EquipmentManager.csproj`, `Source/EquipmentManager.Tests/OptionalProviderDependencyTests.cs`, `Source/EquipmentManager.Tests/RimWorldAssemblyResolverFixture.cs`, and `1.7/Assemblies/LordKuper.EquipmentManager.dll`. At entry 2 implemented HEAD `f9edc869`, the [committed suite](#suite-run) passed `EquipmentAssemblyHasNoSimpleSidearmsReference` and direct inspection of package `2ba7efa`, DLL `20bde2e2fa1f…`, confirmed the reference is absent. Entry 3 PASS at implemented HEAD `7c452dd`: the [committed suite](#suite-run) passed `EquipmentAssemblyHasNoSimpleSidearmsReference`. Direct inspection also found no static SS reference in package `7830ec4`, DLL `17790e2693bd…`. |
++| Task 1 / AC-3.7, AC-10.6: the 1.7 DLL retains a hard Simple Sidearms assembly reference | [ADR-4 packaging](design/adr.html#adr-4-packaging) and [Task 1](plan.md#task-1-extract-the-equipment-boundaries-with-original-ss-parity): the new assembly has no compile-time reference to Simple Sidearms. | Assembly contract: `Source/EquipmentManager.Tests/OptionalProviderDependencyTests.cs:EquipmentAssemblyHasNoSimpleSidearmsReference`. | red | `rg -n 'GetReferencedAssemblies\|SimpleSidearms\|Simple Sidearms' Source/EquipmentManager.Tests` found no check of the EM assembly's static SS dependency before adding this test. | Production baseline `9362b9ab8bfe131033615d9802a883459377e12b`, test commit `17211a9a5994f7f4a66f3cd13b02370d06926eaf`. The committed `Source/` diff against the baseline contains only this test and tracked source and package paths were clean for confirmation. Draft and committed confirmation each matched one test and exited `1` on the assertion finding `SimpleSidearms, Version=1.4.6.0` in the emitted EM assembly's reference list. Committed confirmation used `dotnet test Source/EquipmentManager.slnx -c Release --filter FullyQualifiedName=EquipmentManager.Tests.OptionalProviderDependencyTests.EquipmentAssemblyHasNoSimpleSidearmsReference -p:RimWorldDir=D:/Games/Steam/steamapps/common/RimWorld -p:SimpleSidearmsDir=D:/Games/Steam/steamapps/workshop/content/294100/927155256/v1.6/Assemblies -p:OutDir=D:/Projects/rimworld-equipmentmanager/.asd/tmp/004-test-design-ss-confirm/`. Draft run used the same command with `004-test-design-ss-draft` as the output directory. Timing ledger suite IDs `test-design SS reference draft` and `test-design SS reference confirm`. Reconfirmed on 2026-12-24 with corrected test commit `1dccb442f8312d1d54ac759649074aeb08460899` using the same command with `004-test-design-ss-reconfirm` as the output directory. One test matched and exited `1` on the same unexpected `SimpleSidearms, Version=1.4.6.0` assembly reference. Source and package paths were clean before and after the run. The intervening HEAD change recorded only sprint state. Timing ledger suite ID `test-design SS reference reconfirm`. | PASS, implemented HEAD `c23aa8f43862e04dffc28d1382d379bfab70ff7c`. The full suite TRX records `EquipmentAssemblyHasNoSimpleSidearmsReference` as Passed. The shipped 1.7 DLL also has no SimpleSidearms assembly reference. Relevant paths `Source/Directory.Build.props`, `Source/EquipmentManager/EquipmentManager.csproj`, `Source/EquipmentManager.Tests/OptionalProviderDependencyTests.cs`, `Source/EquipmentManager.Tests/RimWorldAssemblyResolverFixture.cs`, and `1.7/Assemblies/LordKuper.EquipmentManager.dll`. At entry 2 implemented HEAD `f9edc869`, the [committed suite](#suite-run) passed `EquipmentAssemblyHasNoSimpleSidearmsReference` and direct inspection of package `2ba7efa`, DLL `20bde2e2fa1f…`, confirmed the reference is absent. Entry 3 PASS at implemented HEAD `7c452dd`: the [committed suite](#suite-run) passed `EquipmentAssemblyHasNoSimpleSidearmsReference`. Direct inspection also found no static SS reference in package `7830ec4`, DLL `17790e2693bd…`. Entry 8 PASS at `f7e1d14bbf2188601dad44307d6f408eb658e8e9`. The [managed suite](#suite-run) passed `EquipmentAssemblyHasNoSimpleSidearmsReference`. PE metadata inspection of `1.7/Assemblies/LordKuper.EquipmentManager.dll` in package `13879f6` found no static Simple Sidearms reference. |
+ | Task 1 / AC-1.2: loadout eligibility and priority changes override player assignment | [PRD AC-1.2](design/prd.html#AC-1.2): preserve automatic eligibility and priority and preserve manual choice. | Unit: [SlaveLoadoutTests.cs](../../../Source/EquipmentManager.Tests/SlaveLoadoutTests.cs) `PawnFilterMatchesTheSelectedTypes`, `LosingAnAutomaticCandidateClearsItsAssignmentAndPreservesManualSelection`, and `HidesTheLastAutoLoadoutWhenItBecomesIneligible`. | keep |  | Existing cases observe the selected filters, prioritized automatic candidates, removal of an ineligible automatic candidate, and manual selection retention. The audited baseline passed the runnable cases. Pair with the separate physical assignment check. | PASS, implemented HEAD `c23aa8f43862e04dffc28d1382d379bfab70ff7c`. The full suite passed each named `SlaveLoadoutTests` selection, including both priority branches of `HidesTheLastAutoLoadoutWhenItBecomesIneligible`. Relevant source `Source/EquipmentManager/EquipmentManagerGameComponent_Loadouts.cs`, `Source/EquipmentManager/PawnCache.cs`; fixture `Source/EquipmentManager.Tests/SlaveLoadoutTests.cs` and the shared resolver. |
+ | Task 1 / AC-1, AC-2.3, AC-3, AC-4: extracting the ordered pass changes stock claims or original SS behavior | [ADR-1 decision](design/adr.html#adr-1-decision), [ADR-2 probes](design/adr.html#adr-2-provider-evidence), [Task 1](plan.md#task-1-extract-the-equipment-boundaries-with-original-ss-parity): role order, eligibility, weights and ties, exact identity and bounded stack claims, authorized cleanup, and original SS restrictions, memory, restore and switches match established behavior. | Differential game check: original SS assignment and usage parity. Static boundary review against ADR-1 compares which layer selects the targets, owns mutations, and references SS types. | deferred |  | Qualify the playable original SS baseline before behavior changes. Reset the same save and stock for baseline and extracted build before enabling native behavior. Record ordered targets, requested quantities, job targets, actual holders, SS memory, and cleanup setting for competing pawns, equivalent item instances, a shared stack, a better replacement, and an empty desired role. Exercise restrictions, queued work, idle weapon choice, combat entry/exit, and restoration with the pinned SS settings. Capture independent owner decisions for each operation. History establishes partial startup/pickup only. | Differential PASS at implemented HEAD `cf2913677626f8a3b79da661bf0f2561b99b5858`, packaged source `b1c9417e8747e63ab647afa15cbad4f11f3065ad`, DLL `7d87ad8c114973b766d94cb762686bef99202126155d96e51a8a508649bfa205`. On the same starting save and ticks, `.asd/tmp/004-steam-runtime/bench-ss/EquipmentParity/candidate-20261224-164434870.json` matched both original SS baselines on 104 ordered exact claims, 65 synchronous jobs and end custody per pawn. All runs recorded 118 total job events. Final asynchronous primary slots differed in four pawns against the first baseline and five against the second. The accepted comparator evaluates synchronous behavior and custody and reports asynchronous variation separately, as in [the original SS replay](#original-ss-assignment-replay). Relevant code `EquipmentAssignment.cs` and `SimpleSidearmsManagement*.cs` under `Source/EquipmentManager/Equipment/`, `Source/EquipmentManager/EquipmentManagerMapComponent.cs`; setup `bench-ss/Saves/Equipment Benchmark Fixture.rws` and the pins in `release-runtime-identities.json` under `.asd/tmp/004-steam-runtime/`. Final package differential PASS at implemented HEAD `f9edc869` and package `2ba7efa`, DLL `20bde2e2fa1f…`. `bench-ss/EquipmentParity/candidate-20261224-170522554.json` on the same save matched baseline `142220596` on all 104 ordered exact claims, 65 synchronous jobs, 118 total events and final per-pawn custody. Two asynchronous final primary slots differed under the established comparator. Entry 3 differential PASS at implemented HEAD `7c452dd`, package `7830ec4`, DLL `17790e2693bd…`. `bench-ss/EquipmentParity/candidate-20261224-173759622.json` matched baseline `142220596` on the same starting save, all 104 ordered exact claims, 65 synchronous jobs, 118 total job events, and final per-pawn custody. Four asynchronous final slots differed under the same comparator. Entry 4 exact original SS + VEF differential PASS at implemented HEAD `152c731`, package `e59ad04`, DLL `259c10bbf254…`. `bench-ss/EquipmentParity/candidate-20261224-184220119.json` records the same pinned save and all 104 ordered exact claims, 65 synchronous jobs and 118 total job events. Comparison to `baseline-20261224-142220596.json` found zero final primary-slot differences and zero custody mismatches. The dedicated retry `release-matrix-259c10bbf254-20261224184222746.json` records success with the parity helper present. Entry 5 exact original SS + VEF differential PASS at implemented HEAD `cc97591`, package `6b1077b`, DLL `c1543274f633…`. `bench-ss/EquipmentParity/candidate-20261224-190900436.json` uses the pinned original save and matches baseline `142220596` on all 104 ordered exact claims, 65 synchronous jobs, 118 total events and final per-pawn custody. Three asynchronous final primary slots differed under the established comparator. Entry 6 exact original SS + VEF differential PASS at implemented HEAD `048029e`, package `74c7732`, DLL `337091782695…`. `bench-ss/EquipmentParity/candidate-20261224-201505726.json` matches the original `142220596` baseline on the pinned save, all 104 ordered exact claims, 65 synchronous jobs, 118 total job events and final per-pawn custody. Two asynchronous final primary slots differed under the established comparator. |
+ | Tasks 1 and 4 / AC-5.6, AC-10.3: CE ammo and weapon-stat behavior regresses | [PRD AC-10.3](design/prd.html#AC-10.3) and [ADR-1 verification](design/adr.html#adr-1-decision): preserve CE ammo behavior. [ADR-2](design/adr.html#adr-2-decision) requires observed CE ownership where it overlaps RoE. | Unit: [ItemRuleAndLoadoutTests.cs](../../../Source/EquipmentManager.Tests/ItemRuleAndLoadoutTests.cs) `RangedWeaponRule_AmmoCount_GatedByCombatExtendedHelper`. | keep |  | Existing helper test covers ammo-setting gating and normalization. Keep it through the extraction and verify real CE behavior separately. | PASS, implemented HEAD `c23aa8f43862e04dffc28d1382d379bfab70ff7c`. `RangedWeaponRule_AmmoCount_GatedByCombatExtendedHelper` passed. Relevant source `Source/EquipmentManager/RangedWeaponRule.cs`, `Source/EquipmentManager/CombatExtendedHelper.cs`; fixture `Source/EquipmentManager.Tests/ItemRuleAndLoadoutTests.cs` and the shared resolver. At entry 2 implemented HEAD `f9edc869`, `RangedWeaponRule_AmmoCount_GatedByCombatExtendedHelper` passed in the [committed suite](#suite-run). |
+@@ -183,15 +183,14 @@ Version `1.7.2.0` was committed at `b1c9417e8747e63ab647afa15cbad4f11f3065ad`. T
+ | 5 | 68140265 | delta since entry 4 |
+ | 6 | caf6ab67 | delta since entry 5 |
+ | 7 | cefdae27 | delta since entry 6 |
++| 8 | 71b9dd29 | delta since entry 7 |
+ 
+ ## Risk → check decisions
+ 
+ | Change | Material risk | Chosen check | Decision | Reason |
+ |---|---|---|---|---|
+-| Quality F-1, resumed work ownership (AC-9.3, AC-9.5) | A later toil may replace the loaded primary when the saved work record is absent or invalid. A hold may survive into eligible new work or disrupt a valid active swap. | Exact packaged saved-custody checks for both inputs, with ordinary valid reload and manual Equip controls. | keep | Actual save/load, exact item holders, resumed toil entry and distinct job boundaries are covered by the [fail-first fixtures](test-plan.entry-06.md#added-tests). Run the same oracles on the release DLL. |
+-| Work tool weighting and host bindings (AC-4, AC-5, AC-6, AC-7, AC-8, AC-9) | Candidate ordering, projected stats and callback binding can change across standalone, Original SS, GYT and RoE profiles. | Full managed solution, exact profile matrix, equipment lifecycle replay and projected-stat comparisons. | keep | The changed catalog, projection and provider handoff code shares callers across the configured suite. Use the existing runtime matrix for real provider callbacks and exact custody. |
+-| Test host loads the changed work tool catalog (AC-7, AC-8) | The existing extension-precedence test can fail during type initialization if the test project omits the mod's mandatory Harmony dependency. | Run the existing full suite from an empty output directory using the same pinned `Lib.Harmony` version as production. | keep | The only changed test path is `Source/EquipmentManager.Tests/EquipmentManager.Tests.csproj`. Restore brings Harmony into the test runtime automatically and the original assertion exercises catalog dispatch. |
+-| Release performance and native assignment (AC-1, AC-2, AC-11, AC-12, CL-1, CL-2) | The changed work path can affect tick tails, assignment time or exact native acquisition. | Foreground matched Original SS and native workloads, plus exact capacity, stack and flee replays. | keep | Use the approved budgets and comparison inputs. The earlier confirmed misses remain associated with their original builds in D-3 and D-4. |
++| Queued and resumed work custody (AC-9.2, AC-9.3, AC-9.5) | A timestamp alone can cause an unstarted Mine to inherit a slot hold. A started and suspended Mine still needs its hold after reload. | Retained Steam checks for newly queued, suspended, missing-record and wrong-tool-reference jobs. | keep | The four checks observe the exact job and item references through the pinned host save, load and first work boundary. The original fail-first and packaged controls are retained in [entry 7](test-plan.entry-07.md#added-tests) and [the exact package recheck](#wave-2-iteration-02-saved-work-custody). |
++| Native work suspension and release integration (AC-7, AC-8, AC-9, AC-10, AC-11, AC-12, CL-1, CL-2) | The changed suspension bookkeeping shares job and toil lifecycle entry points. Package mismatch and runtime timing changes can hide regressions on provider, custody and assignment paths. | Clean full managed solution, exact profile matrix, equipment lifecycle replay, stat projection, native acquisition and matched Original SS and native benchmarks. | keep | The existing checks cover actual holder transitions and provider settings. Reuse their accepted workload and budgets on the packaged DLL. D-3 and D-4 retain their historical outcomes. |
+ 
+ ## Removed tests
+ 
+@@ -205,12 +204,40 @@ Version `1.7.2.0` was committed at `b1c9417e8747e63ab647afa15cbad4f11f3065ad`. T
+ 
+ ## Suite run
+ 
+-- Command: `dotnet test Source/EquipmentManager.slnx -p:OutDir=D:/Projects/rimworld-equipmentmanager/.asd/tmp/004-impl-test-entry7/clean-out/ --results-directory D:/Projects/rimworld-equipmentmanager/.asd/tmp/004-impl-test-entry7/results --logger "trx;LogFileName=entry7-clean.trx"` with `RIMWORLD_DIR=D:/Games/Steam/steamapps/common/RimWorld` and `LORDKUPER_COMMON_DIR=D:/Projects/rimworld-common`.
++- Command: `dotnet test Source/EquipmentManager.slnx -p:OutDir=D:/Projects/rimworld-equipmentmanager/.asd/tmp/004-impl-test-entry8/clean-out/ --results-directory D:/Projects/rimworld-equipmentmanager/.asd/tmp/004-impl-test-entry8/results --logger "trx;LogFileName=entry8-clean.trx"` with `RIMWORLD_DIR=D:/Games/Steam/steamapps/common/RimWorld` and `LORDKUPER_COMMON_DIR=D:/Projects/rimworld-common`.
+ - Scope: full
+-- Scope evidence: Since `caf6ab67`, native work, stat projection, tool ranking and Original SS, GYT, and RoE provider bindings changed. The single configured solution ran unfiltered from a fresh output directory with Harmony restored by the test project. Both reads of HEAD matched and source/test/package/stub paths were clean. Tracked package `6b859d7` had SHA-256 `ce6261eb4818c8dce74a5b239f8f93a9056834a66ffca2c01162e8804951fb96` before and after the run.
+-- Result: pass (exit 0, 42 passed, zero failed, six existing game-context skips, 48 total). Report `.asd/tmp/004-impl-test-entry7/results/entry7-clean.trx`, timing operation `suite impl-test entry7#3`.
+-- Lint / build: pass (fresh solution Release build and format with the updated test host). The rebuilt DLL matches the packaged SHA-256. Artifact digests and full-solution inspection with zero warnings or errors are in `.asd/tmp/004-resume-fixed-release/{release-build-sha256.json,jb-inspect-final-test-host.sarif}`.
+-- HEAD: 67643cd865fa0fb8ea0949e0aa12c21aa1e06200
++- Scope evidence: Since `cefdae27`, `Source/EquipmentManager/Equipment/NativeWorkUsage.cs` changes the shared native job and toil suspension state. Package `13879f6` rebuilds from source `70d1a82` and `Tests/Steam/SavedCustody/` adds the retained Steam checks. The configured managed solution ran unfiltered from a fresh output directory to cover its shared work, loadout and provider contracts. Both reads of HEAD matched, source/test/package/stub paths were clean and the tracked and installed release DLL SHA-256 stayed `ffefc39226da1927cb49013d60406fdd8dc3635a8d2e17fbc9d8cbd966dfa361`.
++- Result: pass (exit 0, 42 passed, zero failed, six existing game-context skips, 48 total). Report `.asd/tmp/004-impl-test-entry8/results/entry8-clean.trx`, timing operation `suite impl-test entry8 exact managed`.
++- Lint / build: pass (prior clean repeated Release build and format at `70d1a82`, carried forward because the managed source is unchanged). The rebuilt DLL matches the packaged SHA-256. Artifact digests and full-solution inspection with zero warnings or errors are in `.asd/tmp/004-queued-work-release/{release-build-sha256.json,jb-inspect-final.sarif}`.
++- HEAD: f7e1d14bbf2188601dad44307d6f408eb658e8e9
++
++### Entry 8 exact release runtime
++
++Package commit `13879f6`, source fix `70d1a82`, SHA-256 `ffefc39226da1927cb49013d60406fdd8dc3635a8d2e17fbc9d8cbd966dfa361`, RimWorld `1.7.5041 rev1065`.
++
++- All four saved-work custody cases passed. The [retained fixture evidence](#wave-2-iteration-02-saved-work-custody) records exact slot and job IDs, zero-write resumed outcomes, subsequent eligible swaps and the historical opportunistic fail-first.
++- All three native assignment regressions passed. The capacity case equipped the first pawn with fitting `Gun_Revolver33701` and the second with `Gun_ChargeLance33700`, which the first could not carry. Two pawns claimed one unit apiece from `EMBenchmark_StackedTool42520`, yielding two distinct instances and zero remaining stock. At the scheduled assignment pass (tick 60), the fleeing pawn kept `Gun_BoltActionRifle57816`, its held upgrade and unrelated gear, with zero gear requests. See `.asd/tmp/004-steam-runtime/review-native-ffefc39226da-{capacity,stack,flee}/native-review-claims.json`.
++- All 11 lifecycle cases passed on their first attempts with custody preserved and their expected outcomes observed. The cases covered forced work, fleeing, self-defense, downed and mental states, tool loss, assignment, consecutive work, despawn, caravan and death. The game log has no error events. See `.asd/tmp/004-lifecycle-probe/profile-ffefc39226da/lifecycle-fixture.{json,log}`.
++- Packaged standalone smoke and all six work cases passed on their first attempts. A valid active swap restored its references and mining completed after reload. The manual case retained the player-selected primary. The remaining cases exercised declared, unsupported and tiny effects and deferred return at capacity. The six `task3-work-fixture/{manual,reload,extension,unsupported,tiny,capacity}-ffefc39226da.json` reports under `.asd/tmp/004-steam-runtime/` confirm version `1.7.2.0`, the 1.7 description and ordered Harmony and Common dependencies from `About/About.xml`, and the English job report `Collecting TargetA.` from `1.7/Defs/JobDefs/Jobs_EquipmentManager.xml`.
++- All 16 projected stat values matched live equipment reads with zero difference and no unsupported cases. Each sample preserved the exact equipped primary. See `.asd/tmp/004-steam-runtime/release-projection-probe/projection-ffefc39226da.json`.
++- The first matrix report, `release-matrix-ffefc39226da-20261228092157349.json` under `.asd/tmp/004-steam-runtime/`, passed 16 of 17 cases. The RoE + GYT `stock-draft` observation passed, and `stock-manual` timed out at its 16,000-tick supply deadline. The other cases include all three standalone acquisitions, Original SS with VEF, RoE with and without CE and its paired work case, GYT on its own and in the SS branch, both conflict profiles, CE ammunition on/off, the VEF shield overlay and the legacy import roundtrip. The Original SS replay `bench-ss/EquipmentParity/candidate-20261228-091451127.json` matches the accepted parity contract on 104 exact claims, 65 synchronous jobs and end custody, with 118 total job events. Four final primary slots differed in the separate diagnostic while the combined exact carried and equipped items matched. The initial matrix exit 1 plus the other passing wrappers are retained in `verified-resume-fix-release-ffefc39226da-functional.json`.
++- The dedicated RoE + GYT retry in `release-matrix-ffefc39226da-20261228092245474.json` completed the 17th case with the same gameplay assertions. The exact stock tool reached inventory, the idle primary stayed equipped until the player action, and the player-selected primary was retained. Both `task5-roe-gyt-probe/stock-manual-ffefc39226da-first-stock-timeout.{json,log}` and the passing `stock-manual-ffefc39226da.{json,log}` remain available.
++- Original SS with VEF passed all three foreground runs of 45,000 ticks with three assignment passes each. Reports `measure-20261228-{092410697,092547661,092718885}.json` under `.asd/tmp/004-steam-runtime/bench-ss/EquipmentBenchmark/` record 882.5145–886.7128 TPS, 1.4576–1.5198 ms whole-game p99, 0.01134534–0.01220136 ms mean EM cost and 265.9337–281.3169 ms maximum assignment time. Each matching foreground receipt records 194 samples, full coverage and zero losses. D-3 and D-4 retain their historical qualified failures.
++- The initial exact native performance validation exited 1. Reports `measure-20261228-{092847574,093126702,093255347}.json` under `.asd/tmp/004-steam-runtime/bench-native-candidate/EquipmentBenchmark/` all had full foreground coverage and zero losses. The first and third runs passed at 893.3235 and 896.5009 TPS. The middle run measured 348.0866 TPS against the unchanged 850 TPS minimum, while its 1.5494 ms whole-game p99 and 0.00293012 ms mean EM cost passed. It measured 129.2782 seconds elapsed and 20.0340 seconds of instrumented tick work. The first run measured 50.3737 seconds elapsed and 15.6838 seconds of instrumented tick work. The cause remains unproven (D-5).
++- The predeclared independent native confirmation also exited 1. The boundary and unchanged budgets are recorded in `.asd/tmp/004-steam-runtime/native-confirmation-boundary-ffefc39226da.json`. It required three of three foreground-qualified passes on the same DLL and fixture, using reports strictly after `measure-20261228-093255347.json`. Reports `measure-20261228-{093540025,093745283,093905511}.json` in the same directory all had full foreground coverage and zero losses. The first and third runs passed at 896.3163 and 895.7743 TPS. The middle run measured 510.9093 TPS, 1.5513 ms whole-game p99 and 0.00407072 ms mean EM cost. It measured 88.0783 seconds elapsed and 17.9978 seconds of instrumented tick work. Both series failed the throughput gate. All six runs had 45,000 measured ticks and observed exact native tool equips and returns.
++- A read-only effective-speed observer recorded a steady Ultrafast rate of 15, with zero forced-normal or non-Ultrafast ticks, throughout each of the 45,000-tick diagnostic runs. The control without Equipment Manager measured 898.2617 TPS and 1.4424 ms whole-game p99 in `bench-native-speed-reference/EquipmentBenchmark/measure-20261228-094351051.json` under `.asd/tmp/004-steam-runtime/`. The exact-package diagnostics `measure-20261228-{094527929,094652882}.json` under `bench-native-speed-candidate/EquipmentBenchmark/` measured 896.5948 and 896.2452 TPS and 1.5860 and 1.6109 ms p99, respectively. All three had full foreground coverage and zero losses. The two original qualified TPS failures have no effective-speed traces, so their cause remains unproven (D-5).
++- The first independently predeclared native rate-matched assessment used the same saved fixture and unchanged limits, with the control above and only candidate runs after `measure-20261228-094652882.json`. The validator exited 1 with two passes out of three. Candidate receipts `measure-20261228-{094849486,095015236,095138669}.json` recorded 896.0553, 896.3748 and 891.2215 TPS and 1.4811, 1.4757 and 1.7670 ms whole-game p99, respectively. All three stayed at effective rate 15 with full foreground coverage, zero losses, mean EM costs below 0.040 ms and observed exact tool equips and returns. The third exceeded the 1.60 ms p99 limit (D-6). The combined receipt is preserved at `.asd/tmp/004-steam-runtime/native-matched-ffefc39226da-first-series.json`.
++- Two adjacent controls without Equipment Manager at observed rate 15 recorded 1.1261 and 1.2127 ms whole-game p99 in `bench-native-speed-reference/EquipmentBenchmark/measure-20261228-{095355523,095521383}.json` under `.asd/tmp/004-steam-runtime/`. The exact-package residual timing diagnostics `bench-native-speed-candidate/EquipmentBenchmark/measure-20261228-{095658686,095828837}.json` at the same rate recorded 1.3505 and 1.4478 ms whole-game p99. Subtracting the measured EM time from each tick gave residual p99s of 1.3447 and 1.4420 ms. All four runs had full foreground coverage and zero losses. These observations characterize those runs. The causes of D-5 and D-6 remain unproven.
++- The predeclared fresh paired native confirmation exited 0 with three qualified passes. The adjacent reference `measure-20261228-100008388.json` measured 896.6248 TPS and 1.2605 ms whole-game p99. Candidate receipts strictly after `measure-20261228-095828837.json` were `measure-20261228-{100137258,100301425,100426912}.json`. They recorded 895.8130, 895.1609 and 888.3960 TPS, 1.4129, 1.2752 and 1.3414 ms whole-game p99, and 0.00508954, 0.00525257 and 0.00530872 ms mean EM cost, respectively. They observed four, two and three exact equips and six, four and five exact returns. The reference and all three candidates stayed at effective rate 15 with full foreground coverage and zero losses. The combined receipt is `.asd/tmp/004-steam-runtime/native-matched-ffefc39226da.json`. The two original throughput series and the first rate-matched series remain recorded as failures. D-5 and D-6 remain pending.
++
++### Entry 7 suite record
++
++> - Command: `dotnet test Source/EquipmentManager.slnx -p:OutDir=D:/Projects/rimworld-equipmentmanager/.asd/tmp/004-impl-test-entry7/clean-out/ --results-directory D:/Projects/rimworld-equipmentmanager/.asd/tmp/004-impl-test-entry7/results --logger "trx;LogFileName=entry7-clean.trx"` with `RIMWORLD_DIR=D:/Games/Steam/steamapps/common/RimWorld` and `LORDKUPER_COMMON_DIR=D:/Projects/rimworld-common`.
++> - Scope: full
++> - Scope evidence: Since `caf6ab67`, native work, stat projection, tool ranking and Original SS, GYT, and RoE provider bindings changed. The single configured solution ran unfiltered from a fresh output directory with Harmony restored by the test project. Both reads of HEAD matched and source/test/package/stub paths were clean. Tracked package `6b859d7` had SHA-256 `ce6261eb4818c8dce74a5b239f8f93a9056834a66ffca2c01162e8804951fb96` before and after the run.
++> - Result: pass (exit 0, 42 passed, zero failed, six existing game-context skips, 48 total). Report `.asd/tmp/004-impl-test-entry7/results/entry7-clean.trx`, timing operation `suite impl-test entry7#3`.
++> - Lint / build: pass (fresh solution Release build and format with the updated test host). The rebuilt DLL matches the packaged SHA-256. Artifact digests and full-solution inspection with zero warnings or errors are in `.asd/tmp/004-resume-fixed-release/{release-build-sha256.json,jb-inspect-final-test-host.sarif}`.
++> - HEAD: 67643cd865fa0fb8ea0949e0aa12c21aa1e06200
+ 
+ ### Entry 7 exact release runtime
+ 
+@@ -270,6 +297,15 @@ Package commit `6b859d7`, SHA-256 `ce6261eb4818c8dce74a5b239f8f93a9056834a66ffca
+ > - Lint / build: pass — Release build, clean repeat and format check on stage `.asd/tmp/004-combat-fixed-release/`. The repeat hashes for DLL, PDB and XML are in its `release-build-sha256.json`. Every tracked Source file in both the packaged stage and the inspected mirror `.asd/tmp/004-d2-dev-check/` matched the committed worktree. The cached JetBrains report `.asd/tmp/004-d2-dev-check/TestResults/jb-inspect.sarif` contains zero warnings or errors.
+ > - HEAD: 6025323871c11c196d8f8314bbc20525dffe3019
+ 
++### Wave 2 iteration 02 saved work custody
++
++- Commands used `node Tests/Steam/SavedCustody/run.mjs ffefc39226da1927cb49013d60406fdd8dc3635a8d2e17fbc9d8cbd966dfa361` followed by `opportunistic green1`, `suspended green1`, `missing green1` or `invalid green3`. See the [fixture setup](../../../Tests/Steam/SavedCustody/README.md).
++- Scope is named. The installed and tracked DLL hashes matched package `13879f6` from source fix `70d1a82` on RimWorld `1.7.5041 rev1065`. The test authoring runs used a working-tree fixture and provide no reusable suite HEAD.
++- All four cases exited 0 with zero game errors. In `opportunistic`, Mine `0` stayed queued behind Wait `1` before and after reload with timestamp `0` and no pre-save setups. At its first mining read (tick 155, setup 1) `EMBenchmark_MiningTool16495` was equipped and the rifle was carried. In `suspended`, Mine `0` used `EMBenchmark_MiningTool23699` for its live mining read at tick 1, saved its exact job ID as suspended, and later reached the first post-load read (tick 184, setup 2) with `Gun_BoltActionRifle23698` equipped, the tool carried and zero equipment adds.
++- With the work record absent, resumed job `0` retained `Gun_BoltActionRifle35709` through ticks 120–140 and neutral job `19`. Only distinct job `20` equipped `EMBenchmark_MiningTool35710`. With the saved exact tool reference changed from `Thing_EMBenchmark_PlantTool40709` to `Thing_EMBenchmark_MiningTool40708`, resumed job `1` retained `EMBenchmark_PlantTool40709` at the same later toil and through neutral job `100`. The rifle stayed carried. Only distinct job `102` equipped `EMBenchmark_MiningTool40708`. Both distinct equips occurred at tick 150 and both resumed jobs made zero equipment adds.
++- `invalid green1` exited 2 before saving because the generated pawn did not make the required live plant-tool swap. The unchanged fixture passed `invalid green2` with exit 0. The final fixture pins the plant skill in that mode to keep the projected plant-work values above the vanilla floor, and `invalid green3` passed the same exact custody and job assertions.
++- Each run has `saved-custody.{json,log}` under `.asd/tmp/saved-custody/profile-<mode>-<run-id>/`. The three passing `green1` exits and the invalid setup miss are in `.asd/tmp/saved-custody/exact-green1-exits.json` and the corresponding runner logs. The retry exits are in `.asd/tmp/004-equipment-architecture-asd-tester-saved-work-replay-recovery-retained-custody-invalid-exact-green{2,3}.runner.log`. Timing operations are `retained custody opportunistic exact green`, `retained custody suspended exact green`, `retained custody missing exact green` and `retained custody invalid exact green2` and `green3`.
++
+ ### Wave 2 targeted verification
+ 
+ - Command: `node .asd/tmp/004-saved-custody-probe/run.mjs 98f5645d76a50c2f2c3a357e80dbc3a541869bda905172a92893480d039e2d3d missing green1`, `node .asd/tmp/004-saved-custody-probe/run.mjs 98f5645d76a50c2f2c3a357e80dbc3a541869bda905172a92893480d039e2d3d invalid green1`, and `node .asd/tmp/004-steam-runtime/run-work-fixture.mjs 98f5645d76a50c2f2c3a357e80dbc3a541869bda905172a92893480d039e2d3d reload manual`.
+@@ -303,7 +339,7 @@ Package commit `6b859d7`, SHA-256 `ce6261eb4818c8dce74a5b239f8f93a9056834a66ffca
+ > - Lint / build: pass — `dotnet build Source/EquipmentManager.slnx -c Release --no-incremental` exit 0, zero warnings and errors, and `dotnet format Source/EquipmentManager.slnx --verify-no-changes` exit 0 on a byte-for-byte scratch mirror. `jb inspectcode Source/EquipmentManager.slnx -o=D:/Projects/rimworld-equipmentmanager/.asd/tmp/004-impl-test-gate/jb-inspect-committed.sarif --no-build --toolset-path="C:\Program Files\dotnet\sdk\10.0.405\MSBuild.dll"` exited 0 with zero warning/error SARIF items. All used the test run's RimWorld and Common settings.
+ > - Formatter verification: `jb cleanupcode` exited 0 on a disposable mirror and rewrote formatting in pre-existing source and test files. The follow-on `dotnet format --verify-no-changes` rejected ten whitespace locations in that formatted copy. The mirror was restored and hash-checked before the revision-bound build, lint and inspection above, and remained byte-identical after those checks.
+ > - HEAD: c23aa8f43862e04dffc28d1382d379bfab70ff7c
+-- Line delta: tests +0/−0 (net 0); other +5040/−853 (net 4187)
++- Line delta: tests +0/−0 (net 0); other +5759/−853 (net 4906)
+ 
+ ## Defects
+ 
+@@ -313,3 +349,5 @@ Package commit `6b859d7`, SHA-256 `ce6261eb4818c8dce74a5b239f8f93a9056834a66ffca
+ | D-2 | 2 | `Source/EquipmentManager/Patches/NativeWorkPatches.cs` | `System.NullReferenceException: Object reference not set to an instance of an object.` AC-9.4/AC-9.8: `AfterSetup` throws from the host `JobDriver.SetupToils` when undrafted self-defense interrupts mining. The attack ends `Incompletable` and the pawn's primary slot is empty. | Steam `self-defense` lifecycle fixture (`.asd/tmp/004-lifecycle-probe/profile-rerun/lifecycle-fixture.json`) | fixed | `315b2287a3e3a651b1b145fde163c43676c6d271` |
+ | D-3 | 5 | `.asd/tmp/004-steam-runtime/bench-ss/EquipmentBenchmark/measure-20261224-193118324.json` | AC-11 / CL-1 original SS workload on exact package `c1543274f633…` exceeds the 2.00 ms whole-game p99 budget in both foreground-qualified series, with one TPS breach. The paired native workload and EM timing budgets passed. Cause of the original SS regression is unproven. | Original SS paired workload, `check-ss-performance.mjs c1543274f63366b100781178d2c1d54c7dcb86dd7df535e60d9e1851c7c9022f --foreground` (both series exit 1) | pending | |
+ | D-4 | 6 | `.asd/tmp/004-steam-runtime/bench-ss/EquipmentBenchmark/measure-20261224-194928150.json` | AC-11 / CL-1 original SS workload on exact package `337091782695…` exceeds the 2.00 ms whole-game p99 budget (2.1910 ms) with full foreground coverage and zero losses. TPS and EM timing budgets passed. This is the same workload and p99 budget breach as D-3. Cause remains unproven. | Original SS paired workload, `check-ss-performance.mjs 337091782695e225673fcc540949ef41a4598419f22f9ec93210ac25e590bbf4 --foreground` (current series exit 1) | pending | |
++| D-5 | 8 | `.asd/tmp/004-steam-runtime/bench-native-candidate/EquipmentBenchmark/measure-20261228-{093126702,093745283}.json` | AC-11 / CL-1 native workload on exact package `ffefc39226da…` measured 348.0866 and 510.9093 TPS against the 850 TPS minimum with full foreground coverage and zero losses. Whole-game p99 and mean EM cost passed. Cause remains unproven. | Native workload, `check-native-performance.mjs ffefc39226da1927cb49013d60406fdd8dc3635a8d2e17fbc9d8cbd966dfa361` (initial and independent confirmation series each exited 1) | pending | |
++| D-6 | 8 | `.asd/tmp/004-steam-runtime/bench-native-speed-candidate/EquipmentBenchmark/measure-20261228-095138669.json` | AC-11 / CL-1 native rate-matched workload on exact package `ffefc39226da…` measured 1.7670 ms whole-game p99 against the 1.60 ms limit at a steady effective rate of 15, with full foreground coverage and zero losses. TPS and mean EM cost met their limits. An earlier speed diagnostic measured 1.6109 ms p99 under the same rate and foreground conditions. Cause remains unproven. | Native rate-matched workload, `check-native-matched-speed.mjs ffefc39226da1927cb49013d60406fdd8dc3635a8d2e17fbc9d8cbd966dfa361 measure-20261228-094351051.json measure-20261228-094652882.json` (exit 1) | pending | |
+diff --git a/1.7/Assemblies/LordKuper.EquipmentManager.dll b/1.7/Assemblies/LordKuper.EquipmentManager.dll
+index c937ba6..b55d89a 100644
+Binary files a/1.7/Assemblies/LordKuper.EquipmentManager.dll and b/1.7/Assemblies/LordKuper.EquipmentManager.dll differ
+diff --git a/1.7/Assemblies/LordKuper.EquipmentManager.xml b/1.7/Assemblies/LordKuper.EquipmentManager.xml
+index 515e3c7..c3ed054 100644
+--- a/1.7/Assemblies/LordKuper.EquipmentManager.xml
++++ b/1.7/Assemblies/LordKuper.EquipmentManager.xml
+@@ -124,11 +124,17 @@
+         <member name="M:LordKuper.EquipmentManager.Equipment.NativeWorkUsage.EndWorkWindow(LordKuper.EquipmentManager.Equipment.NativeWorkUsage.WorkState,System.Boolean)">
+             <summary>Defers the return during AttackStatic because removing an equipped verb cancels that job.</summary>
+         </member>
+-        <member name="M:LordKuper.EquipmentManager.Equipment.NativeWorkUsage.HoldResumedJobs(Verse.Pawn)">
+-            <summary>Holds the primary through the remaining toils of any unverified job that already started.</summary>
++        <member name="M:LordKuper.EquipmentManager.Equipment.NativeWorkUsage.HoldResumedJob(Verse.Pawn)">
++            <summary>Holds the primary through the remaining toils of the unverified current job.</summary>
+         </member>
+         <member name="M:LordKuper.EquipmentManager.Equipment.NativeWorkUsage.WorkJobEnded(Verse.AI.JobDriver)">
+-            <summary>Leaves handoff to the new job's live boundary because the old finish callbacks may still be running.</summary>
++            <summary>
++                Records suspension of a job that reached a live toil. The host queues that same job before cleanup.
++                Leaves equipment handoff to the next job's live boundary.
++            </summary>
++        </member>
++        <member name="P:LordKuper.EquipmentManager.Equipment.NativeWorkUsage.WorkState.SuspendedJobs">
++            <summary>Evidence for load recovery. Suspension by itself does not hold the current slot.</summary>
+         </member>
+         <member name="M:LordKuper.EquipmentManager.Equipment.RulesOfEngagement.BeforeManualEquip(Verse.Pawn,Verse.Pawn@)">
+             <summary>Preserves the manual gizmo's access to the apply call shared with background policy.</summary>
+diff --git a/Source/EquipmentManager/Equipment/NativeWorkUsage.cs b/Source/EquipmentManager/Equipment/NativeWorkUsage.cs
+index 13d9f17..ff2668c 100644
+--- a/Source/EquipmentManager/Equipment/NativeWorkUsage.cs
++++ b/Source/EquipmentManager/Equipment/NativeWorkUsage.cs
+@@ -57,7 +57,7 @@ internal sealed class NativeWorkUsage(EquipmentManagerGameComponent game)
+             {
+                 foreach (var pawn in map.mapPawns.SpawnedPawnsInFaction(Faction.OfPlayer))
+                 {
+-                    HoldResumedJobs(pawn);
++                    HoldResumedJob(pawn);
+                 }
+             }
+         }
+@@ -83,12 +83,12 @@ internal sealed class NativeWorkUsage(EquipmentManagerGameComponent game)
+         }
+         if (state != null)
+         {
+-            state.SuppressedJobs.RemoveAll(id => !NativeEquipmentManagement.HasLiveJob(pawn, id));
++            state.PruneEndedJobs();
+             if (IsCombat(pawn, _roe) || !known || !providerAllowsWork)
+             {
+                 EndWorkWindow(state);
+                 if (!Live(driver)) { return; }
+-                if (state.Tool == null && state.SuppressedJobs.Count == 0) { UntrackWork(state); }
++                if (!state.NeedsTracking) { UntrackWork(state); }
+             }
+         }
+         if (!providerAllowsWork) { return; }
+@@ -138,12 +138,18 @@ internal sealed class NativeWorkUsage(EquipmentManagerGameComponent game)
+     private void CheckWork(WorkState state)
+     {
+         var pawn = state.Pawn!;
+-        if (!state.HasCustody || !pawn.Spawned || pawn.Dead || pawn.Map.uniqueID != state.MapId)
++        if (!pawn.Spawned || pawn.Dead || pawn.Map.uniqueID != state.MapId)
+         {
+-            ObserveWorkCustodyLoss(state);
++            ForgetWorkTool(state);
+             UntrackWork(state);
+             return;
+         }
++        if (!state.HasCustody)
++        {
++            ObserveWorkCustodyLoss(state);
++            if (!state.NeedsTracking) { UntrackWork(state); }
++            return;
++        }
+         if (state.Revalidate)
+         {
+             state.Revalidate = false;
+@@ -163,10 +169,7 @@ internal sealed class NativeWorkUsage(EquipmentManagerGameComponent game)
+                     (pawn.stances.curStance is not Stance_Busy && !_management!.CanAct(pawn)))))
+         {
+             EndWorkWindow(state);
+-            if (state.Tool == null && pawn.CurJob == null && state.SuppressedJobs.Count == 0)
+-            {
+-                UntrackWork(state);
+-            }
++            if (pawn.CurJob == null && !state.NeedsTracking) { UntrackWork(state); }
+         }
+     }
+ 
+@@ -431,9 +434,15 @@ internal sealed class NativeWorkUsage(EquipmentManagerGameComponent game)
+         {
+             if (state.Pawn is not { Spawned: true, Dead: false } pawn ||
+                 pawn.Map.uniqueID != state.MapId || _work.ContainsKey(pawn)) { continue; }
+-            if (!state.HasCustody) { state.ForgetTool(); }
+-            state.SuppressedJobs.RemoveAll(id => !NativeEquipmentManagement.HasLiveJob(pawn, id));
+-            if (state.Tool == null && state.SuppressedJobs.Count == 0) { continue; }
++            if (!state.HasCustody)
++            {
++                var jobId = state.JobId;
++                state.ForgetTool();
++                if (jobId >= 0) { state.HoldUnverifiedJob(jobId); }
++            }
++            state.PruneEndedJobs();
++            foreach (var id in state.SuspendedJobs) { state.HoldUnverifiedJob(id); }
++            if (!state.NeedsTracking) { continue; }
+             state.Attach(this);
+             _work.Add(pawn, state);
+             if (state.Tool == null) { continue; }
+@@ -442,44 +451,28 @@ internal sealed class NativeWorkUsage(EquipmentManagerGameComponent game)
+         }
+     }
+ 
+-    /// <summary>Holds the primary through the remaining toils of any unverified job that already started.</summary>
+-    private void HoldResumedJobs(Pawn pawn)
++    /// <summary>Holds the primary through the remaining toils of the unverified current job.</summary>
++    private void HoldResumedJob(Pawn pawn)
+     {
+         if (!pawn.IsColonist || pawn.jobs is not { } jobs) { return; }
+-        _work.TryGetValue(pawn, out var state);
+-        if (jobs.curDriver is { ended: false, job: { def: not null } job } driver &&
++        if (jobs.curDriver is { ended: false, job: { def: not null, loadID: >= 0 } job } driver &&
+             pawn.CurJob == job && (WorkToolCatalog.IsKnown(driver) ||
+                 job.def.GetModExtension<WorkToolContextExtension>() != null))
+         {
+-            Hold(job);
+-        }
+-        foreach (var entry in jobs.jobQueue)
+-        {
+-            if (entry.job is { startTick: >= 0, def: { } definition } queued &&
+-                (WorkToolCatalog.IsKnown(definition.driverClass) ||
+-                    definition.GetModExtension<WorkToolContextExtension>() != null))
+-            {
+-                Hold(queued);
+-            }
+-        }
+-        return;
+-
+-        void Hold(Job candidate)
+-        {
+-            var id = candidate.loadID;
+-            if (id < 0 || state?.JobId == id || state?.SuppressedJobs.Contains(id) == true)
+-            {
+-                return;
+-            }
+-            state ??= TrackWork(pawn);
+-            state.SuppressedJobs.Add(id);
++            if (!_work.TryGetValue(pawn, out var state)) { state = TrackWork(pawn); }
++            state.HoldUnverifiedJob(job.loadID);
+         }
+     }
+ 
+     private List<WorkState> SavedWork()
+     {
+-        return _work.Values.Where(state => state.Tool != null || state.SuppressedJobs.Count != 0)
+-            .ToList();
++        var saved = new List<WorkState>();
++        foreach (var state in _work.Values)
++        {
++            state.PruneEndedJobs();
++            if (state.NeedsTracking) { saved.Add(state); }
++        }
++        return saved;
+     }
+ 
+     internal bool ShouldRecheckWork(JobDriver driver)
+@@ -531,12 +524,26 @@ internal sealed class NativeWorkUsage(EquipmentManagerGameComponent game)
+         }
+     }
+ 
+-    /// <summary>Leaves handoff to the new job's live boundary because the old finish callbacks may still be running.</summary>
++    /// <summary>
++    ///     Records suspension of a job that reached a live toil. The host queues that same job before cleanup.
++    ///     Leaves equipment handoff to the next job's live boundary.
++    /// </summary>
+     internal void WorkJobEnded(JobDriver driver)
+     {
+-        if (!_work.TryGetValue(driver.pawn, out var state) || state.Moving) { return; }
++        var pawn = driver.pawn;
++        _work.TryGetValue(pawn, out var state);
++        if (pawn.Spawned && driver.CurToilIndex >= 0 &&
++            driver.job is { def: { } definition, loadID: >= 0 } job && pawn.CurJob == job &&
++            pawn.jobs.curDriver == driver && pawn.jobs.jobQueue.Contains(job) &&
++            (WorkToolCatalog.IsKnown(driver) ||
++                definition.GetModExtension<WorkToolContextExtension>() != null))
++        {
++            state ??= TrackWork(pawn);
++            if (!state.SuspendedJobs.Contains(job.loadID)) { state.SuspendedJobs.Add(job.loadID); }
++        }
++        if (state == null || state.Moving) { return; }
+         state.Dirty = true;
+-        if (state.Tool == null && state.SuppressedJobs.Count == 0) { UntrackWork(state); }
++        if (!state.NeedsTracking) { UntrackWork(state); }
+     }
+ 
+     private void WorkMessage(JobDef job, string stage, string reason)
+@@ -602,6 +609,7 @@ internal sealed class NativeWorkUsage(EquipmentManagerGameComponent game)
+         private ThingOwner? _inventory;
+         private NativeWorkUsage? _owner;
+         private List<int>? _suppressedJobs = [];
++        private List<int>? _suspendedJobs = [];
+ 
+         [UsedImplicitly]
+         public WorkState() { }
+@@ -613,8 +621,14 @@ internal sealed class NativeWorkUsage(EquipmentManagerGameComponent game)
+                     holder == Pawn.inventory?.innerContainer
+                 : Previous == null);
+ 
++        internal bool NeedsTracking =>
++            Tool != null || SuppressedJobs.Count != 0 || SuspendedJobs.Count != 0;
++
+         internal List<int> SuppressedJobs => _suppressedJobs ??= [];
+ 
++        /// <summary>Evidence for load recovery. Suspension by itself does not hold the current slot.</summary>
++        internal List<int> SuspendedJobs => _suspendedJobs ??= [];
++
+         public void ExposeData()
+         {
+             Scribe_References.Look(ref Pawn, "pawn");
+@@ -626,6 +640,22 @@ internal sealed class NativeWorkUsage(EquipmentManagerGameComponent game)
+             Scribe_Values.Look(ref HadPrevious, "hadPrevious");
+             Scribe_Values.Look(ref ReturnPending, "returnPending");
+             Scribe_Collections.Look(ref _suppressedJobs, "suppressedJobs", LookMode.Value);
++            Scribe_Collections.Look(ref _suspendedJobs, "suspendedJobs", LookMode.Value);
++        }
++
++        internal void HoldUnverifiedJob(int id)
++        {
++            if (JobId != id && !SuppressedJobs.Contains(id)) { SuppressedJobs.Add(id); }
++        }
++
++        internal void PruneEndedJobs()
++        {
++            if (SuppressedJobs.Count != 0)
++            {
++                var currentId = Pawn!.CurJob?.loadID;
++                SuppressedJobs.RemoveAll(id => id != currentId && !IsQueued(id));
++            }
++            if (SuspendedJobs.Count != 0) { SuspendedJobs.RemoveAll(id => !IsQueued(id)); }
+         }
+ 
+         internal void Attach(NativeWorkUsage owner)
+@@ -657,6 +687,11 @@ internal sealed class NativeWorkUsage(EquipmentManagerGameComponent game)
+             Stage = null;
+         }
+ 
++        private bool IsQueued(int id)
++        {
++            return Pawn!.jobs.jobQueue.Any(entry => entry?.job?.loadID == id);
++        }
++
+         private void ObserveEquipment()
+         {
+             _owner!.ObserveWorkEquipment(this);
+diff --git a/Tests/Steam/SavedCustody/Package/1.7/Defs/BenchmarkTools.xml b/Tests/Steam/SavedCustody/Package/1.7/Defs/BenchmarkTools.xml
+new file mode 100644
+index 0000000..54570ac
+--- /dev/null
++++ b/Tests/Steam/SavedCustody/Package/1.7/Defs/BenchmarkTools.xml
+@@ -0,0 +1,36 @@
++<?xml version="1.0" encoding="utf-8"?>
++<Defs>
++  <ThingDef Name="EMBenchmarkTool" ParentName="BaseWeapon" Abstract="True">
++    <techLevel>Industrial</techLevel>
++    <graphicData>
++      <texPath>Things/Item/Equipment/WeaponMelee/Knife</texPath>
++      <graphicClass>Graphic_Single</graphicClass>
++    </graphicData>
++    <thingCategories><li>WeaponsMelee</li></thingCategories>
++    <weaponClasses><li>Melee</li></weaponClasses>
++    <statBases>
++      <Mass>0.5</Mass>
++      <MarketValue>50</MarketValue>
++    </statBases>
++    <tools>
++      <li>
++        <label>handle</label>
++        <capacities><li>Blunt</li></capacities>
++        <power>6</power>
++        <cooldownTime>2</cooldownTime>
++      </li>
++    </tools>
++  </ThingDef>
++  <ThingDef ParentName="EMBenchmarkTool">
++    <defName>EMBenchmark_MiningTool</defName>
++    <label>benchmark mining tool</label>
++    <description>A fixture item that increases mining speed while equipped.</description>
++    <equippedStatOffsets><MiningSpeed>0.35</MiningSpeed></equippedStatOffsets>
++  </ThingDef>
++  <ThingDef ParentName="EMBenchmarkTool">
++    <defName>EMBenchmark_PlantTool</defName>
++    <label>benchmark plant tool</label>
++    <description>A fixture item that increases plant work speed while equipped.</description>
++    <equippedStatOffsets><PlantWorkSpeed>0.35</PlantWorkSpeed></equippedStatOffsets>
++  </ThingDef>
++</Defs>
+diff --git a/Tests/Steam/SavedCustody/Package/1.7/Defs/SavedCustodyJobs.xml b/Tests/Steam/SavedCustody/Package/1.7/Defs/SavedCustodyJobs.xml
+new file mode 100644
+index 0000000..737be81
+--- /dev/null
++++ b/Tests/Steam/SavedCustody/Package/1.7/Defs/SavedCustodyJobs.xml
+@@ -0,0 +1,17 @@
++<?xml version="1.0" encoding="utf-8"?>
++<Defs>
++  <JobDef>
++    <defName>EMSavedCustodyFixture</defName>
++    <driverClass>NativeSavedCustodyFixture.JobDriver_SavedCustodyFixture</driverClass>
++    <reportString>Observing saved work custody.</reportString>
++    <modExtensions>
++      <li Class="LordKuper.EquipmentManager.Equipment.WorkToolContextExtension">
++        <workType>Mining</workType>
++        <stages>
++          <li><toil>SavedCustodyInitial</toil><effects><li><stat>PlantWorkSpeed</stat></li></effects></li>
++          <li><toil>SavedCustodyLater</toil><effects><li><stat>MiningSpeed</stat></li></effects></li>
++        </stages>
++      </li>
++    </modExtensions>
++  </JobDef>
++</Defs>
+diff --git a/Tests/Steam/SavedCustody/Package/About/About.xml b/Tests/Steam/SavedCustody/Package/About/About.xml
+new file mode 100644
+index 0000000..3088d5c
+--- /dev/null
++++ b/Tests/Steam/SavedCustody/Package/About/About.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<ModMetaData>
++  <name>Saved work custody fixture</name>
++  <author>Equipment Manager contributors</author>
++  <packageId>lordkuper.equipmentsavedcustodyfixture</packageId>
++  <supportedVersions><li>1.7</li></supportedVersions>
++  <description>Opt-in saved work custody fixture for an isolated Steam test profile.</description>
++  <loadAfter><li>brrainz.harmony</li><li>lordkuper.equipmentmanager</li></loadAfter>
++</ModMetaData>
+diff --git a/Tests/Steam/SavedCustody/README.md b/Tests/Steam/SavedCustody/README.md
+new file mode 100644
+index 0000000..b404789
+--- /dev/null
++++ b/Tests/Steam/SavedCustody/README.md
+@@ -0,0 +1,30 @@
++# Saved work custody Steam fixture
++
++Run this opt-in test from a Windows checkout with Steam running and RimWorld closed. It needs Node.js, the .NET 10 SDK and the pinned RimWorld `1.7.5041 rev1065` Steam installation. Install Equipment Manager in `RimWorld/Mods/rimworld-equipmentmanager` and pass the expected SHA-256 of its `1.7/Assemblies/LordKuper.EquipmentManager.dll`.
++
++Subscribe to Harmony (Workshop `2009463077`) and LordKuper.Common (Workshop `3531352422`) in the same Steam library as RimWorld. A local `RimWorld/Mods/rimworld-common` installation is also supported. The runner checks both file and loaded DLL hashes against these pins.
++
++| DLL | SHA-256 |
++|---|---|
++| `0Harmony.dll` | `14f05294c3d35ea3e45b15e73de5ada2e5ffe61c6a867dcefd07dadcea517981` |
++| `LordKuper.Common.dll` | `8fff38f920b7ce2349c22dc080c13aec7a57813500988d8082d70ad254d623c5` |
++
++Set `RIMWORLD_DIR` to the RimWorld installation directory and `STEAM_EXE` to the full path of `steam.exe`. Then run each case sequentially with a fresh run identifier.
++
++```powershell
++node Tests/Steam/SavedCustody/run.mjs <expected-dll-sha256> missing <run-id>
++node Tests/Steam/SavedCustody/run.mjs <expected-dll-sha256> invalid <run-id>
++node Tests/Steam/SavedCustody/run.mjs <expected-dll-sha256> opportunistic <run-id>
++node Tests/Steam/SavedCustody/run.mjs <expected-dll-sha256> suspended <run-id>
++```
++
++The runner builds against the installed package and stages only the fixture mod under `RimWorld/Mods/EquipmentManager-SavedCustodyFixture`. `EquipmentManager.Tests.dll` uses the project's existing friend assembly name to set up a deterministic pawn loadout. The mod activates only with the explicit fixture argument and an opt-in marker in its save-data directory. Each run generates its own config, build, save, result and copied Steam game log under `.asd/tmp/saved-custody/profile-<mode>-<run-id>/`. The runner reads Steam's game log to identify and close only the process it started. The Equipment Manager DLL and the normal player config and saves stay untouched.
++
++| Case | Expected observation |
++|---|---|
++| `missing` | The save has no `nativeWork` node. The same loaded job retains the exact rifle and issues zero equipment adds through its later toil. After a neutral wait, a distinct eligible job equips the exact carried mining tool. |
++| `invalid` | The save starts with a genuine plant-tool swap and changes only the serialized exact tool reference to the carried mining tool. The same loaded job retains the exact plant tool, keeps the rifle and mining tool carried, and issues zero equipment adds through its later toil. After a neutral wait, a distinct eligible job equips the exact carried mining tool. |
++| `opportunistic` | `StartJob` takes its actual queue branch using a deterministic temporary prefix for the fixture's exact `Mine`. That Mine has a nonnegative `startTick` and zero live setups before save. It is still queued after load and first equips the exact carried tool for its first mining read. |
++| `suspended` | A real `Mine` reaches its first mining read with the exact tool before suspension puts that same job back on the queue. The save records the exact suspended job ID. After load, the resumed Mine's first mining read retains the saved primary without equipment adds. |
++
++Exit `0` means the case passed. Exit `1` means the expected regression was observed. Exit `2` means a prerequisite, runner or fixture failure prevented a verdict. Read `saved-custody.json` and `saved-custody.log` in the run's profile for the exact build, job IDs, item custody and write observations.
+diff --git a/Tests/Steam/SavedCustody/SavedCustodyProbe.cs b/Tests/Steam/SavedCustody/SavedCustodyProbe.cs
+new file mode 100644
+index 0000000..e2dc4a4
+--- /dev/null
++++ b/Tests/Steam/SavedCustody/SavedCustodyProbe.cs
+@@ -0,0 +1,410 @@
++using System.Security.Cryptography;
++using System.Text.Json;
++using System.Xml.Linq;
++using HarmonyLib;
++using LordKuper.EquipmentManager;
++using RimWorld;
++using Verse;
++using Verse.AI;
++
++namespace NativeSavedCustodyFixture;
++
++[StaticConstructorOnStartup]
++internal static class SavedCustodyProbe
++{
++    private const string SaveName = "Saved work custody fixture";
++    private static readonly List<EquipmentWrite> Writes = [];
++    private static string _mode = null!;
++    private static Pawn _pawn = null!;
++    private static ThingWithComps _rifle = null!;
++    private static ThingWithComps _miningTool = null!;
++    private static ThingWithComps? _plantTool;
++    private static Snapshot? _beforeSave;
++    private static Snapshot? _afterLoad;
++    private static Snapshot? _laterEntry;
++    private static Snapshot? _laterAfterTicks;
++    private static Snapshot? _betweenJobs;
++    private static Snapshot? _distinctEntry;
++    private static Snapshot? _afterDistinct;
++    private static bool _loading;
++    private static bool _done;
++    private static int _saveAfterTick;
++    private static int _nextJobAfterTick;
++    private static int _resumedJob;
++    private static int _distinctJob = -1;
++    private static string? _recordToolBefore;
++    private static string? _recordToolAfter;
++    private static bool _recordAbsent;
++    private static int _prefixJob = -1;
++    private static int _setupCount;
++    private static int _queuedStartTick = -1;
++    private static int _loadedQueuedStartTick = -1;
++    private static MiningRead? _beforeSuspension;
++    private static MiningRead? _firstMiningRead;
++    private static bool _savedSuspension;
++    private static bool QueuedCase => _mode is "opportunistic" or "suspended";
++
++    static SavedCustodyProbe()
++    {
++        if (!GenCommandLine.TryGetCommandLineArg("emsavedcustody", out _mode) ||
++            _mode is not ("missing" or "invalid" or "opportunistic" or "suspended") ||
++            !GenCommandLine.TryGetCommandLineArg("savedatafolder", out var profile) ||
++            !Path.IsPathFullyQualified(profile) ||
++            !File.Exists(Path.Combine(profile, "EM-SAVED-CUSTODY-PROBE-OPT-IN"))) return;
++
++        var harmony = new Harmony("lordkuper.equipmentsavedcustodyfixture");
++        Patch(typeof(Game), nameof(Game.InitNewGame), nameof(OnReady));
++        Patch(typeof(Game), nameof(Game.LoadGame), nameof(OnLoaded));
++        Patch(typeof(TickManager), nameof(TickManager.DoSingleTick), nameof(OnTick));
++        Patch(typeof(TickManager), nameof(TickManager.TickManagerUpdate), nameof(KeepRunning), true);
++        Patch(typeof(Pawn_EquipmentTracker), nameof(Pawn_EquipmentTracker.AddEquipment), nameof(OnEquipmentAdded));
++        if (QueuedCase)
++        {
++            if (_mode == "opportunistic")
++                Patch(typeof(Pawn_JobTracker), nameof(Pawn_JobTracker.TryOpportunisticJob), nameof(InjectOpportunisticPrefix));
++            Patch(typeof(JobDriver), "SetupToils", nameof(ObserveLiveSetup), true);
++            Patch(typeof(JobDriver_Mine), "ResetTicksToPickHit", nameof(ObserveMiningRead));
++        }
++
++        void Patch(Type type, string target, string probe, bool prefix = false)
++        {
++            var method = AccessTools.DeclaredMethod(type, target) ?? throw new MissingMethodException(type.FullName, target);
++            var patch = new HarmonyMethod(AccessTools.DeclaredMethod(typeof(SavedCustodyProbe), probe));
++            if (prefix) harmony.Patch(method, prefix: patch);
++            else harmony.Patch(method, postfix: patch);
++        }
++    }
++
++    private static void OnReady() => LongEventHandler.ExecuteWhenFinished(() =>
++    {
++        try
++        {
++            var map = Find.CurrentMap;
++            var owner = Current.Game.GetComponent<EquipmentManagerGameComponent>();
++            foreach (var other in map.mapPawns.FreeColonistsSpawned) owner.SetPawnLoadout(other, null, false);
++            var anchor = map.mapPawns.FreeColonistsSpawned.First();
++            _pawn = Enumerable.Range(0, 20).Select(_ => PawnGenerator.GeneratePawn(PawnKindDefOf.Colonist, Faction.OfPlayer))
++                .First(pawn => !pawn.WorkTagIsDisabled(WorkTags.Violent) && !pawn.WorkTypeIsDisabled(WorkTypeDefOf.Mining));
++            var cell = GenRadial.RadialCellsAround(anchor.Position, 5, false).First(pos =>
++                pos.InBounds(map) && pos.Standable(map) && !pos.Fogged(map) && pos.GetThingList(map).Count == 0);
++            GenSpawn.Spawn(_pawn, cell, map);
++            _pawn.skills.GetSkill(SkillDefOf.Mining).Level = 12;
++            _pawn.workSettings.EnableAndInitializeIfNotAlreadyInitialized();
++            _pawn.workSettings.SetPriority(WorkTypeDefOf.Mining, 1);
++            if (_pawn.equipment.Primary is { } old &&
++                !_pawn.equipment.TryTransferEquipmentToContainer(old, _pawn.inventory.innerContainer))
++                throw new InvalidOperationException("Failed to clear generated equipment.");
++            _rifle = Make("Gun_BoltActionRifle");
++            _pawn.equipment.AddEquipment(_rifle);
++            _miningTool = Make("EMBenchmark_MiningTool");
++            if (!_pawn.inventory.innerContainer.TryAdd(_miningTool, false))
++                throw new InvalidOperationException("Failed to stage the exact mining tool.");
++            if (_mode == "invalid")
++            {
++                // Keep both projected plant-work values above the vanilla stat floor.
++                _pawn.skills.GetSkill(SkillDefOf.Plants).Level = 12;
++                _plantTool = Make("EMBenchmark_PlantTool");
++                if (!_pawn.inventory.innerContainer.TryAdd(_plantTool, false))
++                    throw new InvalidOperationException("Failed to stage the exact plant tool.");
++            }
++            var loadout = owner.AddLoadout();
++            loadout.Label = "Saved work custody fixture";
++            loadout.DropUnassignedWeapons = false;
++            loadout.ToolRuleId = 0;
++            owner.SetPawnLoadout(_pawn, loadout, false);
++            var job = QueuedCase ? MakeMiningJob() :
++                JobMaker.MakeJob(DefDatabase<JobDef>.GetNamed("EMSavedCustodyFixture"));
++            _resumedJob = job.loadID;
++            if (_mode == "opportunistic")
++            {
++                _pawn.jobs.StartJob(job, JobCondition.InterruptForced, cancelBusyStances: true);
++                if (_pawn.CurJob?.loadID != _prefixJob || _prefixJob < 0 || !job.def.allowOpportunisticPrefix)
++                    throw new InvalidOperationException("StartJob did not take its opportunistic prefix branch.");
++            }
++            else StartJob(job);
++            _saveAfterTick = Find.TickManager.TicksGame + (_mode == "suspended" ? 400 : 10);
++            Find.TickManager.CurTimeSpeed = TimeSpeed.Ultrafast;
++        }
++        catch (Exception exception) { Complete(exception); }
++    });
++
++    private static Job MakeMiningJob()
++    {
++        var map = _pawn.Map;
++        var cell = GenRadial.RadialCellsAround(_pawn.Position, 5, false).First(pos =>
++            pos.InBounds(map) && pos.Standable(map) && !pos.Fogged(map) && pos.GetThingList(map).Count == 0 &&
++            _pawn.CanReach(pos, PathEndMode.Touch, Danger.None));
++        var rock = ThingMaker.MakeThing(DefDatabase<ThingDef>.GetNamed("MineableSteel"));
++        GenSpawn.Spawn(rock, cell, map);
++        var job = JobMaker.MakeJob(JobDefOf.Mine, rock);
++        job.ignoreDesignations = true;
++        return job;
++    }
++
++    private static void InjectOpportunisticPrefix(Pawn_JobTracker __instance, Job job, ref Job? __result)
++    {
++        if (_pawn == null || __instance != _pawn.jobs || job.loadID != _resumedJob || _prefixJob >= 0) return;
++        var wait = JobMaker.MakeJob(JobDefOf.Wait, _pawn.Position);
++        wait.expiryInterval = 120;
++        _prefixJob = wait.loadID;
++        __result = wait;
++    }
++
++    private static void ObserveLiveSetup(JobDriver __instance)
++    {
++        if (!_loading && __instance.pawn == _pawn && __instance.job.loadID == _resumedJob) _setupCount++;
++    }
++
++    private static void ObserveMiningRead(JobDriver_Mine __instance, int ___ticksToPickHit)
++    {
++        if (_done || _loading || __instance.pawn != _pawn || __instance.job.loadID != _resumedJob) return;
++        if (_afterLoad == null && _mode == "suspended" && _beforeSuspension == null)
++            _beforeSuspension = Read();
++        else if (_afterLoad != null && _firstMiningRead == null)
++            _firstMiningRead = Read();
++
++        MiningRead Read() => new(Capture(), _setupCount, ___ticksToPickHit,
++            _pawn.GetStatValue(StatDefOf.MiningSpeed, cacheStaleAfterTicks: 0));
++    }
++
++    private static int QueuedStartTick()
++    {
++        var queued = _pawn.jobs.jobQueue.Single(entry => entry.job.loadID == _resumedJob).job;
++        if (_pawn.CurJob?.loadID != _prefixJob || queued.def != JobDefOf.Mine || queued.startTick < 0 ||
++            _setupCount != (_mode == "suspended" ? 1 : 0) || _pawn.equipment.Primary != _rifle ||
++            !_pawn.inventory.innerContainer.Contains(_miningTool))
++            throw new InvalidOperationException("Mine did not remain queued with the expected live setup and custody.");
++        return queued.startTick;
++    }
++
++    private static ThingWithComps Make(string name)
++    {
++        var def = DefDatabase<ThingDef>.GetNamed(name);
++        return (ThingWithComps)ThingMaker.MakeThing(def, def.MadeFromStuff ? GenStuff.DefaultStuffFor(def) : null);
++    }
++
++    private static void StartJob(Job job)
++    {
++        _pawn.jobs.StartJob(job, JobCondition.InterruptForced, cancelBusyStances: true);
++        if (_pawn.CurJob != job) throw new InvalidOperationException("The fixture job did not start.");
++    }
++
++    private static void KeepRunning(TickManager __instance)
++    {
++        if (!_done && !_loading && _pawn != null && __instance.CurTimeSpeed != TimeSpeed.Ultrafast)
++            __instance.CurTimeSpeed = TimeSpeed.Ultrafast;
++    }
++
++    private static void OnTick(TickManager __instance)
++    {
++        if (_done || _loading || _saveAfterTick == 0) return;
++        try
++        {
++            var tick = __instance.TicksGame;
++            if (_mode == "suspended" && _beforeSuspension != null && _prefixJob < 0)
++            {
++                if (_beforeSuspension.Custody.Primary != _miningTool.ThingID || !_beforeSuspension.Custody.RifleInInventory)
++                    throw new InvalidOperationException("The initial live mining read did not use the exact tool.");
++                var wait = JobMaker.MakeJob(JobDefOf.Wait, _pawn.Position);
++                wait.expiryInterval = 120;
++                _prefixJob = wait.loadID;
++                _pawn.jobs.StartJob(wait, JobCondition.InterruptForced, resumeCurJobAfterwards: true, cancelBusyStances: true);
++                _saveAfterTick = tick + 10;
++            }
++            if (_beforeSave == null && tick >= _saveAfterTick)
++            {
++                SaveAndLoad();
++                return;
++            }
++            if (QueuedCase)
++            {
++                if (_firstMiningRead != null) Complete();
++                else if (tick >= _saveAfterTick + 800)
++                    throw new InvalidOperationException("The queued Mine did not reach its first mining read.");
++                return;
++            }
++            if (_laterEntry != null && _laterAfterTicks == null && tick >= _laterEntry.Tick + 20)
++            {
++                _laterAfterTicks = Capture();
++                if (_laterAfterTicks.Job != _resumedJob || _laterAfterTicks.Stage != "SavedCustodyLater")
++                    throw new InvalidOperationException("The loaded job did not remain in the later toil.");
++                var wait = JobMaker.MakeJob(JobDefOf.Wait, _pawn.Position);
++                wait.expiryInterval = 120;
++                StartJob(wait);
++                _nextJobAfterTick = tick + 10;
++            }
++            if (_nextJobAfterTick != 0 && tick >= _nextJobAfterTick)
++            {
++                _nextJobAfterTick = 0;
++                _betweenJobs = Capture();
++                if (_pawn.CurJob?.def != JobDefOf.Wait || _betweenJobs.Primary != _beforeSave?.Primary ||
++                    !_betweenJobs.MiningInInventory)
++                    throw new InvalidOperationException("The neutral boundary did not settle to the saved equipment before fresh work.");
++                var job = JobMaker.MakeJob(DefDatabase<JobDef>.GetNamed("EMSavedCustodyFixture"));
++                job.count = 1;
++                _distinctJob = job.loadID;
++                StartJob(job);
++            }
++            if (_distinctEntry != null && tick >= _distinctEntry.Tick + 20)
++            {
++                _afterDistinct = Capture();
++                Complete();
++                return;
++            }
++            if (tick >= _saveAfterTick + 800)
++                throw new InvalidOperationException("The resumed and distinct job boundaries did not finish in time.");
++        }
++        catch (Exception exception) { Complete(exception); }
++    }
++
++    private static void SaveAndLoad()
++    {
++        _beforeSave = Capture();
++        if (QueuedCase)
++        {
++            _queuedStartTick = QueuedStartTick();
++            _loading = true;
++            Find.TickManager.CurTimeSpeed = TimeSpeed.Paused;
++            GameDataSaveLoader.SaveGame(SaveName);
++            if (_mode == "suspended")
++            {
++                var savePath = GenFilePaths.FilePathForSavedGame(SaveName);
++                var state = XDocument.Load(savePath).Descendants("nativeWork").Elements("li")
++                    .Single(entry => (string?)entry.Element("pawn") == _pawn.GetUniqueLoadID());
++                _savedSuspension = state.Element("suspendedJobs")?.Elements("li")
++                    .Any(id => (int?)id == _resumedJob) == true;
++                if (!_savedSuspension) throw new InvalidOperationException("The live suspension was not serialized for the exact Mine job.");
++            }
++            GameDataSaveLoader.LoadGame(SaveName);
++            return;
++        }
++        if (_beforeSave.Job != _resumedJob || _beforeSave.Stage != "SavedCustodyInitial" ||
++            _pawn.equipment.Primary != (_plantTool ?? _rifle) ||
++            !_pawn.inventory.innerContainer.Contains(_miningTool) ||
++            _plantTool != null && !_pawn.inventory.innerContainer.Contains(_rifle))
++            throw new InvalidOperationException("The initial toil does not have the requested exact custody.");
++
++        _loading = true;
++        Find.TickManager.CurTimeSpeed = TimeSpeed.Paused;
++        GameDataSaveLoader.SaveGame(SaveName);
++        var path = GenFilePaths.FilePathForSavedGame(SaveName);
++        var save = XDocument.Load(path, LoadOptions.PreserveWhitespace);
++        var work = save.Descendants("nativeWork").SingleOrDefault();
++        if (_plantTool == null)
++        {
++            if (work?.Elements().Any() == true)
++                throw new InvalidOperationException("The missing-record case unexpectedly serialized a work record.");
++            work?.Remove();
++            _recordAbsent = !save.Descendants("nativeWork").Any();
++        }
++        else
++        {
++            var entry = work?.Elements("li").Single(node => (string?)node.Element("pawn") == _pawn.GetUniqueLoadID());
++            if ((int?)entry?.Element("job") != _resumedJob ||
++                (string?)entry.Element("previous") != _rifle.GetUniqueLoadID() ||
++                !string.Equals((string?)entry.Element("hadPrevious"), "true", StringComparison.OrdinalIgnoreCase) ||
++                (string?)entry.Element("tool") != _plantTool.GetUniqueLoadID())
++                throw new InvalidOperationException("The invalid-record case did not first serialize the valid active swap.");
++            var tool = entry.Element("tool")!;
++            _recordToolBefore = tool.Value;
++            tool.Value = _miningTool.GetUniqueLoadID();
++            _recordToolAfter = tool.Value;
++        }
++        save.Save(path, SaveOptions.DisableFormatting);
++        GameDataSaveLoader.LoadGame(SaveName);
++    }
++
++    private static void OnLoaded() => LongEventHandler.ExecuteWhenFinished(() =>
++    {
++        if (!_loading) return;
++        try
++        {
++            var pawn = Find.CurrentMap.mapPawns.FreeColonistsSpawned.Single(item => item.ThingID == _pawn.ThingID);
++            var held = pawn.equipment.AllEquipmentListForReading.Concat(pawn.inventory.innerContainer.OfType<ThingWithComps>()).ToArray();
++            _rifle = held.Single(item => item.ThingID == _rifle.ThingID);
++            _miningTool = held.Single(item => item.ThingID == _miningTool.ThingID);
++            if (_plantTool != null) _plantTool = held.Single(item => item.ThingID == _plantTool.ThingID);
++            _pawn = pawn;
++            _afterLoad = Capture();
++            if (QueuedCase) _loadedQueuedStartTick = QueuedStartTick();
++            else if (_afterLoad.Job != _resumedJob || _afterLoad.Stage != "SavedCustodyInitial" ||
++                _afterLoad.Primary != _beforeSave?.Primary || !_afterLoad.MiningInInventory ||
++                _plantTool != null && !_afterLoad.RifleInInventory)
++                throw new InvalidOperationException("The loaded job and item references did not match the saved boundary.");
++            _loading = false;
++            Find.TickManager.CurTimeSpeed = TimeSpeed.Ultrafast;
++        }
++        catch (Exception exception) { Complete(exception); }
++    });
++
++    internal static void ObserveLater(Pawn pawn)
++    {
++        if (_done || _loading || pawn != _pawn || _afterLoad == null) return;
++        if (pawn.CurJob.loadID == _resumedJob) _laterEntry ??= Capture();
++        if (pawn.CurJob.loadID == _distinctJob) _distinctEntry ??= Capture();
++    }
++
++    private static void OnEquipmentAdded(Pawn_EquipmentTracker __instance, ThingWithComps newEq)
++    {
++        if (!_done && _beforeSave != null && __instance.pawn.ThingID == _pawn.ThingID && Scribe.mode == LoadSaveMode.Inactive)
++            Writes.Add(new EquipmentWrite(Find.TickManager.TicksGame, newEq.ThingID, __instance.pawn.CurJob?.loadID));
++    }
++
++    private static Snapshot Capture() => new(Find.TickManager.TicksGame, _pawn.CurJob?.loadID,
++        _pawn.jobs.curDriver?.CurToilString, _pawn.equipment.Primary?.ThingID,
++        _pawn.inventory.innerContainer.Contains(_miningTool), _pawn.inventory.innerContainer.Contains(_rifle),
++        _plantTool != null && _pawn.inventory.innerContainer.Contains(_plantTool));
++
++    private static void Complete(Exception? exception = null)
++    {
++        _done = true;
++        Find.TickManager.CurTimeSpeed = TimeSpeed.Paused;
++        var common = AppDomain.CurrentDomain.GetAssemblies().Single(assembly => assembly.GetName().Name == "LordKuper.Common");
++        var report = new
++        {
++            Mode = _mode, Hash = AssemblyHash(typeof(EquipmentManagerGameComponent).Assembly.Location),
++            HarmonyHash = AssemblyHash(typeof(Harmony).Assembly.Location), CommonHash = AssemblyHash(common.Location),
++            Game = VersionControl.CurrentVersionStringWithRev,
++            Providers = LoadedModManager.RunningModsListForReading.Select(mod => mod.PackageIdPlayerFacing).ToArray(),
++            Rifle = _rifle?.ThingID, MiningTool = _miningTool?.ThingID, PlantTool = _plantTool?.ThingID,
++            RecordAbsent = _recordAbsent, RecordToolBefore = _recordToolBefore, RecordToolAfter = _recordToolAfter,
++            BeforeSave = _beforeSave, AfterLoad = _afterLoad, LaterEntry = _laterEntry, LaterAfterTicks = _laterAfterTicks,
++            BetweenJobs = _betweenJobs, DistinctEntry = _distinctEntry, AfterDistinct = _afterDistinct,
++            QueuedJob = _resumedJob, PrefixJob = _prefixJob, QueuedStartTick = _queuedStartTick,
++            LoadedQueuedStartTick = _loadedQueuedStartTick, BeforeSuspension = _beforeSuspension,
++            SavedSuspension = _savedSuspension, FirstMiningRead = _firstMiningRead,
++            Writes, Error = exception?.ToString(),
++        };
++        File.WriteAllText(Path.Combine(GenFilePaths.SaveDataFolderPath, "saved-custody.json"),
++            JsonSerializer.Serialize(report, new JsonSerializerOptions { WriteIndented = true }));
++    }
++
++    private static string AssemblyHash(string path) =>
++        Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path))).ToLowerInvariant();
++
++    private sealed record Snapshot(int Tick, int? Job, string? Stage, string? Primary, bool MiningInInventory,
++        bool RifleInInventory, bool PlantInInventory);
++    private sealed record EquipmentWrite(int Tick, string Item, int? Job);
++    private sealed record MiningRead(Snapshot Custody, int SetupCount, int PickTicks, float MiningSpeed);
++}
++
++public sealed class JobDriver_SavedCustodyFixture : JobDriver
++{
++    public override bool TryMakePreToilReservations(bool errorOnFailed) => true;
++
++    protected override IEnumerable<Toil> MakeNewToils()
++    {
++        if (job.count != 1)
++        {
++            var initial = ToilMaker.MakeToil("SavedCustodyInitial");
++            initial.defaultCompleteMode = ToilCompleteMode.Delay;
++            initial.defaultDuration = 120;
++            yield return initial;
++        }
++        var later = ToilMaker.MakeToil("SavedCustodyLater");
++        later.initAction = () => SavedCustodyProbe.ObserveLater(pawn);
++        later.defaultCompleteMode = ToilCompleteMode.Delay;
++        later.defaultDuration = 120;
++        yield return later;
++    }
++}
+diff --git a/Tests/Steam/SavedCustody/SavedCustodyProbe.csproj b/Tests/Steam/SavedCustody/SavedCustodyProbe.csproj
+new file mode 100644
+index 0000000..cad3838
+--- /dev/null
++++ b/Tests/Steam/SavedCustody/SavedCustodyProbe.csproj
+@@ -0,0 +1,19 @@
++<Project Sdk="Microsoft.NET.Sdk">
++  <PropertyGroup>
++    <TargetFramework>net10.0</TargetFramework>
++    <AssemblyName>EquipmentManager.Tests</AssemblyName>
++    <ImplicitUsings>enable</ImplicitUsings>
++    <Nullable>enable</Nullable>
++    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
++    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
++    <GameDir>$(RIMWORLD_DIR)</GameDir>
++  </PropertyGroup>
++  <ItemGroup>
++    <Reference Include="Assembly-CSharp" HintPath="$(GameDir)/Assembly-CSharp.dll" Private="false" />
++    <Reference Include="UnityStubs" HintPath="$(GameDir)/UnityStubs.dll" Private="false" />
++    <Reference Include="Waylith" HintPath="$(GameDir)/Waylith.dll" Private="false" />
++    <Reference Include="0Harmony" HintPath="$(SAVED_CUSTODY_HARMONY_DLL)" Private="false" />
++    <Reference Include="LordKuper.EquipmentManager" HintPath="$(SAVED_CUSTODY_EM_DLL)" Private="false" />
++    <Reference Include="LordKuper.Common" HintPath="$(SAVED_CUSTODY_COMMON_DLL)" Private="false" />
++  </ItemGroup>
++</Project>
+diff --git a/Tests/Steam/SavedCustody/run.mjs b/Tests/Steam/SavedCustody/run.mjs
+new file mode 100644
+index 0000000..ccda738
+--- /dev/null
++++ b/Tests/Steam/SavedCustody/run.mjs
+@@ -0,0 +1,155 @@
++import { execFileSync } from 'node:child_process';
++import { createHash } from 'node:crypto';
++import { copyFileSync, existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
++import { dirname, join, resolve } from 'node:path';
++import { setTimeout as delay } from 'node:timers/promises';
++import { fileURLToPath } from 'node:url';
++
++const fixture = dirname(fileURLToPath(import.meta.url));
++const scratch = resolve(fixture, '../../../.asd/tmp/saved-custody');
++const { RIMWORLD_DIR: game, STEAM_EXE: steam, USERPROFILE: home } = process.env;
++const [expectedHash, mode, runId] = process.argv.slice(2);
++const helperId = 'lordkuper.equipmentsavedcustodyfixture';
++const helper = 'EquipmentManager-SavedCustodyFixture';
++const helperFiles = ['About/About.xml', '1.7/Defs/BenchmarkTools.xml', '1.7/Defs/SavedCustodyJobs.xml'];
++const harmonyHash = '14f05294c3d35ea3e45b15e73de5ada2e5ffe61c6a867dcefd07dadcea517981';
++const commonHash = '8fff38f920b7ce2349c22dc080c13aec7a57813500988d8082d70ad254d623c5';
++const hash = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
++const gamePids = () => [...execFileSync('tasklist.exe', ['/FO', 'CSV', '/NH', '/FI', 'IMAGENAME eq RimWorld.exe'],
++  { encoding: 'utf8' }).matchAll(/"RimWorld\.exe","(\d+)"/gi)].map(match => Number(match[1]));
++const require = (condition, detail) => { if (!condition) throw new Error(detail); };
++
++try {
++  require(/^[a-f0-9]{64}$/.test(expectedHash) && ['missing', 'invalid', 'opportunistic', 'suspended'].includes(mode) &&
++    /^[a-zA-Z0-9-]+$/.test(runId), 'Usage: node run.mjs <expected DLL SHA-256> <missing|invalid|opportunistic|suspended> <fresh run identifier>');
++  require(game && steam && home, 'Set RIMWORLD_DIR and STEAM_EXE in the Windows Steam environment');
++  require(!gamePids().length, 'RimWorld is already running');
++  const release = join(game, 'Mods/rimworld-equipmentmanager/1.7/Assemblies/LordKuper.EquipmentManager.dll');
++  require(hash(release) === expectedHash, 'Installed release hash mismatch');
++  const workshop = resolve(game, '../../workshop/content/294100');
++  const harmony = join(workshop, '2009463077/1.7/Assemblies/0Harmony.dll');
++  const localCommon = join(game, 'Mods/rimworld-common/1.7/Assemblies/LordKuper.Common.dll');
++  const common = existsSync(localCommon) ? localCommon : join(workshop, '3531352422/1.7/Assemblies/LordKuper.Common.dll');
++  require(hash(harmony) === harmonyHash, 'Harmony DLL hash mismatch');
++  require(hash(common) === commonHash, 'Common DLL hash mismatch');
++  const profile = join(scratch, `profile-${mode}-${runId}`);
++  require(!existsSync(profile), 'Choose a fresh isolated profile');
++  const artifact = join(profile, 'build');
++  execFileSync('dotnet', ['build', join(fixture, 'SavedCustodyProbe.csproj'), '-c', 'Release', '--artifacts-path', artifact],
++    { stdio: 'inherit', env: { ...process.env, SAVED_CUSTODY_HARMONY_DLL: harmony,
++      SAVED_CUSTODY_COMMON_DLL: common, SAVED_CUSTODY_EM_DLL: release } });
++  const modsDir = realpathSync(join(game, 'Mods'));
++  const helperDir = join(modsDir, helper);
++  if (existsSync(helperDir)) {
++    require(realpathSync(helperDir) === helperDir, 'The fixture directory must be directly under Mods');
++    const about = readFileSync(join(helperDir, 'About/About.xml'), 'utf8');
++    require(about.match(/<packageId>\s*([^<]+?)\s*<\/packageId>/)?.[1] === helperId,
++      'The existing fixture directory belongs to another package');
++  }
++  function stage(source, relativePath) {
++    const target = join(helperDir, relativePath);
++    const directory = dirname(target);
++    mkdirSync(directory, { recursive: true });
++    require(realpathSync(directory) === directory && (!existsSync(target) || realpathSync(target) === target),
++      `Fixture staging path was redirected: ${relativePath}`);
++    copyFileSync(source, target);
++  }
++  for (const file of helperFiles) stage(join(fixture, 'Package', file), file);
++  const dll = 'EquipmentManager.Tests.dll';
++  stage(join(artifact, 'bin', 'SavedCustodyProbe', 'release', dll), `1.7/Assemblies/${dll}`);
++  const config = join(profile, 'Config');
++  mkdirSync(config, { recursive: true });
++  const activeMods = ['brrainz.harmony', 'ludeon.rimworld', 'lordkuper.common', 'lordkuper.equipmentmanager', helperId];
++  const modList = activeMods.map(id => `<li>${id}</li>`).join('');
++  writeFileSync(join(config, 'ModsConfig.xml'), `<ModsConfigData><version>1.7.5041 rev1065</version><activeMods>${modList}</activeMods><knownExpansions /></ModsConfigData>`);
++  writeFileSync(join(config, 'Prefs.xml'), '<PrefsData><runInBackground>True</runInBackground></PrefsData>');
++  writeFileSync(join(profile, 'EM-SAVED-CUSTODY-PROBE-OPT-IN'), 'Disposable saved work custody fixture.\n');
++
++  const reportPath = join(profile, 'saved-custody.json');
++  const profileArg = '-savedatafolder=' + profile.replaceAll('\\', '/');
++  const modeArg = '-emsavedcustody=' + mode;
++  console.log(`Starting isolated ${mode} custody case on ${expectedHash}`);
++  execFileSync(steam, ['-applaunch', '294100', profileArg, modeArg, '-quicktest'],
++    { stdio: 'ignore', windowsHide: true, timeout: 5000 });
++  const deadline = Date.now() + 150000;
++  while (!existsSync(reportPath) && Date.now() < deadline) await delay(2000);
++  const playerLog = join(home, 'AppData/LocalLow/Ludeon Studios/RimWorld by Ludeon Studios/Logs/Player.log');
++  const log = existsSync(playerLog) ? readFileSync(playerLog, 'utf8') : '';
++  const header = log.slice(0, 2048);
++  const pid = Number(header.match(/Process:\s+pid (\d+)/)?.[1]);
++  const matchingLog = header.includes(profileArg) && header.includes(modeArg);
++  if (matchingLog) {
++    writeFileSync(join(profile, 'saved-custody.log'), log);
++    if (pid && gamePids().includes(pid)) {
++      execFileSync('taskkill.exe', ['/PID', String(pid)], { stdio: 'ignore', timeout: 5000 });
++      for (let tries = 0; tries < 12 && gamePids().includes(pid); tries++) await delay(1000);
++      require(!gamePids().includes(pid), 'The isolated saved custody game did not exit');
++    }
++  }
++  require(matchingLog && existsSync(reportPath), 'No matching game log and saved custody report');
++  const result = JSON.parse(readFileSync(reportPath, 'utf8'));
++  const errors = log.split(/\r?\n/).filter(line => /\bERROR\b/.test(line));
++  const { BeforeSave, AfterLoad, LaterEntry, LaterAfterTicks, BetweenJobs, DistinctEntry, AfterDistinct,
++    Writes, MiningTool, PlantTool, Rifle } = result;
++  console.log(JSON.stringify({ reportPath, ...result, gameErrors: errors.slice(0, 6) }, null, 2));
++  require(result.Mode === mode && result.Hash === expectedHash && result.Game === '1.7.5041 rev1065' &&
++    result.HarmonyHash === harmonyHash && result.CommonHash === commonHash &&
++    result.Providers.includes(helperId) && !result.Error && !errors.length, 'Fixture prerequisites or runtime failed');
++  if (mode === 'opportunistic' || mode === 'suspended') {
++    const { QueuedJob, PrefixJob, QueuedStartTick, LoadedQueuedStartTick, FirstMiningRead } = result;
++    const suspended = mode === 'suspended';
++    require(QueuedStartTick >= 0 && LoadedQueuedStartTick === QueuedStartTick && QueuedJob !== PrefixJob &&
++      BeforeSave.Job === PrefixJob && AfterLoad.Job === PrefixJob && AfterLoad.Primary === Rifle &&
++      FirstMiningRead.Custody.Job === QueuedJob && FirstMiningRead.SetupCount === (suspended ? 2 : 1) && FirstMiningRead.PickTicks > 0 &&
++      FirstMiningRead.MiningSpeed > 0,
++    'The queued Mine did not survive load and reach its first mining read after loading');
++    const equipped = FirstMiningRead.Custody.Primary === MiningTool;
++    if (suspended) require(result.SavedSuspension && result.BeforeSuspension.SetupCount === 1 &&
++      result.BeforeSuspension.Custody.Job === QueuedJob && result.BeforeSuspension.Custody.Primary === MiningTool,
++    'The exact queued Mine did not first reach live work and persist suspension evidence');
++    if (equipped) {
++      require(FirstMiningRead.Custody.RifleInInventory && !FirstMiningRead.Custody.MiningInInventory &&
++        Writes.some(write => write.Job === QueuedJob && write.Item === MiningTool),
++      'First mining read did not use the exact carried tool');
++    } else {
++      require(FirstMiningRead.Custody.Primary === Rifle && FirstMiningRead.Custody.MiningInInventory &&
++        !Writes.some(write => write.Job === QueuedJob),
++      'Unexpected equipment or stat at the first mining read');
++    }
++    if (equipped === !suspended) {
++      console.log(suspended ? 'PASS: The resumed suspended Mine preserved its saved primary.' :
++        'PASS: The queued Mine equipped its exact tool for the first mining read.');
++    } else {
++      console.error(suspended ? `FAIL: Suspended Mine ${QueuedJob} overwrote its saved primary.` :
++        `FAIL: Queued Mine ${QueuedJob} used its rifle instead of the exact carried tool for its first mining read.`);
++      process.exitCode = 1;
++    }
++  } else {
++    require(mode === 'missing' ? result.RecordAbsent && BeforeSave.Primary === Rifle :
++      result.RecordToolBefore === 'Thing_' + PlantTool && result.RecordToolAfter === 'Thing_' + MiningTool &&
++      BeforeSave.Primary === PlantTool && BeforeSave.RifleInInventory, 'Wrong saved custody precondition');
++    require(AfterLoad.Primary === BeforeSave.Primary && AfterLoad.Job === BeforeSave.Job &&
++      LaterEntry.Job === BeforeSave.Job && LaterAfterTicks.Job === BeforeSave.Job &&
++      LaterEntry.Stage === 'SavedCustodyLater' && LaterAfterTicks.Stage === LaterEntry.Stage &&
++      LaterAfterTicks.Tick >= LaterEntry.Tick + 20, 'The same saved job did not reach and remain in the later supported toil');
++    require(BetweenJobs.Job !== BeforeSave.Job && BetweenJobs.Primary === BeforeSave.Primary && BetweenJobs.MiningInInventory &&
++      DistinctEntry.Job !== BeforeSave.Job && DistinctEntry.Job !== BetweenJobs.Job && AfterDistinct.Job === DistinctEntry.Job &&
++      DistinctEntry.Primary === MiningTool && AfterDistinct.Primary === MiningTool &&
++      Writes.some(write => write.Job === DistinctEntry.Job && write.Item === MiningTool),
++      'A distinct eligible work job did not equip the exact mining tool');
++    const resumedWrites = Writes.filter(write => write.Job === BeforeSave.Job);
++    const keptPrimary = LaterEntry.Primary === BeforeSave.Primary && LaterAfterTicks.Primary === BeforeSave.Primary &&
++      LaterEntry.MiningInInventory && LaterAfterTicks.MiningInInventory &&
++      (mode !== 'invalid' || LaterEntry.RifleInInventory && LaterAfterTicks.RifleInInventory) && !resumedWrites.length;
++    if (keptPrimary) console.log('PASS: The resumed job preserved the saved primary through its later toil.');
++    else {
++      require(LaterEntry.Primary === MiningTool && LaterAfterTicks.Primary === MiningTool &&
++        resumedWrites.some(write => write.Item === MiningTool), 'Unexpected outcome during resumed job observation');
++      console.error(`FAIL: Resumed job ${BeforeSave.Job} equipped ${MiningTool} during its later toil instead of keeping ${BeforeSave.Primary}.`);
++      process.exitCode = 1;
++    }
++  }
++} catch (error) {
++  console.error(error);
++  process.exitCode = 2;
++}

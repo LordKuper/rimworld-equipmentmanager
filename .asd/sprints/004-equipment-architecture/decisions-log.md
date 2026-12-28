@@ -151,3 +151,9 @@ Record decisions that outlive the sprint in an existing persistent home too: the
 
 - 2026-12-28 — Adjacent controls without Equipment Manager recorded 1.1261 and 1.2127 ms p99 at measured 15×. On two candidate diagnostics at the same rate the whole-tick p99 was 1.3505 and 1.4478 ms. Subtracting the measured EM paths yielded 1.3447 and 1.4420 ms respectively. The cause of earlier TPS and p99 misses remains unverified. Predeclare a fresh paired confirmation at the same speed, with a new adjacent no-mod control and three qualified candidate runs after measure-20261228-095828837.json. Keep all earlier failed series and every new out-of-budget result.
 - 2026-12-28 — impl-test: entry 8 green with 42 passed and 6 existing skips. Exact package ffefc39226da passed 17 release matrix checks, all 11 equipment lifecycle checks, all 16 projected stats, the native capacity, stack and flee regressions, 4 saved-work custody scenarios and six foreground benchmark runs.
+
+- 2026-12-28 — Review latch refreshed for efficiency on 1.7/Assemblies/LordKuper.EquipmentManager.dll, 1.7/Assemblies/LordKuper.EquipmentManager.xml, Source/EquipmentManager/Equipment/NativeWorkUsage.cs.
+
+- 2026-12-28 — Wave 2 iteration 3 efficiency approved. Quality verified the packaged queue fix and retained regressions and identified one test-structure comment with equivalent rationale in the test plan. Removing this comment preserves both the test assertions and behavior. Route quality.md F-1 for scoped removal and confirm the applicable review path.
+
+- 2026-12-28 — The Advisor confirmed the high comment finding uses the formal review-fix route. The in-place exception is limited to the named checklists. Carry forward b99db1a, which removes exactly one test comment. The recorded behavior, cases, package and oracles are unchanged. Repeat the managed suite and final review against this exact comment-only change.
