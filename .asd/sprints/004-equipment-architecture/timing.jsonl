@@ -363,3 +363,13 @@
 {"op":"close","id":"asd-tester entry8 suite and replay evidence","kind":"dispatch","parent":"impl-test#9","start":"2026-12-28T09:07:15.189Z","end":"2026-12-28T10:05:18.824Z","outcome":"done","attrs":{"agent":"asd-tester","tier":"standard","model":"sol","context_bytes":54846}}
 {"op":"close","id":"impl-test#9","kind":"phase","parent":null,"start":"2026-12-28T09:06:56.081Z","end":"2026-12-28T10:05:18.872Z","outcome":"done","attrs":{"entry":"8"}}
 {"op":"open","id":"impl-review#5","kind":"phase","parent":null,"start":"2026-12-28T10:05:18.919Z","attrs":{}}
+{"op":"open","id":"wave-2/iter-03","kind":"review-iteration","parent":"impl-review#5","start":"2026-12-28T10:05:19.614Z","attrs":{}}
+{"op":"open","id":"wave-2/iter-03/quality","kind":"dispatch","parent":"wave-2/iter-03","start":"2026-12-28T10:05:19.859Z","attrs":{"agent":"asd-reviewer-quality","tier":"standard","model":"sol","context_bytes":54599}}
+{"op":"open","id":"wave-2/iter-03/efficiency","kind":"dispatch","parent":"wave-2/iter-03","start":"2026-12-28T10:05:20.108Z","attrs":{"agent":"asd-reviewer-efficiency","tier":"standard","model":"sol","context_bytes":49723}}
+{"op":"close","id":"wave-2/iter-03/quality","kind":"dispatch","parent":"wave-2/iter-03","start":"2026-12-28T10:05:19.859Z","end":"2026-12-28T10:10:20.393Z","outcome":"done","attrs":{"agent":"asd-reviewer-quality","tier":"standard","model":"sol","context_bytes":54599}}
+{"op":"close","id":"wave-2/iter-03/efficiency","kind":"dispatch","parent":"wave-2/iter-03","start":"2026-12-28T10:05:20.108Z","end":"2026-12-28T10:10:20.498Z","outcome":"done","attrs":{"agent":"asd-reviewer-efficiency","tier":"standard","model":"sol","context_bytes":49723}}
+{"op":"close","id":"wave-2/iter-03","kind":"review-iteration","parent":"impl-review#5","start":"2026-12-28T10:05:19.614Z","end":"2026-12-28T10:10:20.555Z","outcome":"done","attrs":{}}
+{"op":"open","id":"asd-tester final test comment","kind":"dispatch","parent":"impl-review#5","start":"2026-12-28T10:10:20.708Z","attrs":{"agent":"asd-tester","tier":"standard","model":"sol","context_bytes":53793}}
+{"op":"close","id":"asd-tester final test comment","kind":"dispatch","parent":"impl-review#5","start":"2026-12-28T10:10:20.708Z","end":"2026-12-28T10:11:38.158Z","outcome":"done","attrs":{"agent":"asd-tester","tier":"standard","model":"sol","context_bytes":53793}}
+{"op":"close","id":"impl-review#5","kind":"phase","parent":null,"start":"2026-12-28T10:05:18.919Z","end":"2026-12-28T10:12:25.061Z","outcome":"continued","attrs":{}}
+{"op":"open","id":"impl#10","kind":"phase","parent":null,"start":"2026-12-28T10:12:25.116Z","attrs":{"mode":"review-fix"}}
