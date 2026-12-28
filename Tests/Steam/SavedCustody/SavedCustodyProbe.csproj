@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>EquipmentManager.Tests</AssemblyName>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <GameDir>$(RIMWORLD_DIR)</GameDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="Assembly-CSharp" HintPath="$(GameDir)/Assembly-CSharp.dll" Private="false" />
+    <Reference Include="UnityStubs" HintPath="$(GameDir)/UnityStubs.dll" Private="false" />
+    <Reference Include="Waylith" HintPath="$(GameDir)/Waylith.dll" Private="false" />
+    <Reference Include="0Harmony" HintPath="$(SAVED_CUSTODY_HARMONY_DLL)" Private="false" />
+    <Reference Include="LordKuper.EquipmentManager" HintPath="$(SAVED_CUSTODY_EM_DLL)" Private="false" />
+    <Reference Include="LordKuper.Common" HintPath="$(SAVED_CUSTODY_COMMON_DLL)" Private="false" />
+  </ItemGroup>
+</Project>

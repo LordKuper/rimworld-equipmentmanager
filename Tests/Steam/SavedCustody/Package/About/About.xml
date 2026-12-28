@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModMetaData>
+  <name>Saved work custody fixture</name>
+  <author>Equipment Manager contributors</author>
+  <packageId>lordkuper.equipmentsavedcustodyfixture</packageId>
+  <supportedVersions><li>1.7</li></supportedVersions>
+  <description>Opt-in saved work custody fixture for an isolated Steam test profile.</description>
+  <loadAfter><li>brrainz.harmony</li><li>lordkuper.equipmentmanager</li></loadAfter>
+</ModMetaData>
