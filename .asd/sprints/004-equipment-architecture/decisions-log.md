@@ -162,3 +162,6 @@ Record decisions that outlive the sprint in an existing persistent home too: the
 - 2026-12-28 — impl-test: entry 9 green with 42 passed and 6 existing skips. Exact package ffefc39226da passed 17 release matrix checks, all 11 equipment lifecycle checks, all 16 projected stats, the native capacity, stack and flee regressions, 4 saved-work custody scenarios and six foreground benchmark runs.
 
 - 2026-12-28 — Impl-review DoD met. The required quality and efficiency reviews are satisfied for wave-1/iter-03 and wave-2/iter-04. The exact terminal unfiltered suite at 67187fa937c5c8396c68b3237ca0d87ec3c8b064 passed 42 tests with 6 existing game-context skips and 0 failures. The verified source, tests, package and stub content remain identical. Exact installed package ffefc39226da passed the complete Steam matrix, all three original Simple Sidearms samples and all three repetitions with measured stable native Ultrafast pacing. Earlier qualified Simple Sidearms and native misses remain recorded with causal mechanisms unverified.
+
+- 2026-12-28 — cleanup checkpoint f1066abb0cf3e28b3335301c7dbdfe235544b75a
+- 2026-12-28 — cleanup: removed none; reverted none; verified n/a: no removals
