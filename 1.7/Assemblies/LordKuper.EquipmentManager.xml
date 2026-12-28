@@ -124,11 +124,17 @@
         <member name="M:LordKuper.EquipmentManager.Equipment.NativeWorkUsage.EndWorkWindow(LordKuper.EquipmentManager.Equipment.NativeWorkUsage.WorkState,System.Boolean)">
             <summary>Defers the return during AttackStatic because removing an equipped verb cancels that job.</summary>
         </member>
-        <member name="M:LordKuper.EquipmentManager.Equipment.NativeWorkUsage.HoldResumedJobs(Verse.Pawn)">
-            <summary>Holds the primary through the remaining toils of any unverified job that already started.</summary>
+        <member name="M:LordKuper.EquipmentManager.Equipment.NativeWorkUsage.HoldResumedJob(Verse.Pawn)">
+            <summary>Holds the primary through the remaining toils of the unverified current job.</summary>
         </member>
         <member name="M:LordKuper.EquipmentManager.Equipment.NativeWorkUsage.WorkJobEnded(Verse.AI.JobDriver)">
-            <summary>Leaves handoff to the new job's live boundary because the old finish callbacks may still be running.</summary>
+            <summary>
+                Records suspension of a job that reached a live toil. The host queues that same job before cleanup.
+                Leaves equipment handoff to the next job's live boundary.
+            </summary>
+        </member>
+        <member name="P:LordKuper.EquipmentManager.Equipment.NativeWorkUsage.WorkState.SuspendedJobs">
+            <summary>Evidence for load recovery. Suspension by itself does not hold the current slot.</summary>
         </member>
         <member name="M:LordKuper.EquipmentManager.Equipment.RulesOfEngagement.BeforeManualEquip(Verse.Pawn,Verse.Pawn@)">
             <summary>Preserves the manual gizmo's access to the apply call shared with background policy.</summary>
