@@ -184,13 +184,13 @@ Version `1.7.2.0` was committed at `b1c9417e8747e63ab647afa15cbad4f11f3065ad`. T
 | 6 | caf6ab67 | delta since entry 5 |
 | 7 | cefdae27 | delta since entry 6 |
 | 8 | 71b9dd29 | delta since entry 7 |
+| 9 |  | delta since entry 8 |
 
 ## Risk → check decisions
 
 | Change | Material risk | Chosen check | Decision | Reason |
 |---|---|---|---|---|
-| Queued and resumed work custody (AC-9.2, AC-9.3, AC-9.5) | A timestamp alone can cause an unstarted Mine to inherit a slot hold. A started and suspended Mine still needs its hold after reload. | Retained Steam checks for newly queued, suspended, missing-record and wrong-tool-reference jobs. | keep | The four checks observe the exact job and item references through the pinned host save, load and first work boundary. The original fail-first and packaged controls are retained in [entry 7](test-plan.entry-07.md#added-tests) and [the exact package recheck](#wave-2-iteration-02-saved-work-custody). |
-| Native work suspension and release integration (AC-7, AC-8, AC-9, AC-10, AC-11, AC-12, CL-1, CL-2) | The changed suspension bookkeeping shares job and toil lifecycle entry points. Package mismatch and runtime timing changes can hide regressions on provider, custody and assignment paths. | Clean full managed solution, exact profile matrix, equipment lifecycle replay, stat projection, native acquisition and matched Original SS and native benchmarks. | keep | The existing checks cover actual holder transitions and provider settings. Reuse their accepted workload and budgets on the packaged DLL. D-3 and D-4 retain their historical outcomes. |
+| Wave 2 iteration 03 quality F-1, saved work custody fixture | The redundant test comment obscures the fixture setup. | Review the single removed line, run the configured managed suite and carry forward the [entry 8 exact runtime results](#entry-8-exact-release-runtime). | none | The diff deletes one comment. The fixture statements, profile, assertions, production source and package bytes are unchanged, so the existing evidence applies. |
 
 ## Removed tests
 
@@ -204,12 +204,22 @@ Version `1.7.2.0` was committed at `b1c9417e8747e63ab647afa15cbad4f11f3065ad`. T
 
 ## Suite run
 
-- Command: `dotnet test Source/EquipmentManager.slnx -p:OutDir=D:/Projects/rimworld-equipmentmanager/.asd/tmp/004-impl-test-entry8/clean-out/ --results-directory D:/Projects/rimworld-equipmentmanager/.asd/tmp/004-impl-test-entry8/results --logger "trx;LogFileName=entry8-clean.trx"` with `RIMWORLD_DIR=D:/Games/Steam/steamapps/common/RimWorld` and `LORDKUPER_COMMON_DIR=D:/Projects/rimworld-common`.
+- Command: `dotnet test Source/EquipmentManager.slnx -p:OutDir=D:/Projects/rimworld-equipmentmanager/.asd/tmp/004-impl-test-entry9/clean-out/ --results-directory D:/Projects/rimworld-equipmentmanager/.asd/tmp/004-impl-test-entry9/results --logger "trx;LogFileName=entry9-clean.trx"` with `RIMWORLD_DIR=D:/Games/Steam/steamapps/common/RimWorld` and `LORDKUPER_COMMON_DIR=D:/Projects/rimworld-common`.
 - Scope: full
-- Scope evidence: Since `cefdae27`, `Source/EquipmentManager/Equipment/NativeWorkUsage.cs` changes the shared native job and toil suspension state. Package `13879f6` rebuilds from source `70d1a82` and `Tests/Steam/SavedCustody/` adds the retained Steam checks. The configured managed solution ran unfiltered from a fresh output directory to cover its shared work, loadout and provider contracts. Both reads of HEAD matched, source/test/package/stub paths were clean and the tracked and installed release DLL SHA-256 stayed `ffefc39226da1927cb49013d60406fdd8dc3635a8d2e17fbc9d8cbd966dfa361`.
-- Result: pass (exit 0, 42 passed, zero failed, six existing game-context skips, 48 total). Report `.asd/tmp/004-impl-test-entry8/results/entry8-clean.trx`, timing operation `suite impl-test entry8 exact managed`.
-- Lint / build: pass (prior clean repeated Release build and format at `70d1a82`, carried forward because the managed source is unchanged). The rebuilt DLL matches the packaged SHA-256. Artifact digests and full-solution inspection with zero warnings or errors are in `.asd/tmp/004-queued-work-release/{release-build-sha256.json,jb-inspect-final.sarif}`.
-- HEAD: f7e1d14bbf2188601dad44307d6f408eb658e8e9
+- Scope evidence: Since `71b9dd29`, commit `b99db1a` deletes one comment from `Tests/Steam/SavedCustody/SavedCustodyProbe.cs`. The configured managed solution ran unfiltered from a fresh output directory. Both HEAD reads matched, source/test/package/stub paths were clean and the tracked and installed release DLL SHA-256 stayed `ffefc39226da1927cb49013d60406fdd8dc3635a8d2e17fbc9d8cbd966dfa361`.
+- Result: pass (exit 0, 42 passed, zero failed, six existing game-context skips, 48 total). Report `.asd/tmp/004-impl-test-entry9/results/entry9-clean.trx`, timing operation `suite impl-test entry9 exact managed`.
+- Lint / build: pass (repeat clean Release build and format in the unchanged production source mirror, recorded at `67187fa`). The rebuilt DLL matches package `13879f6`.
+- Runtime evidence reused: all [entry 8 exact release runtime](#entry-8-exact-release-runtime) results apply to the byte-identical DLL and unchanged fixture behavior. The aggregate `.asd/tmp/004-steam-runtime/release-verified-ffefc39226da.json` binds the final exact matrix and benchmarks. The original failed runs and pending defect records remain in the entry 8 evidence and [Defects](#defects).
+- HEAD: 67187fa937c5c8396c68b3237ca0d87ec3c8b064
+
+### Entry 8 suite record
+
+> - Command: `dotnet test Source/EquipmentManager.slnx -p:OutDir=D:/Projects/rimworld-equipmentmanager/.asd/tmp/004-impl-test-entry8/clean-out/ --results-directory D:/Projects/rimworld-equipmentmanager/.asd/tmp/004-impl-test-entry8/results --logger "trx;LogFileName=entry8-clean.trx"` with `RIMWORLD_DIR=D:/Games/Steam/steamapps/common/RimWorld` and `LORDKUPER_COMMON_DIR=D:/Projects/rimworld-common`.
+> - Scope: full
+> - Scope evidence: Since `cefdae27`, `Source/EquipmentManager/Equipment/NativeWorkUsage.cs` changes the shared native job and toil suspension state. Package `13879f6` rebuilds from source `70d1a82` and `Tests/Steam/SavedCustody/` adds the retained Steam checks. The configured managed solution ran unfiltered from a fresh output directory to cover its shared work, loadout and provider contracts. Both reads of HEAD matched, source/test/package/stub paths were clean and the tracked and installed release DLL SHA-256 stayed `ffefc39226da1927cb49013d60406fdd8dc3635a8d2e17fbc9d8cbd966dfa361`.
+> - Result: pass (exit 0, 42 passed, zero failed, six existing game-context skips, 48 total). Report `.asd/tmp/004-impl-test-entry8/results/entry8-clean.trx`, timing operation `suite impl-test entry8 exact managed`.
+> - Lint / build: pass (prior clean repeated Release build and format at `70d1a82`, carried forward because the managed source is unchanged). The rebuilt DLL matches the packaged SHA-256. Artifact digests and full-solution inspection with zero warnings or errors are in `.asd/tmp/004-queued-work-release/{release-build-sha256.json,jb-inspect-final.sarif}`.
+> - HEAD: f7e1d14bbf2188601dad44307d6f408eb658e8e9
 
 ### Entry 8 exact release runtime
 
