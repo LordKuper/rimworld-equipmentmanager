@@ -271,3 +271,11 @@
 {"op":"close","id":"wave-1/iter-03/quality","kind":"dispatch","parent":"wave-1/iter-03","start":"2026-12-28T07:32:35.543Z","end":"2026-12-28T07:36:04.999Z","outcome":"done","attrs":{"agent":"asd-reviewer-quality","tier":"standard","model":"sol","context_bytes":54599}}
 {"op":"close","id":"wave-1/iter-03/efficiency","kind":"dispatch","parent":"wave-1/iter-03","start":"2026-12-28T07:32:35.802Z","end":"2026-12-28T07:36:05.108Z","outcome":"done","attrs":{"agent":"asd-reviewer-efficiency","tier":"standard","model":"sol","context_bytes":49723}}
 {"op":"close","id":"wave-1/iter-03","kind":"review-iteration","parent":"impl-review#3","start":"2026-12-28T07:32:35.286Z","end":"2026-12-28T07:36:05.157Z","outcome":"done","attrs":{}}
+{"op":"open","id":"wave-2/iter-01","kind":"review-iteration","parent":"impl-review#3","start":"2026-12-28T07:36:05.899Z","attrs":{}}
+{"op":"open","id":"wave-2/iter-01/quality","kind":"dispatch","parent":"wave-2/iter-01","start":"2026-12-28T07:36:06.177Z","attrs":{"agent":"asd-reviewer-quality","tier":"standard","model":"sol","context_bytes":54599}}
+{"op":"open","id":"wave-2/iter-01/efficiency","kind":"dispatch","parent":"wave-2/iter-01","start":"2026-12-28T07:36:06.464Z","attrs":{"agent":"asd-reviewer-efficiency","tier":"standard","model":"sol","context_bytes":49723}}
+{"op":"close","id":"wave-2/iter-01/quality","kind":"dispatch","parent":"wave-2/iter-01","start":"2026-12-28T07:36:06.177Z","end":"2026-12-28T07:39:50.711Z","outcome":"done","attrs":{"agent":"asd-reviewer-quality","tier":"standard","model":"sol","context_bytes":54599}}
+{"op":"close","id":"wave-2/iter-01/efficiency","kind":"dispatch","parent":"wave-2/iter-01","start":"2026-12-28T07:36:06.464Z","end":"2026-12-28T07:39:50.824Z","outcome":"done","attrs":{"agent":"asd-reviewer-efficiency","tier":"standard","model":"sol","context_bytes":49723}}
+{"op":"close","id":"wave-2/iter-01","kind":"review-iteration","parent":"impl-review#3","start":"2026-12-28T07:36:05.899Z","end":"2026-12-28T07:39:50.879Z","outcome":"done","attrs":{}}
+{"op":"close","id":"impl-review#3","kind":"phase","parent":null,"start":"2026-12-28T07:32:34.526Z","end":"2026-12-28T07:39:51.026Z","outcome":"done","attrs":{}}
+{"op":"open","id":"impl#8","kind":"phase","parent":null,"start":"2026-12-28T07:39:51.081Z","attrs":{"mode":"review-fix"}}
