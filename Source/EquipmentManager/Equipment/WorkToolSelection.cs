@@ -20,6 +20,8 @@ internal static class WorkToolSelection
             EquipmentUtility.CanEquip(item, pawn);
     }
 
+    // The condition curve and item-only preferences rank contenders with an actual
+    // outcome gain. The current item remains a valid baseline even if no rule would buy it.
     internal static ThingWithComps? Select(WorkToolContext context, ToolRule rule,
         IReadOnlyList<WorkToolCatalog.Effect> effects, bool temporaryPrimary,
         ThingWithComps? previous, out bool keepTemporary, out string reason,
@@ -36,9 +38,10 @@ internal static class WorkToolSelection
         IReadOnlyCollection<WorkTypeDef> workTypes = context.WorkType is { } type ? [type] : [];
         var time = RimWorldTime.GetMapTime(pawn.Map);
         var stats = effects.Select(effect => effect.Stat).Distinct().ToList();
+        HashSet<ThingDef>? workTypeFallback = null;
         var candidates = pawn.inventory.innerContainer.OfType<ThingWithComps>().Where(item =>
                 CanUse(pawn, item) && providerAllows?.Invoke(item) != false &&
-                rule.IsAvailableForWork(item, workTypes, stats, time))
+                rule.IsAvailableForWork(item, workTypes, stats, time, ref workTypeFallback))
             .OrderBy(item => item.thingIDNumber).ToList();
         if (candidates.Count == 0 && !temporaryPrimary)
         {
@@ -104,15 +107,11 @@ internal static class WorkToolSelection
                 candidate.MaterialGain += importance * gain;
                 if (!hasWeight) { candidate.UnweightedGain += gain; }
             }
-
         }
-
-        // The condition curve and item-only preferences rank contenders with an actual
-        // outcome gain. The current item remains a valid baseline even if no rule would buy it.
         keepTemporary = temporaryPrimary && primary != null && keepGain > 0f &&
             !Mathf.Approximately(keepGain, 0f) && CanUse(pawn, primary) &&
             providerAllows?.Invoke(primary) != false &&
-            rule.IsAvailableForWork(primary, workTypes, stats, time);
+            rule.IsAvailableForWork(primary, workTypes, stats, time, ref workTypeFallback);
         rule.ObserveWorkPreferences(primary, workTypes, time, currentDeviations.Keys);
         foreach (var candidate in scores)
         {

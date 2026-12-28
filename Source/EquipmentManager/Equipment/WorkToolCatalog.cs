@@ -11,6 +11,15 @@ namespace LordKuper.EquipmentManager.Equipment;
 
 internal static class WorkToolCatalog
 {
+    private static readonly HashSet<Type> KnownDriverTypes =
+    [
+        typeof(JobDriver_Mine), typeof(JobDriver_PlantWork), typeof(JobDriver_PlantSow),
+        typeof(JobDriver_ConstructFinishFrame), typeof(JobDriver_Repair),
+        typeof(JobDriver_FixBrokenDownBuilding), typeof(JobDriver_Research),
+        typeof(JobDriver_TendPatient), typeof(JobDriver_DoBill), typeof(JobDriver_ChatWithPrisoner),
+        typeof(JobDriver_Train), typeof(JobDriver_Tame), typeof(JobDriver_GatherAnimalBodyResources)
+    ];
+
     private static readonly AccessTools.FieldRef<Mineable, float> MiningYieldSoFar =
         AccessTools.FieldRefAccess<Mineable, float>("yieldPct");
 
@@ -70,11 +79,17 @@ internal static class WorkToolCatalog
 
     internal static bool IsKnown(JobDriver driver)
     {
-        return driver.GetType().Assembly == typeof(JobDriver).Assembly && driver is JobDriver_Mine
-            or JobDriver_PlantWork or JobDriver_PlantSow or JobDriver_ConstructFinishFrame
-            or JobDriver_Repair or JobDriver_FixBrokenDownBuilding or JobDriver_Research
-            or JobDriver_TendPatient or JobDriver_DoBill or JobDriver_ChatWithPrisoner
-            or JobDriver_Train or JobDriver_Tame or JobDriver_GatherAnimalBodyResources;
+        return IsKnown(driver.GetType());
+    }
+
+    internal static bool IsKnown(Type? driverType)
+    {
+        if (driverType?.Assembly != typeof(JobDriver).Assembly) { return false; }
+        for (var type = driverType; type != null; type = type.BaseType)
+        {
+            if (KnownDriverTypes.Contains(type)) { return true; }
+        }
+        return false;
     }
 
     private static IReadOnlyList<Effect> Mine(Thing? target)
@@ -102,6 +117,8 @@ internal static class WorkToolCatalog
         ];
     }
 
+    // Both stochastic rounding steps preserve expected yield. The stat also gates the
+    // probability of any harvest below one for plants that can fail.
     private static IReadOnlyList<Effect> PlantWork(Plant plant)
     {
         var speed = Rate(StatDefOf.PlantWorkSpeed, Mathf.Lerp(3.3f, 1f, plant.Growth));
@@ -110,8 +127,6 @@ internal static class WorkToolCatalog
         var stat = properties.harvestedThingDef.IsDrug || properties.drugForHarvestPurposes
             ? StatDefOf.DrugHarvestYield
             : StatDefOf.PlantHarvestYield;
-        // Both stochastic rounding steps preserve expected yield. The stat also gates the
-        // probability of any harvest below one for plants that can fail.
         return
         [
             speed,
@@ -136,6 +151,7 @@ internal static class WorkToolCatalog
         return stat.Worker.GetValue(StatRequest.For(thing));
     }
 
+    // The host rolls ordinary product quality from skill, inspiration and ideology role.
     private static IReadOnlyList<Effect>? RecipeResult(WorkToolContext context, Thing? table)
     {
         if (context.Recipe is not { } recipe) { return []; }
@@ -169,8 +185,6 @@ internal static class WorkToolCatalog
             effects.Add(new Effect(StatDefOf.FoodPoisonChance, true,
                 value => dirty + (1f - dirty) * Mathf.Clamp01(value)));
         }
-        // Ordinary recipe and construction quality come from skill, inspiration and ideology role.
-        // The game does not read an equipped pawn stat when rolling their quality category.
         return effects;
     }
 
@@ -333,7 +347,6 @@ internal static class WorkToolCatalog
             var factor = component is SurgeryOutcomeComp_MedicineQuality medicine
                 ? medicine.curve.Evaluate(SurgeryMedicinePotency(context.Job, bill))
                 : 1f;
-            // Medicine still on the ground is recorded by the host when it calculates ingredients.
             if (component is not SurgeryOutcomeComp_MedicineQuality)
             {
                 component.AffectQuality(recipe, doctor, patient, [], part, bill, ref factor);
@@ -352,6 +365,7 @@ internal static class WorkToolCatalog
         ];
     }
 
+    // The host counts medicine still on the ground when calculating the surgery ingredients.
     private static float SurgeryMedicinePotency(Job job, Bill_Medical bill)
     {
         var count = 0;

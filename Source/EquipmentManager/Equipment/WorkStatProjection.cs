@@ -203,11 +203,11 @@ internal sealed class WorkStatProjection(Pawn pawn)
         return Mathf.Clamp(value, stat.minValue, stat.maxValue);
     }
 
+    // Cache a null result during evaluation so a cyclic stat dependency stays unverified.
     internal float? Get(StatDef stat, Thing? primary)
     {
         var key = (stat, primary);
         if (_values.TryGetValue(key, out var value)) { return value; }
-        // A third-party definition can accidentally introduce a dependency cycle.
         _values.Add(key, null);
         if (!_samples.TryGetValue(stat, out var sample))
         {

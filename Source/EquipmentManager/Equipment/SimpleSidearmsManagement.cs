@@ -17,12 +17,12 @@ internal sealed partial class SimpleSidearmsManagement : IEquipmentManagement
     private JobDef? _secondaryJob;
     private Func<bool>? _toolSwitchEnabled;
 
+    // Turning autoswitch back off cannot remove actions already attached to existing toils.
     internal bool GytHandoffAvailable
     {
         get
         {
             if (_gytIdleGuardBound && _toolSwitchEnabled?.Invoke() == false) { return true; }
-            // Turning it back off cannot remove actions already attached to existing toils.
             _gytIdleGuardBound = false;
             if (!_reportedGytConflict)
             {

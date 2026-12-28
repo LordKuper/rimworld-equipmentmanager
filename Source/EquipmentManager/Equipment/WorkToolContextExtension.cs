@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using JetBrains.Annotations;
 using RimWorld;
 using Verse;
@@ -30,8 +29,7 @@ public sealed record WorkToolContext(JobDriver Driver, string Stage, SkillDef? S
 ///     Opts a JobDef into contextual tool use. Use exact Toil debug names for execution stages and
 ///     the SetupStage name only for effects read by the live driver during toil construction.
 /// </summary>
-[PublicAPI, SuppressMessage("ReSharper", "InconsistentNaming",
-     Justification = "RimWorld uses these field names as XML keys for the extension.")]
+[PublicAPI]
 public class WorkToolContextExtension : DefModExtension
 {
     /// <summary>The stage immediately before the host constructs the live job's toils.</summary>
@@ -51,8 +49,7 @@ public class WorkToolContextExtension : DefModExtension
 }
 
 /// <summary>Def entry for a named stage and its verified outcomes.</summary>
-[PublicAPI, SuppressMessage("ReSharper", "InconsistentNaming",
-     Justification = "RimWorld uses these field names as XML keys for the toil entry.")]
+[PublicAPI]
 public sealed class WorkToolStage
 {
     /// <summary>Outcomes sampled within the stage.</summary>
@@ -63,8 +60,7 @@ public sealed class WorkToolStage
 }
 
 /// <summary>A verified gameplay outcome expressed on a saved rule stat's scale.</summary>
-[PublicAPI, SuppressMessage("ReSharper", "InconsistentNaming",
-     Justification = "RimWorld uses these field names as XML keys for the effect entry.")]
+[PublicAPI]
 public class WorkToolEffect
 {
     /// <summary>Whether decreasing the outcome is beneficial.</summary>

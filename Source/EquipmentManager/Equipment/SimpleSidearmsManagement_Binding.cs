@@ -1,7 +1,6 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq.Expressions;
 using System.Reflection;
@@ -183,8 +182,6 @@ internal sealed partial class SimpleSidearmsManagement
     }
 
     [UsedImplicitly]
-    [SuppressMessage("ReSharper", "InconsistentNaming",
-        Justification = "Harmony shares the switch scope with the finalizer through its reserved name.")]
     private static void EnterIdleSwitch(Pawn __0, bool __1, out Pawn? __state)
     {
         __state = _idlePawn;
@@ -202,8 +199,6 @@ internal sealed partial class SimpleSidearmsManagement
     }
 
     [UsedImplicitly]
-    [SuppressMessage("ReSharper", "InconsistentNaming",
-        Justification = "Harmony retrieves the switch scope from the prefix through its reserved name.")]
     private static void LeaveIdleSwitch(Pawn? __state)
     {
         _idlePawn = __state;

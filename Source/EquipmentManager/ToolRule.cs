@@ -188,18 +188,21 @@ internal class ToolRule : ItemRule
             : score;
     }
 
+    // Work eligibility includes already held equippable gear outside weapon-only discovery.
     internal bool IsAvailableForWork(Thing thing, IReadOnlyCollection<WorkTypeDef> workTypes,
-        IReadOnlyCollection<StatDef> effects, RimWorldTime time)
+        IReadOnlyCollection<StatDef> effects, RimWorldTime time,
+        ref HashSet<ThingDef>? workTypeFallback)
     {
         if (thing.TryGetComp<CompForbiddable>() is { Forbidden: true }) { return false; }
         var def = thing.def;
         if (GetWhitelistedItems().Contains(def)) { return true; }
-        // Work eligibility includes already held equippable gear outside weapon-only discovery.
         return !def.destroyOnDrop && (Ranged == null || def.IsRangedWeapon == Ranged) &&
             !GetBlacklistedItems().Contains(def) &&
             ((def.statBases ?? []).Any(modifier => effects.Contains(modifier.stat)) ||
                 (def.equippedStatOffsets ?? []).Any(modifier => effects.Contains(modifier.stat)) ||
-                (workTypes.Count != 0 && GetGloballyAvailableItems(workTypes).Contains(def))) &&
+                (workTypes.Count != 0 &&
+                    (workTypeFallback ??= GetGloballyAvailableItems(workTypes).ToHashSet())
+                    .Contains(def))) &&
             SatisfiesLimits(thing, workTypes, time);
     }
 
@@ -246,13 +249,11 @@ internal class ToolRule : ItemRule
     private bool SatisfiesLimits(Thing thing, IReadOnlyCollection<WorkTypeDef> workTypeDefs, RimWorldTime time)
     {
         ArgumentNullException.ThrowIfNull(thing);
-        // StatDef is non-null here: filtered by Where(limit => limit.StatDef != null).
-        // StatLimits is guaranteed non-null: SatisfiesLimits is only called from IsAvailable(),
-        // which calls Initialize() first.
-        foreach (var statLimit in StatLimits!.Where(limit => limit.StatDef != null))
+        foreach (var statLimit in GetStatLimits())
         {
-            if (NoWorkTypeContext(statLimit.StatDef!, workTypeDefs)) { return false; }
-            var value = GetStatValue(thing, statLimit.StatDef!, workTypeDefs, time);
+            if (statLimit.StatDef is not { } stat) { continue; }
+            if (NoWorkTypeContext(stat, workTypeDefs)) { return false; }
+            var value = GetStatValue(thing, stat, workTypeDefs, time);
             if ((statLimit.MinValue != null && value < statLimit.MinValue) ||
                 (statLimit.MaxValue != null && value > statLimit.MaxValue)) { return false; }
         }
