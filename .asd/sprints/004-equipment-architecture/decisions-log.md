@@ -125,3 +125,5 @@ Record decisions that outlive the sprint in an existing persistent home too: the
 - 2026-12-24 — Review latch refreshed for quality on 1.7/Assemblies/LordKuper.EquipmentManager.dll, 1.7/Assemblies/LordKuper.EquipmentManager.xml, Source/EquipmentManager/Equipment/EquipmentAssignment.cs, Source/EquipmentManager/Equipment/IEquipmentManagement.cs, Source/EquipmentManager/Equipment/NativeEquipmentManagement.cs.
 
 - 2026-12-28 — Wave 1 implementation review closed with quality and efficiency APPROVE at wave-1/iter-03. Both review findings from iteration 2 were addressed. The package meets the three matched confirmation budgets in each profile. Earlier qualified exceeding samples remain documented and their cause has not been established. Begin wave 2.
+
+- 2026-12-28 — Wave 2 quality and efficiency returned CONCERNS. Route saved-custody AC-9.3/9.5 behavior, source comments, unnecessary naming suppressions, setup resolution duplication and per-candidate fallback scans through review-fix. Keep the approved ownership and runtime budgets. Require an exact saved-custody regression and make no quality waiver without authority.

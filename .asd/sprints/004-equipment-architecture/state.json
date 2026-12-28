@@ -1,7 +1,7 @@
 {
   "sprint_id": "004-equipment-architecture",
   "branch": "sprint/004-equipment-architecture",
-  "phase": "impl-review",
+  "phase": "impl",
   "workflow": "standard",
   "workflow_revision": 2,
   "plan_accepted_commit": "1fc6620c91b02612d656b1c705c2af38670dc66b",
@@ -232,12 +232,77 @@
   },
   "skipped_phases": [],
   "reviews": {
-    "design": { "iteration": 5, "verdicts": { "iter-01": { "combined": "CONCERNS" }, "iter-02": { "combined": "CONCERNS" }, "iter-03": { "combined": "CONCERNS" }, "iter-04": { "combined": "CONCERNS" }, "iter-05": { "combined": "APPROVE" } }, "latched": { "combined": 5 } },
-    "impl": { "waves": [ { "latched": { "quality": 3, "efficiency": 3 }, "verdicts": { "iter-01": { "quality": "CONCERNS", "efficiency": "CONCERNS" }, "iter-02": { "quality": "APPROVE", "efficiency": "CONCERNS" }, "iter-03": { "quality": "APPROVE", "efficiency": "APPROVE" } }, "iteration_heads": { "iter-01": "3bbda0b77bd54f645008d026a5e85d6195e9cfe2", "iter-02": "dec23e815e2333debe44ac2e025e16953d4f5112", "iter-03": "5da58c1812342cd22d10aeef87ca206b400e5e25" }, "iteration": 3 }, { "latched": {}, "verdicts": {}, "iteration_heads": {}, "iteration": 0 } ], "wave": 1 }
+    "design": {
+      "iteration": 5,
+      "verdicts": {
+        "iter-01": {
+          "combined": "CONCERNS"
+        },
+        "iter-02": {
+          "combined": "CONCERNS"
+        },
+        "iter-03": {
+          "combined": "CONCERNS"
+        },
+        "iter-04": {
+          "combined": "CONCERNS"
+        },
+        "iter-05": {
+          "combined": "APPROVE"
+        }
+      },
+      "latched": {
+        "combined": 5
+      }
+    },
+    "impl": {
+      "waves": [
+        {
+          "latched": {
+            "quality": 3,
+            "efficiency": 3
+          },
+          "verdicts": {
+            "iter-01": {
+              "quality": "CONCERNS",
+              "efficiency": "CONCERNS"
+            },
+            "iter-02": {
+              "quality": "APPROVE",
+              "efficiency": "CONCERNS"
+            },
+            "iter-03": {
+              "quality": "APPROVE",
+              "efficiency": "APPROVE"
+            }
+          },
+          "iteration_heads": {
+            "iter-01": "3bbda0b77bd54f645008d026a5e85d6195e9cfe2",
+            "iter-02": "dec23e815e2333debe44ac2e025e16953d4f5112",
+            "iter-03": "5da58c1812342cd22d10aeef87ca206b400e5e25"
+          },
+          "iteration": 3
+        },
+        {
+          "latched": {},
+          "verdicts": {
+            "iter-01": {
+              "quality": "CONCERNS",
+              "efficiency": "CONCERNS"
+            }
+          },
+          "iteration_heads": {
+            "iter-01": "1e26b55f46b7e237a7cb890a77a3263d62ec1fa5"
+          },
+          "iteration": 1
+        }
+      ],
+      "wave": 2
+    }
   },
   "created_at": "2026-12-24T08:01:50Z",
   "updated_at": "2026-12-24T10:00:13Z",
-  "review_fixes_pending": null,
+  "review_fixes_pending": "wave-2/iter-01",
   "test_defects_pending": null,
   "pr": null,
   "archived_at": null
