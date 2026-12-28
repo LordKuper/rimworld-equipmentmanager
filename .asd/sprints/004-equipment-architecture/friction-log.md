@@ -20,6 +20,7 @@ responsibility:
 | F-7 | impl-test | Archived helpers or stale probe targets prevented two packaged fixture launches. | F-4 |
 | F-8 | impl-test | Three functional launches timed out with background ticking disabled, and an unfocused benchmark stalled. | F-5 |
 | F-9 | impl-test | A randomly generated colony had no pawn eligible for the probe. | — |
+| F-10 | impl-test | Tester quota interrupted recording after the exact Steam runs completed. | — |
 
 ## F-1 — Missing legacy snapshot digest
 
@@ -89,4 +90,12 @@ responsibility:
 - **Surface**: project fixture — RoE and GYT conflict scenario
 - **What happened**: The randomized colony had no eligible miner. The probe stopped during setup before exercising ownership or stock decisions.
 - **Impact**: Retained the setup-failure report and ran the same case on a fresh isolated colony with the same packaged build.
+- **Refs**: —
+
+## F-10 — Tester quota interrupted verification recording
+
+- **Phase**: impl-test
+- **Surface**: agent host — Tester dispatch
+- **What happened**: The Tester could no longer continue the turn after a model quota error. The isolated runners completed and retained their exact-package receipts.
+- **Impact**: Recovered interrupted timing operations. A fresh Tester used the retained receipts to finish verification after resumption.
 - **Refs**: —
