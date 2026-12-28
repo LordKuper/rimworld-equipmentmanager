@@ -101,7 +101,6 @@ internal static class SavedCustodyProbe
                 throw new InvalidOperationException("Failed to stage the exact mining tool.");
             if (_mode == "invalid")
             {
-                // Keep both projected plant-work values above the vanilla stat floor.
                 _pawn.skills.GetSkill(SkillDefOf.Plants).Level = 12;
                 _plantTool = Make("EMBenchmark_PlantTool");
                 if (!_pawn.inventory.innerContainer.TryAdd(_plantTool, false))
