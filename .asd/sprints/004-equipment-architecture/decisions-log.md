@@ -136,3 +136,11 @@ Record decisions that outlive the sprint in an existing persistent home too: the
 - 2026-12-28 — impl-test: entry 7 green with 42 passed and 6 existing skips. Exact package ce6261eb4818 passed 17 release matrix checks, all 11 equipment lifecycle checks, all 16 projected stats, the native capacity, stack and flee regressions, both resumed-job custody regressions and six foreground benchmark runs.
 
 - 2026-12-28 — Wave 2 iteration 2 efficiency approved and quality returned CONCERNS. Route F-1 to the Dev for queued work activation after a saved opportunistic prefix. Route F-2 to the Tester for durable game regressions and keep the original saved-custody behavior and agreed runtime budgets.
+
+- 2026-12-28 — route wave-2/iter-02 quality F-1: standard, dispatch HEAD d5102a8. Pinned host job start, opportunistic enqueue and suspension order verified against installed 1.7.5041 rev1065 and recorded in the RimWorld technical reference.
+
+- 2026-12-28 — route wave-2/iter-02 quality F-2: standard, dispatch HEAD 70d1a82. Retain the Steam regressions and establish fail-first evidence on the previous package for the new queued boundary.
+
+- 2026-12-28 — Retained scenario authoring stopped after writing the source and first receipts. Resume the test-only dispatch from those files, rerun the incomplete suspension and initial fixture precondition cases, then commit the test sources and recorded outcomes.
+
+- 2026-12-28 — Impl fix for wave-2/iter-02: findings resolved. Commit 70d1a82 distinguishes jobs that reached a live toil before suspension from unstarted jobs queued behind an opportunistic prefix. Commit b465cd5 retains both prior saved-custody regressions and two queued controls. The opportunistic case reproduced on ce6261eb4818 and all four cases passed on exact release ffefc39226da. The clean repeat build, format and InspectCode passed for package commit 13879f6. Begin full exact-package recheck and managed suite.
