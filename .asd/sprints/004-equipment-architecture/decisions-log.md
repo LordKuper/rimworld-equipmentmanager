@@ -169,3 +169,5 @@ Record decisions that outlive the sprint in an existing persistent home too: the
 - 2026-12-28 — Retrospective written to retrospective.html. The populated friction branch has 12 entries, 10 action rows and four systemic proposals. The HTML snapshot and links passed validation. CL-2 received a Last hit stamp. Upstream issue publication remains pending explicit authorization.
 
 - 2026-12-28 — Final local handoff on sprint/004-equipment-architecture. The user reserved PR publication until after their own inspection. Enter the PR checkpoint with pr=null. The Steam Workshop change note remains the post-merge deliverable.
+
+- 2026-12-28 — The user paused PR publication and requested that the bilingual Workshop rule and Russian description be included in this sprint PR. Keep both language versions equivalent and in separate root files for pasting into Steam. Compared the Russian description with the current English description and verified matching BBCode structure and link targets.

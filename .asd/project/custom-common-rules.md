@@ -28,9 +28,9 @@ EquipmentManager is a RimWorld mod that automatically assigns weapons, tools, an
 
 ## Player-facing release materials
 
-- Keep `WORKSHOP_DESCRIPTION.txt` at the repository root as the English, ready-to-paste Steam Workshop description. Use [Steam's supported BBCode](https://steamcommunity.com/comment/Guide/formattinghelp).
-- Keep an equivalent English player-facing description at the top of `README.md` in GitHub Markdown. Both descriptions cover what the mod does, how to get started, supported RimWorld versions, required mods, and relevant compatibility limits. Keep contributor instructions below the player-facing sections.
-- Before opening the PR for every sprint, review both descriptions against the release's actual behavior and update both wherever player-facing facts changed. Keep their claims aligned and record the review in the sprint decisions log, including when both descriptions are already current.
+- Keep ready-to-paste Steam Workshop descriptions at the repository root in English (`WORKSHOP_DESCRIPTION.txt`) and Russian (`WORKSHOP_DESCRIPTION_RU.txt`). Use [Steam's supported BBCode](https://steamcommunity.com/comment/Guide/formattinghelp) and keep both language versions identical in meaning.
+- Keep an equivalent English player-facing description at the top of `README.md` in GitHub Markdown. All descriptions cover what the mod does, how to get started, supported RimWorld versions, required mods, and relevant compatibility limits. Keep contributor instructions below the player-facing sections.
+- Before opening the PR for every sprint, review both Workshop language versions and the README against the release's actual behavior. Update all affected descriptions together and record the review in the sprint decisions log, including when all descriptions are already current.
 - After GitHub confirms the sprint PR is merged, prepare an English Steam Workshop change note from the merged changes and the actual mod version. Use Steam BBCode and summarize player-visible additions, changes, fixes, and any required upgrade or compatibility steps. Save ready-to-paste text to `.asd/tmp/workshop-changelog-<mod-version>.txt` and return its path in the sprint handoff. Publishing to Steam requires separate user authorization.
 
 ## Upstream dependency
