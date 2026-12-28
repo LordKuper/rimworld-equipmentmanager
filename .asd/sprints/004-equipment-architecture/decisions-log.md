@@ -157,3 +157,5 @@ Record decisions that outlive the sprint in an existing persistent home too: the
 - 2026-12-28 — Wave 2 iteration 3 efficiency approved. Quality verified the packaged queue fix and retained regressions and identified one test-structure comment with equivalent rationale in the test plan. Removing this comment preserves both the test assertions and behavior. Route quality.md F-1 for scoped removal and confirm the applicable review path.
 
 - 2026-12-28 — The Advisor confirmed the high comment finding uses the formal review-fix route. The in-place exception is limited to the named checklists. Carry forward b99db1a, which removes exactly one test comment. The recorded behavior, cases, package and oracles are unchanged. Repeat the managed suite and final review against this exact comment-only change.
+
+- 2026-12-28 — Impl fix for wave-2/iter-03: findings resolved at b99db1a. The only test edit deletes the recorded comment. The Release build and format passed in the unchanged source mirror, and the rebuilt DLL matches package ffefc39226da. The exact Steam evidence remains applicable. Start the new managed suite and re-review.
